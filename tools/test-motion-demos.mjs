@@ -273,3 +273,172 @@ test('editing a waypoint reports that point and keeps its relative position on r
   await mount('path', '?edit=false')
   assert.equal(await page.locator('button.tool-waypoint').count(), 0)
 })
+
+test('releasing a hue preview can bypass only the final debounce and throttle delays', async (t) => {
+  const { page, mount, move } = await setup(t, 'tools')
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T00:00:05Z'))
+  for (const flush of [false, true]) {
+    await mount('preview', `?latency=20&debounce=500&throttle=500&flushOnRelease=${flush}`)
+    await move('.tool-thumb', 46, 0)
+    await page.clock.runFor(50)
+    const applied = () =>
+      page.evaluate(() => window.logbook.filter((item) => item.type === 'applied').length)
+    assert.equal(await applied(), Number(flush))
+    await page.clock.runFor(600)
+    assert.equal(await applied(), 1)
+    assert.equal(
+      await page.evaluate(() => window.logbook.at(-1).value),
+      Number(await page.locator('.tool-thumb').getAttribute('aria-valuenow')),
+    )
+  }
+})
+
+test('all six keyboard paths use the same preview release policy', async (t) => {
+  const { page, mount } = await setup(t, 'tools')
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T00:00:05Z'))
+  const hue = page.locator('.tool-thumb')
+  await mount('preview', '?flushOnRelease=true&latency=20&debounce=500&throttle=500')
+  for (const key of ['ArrowRight', 'ArrowUp', 'Home', 'End', 'ArrowLeft', 'ArrowDown']) {
+    await hue.press(key)
+    await page.clock.runFor(50)
+    const request = Number(await hue.getAttribute('aria-valuenow'))
+    const shown = await page.evaluate(
+      () => window.logbook.findLast((e) => e.type === 'applied')?.value,
+    )
+    assert.equal(shown, request, key)
+  }
+})
+
+test('an uncancellable preview can finish late without overwriting the latest hue', async (t) => {
+  const { page, mount } = await setup(t, 'tools')
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T00:00:05Z'))
+  const observed = () =>
+    page.evaluate(() =>
+      window.logbook.filter((e) => e.type !== 'request').map((e) => [e.type, e.value]),
+    )
+  for (const [abortable, concurrency] of [
+    [false, 2],
+    [false, 1],
+    [true, 1],
+  ]) {
+    await mount(
+      'preview',
+      `?abortable=${abortable}&concurrency=${concurrency}&latency=200&debounce=0&throttle=0`,
+    )
+    const thumb = page.locator('.tool-thumb')
+    await thumb.press('Home')
+    await page.clock.runFor(10)
+    await thumb.press('End')
+    await page.clock.runFor(150)
+    if (abortable)
+      assert.deepEqual(await observed(), [
+        ['discarded', 80],
+        ['applied', 360],
+      ])
+    else if (concurrency === 1) assert.deepEqual(await observed(), [])
+    else assert.deepEqual(await observed(), [['applied', 360]])
+    await page.clock.runFor(300)
+    assert.deepEqual(
+      await observed(),
+      !abortable && concurrency === 2
+        ? [
+            ['applied', 360],
+            ['discarded', 80],
+          ]
+        : [
+            ['discarded', 80],
+            ['applied', 360],
+          ],
+    )
+    assert.match(await page.locator('.tool-sample').last().innerText(), /360°/)
+  }
+  await mount('preview', '?abortable=false&debounce=0')
+  await page.locator('.tool-thumb').press('Home')
+  await mount('knob')
+  await page.clock.runFor(500)
+  assert.deepEqual(await observed(), [], 'a disposed job cannot leak into the next demo')
+})
+
+test('two equal hue requests share actual scheduling but release only settles A early', async (t) => {
+  const { page, mount } = await setup(t, 'tools')
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T00:00:05Z'))
+  await mount(
+    'preview',
+    '?compareKeys=true&latency=20&debounce=80&throttle=140&concurrency=2&flushOnRelease=true',
+  )
+  const read = () =>
+    page
+      .locator('[data-preview-key]')
+      .evaluateAll((nodes) =>
+        nodes.map((el) => [
+          el.dataset.previewKey,
+          Number(el.textContent.match(/(\d+)°/)[1]),
+          el.ariaBusy,
+        ]),
+      )
+  await page.locator('.tool-thumb').press('End')
+  await page.clock.runFor(100)
+  assert.deepEqual(await read(), [
+    ['A', 360, 'false'],
+    ['B', 220, 'true'],
+  ])
+  await page.clock.runFor(70)
+  assert.deepEqual(await read(), [
+    ['A', 360, 'false'],
+    ['B', 360, 'false'],
+  ])
+  assert.deepEqual(
+    await page.evaluate(() => window.logbook.filter((e) => e.type === 'applied').map((e) => e.key)),
+    ['A', 'B'],
+  )
+  await page.locator('.tool-thumb').press('Home')
+  await page.clock.runFor(35)
+  assert.deepEqual(await read(), [
+    ['A', 80, 'false'],
+    ['B', 360, 'true'],
+  ])
+  await page.locator('.tool-thumb').press('ArrowUp')
+  await page.clock.runFor(180)
+  assert.deepEqual(await read(), [
+    ['A', 81, 'false'],
+    ['B', 81, 'false'],
+  ])
+})
+
+test('both previews run equal work and wait for superseded workers to leave', async (t) => {
+  const { page, mount } = await setup(t, 'tools')
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T00:00:05Z'))
+  await mount(
+    'preview',
+    '?compareKeys=true&latency=200&debounce=0&throttle=0&concurrency=4&abortable=false',
+  )
+  const hue = page.locator('.tool-thumb')
+  const applied = () =>
+    page.evaluate(() => window.logbook.filter((e) => e.type === 'applied').map((e) => e.key))
+  const busy = () => page.locator('[data-preview-key][aria-busy=true]').count()
+  await hue.press('End')
+  await page.clock.runFor(160)
+  assert.deepEqual(await applied(), [])
+  await page.clock.runFor(45)
+  assert.deepEqual(await applied(), ['A', 'B'])
+  await hue.press('Home')
+  await page.clock.runFor(205)
+  await hue.press('ArrowRight')
+  await page.clock.runFor(10)
+  await hue.press('ArrowUp')
+  await page.clock.runFor(150)
+  assert.deepEqual(
+    await page.evaluate(() =>
+      window.logbook.filter((e) => e.type === 'applied' && e.value === 82).map((e) => e.key),
+    ),
+    ['A', 'B'],
+  )
+  assert.equal(await busy(), 2)
+  await page.clock.runFor(45)
+  assert.equal(await busy(), 0)
+})

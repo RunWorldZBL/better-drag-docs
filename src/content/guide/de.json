@@ -197,7 +197,8 @@
         "id": "lists",
         "title": "Listen verbinden",
         "text": [
-          "Gib beiden Listen dieselbe `group`. Im Automatikmodus werden akzeptierte Einträge im DOM verschoben. Bei `controlled` aktualisierst du die Daten anhand des Vorschlags. Der Zielwert `index` bezeichnet die Lücke vor dem Entfernen der Quellzeilen."
+          "Gib beiden Listen dieselbe `group`. Im Automatikmodus werden akzeptierte Einträge im DOM verschoben. Bei `controlled` aktualisierst du die Daten anhand des Vorschlags. Der Zielwert `index` bezeichnet die Lücke vor dem Entfernen der Quellzeilen.",
+          "Platzieren Sie in jeder Zeile einer scrollbaren Liste einen gut erreichbaren Griff `.grip` und geben Sie den Selektor in `touchHandle` an. Ziehen Sie am Griff und wischen Sie zum Scrollen über den Text. Maus, Stift und Tastatur nutzen weiterhin die ganze Zeile."
         ],
         "code": "sort"
       },
@@ -227,7 +228,7 @@
         "id": "previews",
         "title": "Nur die neueste Vorschau anzeigen",
         "text": [
-          "Rufe `queue.schedule(url, key)` auf der zurückgegebenen Warteschlange auf. Verwende einen Schlüssel pro Eintrag und Sitzung. Reiche das Abbruchsignal an die Arbeitsfunktion weiter und aktualisiere die Ansicht in `apply`. Brich am Ende offene Vorschauen ab und rufe zum Aufräumen `destroy()` auf."
+          "Verwenden Sie einen Schlüssel pro Regler. Rufen Sie bei jeder Änderung `queue.schedule(url, key)` auf. Beim Loslassen überspringt `queue.flush(key)` nur die Wartezeit dieses Reglers. `queue.whenIdle(key)` wartet ohne Änderung der Timer. Geben Sie das Abbruchsignal an die Arbeitsfunktion weiter und übernehmen Sie das Ergebnis in `apply`. Rufen Sie beim Verlassen für jede Bindung und die Warteschlange `destroy()` auf."
         ],
         "code": "queue"
       },

@@ -254,19 +254,19 @@
   },
   "PreviewQueue.flush": {
     "text": [
-      "Skip pending delays and wait until the queue drains.",
-      "跳过尚未结束的延时，等待队列清空。",
-      "略過尚未結束的延遲，等候佇列清空。",
-      "待ち時間を省き、全処理の完了を待ちます。",
-      "대기 시간을 건너뛰고 모든 작업이 끝날 때까지 기다립니다.",
-      "Überspringt Wartezeiten und wartet auf den Abschluss aller Aufträge.",
-      "Ignore les délais en attente et attend la fin de toutes les tâches.",
-      "Omite las demoras pendientes y espera a que se vacíe la cola.",
-      "Ignora os atrasos pendentes e aguarda o esvaziamento da fila.",
-      "Пропускает задержки и ждёт завершения всех заданий."
+      "Skip debounce and throttle for the current pending job of key, then wait for that key to drain. Other keys still observe debounce and the shared throttle. Omit key to flush all. The concurrency limit always applies.",
+      "让指定 key 当前排队的任务跳过防抖和节流，等待该键的任务全部结束。其他键仍受各自的防抖和全局节流约束。省略 key 则处理全部任务。始终遵守并发上限。",
+      "讓指定 key 目前排隊的工作略過防抖與節流，等候該鍵的所有工作結束。其他鍵仍受各自的防抖與全域節流限制。省略 key 會處理全部工作。始終遵守並行上限。",
+      "指定した key の現在の待機ジョブだけデバウンスとスロットリングを省き、そのキーの処理終了を待ちます。他のキーには個別のデバウンスと全体の実行間隔が適用されます。key を省略すると全件が対象です。同時実行数の上限は常に守ります。",
+      "지정한 key의 현재 대기 작업만 디바운스와 스로틀 지연을 건너뛰고 해당 키의 작업 종료를 기다립니다. 다른 키에는 개별 디바운스와 공통 스로틀이 적용됩니다. key를 생략하면 전체에 적용합니다. 동시 실행 제한은 항상 유지됩니다.",
+      "Überspringt Debounce und Drosselung für den aktuell wartenden Auftrag von key und wartet, bis dieser Schlüssel frei ist. Für andere Schlüssel gelten ihr Debounce und das gemeinsame Startintervall. Ohne key gilt dies für alle. Das Parallelitätslimit bleibt bestehen.",
+      "Ignore les délais de regroupement et de limitation pour la tâche en attente de key, puis attend la fin du travail de cette clé. Les autres clés respectent leur délai de regroupement et l’intervalle commun entre démarrages. Sans key, traite tout. La limite de concurrence reste active.",
+      "Omite las esperas de debounce y throttle del trabajo pendiente de key y espera a que termine la actividad de esa clave. Las demás claves respetan su debounce y el intervalo global entre inicios. Sin key, afecta a toda la cola. Se respeta el límite de concurrencia.",
+      "Ignora os atrasos de debounce e throttle da tarefa pendente de key e aguarda a conclusão do trabalho dessa chave. As outras chaves respeitam seu debounce e o intervalo global entre inícios. Sem key, abrange a fila inteira. O limite de concorrência continua valendo.",
+      "Убирает задержки debounce и throttle у текущего задания в очереди для key и ждёт завершения работы по этому ключу. Для остальных ключей действуют их задержки debounce и общий интервал между запусками. Без key обрабатывает всю очередь. Лимит параллельных задач действует всегда."
     ],
-    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (n: number) => n * 100,\n  { debounce: 16 },\n)\nconst result = queue.schedule(0.8, 'cover')\nawait queue.flush()\nconsole.log(await result)",
-    "concise": "await queue.flush()"
+    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (n: number) => n * 100,\n  { debounce: 16, concurrency: 2 },\n)\nconst result = queue.schedule(0.8, 'cover')\nconst other = queue.schedule(0.2, 'thumbnail')\nawait queue.flush('cover')\nconsole.log(await result)\nawait queue.whenIdle()\nconsole.log(await other)",
+    "concise": "await queue.flush('cover')"
   },
   "PreviewQueue.pending": {
     "text": [
@@ -304,19 +304,19 @@
   },
   "PreviewQueue.whenIdle": {
     "text": [
-      "Wait for all work to finish, including cancelled workers.",
-      "等待全部任务退出，包括已取消但仍在运行的任务。",
-      "等候所有工作結束，包括已取消但仍在執行的工作。",
-      "中止済みの処理も含めてすべての終了を待ちます。",
-      "취소된 작업까지 모두 종료될 때까지 기다립니다.",
-      "Wartet auch auf das Ende bereits abgebrochener Aufträge.",
-      "Attend la fin de toutes les tâches, même annulées.",
-      "Espera a que terminen todas las tareas, incluso las canceladas.",
-      "Aguarda o fim de todas as tarefas, inclusive as canceladas.",
-      "Ждёт завершения всех заданий, включая отменённые."
+      "Wait until no work for key is waiting or running, including cancelled workers that have not returned. Timers stay in place. Omit key for the whole queue.",
+      "等待指定 key 的排队和运行任务全部结束，包括已收到取消信号但尚未返回的任务。保留原定时机。省略 key 时等待整个队列。",
+      "等候指定 key 的排隊及執行中工作全部結束，包含已收到取消訊號但尚未返回的工作。保留原定時機。省略 key 時等候整個佇列。",
+      "指定した key の待機中と実行中の処理がすべて終わるまで待ちます。中止要求後も未完了の処理を含み、タイマーは変えません。key を省略するとキュー全体を待ちます。",
+      "key에 해당하는 대기 및 실행 작업이 모두 끝날 때까지 기다립니다. 취소 신호를 받고도 아직 반환하지 않은 작업을 포함하며 타이머는 유지됩니다. key를 생략하면 전체 대기열을 기다립니다.",
+      "Wartet auf alle wartenden und laufenden Aufträge für key, auch nach einer noch nicht abgeschlossenen Stornierung. Timer bleiben unverändert. Ohne key wird auf die gesamte Warteschlange gewartet.",
+      "Attend la fin des tâches en attente et en cours pour key, y compris celles qui se terminent après annulation. Les délais sont conservés. Sans key, attend toute la file.",
+      "Espera a que terminen los trabajos pendientes y activos de key, incluidos los cancelados que siguen en ejecución. Mantiene los plazos. Sin key, espera a toda la cola.",
+      "Aguarda as tarefas pendentes e em andamento de key, inclusive as canceladas que ainda não retornaram. Mantém os prazos. Sem key, aguarda a fila inteira.",
+      "Ждёт завершения всех ожидающих и активных задач для key, в том числе тех, что ещё выполняются после отмены. Таймеры не меняются. Без key ждёт всю очередь."
     ],
-    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (n: number) => n * 100,\n  { debounce: 16 },\n)\nconst result = queue.schedule(0.8, 'cover')\nawait queue.whenIdle()\nconsole.log(await result)",
-    "concise": "await queue.whenIdle()"
+    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (n: number) => n * 100,\n  { debounce: 16, concurrency: 2 },\n)\nconst result = queue.schedule(0.8, 'cover')\nconst other = queue.schedule(0.2, 'thumbnail')\nawait queue.whenIdle('cover')\nconsole.log(await result)\nawait queue.whenIdle()\nconsole.log(await other)",
+    "concise": "await queue.whenIdle('cover')"
   },
   "PreviewResult": {
     "text": [

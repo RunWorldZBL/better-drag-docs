@@ -81,10 +81,17 @@ async function bundle() {
     return base + match.file
   }
   const tarball = asset('.tgz')
-  const performanceUrl = Object.values(manifest).find(
-    (item) => item.file.includes('performance-') && item.file.endsWith('.json'),
-  )
-  assert.ok(performanceUrl)
+  function evidence(name, digest) {
+    const entry = Object.values(manifest).find(
+      (item) => item.file.includes(`/${name}-`) && item.file.endsWith('.json'),
+    )
+    assert.ok(entry, `Missing ${name} evidence`)
+    const url = base + entry.file
+    assert.equal(fileHash(stage + url), digest, `Mismatched ${name} data`)
+    return url
+  }
+  const performanceUrl = evidence('performance', pin.measurement)
+  const soakUrl = evidence('soak', pin.soak)
   assert.equal(fileHash(stage + tarball), pin.sha256)
   const template = read(`${dir}index.html`)
   rmSync(`${dir}.vite`, { recursive: true })
@@ -112,7 +119,7 @@ async function bundle() {
   write(`${dir}licenses/notice.txt`, credits)
   rmSync(`${dir}licenses/dependencies.txt`)
   write(`${dir}release.json`, read('vendor/artifact.json'))
-  return { template, assets: { tarball, performanceUrl: base + performanceUrl.file } }
+  return { template, assets: { tarball, performanceUrl, soakUrl } }
 }
 
 async function prerender({ template, assets }) {
@@ -152,8 +159,12 @@ async function prerender({ template, assets }) {
         ),
       guide: shape + hashFiles('src/pages/Guide.tsx'),
       inspector: hashFiles('src/pages/Inspector.tsx'),
-      versions: hashFiles('src/pages/Versions.tsx'),
-      performance: hashFiles('src/pages/Performance.tsx', 'vendor/*.json'),
+      versions: hashFiles(
+        'src/pages/Versions.tsx',
+        'src/examples/catalog.ts',
+        'src/examples/option-map.ts',
+      ),
+      performance: hashFiles('src/pages/{Performance,SoakTimeline}.tsx', 'vendor/*.json'),
     }
     const searchShape = hashFiles(
       'src/generated/api.json',
@@ -258,6 +269,7 @@ try {
     siteRevision,
     clean,
     treeSha256,
+    siteSha256: treeDigest(stage),
     ...renderCount,
     versions: versions.length,
   }

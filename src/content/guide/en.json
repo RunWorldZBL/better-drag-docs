@@ -197,7 +197,8 @@
         "id": "lists",
         "title": "Connect two lists",
         "text": [
-          "Give both lists the same `group`. Automatic mode moves accepted items in the DOM. In `controlled` mode update your data from the proposal. The target `index` describes a gap before source rows are removed."
+          "Give both lists the same `group`. Automatic mode moves accepted items in the DOM. In `controlled` mode update your data from the proposal. The target `index` describes a gap before source rows are removed.",
+          "In a scrollable list, put a visible `.grip` inside each row and make it easy to hit. Set `touchHandle` to that selector. Drag the grip with a finger and swipe the text to scroll. Mouse, pen and keyboard still use the whole row."
         ],
         "code": "sort"
       },
@@ -227,7 +228,7 @@
         "id": "previews",
         "title": "Keep the latest preview",
         "text": [
-          "Call `queue.schedule(url, key)` on the queue returned below. Use one key per item and session. Pass the abort signal to the worker and update the view in `apply`. Cancel pending previews on completion and call `destroy()` on teardown."
+          "Use one key per control. Call `queue.schedule(url, key)` on each change. On release, `queue.flush(key)` skips the pending delay for that control. Use `queue.whenIdle(key)` to wait without changing timers. Pass the signal to the worker and commit results in `apply`. Call `destroy()` on each binding and the queue when leaving the page."
         ],
         "code": "queue"
       },

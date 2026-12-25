@@ -12,12 +12,15 @@ export async function startBrowser(engine = chromium) {
   const errors = []
   let browser
   const home = mkdtempSync(resolve('.artifacts/profile-'))
-  mkdirSync(resolve(home, 'Downloads'))
+  // Precreate these in the scratch home. macOS can protect its own Documents
+  // directory from deletion if the browser asks it to create one first.
+  for (const dir of ['Downloads', 'Documents']) mkdirSync(resolve(home, dir))
   for (const dir of ['Application Support', 'Caches'])
     mkdirSync(resolve(home, 'Library', dir, 'Firefox/Profiles'), { recursive: true })
   const cleanup = async () => {
     await server.close()
-    rmSync(home, { recursive: true, force: true })
+    // The OS can still be creating a profile directory just after a browser exits.
+    rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   }
   try {
     browser = await engine.launch(

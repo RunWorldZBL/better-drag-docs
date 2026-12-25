@@ -53,19 +53,19 @@ xcrun simctl shutdown "$sim"
 
 ## 实测范围
 
-2026-12-26 使用库版本 `1.0.0-dev.0`、提交 `e9de5e3`，tgz 的 SHA-256 为 `26aa29233e35a12a3d16806ab108fc7ce3935a2c8587a78340ce39f445229386`。React 和测试渲染器均为 19.3.1，React Native 为 0.89.1。九个组件均通过渲染及双平台 Metro 打包。Android 34 Google APIs arm64 模拟器的屏幕为 1080 × 2400 像素。
+2026-12-26 使用库版本 `1.0.0-dev.1`、提交 [b0c2d2e](https://github.com/RunWorldZBL/better-drag/commit/b0c2d2e988724a920f74725a5bc682a4494a9f49)，tgz 的 SHA-256 为 `728d04fdb28c04f231a27bd5f4d5dbd84af3b5405ac6212752644f775f08f3d8`。React 和测试渲染器均为 19.3.1，React Native 为 0.89.1。九个组件均通过渲染及双平台 Metro 打包。Android 34 Google APIs arm64 模拟器的屏幕为 1080 × 2400 像素。
 
 | 入口 | Android 检查 |
 | --- | --- |
 | free、controlled | 实际移动 169 × 80 像素，两种绘制方式一致 |
-| inertia、bounce | 拖动并核对最终可见位移，未测量完整运动曲线 |
+| inertia、bounce | 本轮位移分别为 214 × 102 和 212 × 101 像素，未测量完整运动曲线 |
 | snap | 横向两格、纵向一格，移动 210 × 105 像素 |
 | axis | 对角线拖动后只移动水平方向 |
-| multi | 拖动第一个独立方块 |
+| multi | 拖动第一个独立方块，移动 58 × 81 像素 |
 | transform | 两个触点同时缩放和旋转，实测 1.70 倍、顺时针 28.1° |
 | recognizers | 点击后界面显示 tap 结束 |
 
-iOS 27.0 使用 iPhone 17 模拟器。四项 XCUITest 覆盖全部九个入口。
+iOS 27.0 使用 iPhone 17 模拟器。四项 XCUITest 全部通过，覆盖九个入口。
 
 | 入口 | iOS 检查 |
 | --- | --- |
@@ -76,5 +76,7 @@ iOS 27.0 使用 iPhone 17 模拟器。四项 XCUITest 覆盖全部九个入口�
 | multi | 依次移动两个方块，分别确认另一个保持位置 |
 | transform | 双指捏合后屏幕方块约放大 3 倍，旋转后朝向发生变化 |
 | recognizers | 点击和长按分别显示 tap 和 longPress 结束 |
+
+逐项比对两个平台的 Metro 源映射，九份 `App.tsx` 和 16 个库模块与各自 ZIP 和已安装源码一致。Android 还比对了 APK 内的 Hermes 字节码，iOS 通过构建产物的 Hermes 源映射复核打包来源。上一个开发版的[记录](https://github.com/RunWorldZBL/better-drag-docs/blob/08749a2/docs/native-examples.md)单独保留。
 
 本轮没有在物理设备运行下载组件，没有检验屏幕阅读器实际朗读、所有非默认参数或九个独立安装工程。

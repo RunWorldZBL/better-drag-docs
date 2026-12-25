@@ -197,7 +197,8 @@
         "id": "lists",
         "title": "Conecte duas listas",
         "text": [
-          "Atribua o mesmo `group` às duas listas. O modo automático move os itens aceitos no DOM. Em `controlled`, atualize os dados conforme a proposta. O valor de `index` indica o espaço de inserção antes da remoção das linhas de origem."
+          "Atribua o mesmo `group` às duas listas. O modo automático move os itens aceitos no DOM. Em `controlled`, atualize os dados conforme a proposta. O valor de `index` indica o espaço de inserção antes da remoção das linhas de origem.",
+          "Em uma lista rolável, coloque uma alça `.grip` visível e fácil de tocar em cada linha. Passe esse seletor para `touchHandle`. Arraste a alça com o dedo e deslize sobre o texto para rolar. Mouse, caneta e teclado continuam usando a linha inteira."
         ],
         "code": "sort"
       },
@@ -227,7 +228,7 @@
         "id": "previews",
         "title": "Mantenha a prévia mais recente",
         "text": [
-          "Chame `queue.schedule(url, key)` na fila retornada abaixo. Use uma chave para cada combinação de item e sessão. Passe o sinal de cancelamento à tarefa e atualize a visualização em `apply`. Cancele as prévias pendentes ao concluir e chame `destroy()` na desmontagem."
+          "Use uma chave por controle. Chame `queue.schedule(url, key)` a cada mudança. Ao soltar, `queue.flush(key)` ignora apenas o atraso desse controle. Use `queue.whenIdle(key)` para aguardar sem alterar os prazos. Passe o sinal de cancelamento à função de trabalho e aplique o resultado em `apply`. Ao sair, chame `destroy()` em cada vínculo e na fila."
         ],
         "code": "queue"
       },

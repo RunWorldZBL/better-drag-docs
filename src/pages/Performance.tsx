@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
 import report from '../../vendor/performance.json'
 import rawUrl from '../../vendor/performance.json?url'
+import soak from '../../vendor/soak.json'
+import soakUrl from '../../vendor/soak.json?url'
 import { release, useSite } from '../app/context.tsx'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { SoakTimeline } from './SoakTimeline.tsx'
 import './reports.css'
 
 function Table({ name, head, rows }: { name: string; head: string[]; rows: ReactNode[][] }) {
@@ -121,6 +124,7 @@ export function Performance() {
             ['simulation', 'perf.simulation'],
             ['actual', 'perf.actual'],
             ['memory', 'perf.lifecycle'],
+            ['soak', 'perf.soak'],
             ['browser', 'perf.browser'],
             ['method', 'perf.command'],
           ].map(([id, label]) => (
@@ -186,6 +190,63 @@ export function Performance() {
               {metric('perf.nodes', memory.nodeDelta)}
               {metric('perf.react', `${react.additionalRenders} / ${react.updates}`)}
             </dl>
+          </section>
+          <section id="soak">
+            <h2>{t('perf.soak')}</h2>
+            <p>{t('perf.resident')}</p>
+            <div className="report-meta">
+              <span>{soak.startedAt.substring(0, 10)} UTC</span>
+              <span>
+                {soak.environment.os} · {soak.environment.arch}
+              </span>
+              <span>Chrome {soak.environment.chrome}</span>
+              <span>
+                {soak.environment.viewport.width} × {soak.environment.viewport.height}
+              </span>
+            </div>
+            <dl className="report-stats">
+              {metric('perf.elapsed', `${number(soak.elapsedMs / 1000)} s`)}
+              {metric('perf.cycles', soak.cycles)}
+              {metric('perf.drags', soak.trustedDrags.library)}
+              {metric('perf.interrupted', soak.interrupted)}
+            </dl>
+            <SoakTimeline />
+            <Table
+              name={t('perf.soak')}
+              head={[
+                t('perf.metrics'),
+                t('perf.memory'),
+                t('perf.peakGrowth'),
+                t('perf.listeners'),
+                t('perf.nodes'),
+              ]}
+              rows={(['library', 'control'] as const).map((surface) => {
+                const stats = soak.summary[surface]
+                return [
+                  surface === 'control' ? t('perf.base') : 'Better Drag',
+                  `${number(stats.heapDeltaBytes)} B`,
+                  `${number(stats.peakHeapGrowthBytes)} B`,
+                  number(stats.listenerDelta),
+                  number(stats.nodeDelta),
+                ]
+              })}
+            />
+            <h3>{t('perf.disposal')}</h3>
+            <dl className="report-stats">
+              {metric('perf.listeners', soak.summary.library.disposedListenerDelta)}
+              {metric('perf.nodes', soak.summary.library.disposedNodeDelta)}
+            </dl>
+            <p className="report-aside">{t('perf.heapScope')}</p>
+            <Code
+              language="sh"
+              source={
+                'node tools/soak.mjs\nCHECK_SOAK_REPORT=1 node --test tests/performance/soak.test.mjs'
+              }
+            />
+            <a className="button small" href={soakUrl} download={`soak-${release.version}.json`}>
+              <Icon name="download-line" />
+              {t('common.download')} · {t('perf.soak')} JSON
+            </a>
           </section>
           <section id="browser">
             <h2>{t('perf.browser')}</h2>

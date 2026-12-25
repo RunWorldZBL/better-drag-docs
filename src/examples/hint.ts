@@ -1,6 +1,8 @@
 import { catalog, type DemoId, type Settings } from './catalog.ts'
 
 export function hint(id: DemoId, settings: Settings, t: (key: string) => string, reduced = false) {
+  if (id === 'preview' && settings.compareKeys)
+    return t(settings.flushOnRelease ? 'hint.previewPair' : 'hint.previewWait')
   const demo = catalog[id]
   if (
     demo.module !== 'motion' ||

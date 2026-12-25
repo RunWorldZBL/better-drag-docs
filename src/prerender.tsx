@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { articleInput, referenceInput } from '../tools/incremental.ts'
 import performanceUrl from '../vendor/performance.json?url'
+import soakUrl from '../vendor/soak.json?url'
 import { App } from './app/App.tsx'
 import {
   href,
@@ -19,7 +20,7 @@ import { loadRoute } from './app/views.tsx'
 import snippets from './content/guide/snippets.json'
 import { catalog, ids, isDemo } from './examples/catalog.ts'
 
-export const sourceAssets = { tarball, performanceUrl }
+export const sourceAssets = { tarball, performanceUrl, soakUrl }
 const nav = symbols.map((s) => [s.name, s.kind, groupOf(s)])
 const fields = symbols.map((s) => [s.name, s.members.map((m) => m.name)])
 export const structure = { nav, fields }

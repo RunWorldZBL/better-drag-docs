@@ -17,6 +17,18 @@ test('single immutable pin for the installed library, guide, reference and downl
     pin.measurement,
     createHash('sha256').update(readFileSync('vendor/performance.json')).digest('hex'),
   )
+  const soak = read('vendor/soak.json')
+  assert.equal(soak.mode, 'full')
+  assert.equal(soak.completed, true)
+  assert.equal(soak.sourcesStable, true)
+  assert.equal(soak.cycles, 240)
+  assert.ok(soak.elapsedMs >= 7200000)
+  assert.equal(soak.samples.length, 25)
+  assert.equal(soak.errors, 0)
+  assert.equal(
+    pin.soak,
+    createHash('sha256').update(readFileSync('vendor/soak.json')).digest('hex'),
+  )
   assert.equal(path, `vendor/${pin.sha256.slice(0, 16)}/${pin.filename}`)
   const data = readFileSync(path)
   assert.deepEqual(globSync('vendor/**/*.tgz'), [path])

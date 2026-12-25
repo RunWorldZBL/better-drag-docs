@@ -115,6 +115,9 @@ export function mount(
   }
   function cleanup() {
     current?.classList.remove('bd-sort-moving')
+    // Default copies include application classes from the dragged card.
+    for (const card of stage.querySelectorAll('.bd-sort-moving'))
+      card.classList.remove('bd-sort-moving')
     current = undefined
     for (const el of stage.querySelectorAll('[data-over]')) el.removeAttribute('data-over')
   }
@@ -127,17 +130,16 @@ export function mount(
     },
   }
   if (id === 'board') {
-    instruction.prepend(node('span', 'scroll-tip', `${t('scroll')} `))
+    const scrollTip = node('span', 'scroll-tip', `${t('scroll')} `)
+    scrollTip.hidden = true
+    instruction.prepend(scrollTip)
     const multiple = options.multiple !== false
     const capacity = range('capacity', 4, 1, 6)
     const group = `prints-${++groupId}`
-    const counts: (() => void)[] = []
+    const columnUpdates: (() => void)[] = []
     const amount = Math.min(2, capacity - 1)
-    const checkOverflow = (list: Element) => {
-      list.toggleAttribute('data-scrollable', list.scrollHeight > list.clientHeight)
-    }
-    const resize = new ResizeObserver((entries) => {
-      for (const entry of entries) checkOverflow(entry.target)
+    const resize = new ResizeObserver(() => {
+      for (const update of columnUpdates) update()
     })
     bindings.push({ destroy: () => resize.disconnect() })
     for (const side of [0, 1]) {
@@ -150,11 +152,6 @@ export function mount(
       list.dataset.zone = title
       list.setAttribute('role', 'group')
       list.setAttribute('aria-label', title)
-      resize.observe(list)
-      counts.push(() => {
-        count.textContent = number(list.childElementCount) + (side ? ` / ${number(capacity)}` : '')
-        checkOverflow(list)
-      })
       for (let i = side ? 4 : 0; i < (side ? 4 + amount : 4); i++) {
         const row = node('div', 'card')
         // Keep focus while the two sortable bindings exchange ownership of this row.
@@ -174,38 +171,25 @@ export function mount(
       }
       column.append(head, list)
       stage.append(column)
-      // A touch scroll must not start a sort. Keep full-card mouse and keyboard operation.
-      column.addEventListener(
-        'pointerdown',
-        (event) => {
-          if (
-            event.pointerType === 'touch' &&
-            list.hasAttribute('data-scrollable') &&
-            event.target instanceof Element &&
-            event.target.closest('.bd-sort-card') &&
-            !event.target.closest('.bd-sort-board-grip, input')
-          )
-            event.stopPropagation()
-        },
-        { ...events, capture: true },
-      )
-      bindings.push(
-        sortable(list, {
-          ...sort,
-          group,
-          copy: options.copy === true,
-          selected: (item) => Boolean(item.querySelector('input:checked')),
-          accept: ({ from, to, items, copy }) =>
-            !side || (from === to && !copy) || to.childElementCount + items.length <= capacity,
-          clone: (item) => {
-            const clone = item.cloneNode(true) as HTMLElement
-            clone.classList.remove('bd-sort-moving')
-            clone.style.removeProperty('touch-action')
-            clone.style.removeProperty('user-select')
-            return clone
-          },
-        }),
-      )
+      const binding = sortable(list, {
+        ...sort,
+        group,
+        copy: options.copy === true,
+        selected: (item) => Boolean(item.querySelector('input:checked')),
+        accept: ({ from, to, items, copy }) =>
+          !side || (from === to && !copy) || to.childElementCount + items.length <= capacity,
+      })
+      bindings.push(binding)
+      columnUpdates.push(() => {
+        count.textContent = number(list.childElementCount) + (side ? ` / ${number(capacity)}` : '')
+        // Leave the card body available for native scrolling as soon as the column fills.
+        const grip = options.gripOnly === true || list.scrollHeight > list.clientHeight
+        if (grip === list.hasAttribute('data-grip')) return
+        list.toggleAttribute('data-grip', grip)
+        scrollTip.hidden = !stage.querySelector('[data-grip]')
+        binding.update({ touchHandle: grip ? '.bd-sort-board-grip' : null })
+      })
+      resize.observe(list)
     }
     stage.addEventListener(
       'change',
@@ -217,7 +201,7 @@ export function mount(
       events,
     )
     afterDrop = () => {
-      for (const update of counts) update()
+      for (const update of columnUpdates) update()
       for (const input of stage.querySelectorAll<HTMLInputElement>('input')) input.checked = false
     }
     afterDrop()

@@ -102,13 +102,23 @@ async function rebuild(dir, list, filename, variants) {
       '--no-audit',
       '--no-fund',
       '--ignore-scripts',
-      '--legacy-peer-deps',
       '--offline',
       `./free-js/${filename}`,
     ],
-    { cwd: dir },
+    {
+      cwd: dir,
+      // Exercise npm defaults independently of the parent pnpm process.
+      env: Object.fromEntries(
+        Object.entries(process.env).filter(([key]) => !/^npm_config_/i.test(key)),
+      ),
+    },
   )
-  const extracted = join(dir, 'node_modules', 'better-drag')
+  const modules = join(dir, 'node_modules')
+  assert.deepEqual(
+    (await readdir(modules)).filter((entry) => !entry.startsWith('.')),
+    ['better-drag'],
+  )
+  const extracted = join(modules, 'better-drag')
   for (const entry of await readdir(extracted, { recursive: true })) {
     if (!entry.endsWith('.js') && !entry.endsWith('.d.ts')) continue
     const current = await readFile(join('node_modules/better-drag', entry))

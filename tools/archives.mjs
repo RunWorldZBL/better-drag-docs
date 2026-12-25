@@ -18,8 +18,11 @@ export function entries(dir) {
     .map((file) => relative(dir, join(file.parentPath, file.name)).split(sep).join('/'))
     .sort()
 }
+export function filesDigest(paths, read) {
+  return sha(JSON.stringify(paths.map((path) => [path, sha(read(path))])))
+}
 export function treeDigest(dir) {
-  return sha(JSON.stringify(entries(dir).map((path) => [path, fileHash(join(dir, path))])))
+  return filesDigest(entries(dir), (path) => readFileSync(join(dir, path)))
 }
 export function restoreArchives(target, pin, source = 'archives') {
   const index = [{ version: validVersion(pin.version), revision: pin.revision, sha256: pin.sha256 }]

@@ -463,42 +463,54 @@ function preview(
   const layer = node('div', 'preview', area)
   const samples = node('div', 'swatches', layer)
   const source = node('div', 'sample', samples)
-  const output = node('div', 'sample', samples)
+  const paired = Boolean(settings.compareKeys)
+  const primary = paired ? 'A' : 'hue'
+  const outputs = new Map<string, HTMLElement>()
+  for (const key of paired ? ['A', 'B'] : [primary]) {
+    const swatch = node('div', 'sample', samples)
+    swatch.dataset.previewKey = key
+    swatch.setAttribute('aria-busy', 'false')
+    outputs.set(key, swatch)
+  }
+  samples.classList.toggle('tool-paired', paired)
   const rail = node('div', 'rail', layer)
   const thumb = slider('thumb', rail, t('settings.hue'), 80, 360)
   function paint(node: HTMLElement, key: string, n: number) {
-    node.textContent = `${t(key)} ${n}°`
+    const prefix = paired && node.dataset.previewKey ? node.dataset.previewKey + ' · ' : ''
+    node.textContent = `${prefix}${t(key)} ${n}°`
     node.style.background = `hsl(${n} 88% 74%)`
   }
   paint(source, 'tools.source', 220)
-  paint(output, 'tools.result', 220)
+  for (const output of outputs.values()) paint(output, 'tools.result', 220)
+  const detail = (key: string, value: number): Settings => (paired ? { key, value } : { value })
   const tasks = createPreviewQueue<number, number>(
     (input, context) =>
       new Promise((resolve) => {
-        const timer = setTimeout(
-          () => resolve(input),
-          Number(settings.latency) * (context.revision % 2 === 0 ? 0.7 : 1),
-        )
-        context.signal.addEventListener(
-          'abort',
-          () => {
-            clearTimeout(timer)
-            resolve(input)
-          },
-          { once: true },
-        )
+        // A decoder may ignore supersession. Leaving the demo always stops its timers.
+        const stop = settings.abortable === false ? signal : context.signal
+        const finish = () => {
+          clearTimeout(timer)
+          stop.removeEventListener('abort', finish)
+          resolve(input)
+        }
+        // One revision per key. Compare A and B with the same cost for a given input.
+        const inputNumber = Math.ceil(context.revision / outputs.size)
+        const delay = Number(settings.latency) * (inputNumber % 2 === 0 ? 0.7 : 1)
+        const timer = setTimeout(finish, delay)
+        if (stop.aborted) finish()
+        else stop.addEventListener('abort', finish, { once: true })
       }),
     {
       debounce: Number(settings.debounce),
       throttle: Number(settings.throttle),
       concurrency: Number(settings.concurrency),
-      apply: (value) => {
-        paint(output, 'tools.result', value)
-        status.value = t('tools.complete')
-        emit('applied', { value })
+      apply: (value, { key }) => {
+        const output = outputs.get(key)
+        if (output) paint(output, 'tools.result', value)
+        emit('applied', detail(key, value))
       },
-      discard: (value) => {
-        if (area.isConnected) emit('discarded', { value })
+      discard: (value, { key }) => {
+        if (!signal.aborted && area.isConnected) emit('discarded', detail(key, value))
       },
     },
   )
@@ -513,6 +525,28 @@ function preview(
     return value
   }
   render(0)
+  let revision = 0
+  function updateStatus() {
+    status.value = Array.from(outputs, ([key, element]) => {
+      const state =
+        element.getAttribute('aria-busy') === 'true' ? 'tools.pending' : 'tools.complete'
+      return paired ? key + ' · ' + t(state) : t(state)
+    }).join(' / ')
+  }
+  async function request(key: string, output: HTMLElement, value: number, version: number) {
+    output.setAttribute('aria-busy', 'true')
+    emit('request', detail(key, value))
+    const result = await tasks.schedule(value, key)
+    if (result.status !== 'applied' || revision !== version) return
+    // An older uncancellable renderer can still occupy a slot after this value is shown.
+    await tasks.whenIdle(key)
+    if (signal.aborted || revision !== version) return
+    output.setAttribute('aria-busy', 'false')
+    updateStatus()
+  }
+  function finishPreview() {
+    if (settings.flushOnRelease) void tasks.flush(primary)
+  }
   const api = handle(
     drag(thumb, {
       axis: 'x',
@@ -526,12 +560,22 @@ function preview(
       onChange: ({ x }) => {
         const value = render(x)
         paint(source, 'tools.source', value)
-        emit('request', { value })
-        status.value = `${t('tools.pending')} · ${tasks.active}`
-        void tasks.schedule(value)
+        revision++
+        for (const [key, output] of outputs) void request(key, output, value, revision)
+        updateStatus()
       },
+      onRelease: finishPreview,
     }),
   )
+  const manual = new Set<string>()
+  thumb.addEventListener(
+    'keyup',
+    (event) => {
+      if (manual.delete(event.key)) finishPreview()
+    },
+    { signal },
+  )
+  thumb.addEventListener('blur', () => manual.clear(), { signal })
   thumb.addEventListener(
     'keydown',
     (event) => {
@@ -541,6 +585,7 @@ function preview(
       else if (event.key === 'ArrowDown' || event.key === 'ArrowUp')
         api.moveBy({ x: (event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 10 : 1), y: 0 })
       else return
+      manual.add(event.key)
       event.preventDefault()
     },
     { capture: true, signal },

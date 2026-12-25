@@ -6,6 +6,7 @@ import { chromium, firefox, webkit } from 'playwright-core'
 import { PNG } from 'pngjs'
 import { current, startBrowser, versions } from './preview-fixture.mjs'
 
+const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 async function iconCheck(page) {
   const empty = await page.locator('i[class^="ri-"]').evaluateAll((icons) =>
@@ -102,6 +103,87 @@ async function walk(engine) {
         }
       }
     }
+    const original = versions.find((entry) => entry.version === '1.0.0-dev.0')
+    const second = versions.find((entry) => entry.version === '1.0.0-dev.1')
+    if (original && second) {
+      const path = 'zh-CN/api/DraggableOptions/#DraggableOptions.touchHandle'
+      await visit(page, path, second)
+      const grip = page.locator('[id="DraggableOptions.touchHandle"]')
+      await grip.waitFor()
+      for (const target of [original, second]) {
+        await page.locator('.doc-version').click()
+        await page.locator(`dialog [data-version="${target.version}"]`).click()
+        await page.waitForURL((url) => url.href.endsWith(`/v/${target.version}/${path}`))
+        await page.waitForSelector('html[data-ready]')
+        const notice = page.locator('[data-missing-anchor]')
+        if (target === original) {
+          await notice.waitFor()
+          assert.equal(await grip.count(), 0)
+          assert.match(await notice.innerText(), /[\u4e00-\u9fa5]/u)
+          assert.ok(
+            (await notice.locator('a').getAttribute('href')).endsWith(
+              '/zh-CN/api/DraggableOptions/',
+            ),
+          )
+          assert.equal(await notice.getByRole('button').count(), 1)
+        } else {
+          await grip.waitFor()
+          assert.equal(await notice.count(), 0)
+          await grip.locator('[data-try-option]').click()
+          await page.locator('.lab-stage .bd-sort-board-grip').first().waitFor()
+          assert.equal(new URL(page.url()).searchParams.get('gripOnly'), 'true')
+        }
+      }
+      for (const pin of [original, second]) {
+        await visit(page, 'en/api/PreviewQueue/#PreviewQueue.flush', pin)
+        const signature = await page.locator('[id="PreviewQueue.flush"] .signature').innerText()
+        assert.match(signature, pin === original ? /flush\(\)/ : /flush\(key\?: string\)/)
+      }
+    }
+    await visit(page, 'zh-CN/api/PreviewQueue/#PreviewQueue.whenIdle')
+    await page.locator('[id="PreviewQueue.whenIdle"] [data-try-option]').click()
+    await page.locator('[data-preview-key=B]').waitFor()
+    const comparison = new URL(page.url()).searchParams
+    assert.equal(comparison.get('compareKeys'), 'true')
+    assert.equal(comparison.get('flushOnRelease'), 'true')
+    if (original && current.version !== original.version) {
+      for (const target of [original, current]) {
+        await page.locator('.header-version').click()
+        await page.locator(`dialog [data-version="${target.version}"]`).click()
+        await page.waitForURL((url) => url.pathname === `/v/${target.version}/zh-CN/lab/preview/`)
+        await page.locator('.tool-thumb').waitFor()
+        assert.equal(new URL(page.url()).searchParams.toString(), comparison.toString())
+        assert.equal(
+          await page.locator('[data-preview-key=B]').count(),
+          target === original ? 0 : 1,
+        )
+      }
+    }
+    await page.locator('.tool-thumb').press('End')
+    await page.waitForFunction(() =>
+      ['A', 'B'].every((key) => {
+        const el = document.querySelector('[data-preview-key=' + key + ']')
+        return el?.getAttribute('aria-busy') === 'false' && el.textContent.includes('360°')
+      }),
+    )
+    await visit(page, 'zh-CN/performance/#soak')
+    for (const [name, digest] of [
+      ['performance', pin.measurement],
+      ['soak', pin.soak],
+    ]) {
+      assert.match(digest, /^[a-f0-9]{64}$/)
+      const download = page.waitForEvent('download')
+      await page.locator(`a[download="${name}-${current.version}.json"]`).click()
+      const file = await download
+      assert.equal(file.suggestedFilename(), `${name}-${current.version}.json`)
+      assert.equal(sha(readFileSync(await file.path())), digest)
+    }
+    const timeline = page.locator('#soak input[type=range]')
+    assert.equal(await timeline.getAttribute('max'), '24')
+    await timeline.press('Home')
+    assert.match(await timeline.getAttribute('aria-valuetext'), /^0 min, Better Drag 0 KiB/)
+    await timeline.press('End')
+    assert.match(await timeline.getAttribute('aria-valuetext'), /^120 min, Better Drag [0-9.]+ KiB/)
     if (engine === chromium) {
       const failed = await create()
       await failed.addInitScript(() =>
@@ -126,6 +208,30 @@ async function walk(engine) {
       assert.ok((await retried).suggestedFilename().endsWith('.zip'))
       assert.equal(await failed.locator('.sample-preview [role=alert]').count(), 0)
       await failed.close()
+      const help = await create({ hasTouch: true, viewport: { width: 390, height: 844 } })
+      await help.route('**/reference/en.json', (route) => route.abort(), { times: 1 })
+      await visit(help, 'en/lab/free/')
+      await help.locator('[data-tab=options]').click()
+      await help.locator('[data-setting=angle] [data-meaning]').waitFor()
+      const retryHelp = help.locator('[data-retry-help]')
+      await retryHelp.waitFor()
+      assert.ok((await retryHelp.boundingBox()).height >= 44)
+      await retryHelp.press('Enter')
+      await help.locator('[data-setting=friction] [data-meaning]').waitFor()
+      assert.equal(await retryHelp.count(), 0)
+      assert.equal(await help.locator('.setting-list > p:focus').count(), 1)
+      await visit(help, 'en/versions/')
+      const targets = await help
+        .locator('.report-main a')
+        .evaluateAll((els) =>
+          els.map((a) => ({ text: a.innerText, height: a.getBoundingClientRect().height })),
+        )
+      assert.ok(targets.length >= 10)
+      assert.deepEqual(
+        targets.filter((item) => item.height < 44),
+        [],
+      )
+      await help.close()
       const offline = await create()
       await offline.route('**/search/en.json', (route) => route.abort(), { times: 1 })
       await visit(offline, 'en/guide/start/')

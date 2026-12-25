@@ -42,6 +42,20 @@ execFileSync(process.execPath, ['--test', 'tests/performance/report.test.mjs'], 
   stdio: 'inherit',
 })
 pin.measurement = hash(performance)
+const soak = source('reports/soak.json')
+const longTest = JSON.parse(soak)
+assert.equal(longTest.mode, 'full')
+assert.equal(longTest.completed, true)
+execFileSync(
+  process.execPath,
+  ['--test', '--test-name-pattern=full evidence', 'tests/performance/soak.test.mjs'],
+  {
+    cwd: library,
+    env: { ...process.env, CHECK_SOAK_REPORT: '1' },
+    stdio: 'inherit',
+  },
+)
+pin.soak = hash(soak)
 if (existsSync(`archives/${pin.version}.json`))
   throw Error('Archived previews are immutable. Choose a new package version.')
 const dest = `vendor/${pin.sha256.slice(0, 16)}/${pin.filename}`
@@ -59,6 +73,7 @@ if (previous && previous !== dest && existsSync(previous)) {
 mkdirSync(dirname(dest), { recursive: true })
 writeFileSync(dest, bytes)
 writeFileSync('vendor/performance.json', performance)
+writeFileSync('vendor/soak.json', soak)
 write('vendor/artifact.json', pin)
 pkg.devDependencies['better-drag'] = `file:${dest}`
 pkg.version = pin.version

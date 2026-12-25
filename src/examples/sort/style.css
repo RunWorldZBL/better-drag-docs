@@ -279,23 +279,17 @@
   }
 }
 
-.bd-sort .bd-sort-scroll-tip,
+.bd-sort .bd-sort-scroll-tip {
+  font-weight: 650;
+}
 .bd-sort .bd-sort-board-grip {
   display: none;
 }
-@media (any-pointer: coarse) {
-  .bd-sort:has([data-scrollable]) .bd-sort-scroll-tip {
-    display: inline;
-    font-weight: 650;
-  }
-}
-.bd-sort [data-scrollable] .bd-sort-card {
-  /* Keep the full-card keyboard and mouse binding but let fingers scroll the column. */
-  touch-action: pan-y !important;
+.bd-sort [data-grip] .bd-sort-card {
   position: relative;
   padding-inline-start: 23px;
 }
-.bd-sort [data-scrollable] .bd-sort-board-grip {
+.bd-sort [data-grip] .bd-sort-board-grip {
   display: grid;
   align-items: center;
   position: absolute;
@@ -305,19 +299,18 @@
   padding-inline-start: 4px;
   font-size: 18px;
   color: var(--s-muted);
-  touch-action: none;
   z-index: 1;
 }
 @container (max-width: 450px) {
-  .bd-sort [data-scrollable] .bd-sort-card {
+  .bd-sort [data-grip] .bd-sort-card {
     padding-inline-start: 18px;
   }
-  .bd-sort [data-scrollable] .bd-sort-board-grip {
+  .bd-sort [data-grip] .bd-sort-board-grip {
     width: 44px;
     padding-inline-start: 2px;
     font-size: 16px;
   }
-  .bd-sort [data-scrollable] .bd-sort-art {
+  .bd-sort [data-grip] .bd-sort-art {
     width: 24px;
   }
 }

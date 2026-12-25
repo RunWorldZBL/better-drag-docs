@@ -1,10 +1,10 @@
 {
   "name": "better-drag",
-  "version": "1.0.0-dev.0",
-  "revision": "e9de5e3e24c738f82e666486d730239143822b6f",
+  "version": "1.0.0-dev.1",
+  "revision": "b0c2d2e988724a920f74725a5bc682a4494a9f49",
   "dirty": false,
-  "sha256": "26aa29233e35a12a3d16806ab108fc7ce3935a2c8587a78340ce39f445229386",
-  "filename": "better-drag-1.0.0-dev.0.tgz",
+  "sha256": "728d04fdb28c04f231a27bd5f4d5dbd84af3b5405ac6212752644f775f08f3d8",
+  "filename": "better-drag-1.0.0-dev.1.tgz",
   "entries": {
     ".": "entry/src/index",
     "./core": "core/src/index",
@@ -49,34 +49,35 @@
       "gzip": 4669
     },
     "./dnd": {
-      "bytes": 20839,
-      "gzip": 7530
+      "bytes": 21477,
+      "gzip": 7805
     },
     "./dnd/model": {
       "bytes": 2613,
       "gzip": 1270
     },
     "./async": {
-      "bytes": 2202,
-      "gzip": 1092
+      "bytes": 2620,
+      "gzip": 1205
     },
     "./devtools": {
       "bytes": 14617,
       "gzip": 6060
     },
     "./full": {
-      "bytes": 62467,
-      "gzip": 22651
+      "bytes": 63530,
+      "gzip": 23042
     },
     "better-drag.full.min.js": {
-      "bytes": 62477,
-      "gzip": 22561
+      "bytes": 63540,
+      "gzip": 22987
     },
     "./react-native": {
       "bytes": 25437,
       "gzip": 9967
     }
   },
-  "packageBytes": 123398,
-  "measurement": "c6e0bd78f18e326482827142189ec2e3e464bb7c81abb0710c0c40c6d8b85595"
+  "packageBytes": 125596,
+  "measurement": "c6e0bd78f18e326482827142189ec2e3e464bb7c81abb0710c0c40c6d8b85595",
+  "soak": "18ec71d46dd5c0c2b36cf6295075739e687aed140645c79999b31160227d5ac6"
 }

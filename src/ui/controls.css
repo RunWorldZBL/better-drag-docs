@@ -428,9 +428,17 @@ main [id] {
   .lab-crumb button,
   .lab-actions .button,
   .preview-foot .button,
+  .report-page .report-main .text-link,
+  .report-page .report-main .button,
+  .setting-list .button.small,
   .lab-tabs button {
     min-height: 44px;
     min-width: 44px;
+  }
+  .report-main .text-link,
+  .setting-list .text-link {
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
   .range-value input {
     font-size: 16px;

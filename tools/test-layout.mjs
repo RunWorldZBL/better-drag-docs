@@ -20,6 +20,33 @@ const routes = [
   'versions/',
 ]
 const quick = process.argv.includes('--quick')
+async function additionalLabs(page, locale, width, auditAll) {
+  for (const [id, query, ready] of [
+    [
+      'preview',
+      '?compareKeys=true&flushOnRelease=true&debounce=500&latency=120',
+      '[data-preview-key=B]',
+    ],
+    ['board', '?gripOnly=true', '.bd-sort-board-grip'],
+  ]) {
+    await visit(page, `${locale}/lab/${id}/${query}`)
+    await page.locator(ready).first().waitFor()
+    const label = `${locale}-${width}-${id}`
+    await layout(page, label, auditAll)
+    if (auditAll) await audit(page, label)
+    if (id !== 'preview') continue
+    await page.locator('[data-tab=options]').click()
+    await page.locator('[data-setting=concurrency] [data-meaning]').waitFor()
+    await layout(page, label + '-options')
+    if (auditAll) await audit(page, label + '-options')
+    if (width <= 390) {
+      const links = await page
+        .locator('.setting-list a')
+        .evaluateAll((nodes) => nodes.map((el) => el.getBoundingClientRect().height))
+      assert.ok(links.length >= 6 && links.every((px) => px >= 44), label + ' ' + links.join(','))
+    }
+  }
+}
 async function layout(page, label, shot = false) {
   await page.evaluate(async () => {
     await document.fonts.ready
@@ -88,6 +115,7 @@ try {
   ]) {
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ colorScheme: theme })
+    await additionalLabs(page, locale, width, true)
     for (const path of routes) {
       const label = [locale, width, path.replaceAll('/', '-') || 'home'].join('-')
       await visit(page, `${locale}/${path}`)
@@ -122,6 +150,7 @@ try {
   if (!quick) {
     for (const lang of locales) {
       await page.setViewportSize({ width: 320, height: 600 })
+      await additionalLabs(page, lang, 320, false)
       for (const path of routes) {
         const label = [lang, 320, path.replaceAll('/', '-') || 'home'].join('-')
         await visit(page, `${lang}/${path}`)

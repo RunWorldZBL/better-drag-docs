@@ -291,6 +291,18 @@
   padding: 10px;
   overflow-wrap: anywhere;
 }
+.tool-paired .tool-sample {
+  min-height: 88px;
+  height: auto;
+}
+.tool-paired .tool-sample:first-child {
+  grid-column: 1 / -1;
+  min-height: 44px;
+}
+.tool-paired .tool-sample[aria-busy="true"] {
+  outline: 2px dashed #13141a;
+  outline-offset: -6px;
+}
 .tool-rail {
   height: 14px;
   display: grid;

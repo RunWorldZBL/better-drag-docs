@@ -65,7 +65,7 @@
   },
   "sort": {
     "language": "ts",
-    "source": "import { sortable } from 'better-drag/dnd'\n\nexport function board(a: HTMLElement, b: HTMLElement) {\n  const lists = [a, b].map(list => sortable(list, {\n    group: 'tasks',\n    onEnd: e => console.log(e.to, e.index)\n  }))\n  return () => lists.forEach(list => list.destroy())\n}"
+    "source": "import { sortable } from 'better-drag/dnd'\n\nexport function board(a: HTMLElement, b: HTMLElement) {\n  const lists = [a, b].map(list => sortable(list, {\n    group: 'tasks',\n    touchHandle: '.grip',\n    onEnd: e => console.log(e.to, e.index)\n  }))\n  return () => lists.forEach(list => list.destroy())\n}"
   },
   "drop": {
     "language": "ts",
@@ -77,7 +77,7 @@
   },
   "queue": {
     "language": "ts",
-    "source": "import { createPreviewQueue } from 'better-drag/async'\n\nexport function previews(output: HTMLElement) {\n  return createPreviewQueue(\n    async (url: string, { signal }) => {\n      const response = await fetch(url, { signal })\n      if (!response.ok) throw new Error(String(response.status))\n      return response.text()\n    },\n    { debounce: 60, apply: text => { output.textContent = text } }\n  )\n}"
+    "source": "import { drag } from 'better-drag'\nimport { createPreviewQueue } from 'better-drag/async'\n\nexport function previews(outputs: ReadonlyMap<string, HTMLElement>) {\n  const queue = createPreviewQueue(\n    async (url: string, { signal }) => {\n      const response = await fetch(url, { signal })\n      if (!response.ok) throw new Error(String(response.status))\n      return response.text()\n    },\n    {\n      debounce: 60,\n      concurrency: 2,\n      apply(text, { key }) {\n        const output = outputs.get(key)\n        if (output) output.textContent = text\n      }\n    }\n  )\n  function bind(thumb: HTMLElement, key: string, urlAt: (x: number) => string) {\n    return drag(thumb, {\n      axis: 'x',\n      onChange: ({ x }) => void queue.schedule(urlAt(x), key),\n      onRelease: () => void queue.flush(key),\n      onCancel: ({ reason }) => {\n        if (reason === 'destroyed' || reason === 'detached') queue.cancel(key)\n        else void queue.flush(key)\n      }\n    })\n  }\n  return { bind, queue }\n}"
   },
   "inspect": {
     "language": "ts",

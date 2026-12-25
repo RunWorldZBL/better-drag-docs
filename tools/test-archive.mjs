@@ -82,3 +82,33 @@ test('imports, paths and the browser agree on a version identifier', async () =>
     assert.throws(() => validVersion(value))
   }
 })
+
+test('portable site includes historical and current files, rejects stale or extra content', async (t) => {
+  const { zipSite } = await import('./package-site.mjs')
+  const { unzipSync } = await import('fflate')
+  const dir = mkdtempSync(join(tmpdir(), 'bd-portable-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const files = {
+    'index.html': 'Home',
+    'versions.json': '[]',
+    'v/1.0.0-dev.0/zh-CN/index.html': '历史',
+    'v/1.0.0-dev.1/en/index.html': 'Today',
+    'v/1.0.0-dev.1/pkg.tgz': Buffer.from([0, 5, 250]),
+  }
+  for (const [name, body] of Object.entries(files)) {
+    mkdirSync(join(dir, name, '..'), { recursive: true })
+    writeFileSync(join(dir, name), body)
+  }
+  const digest = treeDigest(dir)
+  const zip = zipSite(dir, digest)
+  const copy = unzipSync(zip)
+  assert.deepEqual(Object.keys(copy).sort(), Object.keys(files).sort())
+  for (const [name, body] of Object.entries(files))
+    assert.deepEqual(Buffer.from(copy[name]), Buffer.from(body))
+  writeFileSync(join(dir, 'index.html'), 'Modified')
+  assert.throws(() => zipSite(dir, digest), /changed after build/)
+  writeFileSync(join(dir, 'index.html'), files['index.html'])
+  assert.deepEqual(zipSite(dir, digest), zip)
+  writeFileSync(join(dir, 'notes.txt'), 'not a site asset')
+  assert.throws(() => zipSite(dir, digest), /changed after build/)
+})

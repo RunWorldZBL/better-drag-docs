@@ -197,7 +197,8 @@
         "id": "lists",
         "title": "Relier deux listes",
         "text": [
-          "Attribuez le même `group` aux deux listes. Le mode automatique déplace les éléments acceptés dans le DOM. En mode `controlled`, actualisez les données selon la proposition. La valeur `index` désigne l’espace d’insertion avant retrait des lignes sources."
+          "Attribuez le même `group` aux deux listes. Le mode automatique déplace les éléments acceptés dans le DOM. En mode `controlled`, actualisez les données selon la proposition. La valeur `index` désigne l’espace d’insertion avant retrait des lignes sources.",
+          "Dans une liste défilante, placez une poignée `.grip` visible et facile à saisir dans chaque ligne. Indiquez ce sélecteur dans `touchHandle`. Faites glisser la poignée au doigt et balayez le texte pour défiler. La souris, le stylet et le clavier conservent toute la ligne."
         ],
         "code": "sort"
       },
@@ -227,7 +228,7 @@
         "id": "previews",
         "title": "Garder le dernier aperçu",
         "text": [
-          "Appelez `queue.schedule(url, key)` sur la file renvoyée ci-dessous. Utilisez une clé par élément et par session. Transmettez le signal d’annulation au traitement et actualisez la vue dans `apply`. Annulez les aperçus en attente à la fin du geste et appelez `destroy()` au démontage."
+          "Attribuez une clé à chaque commande. Appelez `queue.schedule(url, key)` à chaque modification. Au relâchement, `queue.flush(key)` ignore uniquement le délai de cette commande. Utilisez `queue.whenIdle(key)` pour attendre sans modifier les délais. Transmettez le signal d’annulation à la fonction de traitement et appliquez le résultat dans `apply`. En quittant la page, appelez `destroy()` sur chaque liaison et sur la file."
         ],
         "code": "queue"
       },

@@ -40,6 +40,9 @@ const fields: Record<DemoId, Mapping> = {
   nested: { handoff: 'HandoffOptions.mode', distance: 'DragOptions.bounds' },
   multi: { secondPointer: 'WebDragOptions.secondPointer', sensitivity: 'DragOptions.sensitivity' },
   preview: {
+    flushOnRelease: 'PreviewQueue.flush',
+    compareKeys: 'PreviewQueue.whenIdle',
+    abortable: 'PreviewContext.signal',
     debounce: 'PreviewOptions.debounce',
     throttle: 'PreviewOptions.throttle',
     concurrency: 'PreviewOptions.concurrency',
@@ -67,6 +70,7 @@ const fields: Record<DemoId, Mapping> = {
     minSpeed: 'GestureRule.minSpeed',
   },
   board: {
+    gripOnly: 'DraggableOptions.touchHandle',
     copy: 'DraggableOptions.copy',
     multiple: 'SortableOptions.selected',
     capacity: 'ZoneOptions.accept',
@@ -87,11 +91,39 @@ export function referencesFor(id: DemoId, control: string) {
     return [field as string, 'SpringOptions.mass']
   return field ? [field] : []
 }
+// Where a control wraps a public field, explain its effect in this demo.
+const contextual = new Set([
+  'motion.angle',
+  'motion.bounded',
+  'motion.threshold',
+  'motion.touchThreshold',
+  'motion.penThreshold',
+  'nested.distance',
+  'preview.abortable',
+  'preview.compareKeys',
+  'board.gripOnly',
+  'board.capacity',
+  'drop.allow',
+  'timeline.snap',
+])
+export function helpKey(id: DemoId, name: string) {
+  const family = catalog[id].module === 'motion' ? 'motion' : id
+  const key = `${family}.${name}`
+  return fields[id][name] === null || contextual.has(key) ? `help.${key}` : null
+}
+
+const comparePreviews = '?flushOnRelease=true&compareKeys=true&debounce=500&latency=120'
+const demoQueries: Record<string, string> = {
+  switchThreshold: '?axis=dynamic',
+  gripOnly: '?gripOnly=true',
+  flushOnRelease: comparePreviews,
+  compareKeys: comparePreviews,
+}
 const examples = new Map<string, { id: DemoId; query: string }>()
 for (const id of ids) {
   const settings = decode(id, '')
   for (const name of Object.keys(settings)) {
-    const query = name === 'switchThreshold' ? '?axis=dynamic' : ''
+    const query = demoQueries[name] ?? ''
     if (!enabled(id, name, query ? decode(id, query) : settings)) continue
     for (const key of referencesFor(id, name)) {
       if (key === 'InertiaOptions.mass' && !settings.inertia) continue

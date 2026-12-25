@@ -64,6 +64,7 @@ type Reading = (key: string, value: number) => string
 function source(demo: DemoId | undefined, row: TraceRow) {
   if (demo === 'multi') return row.data.component
   if (demo === 'path' && row.type === 'waypoint') return `waypoint[${row.data.index}]`
+  if (demo === 'preview' && row.data.key) return `${row.data.key}.${row.type}`
   if (demo === 'path' || demo === 'nested' || demo === 'preview') return row.type
   return undefined
 }

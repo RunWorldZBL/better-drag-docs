@@ -1,5 +1,6 @@
 import { release, useSite } from '../app/context.tsx'
 import { tarball } from '../app/data.ts'
+import { optionExample } from '../examples/option-map.ts'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
@@ -50,6 +51,32 @@ export function Versions() {
           <section>
             <h2>{t('versions.changes')}</h2>
             <p>{t('versions.features')}</p>
+            <ul>
+              {['DraggableOptions.touchHandle', 'PreviewQueue.flush', 'PreviewQueue.whenIdle'].map(
+                (field) => (
+                  <li key={field}>
+                    <a className="text-link" href={`${link('api', field.split('.')[0])}#${field}`}>
+                      <code>{field}</code>
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+            <div className="button-row">
+              {['DraggableOptions.touchHandle', 'PreviewQueue.flush'].map((key) => {
+                const example = optionExample(key)
+                if (!example) throw new Error('Missing demo for ' + key)
+                return (
+                  <a
+                    key={key}
+                    href={link('lab', example.id, example.query)}
+                    className="button small"
+                  >
+                    {t(`demo.${example.id}`)} <Icon name="arrow-right-line" />
+                  </a>
+                )
+              })}
+            </div>
             <div className="button-row">
               <a href={link('api')} className="text-link">
                 {t('nav.api')} <Icon name="arrow-right-line" />
@@ -61,7 +88,7 @@ export function Versions() {
           </section>
           <section>
             <h2>{t('versions.migration')}</h2>
-            <p>{t('versions.first')}</p>
+            <p>{t('versions.upgrade')}</p>
             <a className="text-link" href={link('guide', 'start')}>
               {t('home.start')} <Icon name="arrow-right-line" />
             </a>

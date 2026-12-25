@@ -32,7 +32,7 @@
 ./tools/dev reference
 ```
 
-[同步脚本](../tools/sync-library.mjs) 校验 HEAD、压缩包及测量样本，更新绑定、包与依赖声明。[参考提取](../tools/reference.mjs) 读取安装后的声明。检查导出差异，更新 `src/content/reference`、`src/content/guide`、`src/examples`、十语界面、版本说明和迁移步骤。
+[同步脚本](../tools/sync-library.mjs) 校验 HEAD、压缩包及性能样本，并在库仓执行两小时驻留报告的完整性检查。若测量涉及的实现和负载未变，可沿用已核验的原始报告。否则须在库仓重新测量。脚本核对通过后更新绑定、包及依赖声明。[参考提取](../tools/reference.mjs) 读取安装后的声明。检查导出差异，更新 `src/content/reference`、`src/content/guide`、`src/examples`、十语界面、版本说明和迁移步骤。
 
 ```sh
 ./tools/dev check:all
@@ -44,3 +44,22 @@
 ## 构建失败与回退
 
 静态编译、归档恢复和[链接检查](../tools/test-static.mjs) 在临时目录执行。全部通过后才交换 `dist`，交换失败时恢复原目录。若部署后发生异常，回退整组站点与版本索引。未配置部署凭据、生产域名或公共发布任务。
+
+## 交付完整静态站
+
+从已提交且工作树干净的站点运行命令。此操作仅在本机生成文件，不接触托管服务。
+
+```sh
+REQUIRE_ALL_BROWSERS=1 ./tools/dev check:all
+./tools/dev package:site
+```
+
+[打包程序](../tools/package-site.mjs)核对站点提交、构建标记、库绑定和整个 `dist` 的目录摘要。ZIP 根目录含 `index.html`、`404.html`、`versions.json` 和各版本的 `v/` 子目录。文件按路径排序并使用固定时间。输出为 `.artifacts/better-drag-docs-<版本>.zip` 和同名 `.sha256` 校验文件。单版历史归档用于下一次构建，整站 ZIP 用于移交一套已经构建的私有站点。
+
+解压到空目录，在该目录下用任意静态 HTTP 服务从根路径提供文件。若本机有 Python 3，可在解压后的目录执行下面的命令。直接双击 HTML 无法解析根路径和模块。
+
+```sh
+python3 -m http.server 4173 --bind 127.0.0.1
+```
+
+打开 [本机预览](http://127.0.0.1:4173/)。服务只供当前电脑访问。检查首页拖动、切换语言和历史版本、示例下载、性能页的原始报告。站点含私有库包、源代码和历史版本，请按私有项目管理。

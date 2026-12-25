@@ -1491,7 +1491,14 @@
       {
         "name": "handle",
         "signature": "handle?: string",
-        "description": "Restrict dragging and touch-action to a selector. Defaults to the whole item.",
+        "description": "CSS selector for drag activation and keyboard focus. Defaults to the whole item.",
+        "optional": true,
+        "method": false
+      },
+      {
+        "name": "touchHandle",
+        "signature": "touchHandle?: string | null",
+        "description": "CSS selector for touch activation and touch-action only. Defaults to handle when omitted or null.",
         "optional": true,
         "method": false
       },
@@ -2934,15 +2941,15 @@
       },
       {
         "name": "flush",
-        "signature": "flush(): Promise<void>",
-        "description": "Immediately make pending jobs eligible and wait for the queue to drain.",
+        "signature": "flush(key?: string): Promise<void>",
+        "description": "Bypass timers for the current waiting job of one key or for all keys, then wait for that scope to drain.",
         "optional": false,
         "method": true
       },
       {
         "name": "whenIdle",
-        "signature": "whenIdle(): Promise<void>",
-        "description": "Resolve after all workers, even cancelled ones, finish.",
+        "signature": "whenIdle(key?: string): Promise<void>",
+        "description": "Wait for one key or the whole queue, including cancelled workers that have not returned yet.",
         "optional": false,
         "method": true
       },

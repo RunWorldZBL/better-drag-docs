@@ -98,6 +98,13 @@ try {
     }
     await touch('touchEnd', [])
   }
+  const touchActions = (row) =>
+    row.evaluate((item) => [
+      getComputedStyle(item).touchAction,
+      getComputedStyle(item.querySelector('.bd-sort-board-grip')).touchAction,
+    ])
+  assert.deepEqual(await touchActions(left.first()), ['auto', 'none'])
+  assert.deepEqual(await touchActions(right.first()), ['none', 'auto'])
   const before = await left.allTextContents()
   await swipe(left.nth(3).getByText('Prism'), left.nth(1).getByText('Prism'))
   assert.deepEqual(await left.allTextContents(), before, 'scrolling must not copy a card')
@@ -124,6 +131,21 @@ try {
   assert.ok(await page.getByText(/Swipe.*scroll/).isHidden(), 'hide the hint when both columns fit')
   await page.setViewportSize({ width: 800, height: 570 })
 
+  await mount('board', { gripOnly: true, copy: true })
+  assert.ok(await handle.isVisible(), 'fixed grip mode works even when the column fits')
+  assert.deepEqual(await touchActions(left.first()), ['auto', 'none'])
+  await swipe(left.first().locator('.bd-sort-title'), right.first())
+  assert.equal(await right.count(), 2, 'touching card text must leave the list intact')
+  await swipe(handle, right.first())
+  assert.equal(await right.count(), 3, 'the grip still starts a transfer')
+  assert.equal(await page.locator('.bd-sort-moving').count(), 0, 'copies clear transient styles')
+  await drag(left.first(), right.first())
+  assert.equal(await right.count(), 4, 'mouse pickup still uses the whole card')
+  // Some Android WebViews support touch but do not advertise a coarse pointer.
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+  assert.equal(await page.evaluate(() => matchMedia('(any-pointer: coarse)').matches), false)
+  assert.ok(await page.getByText(/Swipe.*scroll/).isVisible(), 'always explain a visible grip')
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
   await mount('grid')
   const tiles = page.locator('.bd-sort-tile')
   const first = await tiles.first().textContent()

@@ -21,6 +21,12 @@ assert.equal(fresh.searchReused, 0)
 assert.equal(fresh.rendered, unchanged.reused)
 assert.equal(fresh.searchRendered, unchanged.searchReused)
 assert.equal(fresh.treeSha256, unchanged.treeSha256, 'Cold and warm builds must agree')
+assert.equal(unchanged.siteSha256, previous.siteSha256, 'Whole site changed during a no-op build')
+assert.equal(
+  fresh.siteSha256,
+  unchanged.siteSha256,
+  'Current and historical sites must both be reproducible',
+)
 console.log(
   'Verified',
   fresh.rendered,

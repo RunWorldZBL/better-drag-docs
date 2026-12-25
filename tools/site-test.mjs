@@ -419,6 +419,10 @@ test('every lab setting distinguishes demo limits from public API fields and lin
   const page = await visit(t, route('en/lab/free/?axis=x&inertia=true&friction=7'))
   await page.locator('[data-tab=options]').click({ timeout: 1600 })
   const row = page.locator('[data-setting=friction]')
+  await row.locator('[data-meaning]').waitFor({ timeout: 2500 })
+  assert.match(await row.locator('[data-meaning]').innerText(), /friction|drag|resistance|slows/i)
+  const mass = page.locator('[data-setting=mass] [data-meaning]')
+  assert.match(await mass.innerText(), /spring/i)
   assert.match(await row.innerText(), /InertiaOptions.friction/)
   assert.match(await row.innerText(), /7/)
   await row.locator('a').first().click()
@@ -429,7 +433,17 @@ test('every lab setting distinguishes demo limits from public API fields and lin
   await page.goto(new URL(route('zh-CN/lab/photo/'), origin).href)
   await page.locator('[data-tab=options]').click()
   assert.match(await page.locator('[data-setting=exposure]').innerText(), /示例/)
+  assert.match(
+    await page.locator('[data-setting=exposure] [data-meaning]').innerText(),
+    /亮度|亮暗|明暗/,
+  )
+  assert.match(await page.locator('[data-setting=radius] [data-meaning]').innerText(), /高度/)
+  assert.equal(await page.locator('[data-setting=exposure]').count(), 1)
   assert.equal(await page.locator('[data-setting=exposure] a').count(), 0)
+  await page.goto(new URL(route('ja/lab/board/'), origin).href)
+  await page.locator('[data-tab=options]').click()
+  assert.match(await page.locator('[data-setting=gripOnly] [data-meaning]').innerText(), /ハンドル/)
+  assert.match(await page.locator('[data-setting=copy] [data-meaning]').innerText(), /コピー|複製/)
 })
 
 test('an anchor survives forward navigation and a missing field has a working recovery link', async (t) => {
@@ -577,4 +591,39 @@ test('hero reports the last direction from the active shape and clears on reset'
   assert.match(await output.innerText(), /↑.*Y -10/)
   await page.locator('[data-reset=hero]').click()
   assert.equal((await output.innerText()).replace(/ +/g, ' '), 'X 0 Y 0')
+})
+
+test('the copied async guide restores the original preview on Escape', async (t) => {
+  const page = await browser.newPage()
+  t.after(() => page.close())
+  const { default: ts } = await import('typescript')
+  const { queue } = JSON.parse(readFileSync('src/content/guide/snippets.json', 'utf8'))
+  const { outputText } = ts.transpileModule(queue.source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  })
+  await page.setContent('<button style="width:60px;height:60px">Move</button><output>0</output>')
+  await page.addScriptTag({ path: 'node_modules/better-drag/dist/better-drag.full.min.js' })
+  await page.addScriptTag({
+    content: `(() => {
+      const exports = {}, require = () => window.BetterDrag
+      ${outputText}
+      const api = exports.previews(new Map([['test', document.querySelector('output')]]))
+      window.binding = api.bind(document.querySelector('button'), 'test', x => 'data:text/plain,' + x)
+      window.queue = api.queue
+    })()`,
+  })
+  await page.mouse.move(30, 30)
+  await page.mouse.down()
+  await page.mouse.move(110, 30)
+  await page.waitForFunction(() => document.querySelector('output').value === '80', null, {
+    timeout: 3000,
+  })
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => window.queue.whenIdle())
+  assert.equal(await page.locator('output').innerText(), '0')
+  await page.mouse.up()
+  await page.evaluate(() => {
+    window.binding.destroy()
+    window.queue.destroy()
+  })
 })

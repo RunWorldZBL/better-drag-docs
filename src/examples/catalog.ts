@@ -80,6 +80,9 @@ const examples = {
     sensitivity,
   }),
   preview: example('tools', 'advanced', 'time-line', 'createPreviewQueue', {
+    flushOnRelease: yes(false),
+    compareKeys: yes(false),
+    abortable: yes(true),
     debounce: range(50, 0, 500, 10, 'ms'),
     throttle: range(80, 0, 500, 10, 'ms'),
     concurrency: range(2, 1, 5),
@@ -126,6 +129,7 @@ const examples = {
     minSpeed: range(500, 100, 1500, 50, 'px/s'),
   }),
   board: example('sort', 'sorting', 'kanban-view-2', 'sortable', {
+    gripOnly: yes(false),
     copy: yes(false),
     multiple: yes(true),
     capacity: range(4, 1, 6),

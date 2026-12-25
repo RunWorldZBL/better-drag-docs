@@ -23,7 +23,7 @@ after(async () => {
   await server?.close()
 })
 
-async function lab(t, id, { width = 1280, colorScheme = 'light', locale = 'en' } = {}) {
+async function lab(t, id, { width = 1280, colorScheme = 'light', locale = 'en', query = '' } = {}) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme })
   const errors = []
   page.setDefaultTimeout(4000)
@@ -37,7 +37,7 @@ async function lab(t, id, { width = 1280, colorScheme = 'light', locale = 'en' }
     await page.close()
     assert.deepEqual(errors, [])
   })
-  await page.goto(new URL(`/v/${version}/${locale}/lab/${id}/`, origin).href)
+  await page.goto(new URL(`/v/${version}/${locale}/lab/${id}/${query}`, origin).href)
   await page.locator('[data-tab=chart]').click()
   return page
 }
@@ -203,4 +203,19 @@ test('the elapsed axis uses the event clock even when old samples leave the wind
   await page.waitForFunction(() => document.querySelector('.motion-chart details ol').scrollTop > 0)
   await page.locator('[data-action=reset-demo]').click()
   assert.equal(await page.locator('.motion-chart').count(), 0)
+})
+
+test('the two preview keys retain separate applied curves in a narrow viewport', async (t) => {
+  const page = await lab(t, 'preview', {
+    width: 320,
+    locale: 'zh-CN',
+    query: '?compareKeys=true&flushOnRelease=true&debounce=250&latency=20',
+  })
+  await page.locator('.tool-thumb').press('ArrowRight')
+  const graph = page.locator('.motion-chart')
+  for (const key of ['A', 'B']) {
+    await graph.getByText(key + '.applied.value', { exact: true }).waitFor()
+    assert.match(await graph.innerText(), new RegExp(key + '\\.applied\\.value\\s+221\\s*°'))
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 })

@@ -560,16 +560,16 @@
   },
   "DraggableOptions.handle": {
     "text": [
-      "Limit pickup and touch behavior to matching handles. Otherwise use the whole item.",
-      "仅匹配的手柄可开始拖动并接管触摸。默认使用整个元素。",
-      "僅符合的把手可開始拖曳並接管觸控。預設使用整個元素。",
-      "ドラッグ開始とタッチ制御を指定のハンドルに限定します。省略時は要素全体です。",
-      "드래그 시작과 터치 처리를 지정한 손잡이로 제한합니다. 기본은 항목 전체입니다.",
-      "Beschränkt Start und Touch-Verhalten auf passende Griffe, sonst auf das gesamte Element.",
-      "Limite le départ et le contrôle tactile aux poignées ciblées. Sinon, utilise tout l’élément.",
-      "Limita el inicio y el control táctil a las asas indicadas. Por defecto se usa todo el elemento.",
-      "Limita o início e o toque às alças indicadas. Por padrão usa o item inteiro.",
-      "Ограничивает начало и обработку касаний выбранными ручками. По умолчанию используется весь элемент."
+      "Choose where mouse, pen and keyboard drags start. Touch follows the same selector unless touchHandle is set. Without a selector, use the item.",
+      "限制鼠标、笔和键盘从哪里开始拖动。手指也沿用该选择器，除非另设 touchHandle。默认使用整项。",
+      "限制滑鼠、觸控筆和鍵盤開始拖曳的位置。觸控也沿用此選擇器，除非另設 touchHandle。預設使用整個項目。",
+      "マウス、ペン、キーボードでの開始位置を指定します。touchHandle がなければタッチにも適用されます。既定は項目全体です。",
+      "마우스, 펜, 키보드로 드래그를 시작할 위치를 정합니다. touchHandle이 없으면 터치도 같은 선택자를 사용합니다. 기본값은 항목 전체입니다.",
+      "Bestimmt den Griff für Maus, Stift und Tastatur. Ohne touchHandle gilt er auch für Touch. Standardmäßig ist das ganze Element aktiv.",
+      "Choisit la poignée pour la souris, le stylet et le clavier. Sans touchHandle, elle sert aussi au toucher. Par défaut, tout l’élément est actif.",
+      "Elige el asa para ratón, lápiz y teclado. Si no se define touchHandle, se usa también para el tacto. El valor predeterminado es todo el elemento.",
+      "Escolhe a alça para mouse, caneta e teclado. Sem touchHandle, a mesma alça vale para toque. Por padrão, vale o item inteiro.",
+      "Задаёт область захвата для мыши, пера и клавиатуры. Без touchHandle она действует и для касаний. По умолчанию доступен весь элемент."
     ],
     "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { handle: '.grip' }",
     "default": "undefined",
@@ -1477,5 +1477,23 @@
     ],
     "example": "import { virtualIndex } from 'better-drag/dnd/model'\n\nexport const gap = virtualIndex(480, 10000, 40)",
     "range": "count ∈ ℤ, 0 ≤ count ≤ Number.MAX_SAFE_INTEGER · 0…count"
+  },
+  "DraggableOptions.touchHandle": {
+    "text": [
+      "Use a CSS selector within each item to restrict touch dragging and touch-action to a grip. The rest of the row can scroll. Omit it or pass null or an empty string to reuse handle. Mouse, pen and keyboard keep using handle.",
+      "传入相对每个列表项的 CSS 选择器，只有匹配的把手接管手指拖动和 touch-action，其他位置仍可滚动。省略、传 null 或空字符串时沿用 handle。鼠标、笔和键盘始终使用 handle。",
+      "以每個項目為範圍傳入 CSS 選擇器。只有符合的把手接管觸控拖曳和 touch-action，其餘位置仍可捲動。省略、傳入 null 或空字串時沿用 handle。滑鼠、觸控筆和鍵盤一律使用 handle。",
+      "項目内の CSS セレクターでタッチ操作と touch-action をハンドルに限定し、行の他の部分はスクロール可能にします。省略時、null または空文字列なら handle を使います。マウス、ペン、キーボードは常に handle に従います。",
+      "각 항목 안의 CSS 선택자로 터치 드래그와 touch-action을 손잡이에만 적용합니다. 행의 나머지 부분은 스크롤할 수 있습니다. 생략하거나 null 또는 빈 문자열을 전달하면 handle을 따릅니다. 마우스, 펜, 키보드는 항상 handle을 사용합니다.",
+      "Begrenzt Ziehen per Touch und touch-action mit einem CSS-Selektor pro Element auf den Griff. Der Rest der Zeile bleibt scrollbar. Ohne Angabe, mit null oder leerer Zeichenfolge gilt handle. Maus, Stift und Tastatur verwenden immer handle.",
+      "Limite le glissement tactile et touch-action à une poignée ciblée par un sélecteur CSS dans chaque élément. On peut faire défiler le reste de la ligne. Une valeur omise, null ou vide reprend handle, que la souris, le stylet et le clavier utilisent toujours.",
+      "Limita el arrastre táctil y touch-action a un asa mediante un selector CSS por elemento. El resto de la fila permite desplazarse. Si se omite, vale null o está vacío, se aplica handle. El ratón, el lápiz y el teclado siempre usan handle.",
+      "Restringe o arraste por toque e touch-action à alça indicada por um seletor CSS em cada item. O restante da linha permite rolar. Se omitido, null ou vazio, usa handle. Mouse, caneta e teclado sempre usam handle.",
+      "CSS-селектор внутри каждого элемента ограничивает перетаскивание пальцем и touch-action областью захвата. Остальная часть строки доступна для прокрутки. При отсутствии значения, null или пустой строке действует handle. Мышь, перо и клавиатура всегда используют handle."
+    ],
+    "example": "import { type DraggableOptions, sortable } from 'better-drag/dnd'\n\nexport function bindColumn(column: HTMLElement) {\n  const options: DraggableOptions = { touchHandle: '.grip' }\n  const list = sortable(column, options)\n  return () => list.destroy()\n}",
+    "default": "handle",
+    "range": "CSS selector | null",
+    "concise": "touchHandle: '.grip'"
   }
 }

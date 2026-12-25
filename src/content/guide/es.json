@@ -197,7 +197,8 @@
         "id": "lists",
         "title": "Conecta las listas",
         "text": [
-          "Asigna el mismo `group` a ambas listas. El modo automático mueve los elementos aceptados en el DOM. En `controlled` actualiza los datos a partir de la propuesta. El valor de `index` identifica el hueco de destino antes de retirar las filas originales."
+          "Asigna el mismo `group` a ambas listas. El modo automático mueve los elementos aceptados en el DOM. En `controlled` actualiza los datos a partir de la propuesta. El valor de `index` identifica el hueco de destino antes de retirar las filas originales.",
+          "En una lista desplazable, coloca un asa `.grip` visible y fácil de pulsar en cada fila. Pasa ese selector a `touchHandle`. Arrastra el asa con el dedo y desliza el texto para desplazarte. El ratón, el lápiz y el teclado siguen usando toda la fila."
         ],
         "code": "sort"
       },
@@ -227,7 +228,7 @@
         "id": "previews",
         "title": "Conserva la última vista previa",
         "text": [
-          "Llama a `queue.schedule(url, key)` en la cola que devuelve el ejemplo. Usa una clave por elemento y sesión. Pasa la señal de cancelación a la tarea y actualiza la vista en `apply`. Al terminar cancela las tareas pendientes y llama a `destroy()` al desmontar."
+          "Usa una clave por control. Llama a `queue.schedule(url, key)` en cada cambio. Al soltar, `queue.flush(key)` omite solo la espera de ese control. Usa `queue.whenIdle(key)` para esperar sin tocar los plazos. Pasa la señal de cancelación a la función de trabajo y aplica los resultados en `apply`. Al salir, llama a `destroy()` en cada vinculación y en la cola."
         ],
         "code": "queue"
       },

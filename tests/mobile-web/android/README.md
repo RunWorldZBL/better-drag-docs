@@ -1,0 +1,45 @@
+# Android 系统 WebView 触摸回归
+
+[测试入口](run.mjs)在 Android 模拟器中打开官网静态构建的英文实验室，使用默认参数，并单独核验看板的 `?gripOnly=true`。测试应用只有[一个 WebView](MainActivity.java)。程序不改页面、库或构建产物。
+
+## 重跑
+
+在官网仓库根目录执行。需要[项目工具链](../../../docs/environment.md)、已安装的仓库依赖、JDK 17、`zip`、Android SDK Platform 34 和 Build Tools 34.0.0。设置 `ANDROID_HOME`，将 JDK、`adb` 和 `emulator` 放进 `PATH`。准备 Android 14 的专用竖屏 AVD，名称以 `BetterDrag_` 或 `BetterDrag-` 开头。要求默认显示尺寸、可读多点触控轴及控制台的 `event send` 支持。
+
+先运行 `./tools/dev build` 或使用完整静态站副本。构建测试应用只用本地工具，临时签名密钥在构建结束时删除。示例使用空闲的偶数控制台端口，请按本机专用 AVD 调整名称和端口。
+
+```sh
+sh tests/mobile-web/android/build.sh
+emulator -avd BetterDrag_QC -port 5586 -read-only -no-window -no-audio \
+  -no-snapshot -no-snapshot-save -cores 2 -gpu swiftshader_indirect
+```
+
+在另一终端等待该模拟器完成启动，确认名称后运行。最后一行只用于关闭本次启动的专用实例。
+
+```sh
+serial=emulator-5586
+adb -s "$serial" emu avd name
+adb -s "$serial" shell getprop sys.boot_completed  # 等到输出 1
+node tests/mobile-web/android/run.mjs "$serial" dist
+adb -s "$serial" emu kill
+```
+
+最后一个参数是站点根目录，默认 `dist`。并行构建时请传入独立副本。脚本核对 `versions.json` 首条记录和该版 `release.json`。仅在专用模拟器上安装测试包 `org.betterdrag.mobileweb`，遇到同名包会停止。Vite 预览只监听回环地址，ADB 为该实例分配临时端口。正常退出或断言失败时会关闭调试连接、移除端口转发、卸载测试包和关闭预览服务。截图、测试 APK 和编译中间文件保存在被忽略的 `.local/mobile-web-android/`，重跑会覆盖同名截图。
+
+## 证据与边界
+
+[驱动](webview.mjs)通过 WebView 调试协议打开实际路由、读取渲染后的 DOM 和样式、监听脚本异常。单指使用 Android 的 `input swipe` 和 `input tap`。双指由模拟器控制台向两个触点槽位发送按下、移动和抬起。屏幕坐标包含 WebView 实际偏移。手势不使用浏览器事件注入。
+
+2026-12-26 在 Android 14 API 34、arm64、1080 × 2400、系统 WebView 113.0.5672.136 验证了 `1.0.0-dev.1`（库提交 `b0c2d2e`）。以下位移以 CSS 像素计。
+
+| 操作       | 观察与断言                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 自由斜拖   | 握柄中心移动 64 × 32，读数同步，页面不滚动。在空白区域上滑后页面滚动约 170，坐标读数不变。                                     |
+| 看板滚动   | 从右列逐一移入两张卡片，两列卡片数变为 6 和 0。滑动左列卡片标题，列表滚动 43.43，页面保持在顶部，卡片顺序不变。                |
+| 多选与手柄 | 勾选两张卡片，拖其中一个手柄到空列。两张卡片按原顺序转移，两列卡片数回到 4 和 2，操作提示随手柄隐藏。                          |
+| 固定手柄   | 两列未溢出时仍显示提示。滑标题不改变两列，拖手柄则移入一张卡片。                                                               |
+| 双指变换   | 两指相对中心的偏移量从 ±(40, 0) 变为 ±(60, 32)。海报渲染矩阵显示缩放 1.70 倍、顺时针 28.07°，读数 170% / 28°，视口缩放仍为 1。 |
+
+这台模拟器报告 5 个触点，`(any-pointer: coarse)` 为假。修复前的站点样式 `style-hUDBsr8i.css` 下，6 个手柄出现时操作提示仍隐藏，回归断言失败。修复后的站点样式 `style-LEBgPFL6.css` 下，溢出和固定手柄两种情况都显示了操作提示。两份站点绑定相同的库版本。
+
+结果限于上述模拟器、WebView 和三个示例。真机手感、其他浏览器与系统版本、TalkBack 朗读和帧率尚未验证。[React Native 下载示例](../../../docs/native-examples.md)另行测试。

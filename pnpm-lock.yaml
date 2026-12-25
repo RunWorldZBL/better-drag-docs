@@ -39,8 +39,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.4)
       better-drag:
-        specifier: file:vendor/26aa29233e35a12a/better-drag-1.0.0-dev.0.tgz
-        version: file:vendor/26aa29233e35a12a/better-drag-1.0.0-dev.0.tgz(react-native@0.89.1(@babel/core@7.29.21)(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/728d04fdb28c04f2/better-drag-1.0.0-dev.1.tgz
+        version: file:vendor/728d04fdb28c04f2/better-drag-1.0.0-dev.1.tgz(react-native@0.89.1(@babel/core@7.29.21)(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       fflate:
         specifier: 0.8.4
         version: 0.8.4
@@ -534,9 +534,9 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  better-drag@file:vendor/26aa29233e35a12a/better-drag-1.0.0-dev.0.tgz:
-    resolution: {integrity: sha512-m2IhtW3INiMbal5TegffLEeo3MQXeLG00AYPszKmROrcOGzsarTjodJK/rW8wmTR8WsuoodiccURhggUlFRPSQ==, tarball: file:vendor/26aa29233e35a12a/better-drag-1.0.0-dev.0.tgz}
-    version: 1.0.0-dev.0
+  better-drag@file:vendor/728d04fdb28c04f2/better-drag-1.0.0-dev.1.tgz:
+    resolution: {integrity: sha512-L1w18jS1Xo9LithA/ZsrXl66IZUj+NMd2abwps0R2bgtV4wqfUJfDgGGPTewYvUz9TCx1ClfJtN8Ogsr6zvIeA==, tarball: file:vendor/728d04fdb28c04f2/better-drag-1.0.0-dev.1.tgz}
+    version: 1.0.0-dev.1
     peerDependencies:
       react: '>=18.2.0'
       react-native: '>=0.76'
@@ -1837,7 +1837,7 @@ snapshots:
 
   baseline-browser-mapping@2.11.46: {}
 
-  better-drag@file:vendor/26aa29233e35a12a/better-drag-1.0.0-dev.0.tgz(react-native@0.89.1(@babel/core@7.29.21)(@types/react@19.3.4)(react@19.3.1))(react@19.3.1):
+  better-drag@file:vendor/728d04fdb28c04f2/better-drag-1.0.0-dev.1.tgz(react-native@0.89.1(@babel/core@7.29.21)(@types/react@19.3.4)(react@19.3.1))(react@19.3.1):
     optionalDependencies:
       react: 19.3.1
       react-native: 0.89.1(@babel/core@7.29.21)(@types/react@19.3.4)(react@19.3.1)
