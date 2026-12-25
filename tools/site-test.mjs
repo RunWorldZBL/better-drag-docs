@@ -1,0 +1,580 @@
+import assert from 'node:assert/strict'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { after, before, test } from 'node:test'
+import { chromium } from 'playwright-core'
+import { createServer } from 'vite'
+
+const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
+const route = (path) => `/v/${pin.version}/${path}`
+let browser, server, origin
+const errors = []
+const shots = '.artifacts/review'
+before(async () => {
+  mkdirSync(shots, { recursive: true })
+  server = await createServer({
+    server: { host: '127.0.0.1', port: 0, watch: null, hmr: false },
+    logLevel: 'error',
+  })
+  await server.listen()
+  origin = server.resolvedUrls.local[0]
+  browser = await chromium.launch({ channel: 'chrome', headless: true })
+})
+after(async () => {
+  await browser?.close()
+  await server?.close()
+  assert.deepEqual(errors, [])
+})
+async function visit(t, path = '/', width = 1440, height = 920) {
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 700 })
+  t.after(() => page.close())
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('response', (response) => {
+    if (response.status() >= 400) errors.push(response.url())
+  })
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.protocol.startsWith('http') && url.origin !== new URL(origin).origin)
+      errors.push(url.origin)
+  })
+  await page.goto(new URL(path, origin).href)
+  await page.waitForSelector('main', { timeout: 4000 })
+  await page.evaluate(() => document.fonts.ready)
+  return page
+}
+async function shot(page, name) {
+  await page.screenshot({ path: `${shots}/${name}.png`, animations: 'disabled' })
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    true,
+    `${name} fits`,
+  )
+}
+test('the homepage offers a real free drag, keyboard movement and a local reset at desktop and phone widths', async (t) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [1024, 658],
+  ]) {
+    const page = await visit(t, '/', width, height)
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en')
+    assert.equal(await page.locator('h1').innerText(), 'Better Drag')
+    await shot(page, `home-${width}`)
+    const handle = page.locator('[data-shape="grip"]')
+    const before = await handle.boundingBox()
+    const x = before.x + before.width / 2,
+      y = before.y + before.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 35, y + 25, { steps: 6 })
+    await page.mouse.up()
+    const moved = await handle.boundingBox()
+    assert.ok(Math.abs(moved.x - before.x - 35) < 1 && Math.abs(moved.y - before.y - 25) < 1)
+    await handle.focus()
+    await page.keyboard.press('ArrowRight')
+    assert.ok((await handle.boundingBox()).x > moved.x)
+    await page.locator('[data-reset="hero"]').click()
+    assert.ok(Math.abs((await handle.boundingBox()).x - before.x) < 1)
+  }
+})
+
+test('homepage previews are functional and keyboard sortable', async (t) => {
+  const page = await visit(t)
+  await page.getByText('Try it out').scrollIntoViewIfNeeded()
+  const tile = page.locator('[data-mini="free"] button')
+  await tile.focus()
+  const start = await tile.boundingBox()
+  await page.keyboard.press('ArrowLeft')
+  assert.ok((await tile.boundingBox()).x < start.x)
+  const first = page.locator('[data-mini="board"] li').first()
+  const id = await first.getAttribute('data-key')
+  await first.focus()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Space')
+  assert.notEqual(await first.getAttribute('data-key'), id)
+  await shot(page, 'mini')
+})
+
+test('the settings drawer changes the page, supports keyboard dismissal and restores saved choices on reload', async (t) => {
+  const page = await visit(t)
+  await page.getByRole('button', { name: 'Preferences' }).click()
+  await page.getByRole('button', { name: 'Dark', exact: true }).click({ timeout: 1200 })
+  await page.getByLabel('Six-digit HEX color').fill('#fe4400')
+  await page.getByRole('button', { name: 'High contrast' }).click()
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('dialog[open]').count(), 0)
+  assert.equal(await page.locator('html').getAttribute('data-mode'), 'dark')
+  assert.equal(await page.locator('html').getAttribute('data-contrast'), 'true')
+  await page.reload()
+  await page.waitForSelector('html[data-mode="dark"]', { timeout: 2500 })
+  await page.getByRole('button', { name: 'Preferences' }).click()
+  assert.equal((await page.getByLabel('Six-digit HEX color').inputValue()).toLowerCase(), '#fe4400')
+  await shot(page, 'settings-dark')
+  await page.getByRole('button', { name: 'Restore defaults' }).click()
+  assert.equal(await page.locator('html').getAttribute('data-mode'), 'light')
+})
+
+test('a reader can open a localized guide, copy the installation line, jump to an API and navigate back', async (t) => {
+  const page = await visit(t)
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.locator('.hero-copy .primary').click()
+  await page.getByRole('heading', { name: 'Drag your first element' }).waitFor({ timeout: 1400 })
+  await page.locator('.code-sample button').first().click()
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    `npm install ./${pin.filename}`,
+  )
+  await page.locator('[data-action="language"]').click()
+  await page.locator('[data-language="zh-CN"]').click()
+  await page.waitForSelector('html[lang=zh-CN]', { timeout: 2000 })
+  assert.match(page.url(), /zh-CN\/guide\/start/)
+  await shot(page, 'guide-zh')
+  await page.locator('.reading-pane a[href*="/api/drag/"]').first().click({ timeout: 2000 })
+  await page.waitForSelector('h1:has-text("drag")', { timeout: 2000 })
+  await page.goBack()
+  await page.waitForSelector('.reading-pane', { timeout: 2000 })
+  assert.match(page.url(), /zh-CN\/guide\/start/)
+})
+
+test('playground changes affect movement, logs and the read-only code and survive links', async (t) => {
+  const page = await visit(t)
+  await page.locator('.hero-copy a[href*="/lab/free/"]').click()
+  await page.waitForSelector('.motion-handle', { timeout: 2200 })
+  await page.locator('.param-axis').getByRole('button', { name: 'Horizontal' }).click()
+  const tile = page.locator('.motion-handle'),
+    start = await tile.boundingBox()
+  await tile.focus()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowRight')
+  assert.equal((await tile.boundingBox()).y, start.y)
+  assert.equal((await tile.boundingBox()).x, start.x + 10)
+  assert.match(page.url(), /axis=x/)
+  await page.locator('[data-tab="trace"]').click()
+  await page.getByText('settled', { exact: true }).first().waitFor({ timeout: 1200 })
+  await page.locator('[data-tab="code"]').click()
+  assert.match(await page.locator('.sample-preview pre').first().textContent(), /axis.*['"]x['"]/)
+  assert.equal(await page.locator('[contenteditable=true]').count(), 0)
+  await page.locator('[data-action=share]').click()
+  await page.waitForSelector('.share-image', { timeout: 2000 })
+  assert.match(await page.locator('.share-url').innerText(), /axis=x/)
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await page.waitForSelector('.motion-handle')
+  assert.equal(await page.locator('.param-axis [aria-pressed=true]').innerText(), 'Horizontal')
+  assert.match(await page.locator('.lab-intro').innerText(), /Horizontal/)
+  await page.locator('.sample-preview pre').first().waitFor()
+  await shot(page, 'lab')
+  await page.locator('[data-action=reset-demo]').click()
+  assert.equal(new URL(page.url()).search, '')
+})
+test('the searchable gallery reaches a real example on a phone', async (t) => {
+  const page = await visit(t, '/', 390, 844)
+  await page.getByText('All examples').click()
+  await page.getByPlaceholder('Find an example').fill('joystick', { timeout: 1600 })
+  await page.locator('[data-example-link=joystick]').click()
+  await page.waitForSelector('.tool-stick', { timeout: 1600 })
+  await page.waitForURL(/\/lab\/joystick\//)
+  await page.waitForSelector('.lab-page .tool-stick')
+  await shot(page, 'lab-mobile')
+})
+
+test('localized search covers pinyin, option anchors, recent pages and draggable favorites', async (t) => {
+  const page = await visit(t, route('zh-CN/guide/start/'))
+  await page.waitForSelector('.reading-pane')
+  await page.locator('.page-section button').click()
+  await page.keyboard.press('Control+k')
+  const field = page.locator('dialog input[type=search]')
+  await field.fill('tuodong', { timeout: 1500 })
+  await page.locator('[data-result="guide/start"]').first().waitFor({ timeout: 3000 })
+  await field.fill('GestureRule.minSpeed')
+  const composing = await field.evaluate((input) =>
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        key: 'Enter',
+        isComposing: true,
+        cancelable: true,
+      }),
+    ),
+  )
+  assert.equal(composing, true, 'allow IME confirmation without search navigation')
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('[id="GestureRule.minSpeed"]', { timeout: 1600 })
+  assert.equal(new URL(page.url()).hash, '#GestureRule.minSpeed')
+  await page.locator('.page-section button').click()
+  await page.keyboard.press('Control+k')
+  await page.locator('[data-saved] li').first().waitFor({ timeout: 1200 })
+  const items = page.locator('[data-saved] li')
+  assert.equal(await items.count(), 2)
+  const firstName = await items.first().getAttribute('data-page')
+  await items.first().locator('.drag-saved').focus()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Space')
+  await page.waitForFunction(
+    (name) => document.querySelector('[data-saved] li')?.dataset.page !== name,
+    firstName,
+    { timeout: 1500 },
+  )
+  await shot(page, 'search-zh')
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await page.locator('.search-trigger').click()
+  await page.waitForSelector('[data-saved]', { timeout: 2000 })
+  assert.equal(await page.locator('[data-saved] li').count(), 2)
+})
+
+test('DevTools records, replays and exports only requested input and identifies shared contacts', async (t) => {
+  const page = await visit(t, route('en/inspector/'))
+  await page.getByRole('button', { name: 'Observe a second controller' }).click({ timeout: 1400 })
+  await page.locator('[data-inspect=record]').click()
+  const tile = page.locator('[data-inspect=grip]')
+  const start = await tile.boundingBox()
+  await page.mouse.move(start.x + 28, start.y + 28)
+  await page.mouse.down()
+  await page.mouse.move(start.x + 87, start.y + 84, { steps: 8 })
+  await page.mouse.up()
+  const finish = await tile.boundingBox()
+  await page.locator('[data-inspect=stop]').click()
+  assert.equal(await page.locator('[data-inspect=conflicts]').innerText(), '1')
+  assert.equal(await page.locator('.inspect-values dd').nth(4).innerText(), 'right')
+  await page.locator('[data-inspect=play]').click()
+  await page.getByText('Final position matches.', { exact: true }).waitFor({ timeout: 3000 })
+  assert.ok(Math.abs((await tile.boundingBox()).x - finish.x) < 1)
+  assert.equal(await page.locator('[data-inspect=conflicts]').innerText(), '1')
+  assert.equal(await page.locator('.inspect-values dd').nth(4).innerText(), 'right')
+  await page
+    .locator('.event-list strong')
+    .getByText('release', { exact: true })
+    .first()
+    .waitFor({ timeout: 1000 })
+  const pending = page.waitForEvent('download')
+  await page.locator('[data-inspect=export]').click()
+  const trace = await pending
+  const recording = JSON.parse((await import('node:fs')).readFileSync(await trace.path(), 'utf8'))
+  assert.equal(recording.version, 1)
+  assert.ok(recording.actions.some((x) => x.action.type === 'down'))
+  assert.ok(recording.actions.some((x) => x.action.type === 'up'))
+  await shot(page, 'tools')
+  await page.locator('[data-inspect=clear]').click()
+  assert.equal(await page.locator('[data-inspect=play]').isDisabled(), true)
+})
+
+test('performance explains simulation and links to verifiable package details at two widths', async (t) => {
+  const page = await visit(t, route('en/performance/'))
+  assert.equal(await page.locator('h1').innerText(), 'Performance and compatibility')
+  assert.equal(await page.locator('[data-bundle]').count(), Object.keys(pin.sizes).length)
+  assert.ok((await page.getByText('120 Hz', { exact: true }).count()) > 0)
+  assert.match(await page.locator('main').innerText(), /physical 120 Hz display/)
+  await shot(page, 'performance')
+  await page.locator('main a[href*="/versions/"]').first().click()
+  await page.locator('h1:has-text("Versions")').waitFor({ timeout: 2000 })
+  assert.match(await page.locator('h1').innerText(), /Versions/)
+  assert.ok((await page.locator('main').innerText()).includes(pin.revision.slice(0, 10)))
+  const file = page.waitForEvent('download')
+  await page.locator('main a[download]').first().click()
+  const downloaded = await file
+  const { createHash } = await import('node:crypto')
+  assert.equal(
+    createHash('sha256')
+      .update(readFileSync(await downloaded.path()))
+      .digest('hex'),
+    pin.sha256,
+  )
+  await page.setViewportSize({ width: 350, height: 740 })
+  await page.locator('[data-action=language]').click()
+  await page.locator('[data-language=de]').click()
+  await page.waitForSelector('html[lang=de]')
+  await shot(page, 'versions-mobile')
+  await page.goto(new URL(route('ru/performance/'), origin).href)
+  await page.waitForSelector('[data-bundle]', { timeout: 2000 })
+  await shot(page, 'perf-mobile')
+})
+
+test('unknown versions and broken API deep links show an explicit recovery page', async (t) => {
+  const page = await visit(t, route('en/api/NotASymbol/'))
+  await page.waitForSelector('[data-missing]', { timeout: 1000 })
+  assert.ok(await page.locator('[data-missing] a[href*="/guide/"]').count())
+  await page.goto(new URL('/v/0.0.0/ja/lab/free/', origin).href)
+  await page.waitForSelector('[data-missing]', { timeout: 1000 })
+  assert.equal(await page.locator('[data-runtime]').count(), 0)
+})
+
+test('keyboard access, section URLs and locale changes keep the reader on the same field', async (t) => {
+  const page = await visit(t, route('en/api/DragOptions/'))
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => document.activeElement.id === 'content', null, { timeout: 1300 })
+  await page.locator('.doc-toc a[href="#DragOptions.onRelease"]').click()
+  await page.waitForURL('**/#DragOptions.onRelease')
+  await page.waitForFunction(
+    () =>
+      Math.abs(document.getElementById('DragOptions.onRelease').getBoundingClientRect().top - 100) <
+      30,
+    null,
+    { timeout: 1000 },
+  )
+  await page.evaluate(() => document.getElementById('DragOptions.threshold').scrollIntoView())
+  const y = await page
+    .locator('[id="DragOptions.threshold"]')
+    .evaluate((el) => el.getBoundingClientRect().top)
+  await page.locator('[data-action=language]').click()
+  await page.locator('[data-language=ja]').click()
+  await page.waitForSelector('html[lang=ja]')
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  )
+  const newY = await page
+    .locator('[id="DragOptions.threshold"]')
+    .evaluate((el) => el.getBoundingClientRect().top)
+  assert.ok(
+    Math.abs(newY - y) < 14,
+    'translation retains current field, even if hash is stale ' +
+      JSON.stringify([y, newY, page.url()]),
+  )
+  assert.match(await page.title(), /DragOptions/)
+  await page.locator('.doc-version').click()
+  const selected = page.locator('dialog [data-version][aria-current]')
+  assert.ok((await selected.getAttribute('href')).includes('/ja/api/DragOptions/'))
+  await page.keyboard.press('Escape')
+})
+
+test('ten locales retain the same playground options, including phone adjust and reset', async (t) => {
+  const page = await visit(t, route('en/lab/free/?axis=x&threshold=12'), 390, 844)
+  const locales = Object.keys(JSON.parse(readFileSync('config/locales.json', 'utf8')).locales)
+  for (const locale of [...locales.slice(1), 'en']) {
+    await page.locator('[data-action=language]').click()
+    await page.locator(`[data-language="${locale}"]`).click()
+    await page.waitForSelector(`html[lang="${locale}"]`)
+    assert.equal(new URL(page.url()).search, '?axis=x&threshold=12')
+    await page.locator('[data-action=adjust]').click()
+    const dialog = page.locator('dialog')
+    assert.equal(await dialog.locator('.param-axis button[aria-pressed=true]').count(), 1, locale)
+    await page.keyboard.press('Escape')
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      locale,
+    )
+  }
+  await page.locator('[data-action=reset-demo]').click()
+  await page.waitForFunction(() => location.search === '')
+})
+
+test('a grip dragged to its far corner leaves the full reset control and coordinates reachable', async (t) => {
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ]) {
+    const page = await visit(t, route('zh-CN/'), width, height)
+    const handle = page.locator('[data-shape=grip]')
+    const center = await handle.boundingBox()
+    const end = page.locator('[data-reset=hero]')
+    const box = await end.boundingBox()
+    await page.mouse.move(center.x + center.width / 2, center.y + center.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 25, box.y + 25, { steps: 10 })
+    await page.mouse.up()
+    const corner = await handle.boundingBox()
+    assert.ok(corner.x > center.x && corner.y > center.y)
+    assert.ok(corner.y + corner.height <= box.y, 'readout below draggable bounds')
+    assert.ok(box.width >= 44 && box.height >= 44)
+    await end.click({ timeout: 1300 })
+    assert.ok(Math.abs((await handle.boundingBox()).x - center.x) < 1)
+  }
+})
+
+test('phone adjustment preserves a single live example, its coordinates and recorded changes', async (t) => {
+  const page = await visit(t, route('en/lab/free/'), 390, 844)
+  const primary = page.locator('.lab-stage .motion-handle')
+  await primary.press('ArrowRight')
+  await primary.press('ArrowDown')
+  const where = () => page.locator('.motion-xy:visible').first().innerText()
+  const from = await where()
+  assert.match(from, /X 10\s+Y 10/)
+  await page.locator('[data-action=adjust]').click()
+  const dialog = page.locator('dialog')
+  await dialog.locator('.motion-handle').waitFor({ timeout: 2000 })
+  assert.equal(await dialog.locator('.motion-xy').innerText(), from)
+  assert.equal(await page.locator('[data-runtime=free]').count(), 1)
+  await dialog.locator('.param-axis button').getByText('Horizontal', { exact: true }).click()
+  await dialog.locator('.motion-handle').press('ArrowRight')
+  const to = await dialog.locator('.motion-xy').innerText()
+  assert.match(to, /X 20\s+Y 10/)
+  await dialog.locator('.done').click({ timeout: 1500 })
+  assert.equal(await where(), to)
+  await page.locator('[data-tab=trace]').click()
+  assert.match(await page.locator('.event-list li').first().innerText(), /x 20 · y 10/)
+})
+
+test('static hosts may serve explicit index.html links at root and deep in a version', async (t) => {
+  const page = await visit(t, '/index.html')
+  assert.equal(await page.locator('main h1').innerText(), 'Better Drag')
+  await page.goto(new URL(route('zh-CN/api/DragOptions/index.html#DragOptions.axis'), origin).href)
+  await page.waitForSelector('html[data-ready=api]')
+  await page.waitForSelector('[id="DragOptions.axis"]')
+  assert.equal(await page.locator('main h1').innerText(), 'DragOptions')
+})
+
+test('every lab setting distinguishes demo limits from public API fields and links both ways', async (t) => {
+  const page = await visit(t, route('en/lab/free/?axis=x&inertia=true&friction=7'))
+  await page.locator('[data-tab=options]').click({ timeout: 1600 })
+  const row = page.locator('[data-setting=friction]')
+  assert.match(await row.innerText(), /InertiaOptions.friction/)
+  assert.match(await row.innerText(), /7/)
+  await row.locator('a').first().click()
+  await page.waitForURL('**/api/InertiaOptions/#InertiaOptions.friction')
+  await page.locator('[id="InertiaOptions.friction"] [data-try-option]').click()
+  await page.waitForURL('**/lab/inertia/')
+  await page.locator('.param-friction input[type=range]').first().waitFor()
+  await page.goto(new URL(route('zh-CN/lab/photo/'), origin).href)
+  await page.locator('[data-tab=options]').click()
+  assert.match(await page.locator('[data-setting=exposure]').innerText(), /示例/)
+  assert.equal(await page.locator('[data-setting=exposure] a').count(), 0)
+})
+
+test('an anchor survives forward navigation and a missing field has a working recovery link', async (t) => {
+  const page = await visit(t, route('en/api/DragOptions/'))
+  await page.locator('.doc-toc a[href="#DragOptions.axis"]').click()
+  const y = () =>
+    page.locator('[id="DragOptions.axis"]').evaluate((el) => el.getBoundingClientRect().top)
+  await page.waitForFunction(() => window.scrollY > 200)
+  const before = await y()
+  await page.goBack()
+  await page.waitForFunction(() => window.scrollY === 0)
+  assert.ok(
+    await page
+      .locator('.doc-toc a[href="#DragOptions.axis"]')
+      .evaluate((el) => el === document.activeElement),
+  )
+  await page.goForward()
+  await page.waitForSelector('html[data-ready=api]')
+  await page.waitForFunction(
+    (y) =>
+      Math.abs(document.getElementById('DragOptions.axis').getBoundingClientRect().top - y) < 3,
+    before,
+    { timeout: 1200 },
+  )
+  await page.goto(new URL(route('en/api/DragOptions/#DragOptions.removed'), origin).href)
+  await page.locator('[data-missing-anchor] a').click({ timeout: 1600 })
+  assert.equal(new URL(page.url()).hash, '')
+  await page.locator('[id="DragOptions.axis"]').waitFor()
+})
+test('saved entries from a different version do not change the visible reorder indexes', async (t) => {
+  const page = await visit(t, '/')
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'better-drag.saved',
+      JSON.stringify(['lab/removed', 'lab/free', 'lab/axis']),
+    ),
+  )
+  await page.reload()
+  await page.locator('.search-trigger').click()
+  const rows = page.locator('[data-saved] li')
+  await rows.first().locator('.reorder button').nth(1).click()
+  assert.equal(await rows.first().getAttribute('data-page'), 'lab/axis')
+  assert.deepEqual(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('better-drag.saved'))),
+    ['lab/removed', 'lab/axis', 'lab/free'],
+  )
+  const grip = rows.first().locator('.drag-saved')
+  await grip.focus()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Space')
+  await page.waitForFunction(
+    () => document.querySelector('[data-saved] li')?.dataset.page === 'lab/free',
+    null,
+    { timeout: 1200 },
+  )
+  assert.deepEqual(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('better-drag.saved'))),
+    ['lab/removed', 'lab/free', 'lab/axis'],
+  )
+})
+test('short landscape sheets scroll every control into view without the preview covering the buttons', async (t) => {
+  for (const id of ['photo', 'board', 'orbit', 'transform', 'free']) {
+    const page = await visit(t, route(`en/lab/${id}/`), 844, 390)
+    await page.locator('[data-action=adjust]').click()
+    const dialog = page.locator('dialog[open]')
+    const param = dialog.locator('.param button,.param input[type=range]').first()
+    await param.click({ timeout: 1300 })
+    await dialog.locator('.done').click({ timeout: 1300 })
+    await dialog.waitFor({ state: 'hidden', timeout: 1000 })
+  }
+})
+test('homepage previews respect explicit reduced motion and match playground defaults', async (t) => {
+  const page = await visit(t)
+  await page.evaluate(() =>
+    localStorage.setItem('better-drag.preferences', JSON.stringify({ reduce: true })),
+  )
+  await page.reload()
+  await page.waitForSelector('html[data-reduce=true]')
+  const snap = page.locator('[data-mini=snap] .mini-piece')
+  const initial = await snap.boundingBox()
+  await snap.press('ArrowRight')
+  assert.ok(Math.abs((await snap.boundingBox()).x - initial.x - 40) < 0.2)
+  const circle = page.locator('[data-mini=inertia] .mini-piece')
+  const rect = await circle.boundingBox()
+  await page.mouse.move(rect.x + 20, rect.y + 30)
+  await page.mouse.down()
+  await page.mouse.move(rect.x + 55, rect.y + 30, { steps: 4 })
+  await page.mouse.up()
+  const release = await circle.boundingBox()
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  )
+  assert.ok(Math.abs((await circle.boundingBox()).x - release.x) < 0.2)
+})
+
+test('the default playground keeps keyboard focus through consecutive changes', async (t) => {
+  const page = await visit(t, route('en/lab/'))
+  const range = page.locator('.param-sensitivity input[type=range]').first()
+  await range.focus()
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('ArrowRight')
+    await page.evaluate(
+      () => new Promise((raf) => requestAnimationFrame(() => requestAnimationFrame(raf))),
+    )
+  }
+  assert.equal(await range.inputValue(), '1.3')
+  assert.ok(await range.evaluate((el) => el === document.activeElement))
+})
+
+test('mobile example actions keep settings, close old sheets and offer full-size controls', async (t) => {
+  const page = await visit(t, route('en/lab/free/?axis=x'), 390, 750)
+  await page.locator('.lab-crumb button').click()
+  await page.locator('dialog [data-demo-id=free]').click()
+  await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 1200 })
+  assert.equal(new URL(page.url()).search, '?axis=x')
+  await page.locator('[data-action=adjust]').click()
+  await page.locator('dialog .param-sensitivity').waitFor()
+  const targets = await page
+    .locator('.lab-actions button,dialog .param button,dialog .param input')
+    .evaluateAll((nodes) =>
+      nodes.map((el) => [el.className, el.type, el.offsetWidth, el.offsetHeight]),
+    )
+  assert.ok(targets.length > 12)
+  assert.deepEqual(
+    targets.filter(([, , w, h]) => w < 44 || h < 44),
+    [],
+  )
+  await page.keyboard.press('Escape')
+  await page.locator('[data-action=share]').click()
+  await page.keyboard.press('Control+k')
+  await page.locator('dialog input[type=search]').fill('Direction lock')
+  await page.keyboard.press('Enter')
+  await page.waitForURL('**/lab/axis/', { timeout: 1500 })
+  await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 1500 })
+  assert.equal(await page.evaluate(() => document.body.style.overflow), '')
+})
+test('hero reports the last direction from the active shape and clears on reset', async (t) => {
+  const page = await visit(t)
+  const output = page.locator('.hero-readout output')
+  const shape = page.locator('[data-shape=disc]')
+  await shape.press('ArrowRight')
+  assert.match(await output.innerText(), /→.*X 10/)
+  await shape.press('ArrowUp')
+  assert.match(await output.innerText(), /↑.*Y -10/)
+  await page.locator('[data-reset=hero]').click()
+  assert.equal((await output.innerText()).replace(/ +/g, ' '), 'X 0 Y 0')
+})

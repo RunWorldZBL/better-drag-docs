@@ -1,0 +1,1893 @@
+{
+  "AlignmentOptions": {
+    "text": [
+      "Snap settings for axis-aligned rectangles.",
+      "设置轴对齐矩形的吸附规则。",
+      "設定軸對齊矩形的吸附規則。",
+      "座標軸に平行な矩形のスナップ設定。",
+      "축에 평행한 사각형의 스냅 설정입니다.",
+      "Einrasten achsenparalleler Rechtecke konfigurieren.",
+      "Réglages du magnétisme des rectangles parallèles aux axes.",
+      "Ajustes de encaje para rectángulos paralelos a los ejes.",
+      "Ajustes de encaixe de retângulos paralelos aos eixos.",
+      "Параметры привязки прямоугольников со сторонами вдоль осей."
+    ],
+    "example": "import { type AlignmentOptions } from 'better-drag/gestures/model'\n\nexport const alignment: AlignmentOptions = { threshold: 8, gap: 12 }"
+  },
+  "AlignmentOptions.threshold": {
+    "text": [
+      "Maximum snap distance on each axis.",
+      "每条轴上的最大吸附距离。",
+      "每個軸向的最大吸附距離。",
+      "各軸でスナップする最大距離。",
+      "각 축에서 스냅되는 최대 거리입니다.",
+      "Maximaler Einrastabstand je Achse.",
+      "Distance maximale d’accrochage sur chaque axe.",
+      "Distancia máxima de ajuste en cada eje.",
+      "Distância máxima de encaixe em cada eixo.",
+      "Предельное расстояние привязки по каждой оси."
+    ],
+    "example": "import { type AlignmentOptions } from 'better-drag/gestures/model'\n\nexport const options: AlignmentOptions = { threshold: 8 }",
+    "default": "6",
+    "range": "px ≥ 0",
+    "concise": "threshold: 8"
+  },
+  "AlignmentOptions.gap": {
+    "text": [
+      "Desired gap between adjacent edges.",
+      "相邻边之间的目标间距。",
+      "相鄰邊之間的目標間距。",
+      "隣接する辺の目標間隔。",
+      "인접한 변 사이의 목표 간격입니다.",
+      "Gewünschter Abstand benachbarter Kanten.",
+      "Écart souhaité entre deux bords voisins.",
+      "Separación deseada entre bordes adyacentes.",
+      "Espaço desejado entre bordas adjacentes.",
+      "Нужный зазор между соседними краями."
+    ],
+    "example": "import { type AlignmentOptions } from 'better-drag/gestures/model'\n\nexport const options: AlignmentOptions = { gap: 12 }",
+    "default": "0",
+    "range": "px ≥ 0",
+    "concise": "gap: 12"
+  },
+  "ContactInput": {
+    "text": [
+      "One contact sample with its position and time.",
+      "单个触点的位置与时间采样。",
+      "單一觸點的位置與時間取樣。",
+      "一つの接点の位置と時刻を表す入力。",
+      "접점 하나의 위치와 시각을 담은 샘플입니다.",
+      "Eine Eingabe mit Position und Zeit eines Kontakts.",
+      "Échantillon de position et d’heure pour un contact.",
+      "Muestra de un contacto con su posición y tiempo.",
+      "Amostra com posição e instante de um contato.",
+      "Координаты и время одного контакта."
+    ],
+    "example": "import { type ContactInput } from 'better-drag/gestures/model'\n\nexport const contact: ContactInput = { type: 'down', id: 7, x: 12, y: 20, time: 0 }"
+  },
+  "ContactInput.type": {
+    "text": [
+      "Contact transition. Include the final position on release.",
+      "触点阶段。抬起时也要传入最终位置。",
+      "觸點階段。抬起時也要傳入最終位置。",
+      "接点の状態変化。離すときも最終位置を渡します。",
+      "접점 상태입니다. 뗄 때도 마지막 위치를 전달하세요.",
+      "Kontaktphase. Beim Loslassen die Endposition angeben.",
+      "Étape du contact. Indiquez aussi la position finale au relâchement.",
+      "Fase del contacto. Incluye la posición final al soltar.",
+      "Fase do contato. Informe a posição final ao soltar.",
+      "Этап контакта. При отпускании передайте конечные координаты."
+    ],
+    "example": "import { type ContactInput } from 'better-drag/gestures/model'\n\nexport const contact: ContactInput = { id: 7, x: 12, y: 20, time: 0, type: 'up' }",
+    "range": "down, move, up",
+    "concise": "type: 'up'"
+  },
+  "ContactInput.id": {
+    "text": [
+      "Keep the same ID until release. Concurrent contacts need distinct IDs.",
+      "按下到抬起沿用同一标识，同时存在的触点须各不相同。",
+      "按下到抬起沿用同一識別碼，同時存在的觸點須各不相同。",
+      "離すまで同じ ID を使い、同時接触には別々の ID を割り当てます。",
+      "뗄 때까지 같은 ID를 사용하고 동시 접점은 서로 다른 ID로 구분하세요.",
+      "Bis zum Loslassen dieselbe ID nutzen. Gleichzeitige Kontakte brauchen verschiedene IDs.",
+      "Gardez le même identifiant jusqu’au relâchement. Les contacts simultanés ont des identifiants distincts.",
+      "Conserva el ID hasta soltar. Usa IDs distintos para contactos simultáneos.",
+      "Mantenha o ID até soltar. Use IDs distintos para contatos simultâneos.",
+      "Сохраняйте один идентификатор до отпускания. Одновременным контактам нужны разные идентификаторы."
+    ],
+    "example": "import { type ContactInput } from 'better-drag/gestures/model'\n\nexport const contact: ContactInput = { type: 'down', x: 12, y: 20, time: 0, id: 7 }",
+    "range": "number",
+    "concise": "id: 7"
+  },
+  "ContactInput.time": {
+    "text": [
+      "Timestamp on the shared monotonic input clock.",
+      "所有输入共用的单调时钟时间戳。",
+      "所有輸入共用的單調時鐘時間戳。",
+      "全入力で共通の単調時計による時刻。",
+      "모든 입력이 공유하는 단조 시계의 시각입니다.",
+      "Zeitstempel der gemeinsamen monotonen Eingabeuhr.",
+      "Horodatage sur l’horloge monotone commune aux entrées.",
+      "Marca de tiempo del reloj monotónico común a todas las entradas.",
+      "Instante no relógio monotônico compartilhado pelas entradas.",
+      "Метка времени по общим монотонным часам ввода."
+    ],
+    "example": "import { type ContactInput } from 'better-drag/gestures/model'\n\nexport const contact: ContactInput = { type: 'down', id: 7, x: 12, y: 20, time: 120 }",
+    "range": "ms, t ≥ t₋₁",
+    "concise": "time: 120"
+  },
+  "ContactInput.pointerType": {
+    "text": [
+      "Input device used to choose movement thresholds.",
+      "用于选择移动阈值的输入设备类型。",
+      "用來選擇移動門檻的輸入裝置類型。",
+      "移動しきい値を選ぶための入力機器の種類。",
+      "이동 임곗값을 정하는 입력 장치 종류입니다.",
+      "Gerätetyp zur Wahl der Bewegungsschwelle.",
+      "Type de périphérique utilisé pour choisir le seuil de mouvement.",
+      "Tipo de dispositivo que determina el umbral de movimiento.",
+      "Tipo de dispositivo usado para definir o limiar de movimento.",
+      "Тип устройства для выбора порога перемещения."
+    ],
+    "example": "import { type ContactInput } from 'better-drag/gestures/model'\n\nexport const contact: ContactInput = { type: 'down', id: 7, x: 12, y: 20, time: 0, pointerType: 'pen' }",
+    "default": "'touch'",
+    "range": "string",
+    "concise": "pointerType: 'pen'"
+  },
+  "GestureBinding": {
+    "text": [
+      "Controls for a Web binding and its listeners.",
+      "管理网页绑定及其事件监听器。",
+      "管理網頁繫結與事件監聽器。",
+      "Web のバインドとリスナーを管理するハンドル。",
+      "웹 바인딩과 이벤트 리스너를 관리합니다.",
+      "Steuert die Web-Bindung und ihre Listener.",
+      "Commandes de liaison Web et de gestion des écouteurs.",
+      "Controla la vinculación web y sus escuchas de eventos.",
+      "Controla o vínculo na web e seus ouvintes de eventos.",
+      "Управляет веб-привязкой и обработчиками событий."
+    ],
+    "example": "import { type GestureBinding, gestures } from 'better-drag/gestures'\n\nexport function bind(element: HTMLElement) {\n  const previous = element.style.touchAction\n  element.style.touchAction = 'none'\n  const binding: GestureBinding = gestures(element, {\n    recognizers: ['transform'], local: true,\n    onGesture: e => console.log(e.transform),\n  })\n  return () => {\n    binding.destroy()\n    element.style.touchAction = previous\n  }\n}"
+  },
+  "GestureBinding.cancel": {
+    "text": [
+      "Release captures and stop pending gestures while keeping listeners attached.",
+      "释放指针捕获，终止当前及待定手势，保留监听器。",
+      "釋放指標擷取，終止目前與待定手勢，保留監聽器。",
+      "ポインターキャプチャを解除し、リスナーを残してジェスチャーを中止します。",
+      "포인터 캡처와 진행 중인 제스처를 취소하고 리스너는 유지합니다.",
+      "Zeiger freigeben und Gesten abbrechen. Listener bleiben aktiv.",
+      "Libère les pointeurs et annule les gestes en conservant les écouteurs.",
+      "Libera los punteros y cancela gestos sin retirar las escuchas.",
+      "Libera os ponteiros e cancela gestos mantendo os ouvintes.",
+      "Освобождает захват указателей и отменяет жесты, сохраняя обработчики."
+    ],
+    "example": "import { type GestureBinding, gestures } from 'better-drag/gestures'\n\nexport function bind(element: HTMLElement) {\n  const previous = element.style.touchAction\n  element.style.touchAction = 'none'\n  const binding: GestureBinding = gestures(element, {\n    recognizers: ['transform'],\n    onGesture: e => console.log(e.transform),\n  })\n  return {\n    cancel: () => binding.cancel('interrupted'),\n    destroy() {\n      binding.destroy()\n      element.style.touchAction = previous\n    },\n  }\n}",
+    "default": "reason = 'cancelled'",
+    "concise": "binding.cancel('interrupted')"
+  },
+  "GestureBinding.destroy": {
+    "text": [
+      "Cancel gestures and remove captures, timers and listeners on unmount.",
+      "卸载时取消手势并清理捕获、计时器和监听器。",
+      "卸載時取消手勢並清除擷取、計時器和監聽器。",
+      "アンマウント時にジェスチャー、キャプチャ、タイマー、リスナーを解除します。",
+      "마운트 해제 시 제스처를 취소하고 캡처, 타이머, 리스너를 제거합니다.",
+      "Beim Aushängen Gesten abbrechen und Zeigerbindung, Timer und Listener entfernen.",
+      "Au démontage, annule les gestes et supprime captures, minuteries et écouteurs.",
+      "Al desmontar, cancela gestos y elimina capturas, temporizadores y escuchas.",
+      "Ao desmontar, cancela gestos e remove capturas, temporizadores e ouvintes.",
+      "При размонтировании отменяет жесты, снимает захват и удаляет таймеры и обработчики."
+    ],
+    "example": "import { type GestureBinding, gestures } from 'better-drag/gestures'\n\nexport function bind(element: HTMLElement) {\n  const previous = element.style.touchAction\n  element.style.touchAction = 'none'\n  const binding: GestureBinding = gestures(element, {\n    recognizers: ['transform'], local: true,\n    onGesture: e => console.log(e.transform),\n  })\n  return () => {\n    binding.destroy()\n    element.style.touchAction = previous\n  }\n}",
+    "concise": "binding.destroy()"
+  },
+  "GestureContact": {
+    "text": [
+      "Latest known position and device of one contact.",
+      "单个触点最近一次的位置和设备类型。",
+      "單一觸點最近一次的位置與裝置類型。",
+      "接点の最新位置と入力機器。",
+      "접점의 마지막 위치와 장치 정보입니다.",
+      "Letzte bekannte Position und Gerät eines Kontakts.",
+      "Dernière position connue et périphérique du contact.",
+      "Última posición conocida y dispositivo del contacto.",
+      "Última posição conhecida e dispositivo do contato.",
+      "Последние известные координаты контакта и тип устройства."
+    ],
+    "example": "import { type GestureContact } from 'better-drag/gestures/model'\n\nexport const contact: GestureContact = { id: 7, pointerType: 'touch', x: 30, y: 45 }"
+  },
+  "GestureContact.id": {
+    "text": [
+      "Identifier from the original press.",
+      "首次按下时提供的触点标识。",
+      "首次按下時提供的觸點識別碼。",
+      "押したときの接点 ID。",
+      "처음 누를 때 지정한 접점 ID입니다.",
+      "Kennung vom Beginn des Kontakts.",
+      "Identifiant attribué à l’appui initial.",
+      "Identificador del contacto inicial.",
+      "Identificador atribuído ao pressionar.",
+      "Идентификатор, заданный при нажатии."
+    ],
+    "example": "import { type GestureContact } from 'better-drag/gestures/model'\n\nexport function inspect(contact: GestureContact) {\n  console.log(contact.id)\n}",
+    "range": "number",
+    "concise": "contact.id"
+  },
+  "GestureContact.pointerType": {
+    "text": [
+      "Device type recorded at contact start.",
+      "按下时记录的设备类型。",
+      "按下時記錄的裝置類型。",
+      "接触開始時の機器の種類。",
+      "접촉 시작 시 기록한 장치 종류입니다.",
+      "Beim Drücken erfasster Gerätetyp.",
+      "Type de périphérique enregistré à l’appui.",
+      "Tipo de dispositivo registrado al pulsar.",
+      "Tipo de dispositivo registrado ao pressionar.",
+      "Тип устройства в начале контакта."
+    ],
+    "example": "import { type GestureContact } from 'better-drag/gestures/model'\n\nexport function inspect(contact: GestureContact) {\n  console.log(contact.pointerType)\n}",
+    "range": "string",
+    "concise": "contact.pointerType"
+  },
+  "GestureController": {
+    "text": [
+      "Feeds input and controls time without relying on the DOM.",
+      "不依赖 DOM 的输入与时间控制接口。",
+      "不依賴 DOM 的輸入與時間控制介面。",
+      "DOM に依存せずに入力と時刻を制御します。",
+      "DOM 없이 입력과 시간을 관리합니다.",
+      "Steuert Eingabe und Zeit unabhängig vom DOM.",
+      "Pilote les entrées et le temps sans dépendre du DOM.",
+      "Controla la entrada y el tiempo sin depender del DOM.",
+      "Controla a entrada e o tempo sem depender do DOM.",
+      "Управляет вводом и временем независимо от DOM."
+    ],
+    "example": "import { type GestureController, createGestures } from 'better-drag/gestures/model'\n\nconst controller: GestureController = createGestures({\n  recognizers: ['pan'],\n  onGesture: e => console.log(e.name, e.phase),\n})\ncontroller.input({ type: 'down', id: 7, x: 12, y: 20, time: 0 })\ncontroller.input({ type: 'move', id: 7, x: 48, y: 20, time: 40 })"
+  },
+  "GestureController.input": {
+    "text": [
+      "Process due timers before accepting the sample.",
+      "先处理到期计时，再接收这次输入。",
+      "先處理到期計時，再接收本次輸入。",
+      "期限に達したタイマーを処理してから入力を受け取ります。",
+      "입력 처리 전에 만료된 타이머를 실행합니다.",
+      "Fällige Timer vor der Eingabe ausführen.",
+      "Traite les minuteries arrivées à échéance avant l’entrée.",
+      "Procesa los temporizadores vencidos antes de la entrada.",
+      "Processa os temporizadores vencidos antes da entrada.",
+      "Обрабатывает истёкшие таймеры перед вводом."
+    ],
+    "example": "import { type GestureController, createGestures } from 'better-drag/gestures/model'\n\nconst controller: GestureController = createGestures({\n  recognizers: ['pan'],\n  onGesture: e => console.log(e.name, e.phase),\n})\ncontroller.input({ type: 'down', id: 7, x: 12, y: 20, time: 0 })\ncontroller.input({ type: 'move', id: 7, x: 48, y: 20, time: 40 })",
+    "concise": "controller.input({ type: 'move', id: 7, x: 48, y: 20, time: 40 })"
+  },
+  "GestureController.advance": {
+    "text": [
+      "Advance to an absolute time to detect a hold without movement.",
+      "将时钟推进到指定时刻，在没有移动时识别长按。",
+      "將時鐘推進至指定時刻，在沒有移動時辨識長按。",
+      "指定時刻まで時計を進め、動きがなくても長押しを検出します。",
+      "시계를 지정 시각까지 진행해 움직임 없이도 길게 누르기를 감지합니다.",
+      "Uhr bis zum angegebenen Zeitpunkt vorstellen, um langes Drücken ohne Bewegung zu erkennen.",
+      "Avance jusqu’à l’instant donné pour détecter un appui long sans mouvement.",
+      "Avanza al instante indicado para detectar una pulsación larga sin movimiento.",
+      "Avança até o instante indicado para detectar um toque longo sem movimento.",
+      "Продвигает часы до заданного момента, чтобы распознать удержание без движения."
+    ],
+    "example": "import { type GestureController, createGestures } from 'better-drag/gestures/model'\n\nexport const events: [string, string, number][] = []\nconst controller: GestureController = createGestures({\n  recognizers: ['longPress'],\n  onGesture: e => events.push([e.name, e.phase, e.time]),\n})\ncontroller.input({ type: 'down', id: 7, x: 12, y: 20, time: 0 })\ncontroller.advance(500)",
+    "range": "ms, t ≥ t₋₁",
+    "concise": "controller.advance(500)"
+  },
+  "GestureController.nextDeadline": {
+    "text": [
+      "Next absolute timer deadline, or undefined when none is pending.",
+      "下次计时到期的绝对时刻，没有待处理计时时返回 undefined。",
+      "下次計時到期的絕對時刻，沒有待處理計時時回傳 undefined。",
+      "次のタイマーの期限。待機中のタイマーがなければ undefined。",
+      "다음 타이머의 절대 시각입니다. 없으면 undefined입니다.",
+      "Nächster absoluter Timertermin, sonst undefined.",
+      "Prochaine échéance absolue, ou undefined si aucune n’est prévue.",
+      "Próximo vencimiento absoluto, o undefined si no hay ninguno.",
+      "Próximo prazo absoluto ou undefined se não houver temporizador.",
+      "Абсолютное время следующего таймера или undefined, если таймеров нет."
+    ],
+    "example": "import { type GestureController, createGestures } from 'better-drag/gestures/model'\n\nconst controller: GestureController = createGestures({\n  recognizers: ['longPress'],\n  onGesture: e => console.log(e.name, e.phase),\n})\ncontroller.input({ type: 'down', id: 7, x: 12, y: 20, time: 0 })\nconsole.log(controller.nextDeadline())",
+    "range": "ms, undefined",
+    "concise": "controller.nextDeadline()"
+  },
+  "GestureController.cancel": {
+    "text": [
+      "Abort all contacts and pending taps. New input remains enabled.",
+      "中止所有触点和待定点击，仍可接收新输入。",
+      "中止所有觸點與待定點按，仍可接收新輸入。",
+      "全接点と保留中のタップを中止し、新しい入力を受け付けます。",
+      "모든 접점과 대기 중인 탭을 취소합니다. 새 입력은 계속 받습니다.",
+      "Alle Kontakte und ausstehenden Tipps abbrechen. Neue Eingaben bleiben möglich.",
+      "Annule les contacts et appuis en attente. Les nouvelles entrées restent possibles.",
+      "Cancela contactos y toques pendientes. Sigue aceptando entradas.",
+      "Cancela contatos e toques pendentes. Continua aceitando entradas.",
+      "Отменяет контакты и ожидающие нажатия. Новый ввод остаётся доступен."
+    ],
+    "example": "import { type GestureController, createGestures } from 'better-drag/gestures/model'\n\nconst controller: GestureController = createGestures({\n  recognizers: ['pan'],\n  onGesture: e => console.log(e.name, e.phase),\n})\ncontroller.input({ type: 'down', id: 7, x: 12, y: 20, time: 0 })\ncontroller.cancel('blur')",
+    "default": "reason = 'cancelled'",
+    "concise": "controller.cancel('blur')"
+  },
+  "GestureController.destroy": {
+    "text": [
+      "Cancel once and permanently ignore further input.",
+      "取消当前手势，之后永久忽略输入。可重复调用。",
+      "取消目前手勢，之後永久忽略輸入。可重複呼叫。",
+      "一度だけ取り消し、以降の入力をすべて無視します。",
+      "한 번 취소하고 이후 입력을 영구적으로 무시합니다.",
+      "Einmal abbrechen und weitere Eingaben dauerhaft ignorieren.",
+      "Annule une seule fois et ignore toute entrée ultérieure.",
+      "Cancela una vez e ignora las entradas posteriores.",
+      "Cancela uma vez e ignora entradas futuras.",
+      "Однократно отменяет жесты и навсегда отключает ввод."
+    ],
+    "example": "import { type GestureController, createGestures } from 'better-drag/gestures/model'\n\nconst controller: GestureController = createGestures({\n  recognizers: ['pan'],\n  onGesture: e => console.log(e.name, e.phase),\n})\ncontroller.input({ type: 'down', id: 7, x: 12, y: 20, time: 0 })\ncontroller.destroy()",
+    "concise": "controller.destroy()"
+  },
+  "GestureDirection": {
+    "text": [
+      "Direction along the dominant screen axis.",
+      "沿屏幕主移动轴的方向。",
+      "沿螢幕主要移動軸的方向。",
+      "画面上で移動量が大きい軸の方向。",
+      "화면에서 이동량이 큰 축의 방향입니다.",
+      "Richtung auf der dominanten Bildschirmachse.",
+      "Direction selon l’axe dominant de l’écran.",
+      "Dirección en el eje dominante de la pantalla.",
+      "Direção no eixo predominante da tela.",
+      "Направление по преобладающей оси экрана."
+    ],
+    "example": "import { type GestureDirection } from 'better-drag/gestures/model'\n\nexport const direction: GestureDirection = 'left'",
+    "range": "left, right, up, down"
+  },
+  "GestureEvent": {
+    "text": [
+      "Recognition result with a gesture phase and its input data.",
+      "识别结果，含手势阶段和对应的输入数据。",
+      "辨識結果，含手勢階段與對應的輸入資料。",
+      "ジェスチャーの段階と入力データを含む認識結果。",
+      "제스처 단계와 입력 데이터가 포함된 인식 결과입니다.",
+      "Erkennungsergebnis mit Gestenphase und Eingabedaten.",
+      "Résultat de reconnaissance avec phase du geste et données d’entrée.",
+      "Resultado del reconocimiento con fase del gesto y datos de entrada.",
+      "Resultado do reconhecimento com fase do gesto e dados de entrada.",
+      "Результат распознавания с фазой жеста и данными ввода."
+    ],
+    "example": "import { type GestureEvent, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (event: GestureEvent) => {\n    console.log(event.name, event.phase, event.center)\n  },\n}"
+  },
+  "GestureEvent.name": {
+    "text": [
+      "Name of the recognizer that emitted this event.",
+      "发出本次事件的识别器名称。",
+      "發出本次事件的辨識器名稱。",
+      "イベントを発行した認識器の名前。",
+      "이벤트를 보낸 인식기 이름입니다.",
+      "Name des auslösenden Gestenerkenners.",
+      "Nom du détecteur à l’origine de l’événement.",
+      "Nombre del reconocedor que emitió el evento.",
+      "Nome do reconhecedor que emitiu o evento.",
+      "Имя распознавателя, создавшего событие."
+    ],
+    "example": "import { type GestureEvent, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['pinch'],\n  onGesture: (event: GestureEvent) => {\n    console.log(event.name === 'pinch')\n  },\n}",
+    "range": "GestureName",
+    "concise": "event.name === 'pinch'"
+  },
+  "GestureEvent.key": {
+    "text": [
+      "Rule label for distinguishing recognizers with the same name.",
+      "区分同名识别器的规则标签。",
+      "區分同名辨識器的規則標籤。",
+      "同名の認識器を区別するルールのラベル。",
+      "같은 이름의 인식기를 구분하는 규칙 레이블입니다.",
+      "Regelbezeichnung für gleichnamige Gestenerkenner.",
+      "Étiquette de règle distinguant les détecteurs de même nom.",
+      "Etiqueta que distingue reconocedores con el mismo nombre.",
+      "Rótulo da regra para distinguir reconhecedores de mesmo nome.",
+      "Метка правила для различения одноимённых распознавателей."
+    ],
+    "example": "import { type GestureEvent, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: [{ name: 'pan', key: 'canvas' }],\n  onGesture: (event: GestureEvent) => {\n    console.log(event.key === 'canvas')\n  },\n}",
+    "default": "rule.name",
+    "range": "string",
+    "concise": "event.key === 'canvas'"
+  },
+  "GestureEvent.reason": {
+    "text": [
+      "Cancellation reason, such as a higher-priority takeover.",
+      "取消原因，例如更高优先级的手势接管。",
+      "取消原因，例如更高優先級的手勢接管。",
+      "優先度の高いジェスチャーへの交代など、キャンセルの理由。",
+      "더 높은 우선순위의 제스처가 대신 처리하는 등의 취소 사유입니다.",
+      "Grund des Abbruchs, etwa Übernahme durch eine höher priorisierte Geste.",
+      "Motif d’annulation, par exemple la prise en charge par un geste prioritaire.",
+      "Motivo de cancelación, como la intervención de un gesto prioritario.",
+      "Motivo do cancelamento, como a entrada de um gesto prioritário.",
+      "Причина отмены, например перехват более приоритетным жестом."
+    ],
+    "example": "import { type GestureEvent, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  mode: 'exclusive',\n  recognizers: ['pinch', 'pan'],\n  onGesture: (event: GestureEvent) => {\n    console.log(event.reason === 'preempted')\n  },\n}",
+    "range": "string | undefined",
+    "concise": "event.reason === 'preempted'"
+  },
+  "GestureEvent.phase": {
+    "text": [
+      "Lifecycle transition. Discrete gestures emit only end.",
+      "手势阶段变化。离散手势只发送 end。",
+      "手勢階段變化。離散手勢只發送 end。",
+      "ジェスチャーの段階。離散ジェスチャーは end のみを通知します。",
+      "제스처 단계입니다. 단발성 제스처는 end만 보냅니다.",
+      "Phasenwechsel. Diskrete Gesten senden nur end.",
+      "Transition du geste. Les gestes discrets émettent uniquement end.",
+      "Cambio de fase. Los gestos discretos solo emiten end.",
+      "Mudança de fase. Gestos discretos emitem apenas end.",
+      "Смена фазы. Дискретные жесты выдают только end."
+    ],
+    "example": "import { type GestureEvent, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (event: GestureEvent) => {\n    console.log(event.phase === 'end')\n  },\n}",
+    "range": "start, update, end, cancel",
+    "concise": "event.phase === 'end'"
+  },
+  "GestureFrame": {
+    "text": [
+      "Input and calculated geometry for a single recognition step.",
+      "单次识别使用的输入和几何计算结果。",
+      "單次辨識使用的輸入與幾何計算結果。",
+      "認識の各ステップで使う入力と計算済みの幾何データ。",
+      "한 번의 인식 단계에서 쓰는 입력과 계산된 기하 정보입니다.",
+      "Eingabe und berechnete Geometrie eines Erkennungsschritts.",
+      "Entrée et géométrie calculée à chaque étape de reconnaissance.",
+      "Entrada y geometría calculada en un paso de reconocimiento.",
+      "Entrada e geometria calculada em uma etapa de reconhecimento.",
+      "Ввод и рассчитанная геометрия на одном шаге распознавания."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.center, frame.velocity)\n  },\n}"
+  },
+  "GestureFrame.contacts": {
+    "text": [
+      "Contacts before removing a released finger. Empty for wheel input.",
+      "移除抬起手指前的触点列表，滚轮输入时为空。",
+      "移除抬起手指前的觸點清單，滾輪輸入時為空。",
+      "離した指を除く前の接点一覧。ホイール入力では空です。",
+      "뗀 손가락을 제거하기 전의 접점 목록입니다. 휠 입력은 빈 목록입니다.",
+      "Kontakte vor dem Entfernen des abgehobenen Fingers. Bei Radeingaben leer.",
+      "Contacts avant retrait du doigt levé. Liste vide pour la molette.",
+      "Contactos antes de retirar el dedo levantado. Lista vacía con la rueda.",
+      "Contatos antes de remover o dedo levantado. Lista vazia para a roda.",
+      "Контакты до удаления отпущенного пальца. Для колёсика список пуст."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.contacts[0]?.id)\n  },\n}",
+    "range": "readonly GestureContact[]",
+    "concise": "frame.contacts[0]?.id"
+  },
+  "GestureFrame.source": {
+    "text": [
+      "Input or timer that triggered this step.",
+      "触发本次计算的输入或计时器。",
+      "觸發本次計算的輸入或計時器。",
+      "今回の処理を開始した入力またはタイマー。",
+      "현재 단계를 시작한 입력이나 타이머입니다.",
+      "Auslösende Eingabe oder auslösender Timer.",
+      "Entrée ou minuterie à l’origine de cette étape.",
+      "Entrada o temporizador que inició este paso.",
+      "Entrada ou temporizador que iniciou esta etapa.",
+      "Ввод или таймер, вызвавший этот шаг."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['longPress'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.source === 'timer')\n  },\n}",
+    "range": "down, move, up, wheel, timer",
+    "concise": "frame.source === 'timer'"
+  },
+  "GestureFrame.ctrlKey": {
+    "text": [
+      "Whether wheel input requested zoom with Ctrl.",
+      "滚轮输入是否通过 Ctrl 请求缩放。",
+      "滾輪輸入是否透過 Ctrl 要求縮放。",
+      "Ctrl とホイールでズームを指定したかどうか。",
+      "Ctrl과 휠로 확대 또는 축소를 요청했는지 나타냅니다.",
+      "Zeigt an, ob Strg und Mausrad einen Zoom anfordern.",
+      "Indique si Ctrl et la molette demandent un zoom.",
+      "Indica si Ctrl y la rueda solicitan un cambio de escala.",
+      "Indica se Ctrl e a roda solicitaram zoom.",
+      "Показывает, запрошено ли масштабирование через Ctrl и колёсико."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['wheel'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.ctrlKey === true)\n  },\n}",
+    "default": "wheel → false",
+    "range": "boolean | undefined",
+    "concise": "frame.ctrlKey === true"
+  },
+  "GestureFrame.id": {
+    "text": [
+      "Last changed contact ID. Wheel events use −1.",
+      "最近变化的触点标识。滚轮事件使用 −1。",
+      "最近變動的觸點識別碼。滾輪事件使用 −1。",
+      "最後に変化した接点 ID。ホイールでは −1。",
+      "마지막으로 바뀐 접점의 ID입니다. 휠은 −1입니다.",
+      "ID des zuletzt geänderten Kontakts. Beim Mausrad −1.",
+      "Identifiant du dernier contact modifié. La molette utilise −1.",
+      "ID del último contacto modificado. La rueda usa −1.",
+      "ID do último contato alterado. A roda usa −1.",
+      "Идентификатор последнего изменённого контакта. Для колёсика равен −1."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.id === 7)\n  },\n}",
+    "range": "number",
+    "concise": "frame.id === 7"
+  },
+  "GestureFrame.time": {
+    "text": [
+      "Sample timestamp or scheduled timer deadline.",
+      "采样时间戳或计时器预定的到期时刻。",
+      "取樣時間戳或計時器預定的到期時刻。",
+      "サンプルの時刻またはタイマーの予定時刻。",
+      "샘플 시각 또는 예정된 타이머 만료 시각입니다.",
+      "Zeitpunkt der Eingabe oder geplanter Timertermin.",
+      "Horodatage de l’échantillon ou échéance prévue de la minuterie.",
+      "Instante de la muestra o vencimiento previsto del temporizador.",
+      "Instante da amostra ou prazo previsto do temporizador.",
+      "Время ввода или назначенный срок таймера."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.time)\n  },\n}",
+    "range": "ms",
+    "concise": "frame.time"
+  },
+  "GestureFrame.maxDistance": {
+    "text": [
+      "Largest displacement reached, even after moving back.",
+      "曾达到的最大位移距离，折返后仍保留。",
+      "曾達到的最大位移距離，折返後仍保留。",
+      "元に戻った場合も保持される最大変位。",
+      "되돌아와도 유지되는 최대 변위입니다.",
+      "Größte erreichte Verschiebung, auch nach der Rückkehr.",
+      "Déplacement maximal atteint, même après un retour.",
+      "Desplazamiento máximo alcanzado, incluso tras volver.",
+      "Maior deslocamento atingido, mesmo após retornar.",
+      "Максимальное смещение, сохраняемое и после возврата."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.maxDistance < 6)\n  },\n}",
+    "range": "px ≥ 0",
+    "concise": "frame.maxDistance < 6"
+  },
+  "GestureFrame.maxContacts": {
+    "text": [
+      "Peak number of simultaneous contacts in this gesture.",
+      "本次手势的同时触点数峰值。",
+      "本次手勢的同時觸點數峰值。",
+      "このジェスチャーの最大同時接点数。",
+      "이 제스처에서 동시에 닿은 최대 접점 수입니다.",
+      "Höchstzahl gleichzeitiger Kontakte dieser Geste.",
+      "Nombre maximal de contacts simultanés pendant le geste.",
+      "Máximo de contactos simultáneos en el gesto.",
+      "Máximo de contatos simultâneos neste gesto.",
+      "Максимальное число одновременных контактов в жесте."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.maxContacts === 1)\n  },\n}",
+    "range": "0, 1, 2, …",
+    "concise": "frame.maxContacts === 1"
+  },
+  "GestureFrame.duration": {
+    "text": [
+      "Elapsed time since the first contact.",
+      "从首次按下至今的时长。",
+      "從首次按下至今的時間。",
+      "最初の接触からの経過時間。",
+      "첫 접촉 이후 경과한 시간입니다.",
+      "Verstrichene Zeit seit dem ersten Kontakt.",
+      "Temps écoulé depuis le premier contact.",
+      "Tiempo desde el primer contacto.",
+      "Tempo desde o primeiro contato.",
+      "Время с начала первого контакта."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.duration >= 500)\n  },\n}",
+    "range": "ms ≥ 0",
+    "concise": "frame.duration >= 500"
+  },
+  "GestureFrame.direction": {
+    "text": [
+      "Dominant displacement direction, or null at zero. Flick events use velocity.",
+      "主位移方向，零位移时为 null。甩动事件按速度方向判断。",
+      "主要位移方向，零位移時為 null。甩動事件依速度方向判斷。",
+      "変位の主方向。ゼロなら null。フリックイベントでは速度方向を使います。",
+      "주 변위 방향입니다. 변위가 없으면 null이며 튕기기 이벤트는 속도 방향을 씁니다.",
+      "Hauptrichtung der Verschiebung, bei null Weg null. Bei Flick-Ereignissen zählt die Geschwindigkeit.",
+      "Direction dominante du déplacement, ou null sans déplacement. Un geste vif utilise la vitesse.",
+      "Dirección dominante del desplazamiento, o null si es cero. El impulso usa la velocidad.",
+      "Direção dominante do deslocamento ou null se for zero. O impulso usa a velocidade.",
+      "Основное направление смещения или null при нулевом смещении. Для рывка используется скорость."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.direction === 'right')\n  },\n}",
+    "range": "GestureDirection, null",
+    "concise": "frame.direction === 'right'"
+  },
+  "GestureFrame.velocity": {
+    "text": [
+      "Mean velocity across samples in the last 80 ms.",
+      "最近 80 毫秒窗口内采样点间的平均速度向量。",
+      "最近 80 毫秒內取樣點間的平均速度向量。",
+      "直近 80 ミリ秒内のサンプル間の平均速度ベクトル。",
+      "최근 80밀리초 안의 샘플 간 평균 속도 벡터입니다.",
+      "Mittlerer Geschwindigkeitsvektor der Messpunkte in den letzten 80 ms.",
+      "Vecteur vitesse moyen des échantillons des 80 dernières ms.",
+      "Vector de velocidad media entre las muestras de los últimos 80 ms.",
+      "Vetor de velocidade média entre as amostras dos últimos 80 ms.",
+      "Средний вектор скорости по отсчётам за последние 80 мс."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.velocity.x)\n  },\n}",
+    "range": "px/s",
+    "concise": "frame.velocity.x"
+  },
+  "GestureFrame.speed": {
+    "text": [
+      "Magnitude of the velocity vector.",
+      "速度向量的大小。",
+      "速度向量的大小。",
+      "速度ベクトルの大きさ。",
+      "속도 벡터의 크기입니다.",
+      "Betrag des Geschwindigkeitsvektors.",
+      "Norme du vecteur vitesse.",
+      "Magnitud del vector de velocidad.",
+      "Módulo do vetor de velocidade.",
+      "Длина вектора скорости."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.speed >= 500)\n  },\n}",
+    "range": "px/s ≥ 0",
+    "concise": "frame.speed >= 500"
+  },
+  "GestureFrame.origin": {
+    "text": [
+      "Starting position of the first contact, or the wheel cursor.",
+      "首次按下的位置，滚轮输入时为光标位置。",
+      "首次按下的位置，滾輪輸入時為游標位置。",
+      "最初の接点の開始位置。ホイールではカーソル位置。",
+      "첫 접촉의 시작 위치입니다. 휠 입력은 커서 위치입니다.",
+      "Startpunkt des ersten Kontakts oder Cursorposition beim Mausrad.",
+      "Position du premier appui ou du pointeur pour la molette.",
+      "Posición del primer contacto o del cursor con la rueda.",
+      "Posição do primeiro contato ou do cursor ao usar a roda.",
+      "Начало первого контакта или положение курсора для колёсика."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.origin.x)\n  },\n}",
+    "range": "px",
+    "concise": "frame.origin.x"
+  },
+  "GestureFrame.center": {
+    "text": [
+      "Midpoint of the first two contacts, or the sole contact position.",
+      "前两个触点的中点，单指时为该触点位置。",
+      "前兩個觸點的中點，單指時為該觸點位置。",
+      "最初の二接点の中点。接点が一つならその位置。",
+      "처음 두 접점의 중점이며 하나뿐이면 그 위치입니다.",
+      "Mittelpunkt der ersten beiden Kontakte oder Position des einzigen Kontakts.",
+      "Milieu des deux premiers contacts ou position du contact unique.",
+      "Punto medio de los dos primeros contactos o posición del único contacto.",
+      "Ponto médio dos dois primeiros contatos ou posição do único contato.",
+      "Середина между первыми двумя контактами или позиция единственного контакта."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.center.y)\n  },\n}",
+    "range": "px",
+    "concise": "frame.center.y"
+  },
+  "GestureFrame.translation": {
+    "text": [
+      "Cumulative movement excluding jumps when contacts join or leave.",
+      "累计位移，排除增减触点造成的中点跳变。",
+      "累計位移，排除增減觸點造成的中點跳變。",
+      "接点の増減による中点のずれを除いた累積移動量。",
+      "접점 추가나 제거로 생기는 중심 변화를 제외한 누적 이동량입니다.",
+      "Gesamtverschiebung ohne Sprünge beim Hinzufügen oder Entfernen von Kontakten.",
+      "Déplacement cumulé sans les sauts dus à l’ajout ou au retrait de contacts.",
+      "Desplazamiento acumulado sin los saltos al añadir o retirar contactos.",
+      "Deslocamento acumulado sem saltos ao adicionar ou remover contatos.",
+      "Суммарное смещение без скачков при добавлении и снятии контактов."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.translation.x)\n  },\n}",
+    "range": "px",
+    "concise": "frame.translation.x"
+  },
+  "GestureFrame.delta": {
+    "text": [
+      "Movement since the previous sample, or normalized wheel deltas.",
+      "相对上一采样的位移，滚轮输入时为换算后的滚动量。",
+      "相對上次取樣的位移，滾輪輸入時為換算後的捲動量。",
+      "前回の入力からの移動量、または単位変換後のホイール量。",
+      "이전 샘플 이후의 이동량 또는 단위를 변환한 휠 변화량입니다.",
+      "Bewegung seit der letzten Eingabe oder umgerechnete Mausraddifferenz.",
+      "Mouvement depuis le dernier échantillon ou défilement normalisé de la molette.",
+      "Movimiento desde la muestra anterior o variación normalizada de la rueda.",
+      "Movimento desde a última amostra ou variação normalizada da roda.",
+      "Смещение с предыдущего отсчёта или нормализованная прокрутка колёсика."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.delta.y)\n  },\n}",
+    "range": "px",
+    "concise": "frame.delta.y"
+  },
+  "GestureFrame.pairScale": {
+    "text": [
+      "Scale since the current pair formed. Resets to 1 on a new second contact.",
+      "当前双指形成后的缩放倍数，第二指重新加入时重置为 1。",
+      "目前雙指形成後的縮放倍數，第二指重新加入時重設為 1。",
+      "二本指になってからの倍率。二本目が再び触れると 1 に戻ります。",
+      "두 접점이 형성된 후의 배율입니다. 두 번째 접점이 다시 닿으면 1로 초기화됩니다.",
+      "Skalierung des Kontaktpaars. Ein neuer zweiter Kontakt setzt sie auf 1 zurück.",
+      "Échelle depuis la formation de la paire. Un nouveau second contact la ramène à 1.",
+      "Escala desde que se formó el par. Se reinicia a 1 con un nuevo segundo contacto.",
+      "Escala desde a formação do par. Um novo segundo contato reinicia o valor em 1.",
+      "Масштаб с момента образования пары. Новый второй контакт сбрасывает его до 1."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.pairScale > 1)\n  },\n}",
+    "range": "×",
+    "concise": "frame.pairScale > 1"
+  },
+  "GestureFrame.pairRotation": {
+    "text": [
+      "Clockwise angle accumulated since the second contact joined.",
+      "第二指加入以来累计的顺时针角度。",
+      "第二指加入以來累計的順時針角度。",
+      "二本目が触れてからの時計回りの累積角度。",
+      "두 번째 접점 이후 누적된 시계 방향 각도입니다.",
+      "Winkel im Uhrzeigersinn seit dem zweiten Kontakt.",
+      "Angle horaire cumulé depuis le deuxième contact.",
+      "Ángulo horario acumulado desde el segundo contacto.",
+      "Ângulo horário acumulado desde o segundo contato.",
+      "Накопленный угол по часовой стрелке с появления второго контакта."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.pairRotation)\n  },\n}",
+    "range": "°",
+    "concise": "frame.pairRotation"
+  },
+  "GestureFrame.scale": {
+    "text": [
+      "Total scale across contact changes, or the wheel zoom factor.",
+      "换指前后累计的缩放倍数，或本次滚轮缩放倍数。",
+      "換指前後累計的縮放倍數，或本次滾輪縮放倍數。",
+      "接点が変わっても維持する累積倍率、またはホイールの倍率。",
+      "접점 변경 전후의 누적 배율 또는 휠 확대 배율입니다.",
+      "Gesamtskalierung über Kontaktwechsel hinweg oder Zoomfaktor des Mausrads.",
+      "Échelle cumulée malgré les changements de contacts ou facteur de zoom de la molette.",
+      "Escala acumulada entre cambios de contactos o factor de zoom de la rueda.",
+      "Escala acumulada nas trocas de contatos ou fator de zoom da roda.",
+      "Суммарный масштаб с учётом смены контактов или коэффициент зума колёсиком."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.scale)\n  },\n}",
+    "range": "×",
+    "concise": "frame.scale"
+  },
+  "GestureFrame.rotation": {
+    "text": [
+      "Total clockwise rotation without wrapping at ±180°.",
+      "累计顺时针角度，越过 ±180° 时保持连续。",
+      "累計順時針角度，越過 ±180° 時保持連續。",
+      "±180° を超えても連続する時計回りの累積回転角。",
+      "±180°를 지나도 이어지는 시계 방향 누적 회전각입니다.",
+      "Gesamtdrehung im Uhrzeigersinn ohne Sprung bei ±180°.",
+      "Rotation horaire cumulée sans saut à ±180°.",
+      "Giro horario acumulado sin saltos en ±180°.",
+      "Rotação horária acumulada sem saltos em ±180°.",
+      "Суммарный поворот по часовой стрелке без скачка на ±180°."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.rotation)\n  },\n}",
+    "range": "°",
+    "concise": "frame.rotation"
+  },
+  "GestureFrame.transform": {
+    "text": [
+      "Combined transform with translation adjusted to preserve the gesture’s focal point.",
+      "包含焦点补偿的整体变换，平移量已按手势中心调整。",
+      "包含焦點補償的整體變換，平移量已依手勢中心調整。",
+      "ジェスチャーの中心を保つように移動量を補正した合成変換。",
+      "제스처 중심을 유지하도록 이동량을 보정한 합성 변환입니다.",
+      "Gesamttransformation mit Verschiebung zum Erhalt des Gestenfokus.",
+      "Transformation combinée avec translation corrigée pour conserver le point focal.",
+      "Transformación combinada con desplazamiento ajustado para conservar el foco del gesto.",
+      "Transformação combinada com deslocamento ajustado para manter o foco do gesto.",
+      "Общее преобразование со смещением, сохраняющим фокус жеста."
+    ],
+    "example": "import { type GestureFrame, type GestureOptions, transformPoint } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    const position = transformPoint({ x: 20, y: 8 }, frame.transform)\n    console.log(position)\n  },\n}",
+    "range": "GestureTransform",
+    "concise": "const position = transformPoint({ x: 20, y: 8 }, frame.transform)"
+  },
+  "GestureInput": {
+    "text": [
+      "A contact or wheel sample accepted by the controller.",
+      "控制器接受的触点或滚轮采样。",
+      "控制器接受的觸點或滾輪取樣。",
+      "コントローラーが受け取る接点またはホイール入力。",
+      "컨트롤러가 받는 접점 또는 휠 샘플입니다.",
+      "Kontakt- oder Mausradeingabe für den Controller.",
+      "Échantillon de contact ou de molette accepté par le contrôleur.",
+      "Muestra de contacto o rueda aceptada por el controlador.",
+      "Amostra de contato ou roda aceita pelo controlador.",
+      "Данные контакта или колёсика для контроллера."
+    ],
+    "example": "import { type GestureInput } from 'better-drag/gestures/model'\n\nexport const input: GestureInput = { type: 'wheel', x: 20, y: 30, deltaX: 0, deltaY: 12, time: 80 }"
+  },
+  "GestureName": {
+    "text": [
+      "Recognizer identifier. Use a rule with a predicate for custom gestures.",
+      "识别器名称。自定义手势需要提供带判断函数的规则。",
+      "辨識器名稱。自訂手勢需要提供含判斷函式的規則。",
+      "認識器の名前。カスタムジェスチャーには判定関数付きのルールを使います。",
+      "인식기 이름입니다. 사용자 지정 제스처에는 판정 함수가 있는 규칙을 사용하세요.",
+      "Name des Erkenners. Eigene Gesten benötigen eine Regel mit Prüffunktion.",
+      "Nom du détecteur. Un geste personnalisé exige une règle avec prédicat.",
+      "Nombre del reconocedor. Los gestos personalizados requieren una regla con predicado.",
+      "Nome do reconhecedor. Gestos personalizados precisam de uma regra com predicado.",
+      "Имя распознавателя. Для своего жеста задайте правило с функцией проверки."
+    ],
+    "example": "import { type GestureName } from 'better-drag/gestures/model'\n\nexport const name: GestureName = 'longPress'"
+  },
+  "GestureOptions": {
+    "text": [
+      "Recognition and arbitration settings shared across platforms.",
+      "各平台共用的手势识别与冲突处理设置。",
+      "各平台共用的手勢辨識與衝突處理設定。",
+      "各プラットフォーム共通の認識と競合処理の設定。",
+      "플랫폼이 공유하는 제스처 인식 및 충돌 처리 설정입니다.",
+      "Plattformübergreifende Einstellungen für Erkennung und Konfliktlösung.",
+      "Réglages communs de reconnaissance et d’arbitrage entre gestes.",
+      "Ajustes de reconocimiento y arbitraje comunes a las plataformas.",
+      "Configurações de reconhecimento e arbitragem comuns às plataformas.",
+      "Общие для платформ настройки распознавания и разрешения конфликтов."
+    ],
+    "example": "import { type GestureOptions } from 'better-drag/gestures/model'\n\nexport const gestures: GestureOptions = { recognizers: ['pinch', 'rotate'], mode: 'simultaneous' }",
+    "default": "{}"
+  },
+  "GestureOptions.recognizers": {
+    "text": [
+      "Ordered recognizer names or rules. Order breaks priority ties.",
+      "按顺序列出识别器名称或规则。优先级相同时按声明顺序处理。",
+      "依序列出辨識器名稱或規則。優先級相同時依宣告順序處理。",
+      "認識器名またはルールの一覧。同じ優先度なら記述順です。",
+      "인식기 이름 또는 규칙 목록입니다. 우선순위가 같으면 선언 순서를 따릅니다.",
+      "Liste von Namen oder Regeln. Bei gleicher Priorität zählt die Reihenfolge.",
+      "Noms ou règles des détecteurs. L’ordre départage les priorités égales.",
+      "Nombres o reglas de reconocimiento. El orden desempata prioridades iguales.",
+      "Nomes ou regras dos reconhecedores. A ordem desempata prioridades iguais.",
+      "Имена или правила распознавателей. При равном приоритете важен порядок."
+    ],
+    "example": "import { type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = { recognizers: ['pan', { name: 'rotate', threshold: 3 }] }",
+    "default": "['pan']",
+    "concise": "recognizers: ['pan', { name: 'rotate', threshold: 3 }]",
+    "range": "readonly (GestureName | GestureRule)[]"
+  },
+  "GestureOptions.mode": {
+    "text": [
+      "For shared contacts, simultaneous runs every eligible rule. race locks in the first winner. exclusive lets a higher-priority rule take over. sequence follows declaration order.",
+      "对共享触点，simultaneous 同时运行所有满足条件的规则，race 锁定首个胜者，exclusive 允许高优先级规则接管，sequence 按声明顺序激活。",
+      "對共用觸點，simultaneous 同時執行所有符合條件的規則，race 鎖定首個勝者，exclusive 允許高優先順序的規則接手，sequence 依宣告順序啟動。",
+      "同じ接点を使う場合、simultaneous は適合する全ルールを実行し、race は最初の勝者に固定します。exclusive は高優先度のルールに譲り、sequence は宣言順に進みます。",
+      "공유 터치에서 simultaneous는 조건을 만족한 모든 규칙을 실행하고 race는 첫 승자를 유지합니다. exclusive는 우선순위가 높은 규칙에 제어권을 넘기고 sequence는 선언 순서를 따릅니다.",
+      "Bei gemeinsamen Kontakten führt simultaneous alle passenden Regeln aus. race hält am ersten Gewinner fest. Bei exclusive kann eine höher priorisierte Regel übernehmen. sequence folgt der Deklarationsreihenfolge.",
+      "Pour les contacts partagés, simultaneous exécute toutes les règles éligibles. race garde la première gagnante. exclusive permet à une règle plus prioritaire de prendre le relais. sequence suit l’ordre de déclaration.",
+      "Con contactos compartidos, simultaneous ejecuta todas las reglas válidas. race fija la primera ganadora. exclusive permite que una de mayor prioridad tome el control. sequence sigue el orden de declaración.",
+      "Com toques compartilhados, simultaneous executa todas as regras válidas. race mantém a primeira vencedora. exclusive permite que uma regra de maior prioridade assuma o controle. sequence segue a ordem de declaração.",
+      "Для общих касаний simultaneous запускает все подходящие правила. race закрепляет первого победителя. В exclusive управление может перейти к правилу с более высоким приоритетом. sequence следует порядку объявления."
+    ],
+    "example": "import { type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = { recognizers: ['pan', 'longPress'], mode: 'race' }",
+    "default": "'simultaneous'",
+    "range": "simultaneous, race, exclusive, sequence",
+    "concise": "mode: 'race'"
+  },
+  "GestureOptions.bounds": {
+    "text": [
+      "Rectangle or callback defining the edges in input coordinates.",
+      "用矩形或回调指定输入坐标系中的边缘位置。",
+      "以矩形或回呼指定輸入座標系中的邊緣位置。",
+      "入力座標で端の位置を示す矩形またはコールバック。",
+      "입력 좌표계의 가장자리를 정의하는 사각형이나 콜백입니다.",
+      "Rechteck oder Funktion für die Kanten in Eingabekoordinaten.",
+      "Rectangle ou fonction définissant les bords dans le repère d’entrée.",
+      "Rectángulo o función que define los bordes en coordenadas de entrada.",
+      "Retângulo ou função que define as bordas nas coordenadas de entrada.",
+      "Прямоугольник или функция, задающая границы в координатах ввода."
+    ],
+    "example": "import { type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['edge'],\n  bounds: { x: 0, y: 0, width: 360, height: 640 },\n}",
+    "default": "Web → element.getBoundingClientRect() · local → (0, 0, width, height) · model / React Native → (0, 0, ∞, ∞)",
+    "concise": "bounds: { x: 0, y: 0, width: 360, height: 640 }",
+    "range": "GestureRect | (() => GestureRect)"
+  },
+  "GestureOptions.onGesture": {
+    "text": [
+      "Runs synchronously on each recognized transition, including cancellation.",
+      "每次识别到手势阶段变化时同步调用，包括取消。",
+      "每次辨識到手勢階段變化時同步呼叫，包括取消。",
+      "キャンセルを含む状態変化ごとに同期的に呼び出されます。",
+      "취소를 포함해 인식된 단계가 바뀔 때마다 동기적으로 호출됩니다.",
+      "Wird bei jedem erkannten Übergang einschließlich Abbruch synchron aufgerufen.",
+      "Appel synchrone à chaque transition reconnue, annulation comprise.",
+      "Se ejecuta de forma síncrona en cada transición reconocida, incluida la cancelación.",
+      "É chamado de forma síncrona a cada transição reconhecida, inclusive no cancelamento.",
+      "Синхронно вызывается при каждом распознанном переходе, включая отмену."
+    ],
+    "example": "import { type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = { onGesture: e => console.log(e.name, e.phase, e.scale) }",
+    "concise": "onGesture: e => console.log(e.name, e.phase, e.scale)",
+    "range": "(event: GestureEvent) => void",
+    "default": "undefined"
+  },
+  "GesturePoint": {
+    "text": [
+      "Two coordinates in the same input space.",
+      "同一输入坐标系中的两个坐标分量。",
+      "同一輸入座標系中的兩個座標分量。",
+      "同じ入力座標系における二つの座標成分。",
+      "같은 입력 좌표계의 두 좌표 성분입니다.",
+      "Zwei Koordinaten im selben Eingabesystem.",
+      "Deux coordonnées dans le même repère d’entrée.",
+      "Dos coordenadas en el mismo sistema de entrada.",
+      "Duas coordenadas no mesmo sistema de entrada.",
+      "Пара координат в одной системе ввода."
+    ],
+    "example": "import { type GesturePoint } from 'better-drag/gestures/model'\n\nexport const point: GesturePoint = { x: 24, y: 32 }"
+  },
+  "GesturePoint.x": {
+    "text": [
+      "Horizontal component, positive to the right on screen.",
+      "水平分量，屏幕向右为正。",
+      "水平分量，螢幕向右為正。",
+      "水平成分。画面では右が正です。",
+      "수평 성분입니다. 화면 오른쪽이 양수입니다.",
+      "Horizontale Komponente, auf dem Bildschirm nach rechts positiv.",
+      "Composante horizontale, positive vers la droite à l’écran.",
+      "Componente horizontal, positiva hacia la derecha en pantalla.",
+      "Componente horizontal, positiva para a direita na tela.",
+      "Горизонтальная составляющая, положительная вправо по экрану."
+    ],
+    "example": "import { type GesturePoint } from 'better-drag/gestures/model'\n\nexport const point: GesturePoint = { y: 32, x: 24 }",
+    "range": "px",
+    "concise": "x: 24"
+  },
+  "GesturePoint.y": {
+    "text": [
+      "Vertical component, positive downwards on screen.",
+      "垂直分量，屏幕向下为正。",
+      "垂直分量，螢幕向下為正。",
+      "垂直成分。画面では下が正です。",
+      "수직 성분입니다. 화면 아래쪽이 양수입니다.",
+      "Vertikale Komponente, auf dem Bildschirm nach unten positiv.",
+      "Composante verticale, positive vers le bas à l’écran.",
+      "Componente vertical, positiva hacia abajo en pantalla.",
+      "Componente vertical, positiva para baixo na tela.",
+      "Вертикальная составляющая, положительная вниз по экрану."
+    ],
+    "example": "import { type GesturePoint } from 'better-drag/gestures/model'\n\nexport const point: GesturePoint = { x: 24, y: 32 }",
+    "range": "px",
+    "concise": "y: 32"
+  },
+  "GestureRect": {
+    "text": [
+      "Rectangle positioned by its top-left corner.",
+      "以左上角定位的矩形。",
+      "以左上角定位的矩形。",
+      "左上隅を基準とする矩形。",
+      "왼쪽 위 모서리를 기준으로 배치한 사각형입니다.",
+      "Rechteck mit Position an der linken oberen Ecke.",
+      "Rectangle positionné par son coin supérieur gauche.",
+      "Rectángulo situado por su esquina superior izquierda.",
+      "Retângulo posicionado pelo canto superior esquerdo.",
+      "Прямоугольник с началом в левом верхнем углу."
+    ],
+    "example": "import { type GestureRect } from 'better-drag/gestures/model'\n\nexport const rect: GestureRect = { x: 8, y: 12, width: 160, height: 90 }"
+  },
+  "GestureRect.width": {
+    "text": [
+      "Horizontal extent of the rectangle.",
+      "矩形的水平尺寸。",
+      "矩形的水平尺寸。",
+      "矩形の横幅。",
+      "사각형의 가로 길이입니다.",
+      "Breite des Rechtecks.",
+      "Largeur du rectangle.",
+      "Anchura del rectángulo.",
+      "Largura do retângulo.",
+      "Ширина прямоугольника."
+    ],
+    "example": "import { type GestureRect } from 'better-drag/gestures/model'\n\nexport const rect: GestureRect = { x: 8, y: 12, height: 90, width: 160 }",
+    "range": "px ≥ 0",
+    "concise": "width: 160"
+  },
+  "GestureRect.height": {
+    "text": [
+      "Vertical extent of the rectangle.",
+      "矩形的垂直尺寸。",
+      "矩形的垂直尺寸。",
+      "矩形の高さ。",
+      "사각형의 세로 길이입니다.",
+      "Höhe des Rechtecks.",
+      "Hauteur du rectangle.",
+      "Altura del rectángulo.",
+      "Altura do retângulo.",
+      "Высота прямоугольника."
+    ],
+    "example": "import { type GestureRect } from 'better-drag/gestures/model'\n\nexport const rect: GestureRect = { x: 8, y: 12, width: 160, height: 90 }",
+    "range": "px ≥ 0",
+    "concise": "height: 90"
+  },
+  "GestureRule": {
+    "text": [
+      "Activation and priority settings for one recognizer.",
+      "单个识别器的激活条件与优先级。",
+      "單一辨識器的啟動條件與優先級。",
+      "個別の認識器の開始条件と優先度。",
+      "개별 인식기의 활성화 조건과 우선순위입니다.",
+      "Aktivierungsbedingungen und Priorität eines Erkenners.",
+      "Conditions d’activation et priorité d’un détecteur.",
+      "Condiciones de activación y prioridad de un reconocedor.",
+      "Condições de ativação e prioridade de um reconhecedor.",
+      "Условия активации и приоритет одного распознавателя."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'pan', threshold: 8, priority: 2 }"
+  },
+  "GestureRule.name": {
+    "text": [
+      "Select the gesture to recognize with this rule.",
+      "指定这条规则要识别的手势。",
+      "指定此規則要辨識的手勢。",
+      "このルールで認識するジェスチャー。",
+      "이 규칙으로 인식할 제스처입니다.",
+      "Geste, die diese Regel erkennen soll.",
+      "Geste à reconnaître avec cette règle.",
+      "Gesto que debe reconocer esta regla.",
+      "Gesto que esta regra deve reconhecer.",
+      "Жест, который распознаёт это правило."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'rotate' }",
+    "range": "GestureName",
+    "concise": "name: 'rotate'"
+  },
+  "GestureRule.sensitivity": {
+    "text": [
+      "Zoom exponent per pixel of Ctrl-wheel input. The exponent is clamped to ±10.",
+      "Ctrl 加滚轮时每像素的缩放指数系数，最终指数限制在 ±10。",
+      "Ctrl 加滾輪時每像素的縮放指數係數，最終指數限制在 ±10。",
+      "Ctrl とホイールによるズームのピクセル当たりの指数係数。指数の上限と下限は ±10。",
+      "Ctrl과 휠 사용 시 픽셀당 확대 지수 계수입니다. 최종 지수는 ±10으로 제한됩니다.",
+      "Zoomexponent pro Pixel bei Strg und Mausrad. Der Exponent ist auf ±10 begrenzt.",
+      "Exposant de zoom par pixel avec Ctrl et molette. L’exposant est borné à ±10.",
+      "Exponente de zoom por píxel con Ctrl y rueda. El exponente se limita a ±10.",
+      "Expoente de zoom por pixel com Ctrl e roda. O expoente é limitado a ±10.",
+      "Коэффициент показателя степени на пиксель для Ctrl и колёсика. Показатель ограничен ±10."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'wheel', sensitivity: 0.004 }",
+    "default": "0.002",
+    "range": "n ≥ 0 px⁻¹",
+    "concise": "sensitivity: 0.004"
+  },
+  "GestureRule.key": {
+    "text": [
+      "Rule label for distinguishing recognizers with the same name.",
+      "区分同名识别器的规则标签。",
+      "區分同名辨識器的規則標籤。",
+      "同名の認識器を区別するルールのラベル。",
+      "같은 이름의 인식기를 구분하는 규칙 레이블입니다.",
+      "Regelbezeichnung für gleichnamige Gestenerkenner.",
+      "Étiquette de règle distinguant les détecteurs de même nom.",
+      "Etiqueta que distingue reconocedores con el mismo nombre.",
+      "Rótulo da regra para distinguir reconhecedores de mesmo nome.",
+      "Метка правила для различения одноимённых распознавателей."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'pan', key: 'canvas' }",
+    "default": "rule.name",
+    "range": "string",
+    "concise": "key: 'canvas'"
+  },
+  "GestureRule.priority": {
+    "text": [
+      "Higher numbers win ties. Sequence mode follows declaration order instead.",
+      "同时满足条件时数值越大越优先。顺序模式按声明顺序激活。",
+      "同時符合條件時數值越大越優先。順序模式依宣告順序啟動。",
+      "数値が大きいほど優先。sequence では記述順に開始します。",
+      "값이 클수록 우선합니다. sequence는 선언 순서를 따릅니다.",
+      "Höhere Werte haben Vorrang. Bei sequence gilt die Reihenfolge der Regeln.",
+      "Les valeurs élevées sont prioritaires. Le mode sequence suit l’ordre de déclaration.",
+      "Los valores mayores tienen prioridad. El modo sequence sigue el orden declarado.",
+      "Valores maiores têm prioridade. O modo sequence segue a ordem declarada.",
+      "Чем больше значение, тем выше приоритет. В режиме sequence важен порядок объявления."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'pan', priority: 10 }",
+    "default": "0",
+    "range": "ℝ",
+    "concise": "priority: 10"
+  },
+  "GestureRule.when": {
+    "text": [
+      "Dynamic eligibility check. False cancels an active rule.",
+      "动态判断规则能否响应。返回 false 会取消已激活的规则。",
+      "動態判斷規則能否回應。回傳 false 會取消已啟動的規則。",
+      "毎回の有効条件。false で実行中のルールを取り消します。",
+      "동적으로 실행 가능 여부를 확인합니다. false이면 활성 규칙을 취소합니다.",
+      "Laufende Prüfung. Bei false wird die aktive Regel abgebrochen.",
+      "Vérifie si la règle est admissible. La valeur false annule une règle active.",
+      "Evalúa si se permite la regla. El valor false cancela una regla activa.",
+      "Verifica se a regra pode atuar. O valor false cancela uma regra ativa.",
+      "Динамическая проверка допуска. Значение false отменяет активное правило."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'pan', when: f => f.contacts.length === 1 }",
+    "default": "() => true",
+    "concise": "when: f => f.contacts.length === 1",
+    "range": "(frame: GestureFrame) => boolean"
+  },
+  "GestureRule.recognize": {
+    "text": [
+      "Required predicate for activating a custom gesture.",
+      "激活 custom 手势的必填判断函数。",
+      "啟動 custom 手勢的必要判斷函式。",
+      "custom ジェスチャーの開始に必須の判定関数。",
+      "custom 제스처를 활성화하는 데 필요한 판정 함수입니다.",
+      "Erforderliche Prüffunktion zur Aktivierung einer eigenen Geste.",
+      "Prédicat requis pour activer un geste personnalisé.",
+      "Predicado obligatorio para activar un gesto personalizado.",
+      "Predicado obrigatório para ativar um gesto personalizado.",
+      "Обязательная функция проверки для активации пользовательского жеста."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'custom', recognize: f => f.translation.y < -48 }",
+    "concise": "recognize: f => f.translation.y < -48",
+    "range": "(frame: GestureFrame) => boolean · name = 'custom'",
+    "default": "undefined (custom → TypeError)"
+  },
+  "GestureRule.threshold": {
+    "text": [
+      "Use pixels for travel, a change in scale for pinch and degrees for rotate. For transform this setting affects travel only. A scale change of 0.01 or a rotation of 1° also activates it. For tap, doubleTap and longPress, peak travel before activation must stay strictly below the threshold. Zero prevents recognition.",
+      "移动距离用像素，pinch 用缩放比例变化量，rotate 用度数。对 transform，此项只控制移动距离。缩放变化达到 0.01 或旋转达到 1° 也能激活。tap、doubleTap 和 longPress 激活前的最大位移必须小于阈值。设为 0 时无法识别这三种手势。",
+      "移動距離用像素，pinch 用縮放比例變化量，rotate 用度數。對 transform，此項只控制移動距離。縮放變化達到 0.01 或旋轉達到 1° 也能啟動。tap、doubleTap 和 longPress 啟動前的最大位移必須小於門檻。設為 0 時無法辨識這三種手勢。",
+      "移動はピクセル、pinch は倍率の変化量、rotate は度で指定します。transform では移動だけに適用され、倍率の変化が 0.01 または回転が 1° に達しても開始します。tap、doubleTap、longPress では開始までの最大変位がしきい値未満である必要があります。0 にするとこの 3 種類は認識されません。",
+      "이동은 픽셀, pinch는 배율 변화량, rotate는 각도 단위입니다. transform에서는 이동에만 적용되며 배율 변화가 0.01이거나 회전이 1°에 이르러도 시작됩니다. tap, doubleTap, longPress는 활성화 전 최대 이동 거리가 임곗값보다 작아야 합니다. 0으로 설정하면 이 세 가지 제스처를 인식할 수 없습니다.",
+      "Für Bewegung gelten Pixel, für pinch die Änderung des Maßstabs und für rotate Grad. Bei transform betrifft der Wert nur die Bewegung. Auch eine Skalierungsänderung von 0,01 oder eine Drehung um 1° löst die Geste aus. Bei tap, doubleTap und longPress muss die maximale Verschiebung bis zur Aktivierung unter dem Schwellenwert bleiben. Bei 0 werden diese Gesten nie erkannt.",
+      "Le déplacement se mesure en pixels, pinch en variation d’échelle et rotate en degrés. Pour transform, seul le déplacement dépend de ce seuil. Une variation de 0,01 ou une rotation de 1° suffit aussi. Pour tap, doubleTap et longPress, le déplacement maximal avant l’activation doit rester strictement inférieur au seuil. Une valeur de 0 empêche leur détection.",
+      "El desplazamiento se mide en píxeles, pinch en cambio de escala y rotate en grados. En transform solo se ajusta el desplazamiento. Un cambio de escala de 0,01 o una rotación de 1° también lo activa. En tap, doubleTap y longPress, el desplazamiento máximo antes de la activación debe ser inferior al umbral. Con 0 no se reconoce ninguno de estos gestos.",
+      "O deslocamento usa pixels, pinch usa a variação da escala e rotate usa graus. Em transform, o ajuste só afeta o deslocamento. Uma variação de escala de 0,01 ou uma rotação de 1° também ativa o gesto. Em tap, doubleTap e longPress, o deslocamento máximo antes da ativação deve ficar abaixo do limiar. Com 0, esses gestos não são reconhecidos.",
+      "Перемещение измеряется в пикселях, pinch — в изменении масштаба, rotate — в градусах. Для transform порог влияет только на перемещение. Достаточно также изменения масштаба на 0,01 или поворота на 1°. Для tap, doubleTap и longPress максимальное смещение до активации должно быть строго меньше порога. При значении 0 эти жесты не распознаются."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rules: GestureRule[] = [\n  { name: 'pan', threshold: 8 },\n  { name: 'longPress', threshold: 8 },\n  { name: 'pinch', threshold: 0.05 },\n  { name: 'rotate', threshold: 3 },\n]",
+    "default": "mouse 3 px · pen 2 px · touch 6 px · multi 0 px · swipe 40 px · flick 6 px · pinch 0.01 · rotate 1°",
+    "range": "n ≥ 0 · px | Δscale | °",
+    "concise": "threshold: 8"
+  },
+  "GestureRule.interval": {
+    "text": [
+      "Two releases must be less than this far apart for a double tap.",
+      "双击时两次抬起的间隔必须小于此值。",
+      "雙點時兩次抬起的間隔必須小於此值。",
+      "ダブルタップでは二回の指離れの間隔をこの値未満にします。",
+      "두 번 탭할 때 두 번의 뗌 사이 간격이 이 값보다 짧아야 합니다.",
+      "Beim Doppeltippen muss die Zeit zwischen den beiden Loslassvorgängen kürzer sein.",
+      "Le délai entre les deux relâchements d’un double appui doit être inférieur à cette valeur.",
+      "En un doble toque, el tiempo entre ambos finales debe ser menor que este valor.",
+      "No toque duplo, o tempo entre as duas liberações deve ser menor que este valor.",
+      "При двойном касании интервал между отпусканиями должен быть меньше этого значения."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'doubleTap', interval: 280 }",
+    "default": "300",
+    "range": "n ≥ 0 ms",
+    "concise": "interval: 280"
+  },
+  "GestureRule.radius": {
+    "text": [
+      "Maximum distance between the two release points in a double tap.",
+      "双击时两次抬起位置之间的最大距离。",
+      "雙點時兩次抬起位置之間的最大距離。",
+      "ダブルタップで指を離す二地点間の最大距離。",
+      "두 번 탭할 때 두 손 뗌 위치 사이의 최대 거리입니다.",
+      "Maximaler Abstand zwischen den beiden Endpunkten beim Doppeltippen.",
+      "Distance maximale entre les points de relâchement d’un double appui.",
+      "Distancia máxima entre los dos puntos de liberación de un doble toque.",
+      "Distância máxima entre os dois pontos de liberação de um toque duplo.",
+      "Максимальное расстояние между точками отпускания при двойном касании."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'doubleTap', radius: 18 }",
+    "default": "24",
+    "range": "n ≥ 0 px",
+    "concise": "radius: 18"
+  },
+  "GestureRule.delay": {
+    "text": [
+      "Time a single contact must stay within the movement threshold to trigger a long press.",
+      "单个触点在移动阈值内保持多久才触发长按。",
+      "單一觸點在移動門檻內維持多久才觸發長按。",
+      "長押しに必要な、単一接点が移動しきい値内にとどまる時間。",
+      "한 접점이 이동 임곗값 안에 머물러야 길게 누르기로 인식되는 시간입니다.",
+      "Dauer, die ein Kontakt für langes Drücken unter der Bewegungsschwelle bleiben muss.",
+      "Durée pendant laquelle un seul contact doit rester sous le seuil pour un appui long.",
+      "Tiempo que un solo contacto debe permanecer bajo el umbral para una pulsación larga.",
+      "Tempo que um único contato deve ficar abaixo do limiar para um toque longo.",
+      "Время, которое один контакт должен оставаться в пределах порога для долгого нажатия."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'longPress', delay: 450 }",
+    "default": "500",
+    "range": "n ≥ 0 ms",
+    "concise": "delay: 450"
+  },
+  "GestureRule.minSpeed": {
+    "text": [
+      "Minimum release speed for a flick that meets the distance threshold.",
+      "甩动达到距离阈值后，松手时还需达到的最低速度。",
+      "甩動達到距離門檻後，放開時還需達到的最低速度。",
+      "移動距離を満たすフリックに必要な最小終了速度。",
+      "거리 임곗값을 충족한 튕기기에 필요한 최소 해제 속도입니다.",
+      "Mindestgeschwindigkeit beim Loslassen nach Erreichen der Flick-Distanz.",
+      "Vitesse minimale au relâchement une fois la distance de geste vif atteinte.",
+      "Velocidad mínima al soltar tras alcanzar la distancia de impulso.",
+      "Velocidade mínima ao soltar após atingir a distância do impulso.",
+      "Минимальная скорость рывка при отпускании после достижения порога расстояния."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'flick', minSpeed: 600 }",
+    "default": "500",
+    "range": "n ≥ 0 px/s",
+    "concise": "minSpeed: 600"
+  },
+  "GestureRule.maxDuration": {
+    "text": [
+      "Maximum duration of a swipe or each tap, including both taps in a double tap.",
+      "一次轻扫或单次点击的最长时长。双击中的两次点击分别判断。",
+      "一次輕掃或單次點按的最長時間。雙點中的兩次點按分別判斷。",
+      "スワイプまたは各タップの最長時間。ダブルタップでも個別に判定します。",
+      "스와이프 또는 탭 하나의 최대 시간입니다. 두 번 탭도 각각 판정합니다.",
+      "Höchstdauer einer Wischgeste oder eines einzelnen Tipps, auch beim Doppeltippen.",
+      "Durée maximale d’un balayage ou de chaque appui, y compris pour un double appui.",
+      "Duración máxima de un deslizamiento o de cada toque, también en un doble toque.",
+      "Duração máxima de um deslize ou de cada toque, inclusive no toque duplo.",
+      "Максимальная длительность смахивания или одного нажатия, в том числе в двойном касании."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'swipe', maxDuration: 320 }",
+    "default": "swipe 400 ms · tap / doubleTap 250 ms",
+    "range": "n ≥ 0 ms",
+    "concise": "maxDuration: 320"
+  },
+  "GestureRule.direction": {
+    "text": [
+      "pan, swipe, edge, pinch, rotate and transform check the direction of displacement at activation. flick checks velocity at release. Other recognizers ignore this setting.",
+      "pan、swipe、edge、pinch、rotate 和 transform 按激活时的位移方向判断，flick 按松手时的速度方向判断。其他识别器忽略此项。",
+      "pan、swipe、edge、pinch、rotate 和 transform 依啟動時的位移方向判斷，flick 依放開時的速度方向判斷。其他辨識器會忽略此設定。",
+      "pan、swipe、edge、pinch、rotate、transform では開始時の変位方向、flick では指を離すときの速度方向で判定します。他の認識器はこの設定を無視します。",
+      "pan, swipe, edge, pinch, rotate, transform은 활성화 시점의 변위 방향을, flick은 손을 뗄 때의 속도 방향을 확인합니다. 다른 인식기는 이 설정을 무시합니다.",
+      "Bei pan, swipe, edge, pinch, rotate und transform zählt die Richtung der Verschiebung beim Aktivieren, bei flick die Geschwindigkeitsrichtung beim Loslassen. Andere Gesten ignorieren diese Einstellung.",
+      "pan, swipe, edge, pinch, rotate et transform vérifient la direction du déplacement à l’activation. flick vérifie celle de la vitesse au relâchement. Les autres gestes ignorent ce réglage.",
+      "pan, swipe, edge, pinch, rotate y transform comprueban la dirección del desplazamiento al activarse. flick usa la dirección de la velocidad al soltar. Los demás gestos ignoran este ajuste.",
+      "pan, swipe, edge, pinch, rotate e transform verificam a direção do deslocamento na ativação. flick usa a direção da velocidade ao soltar. Os demais gestos ignoram este ajuste.",
+      "Для pan, swipe, edge, pinch, rotate и transform проверяется направление смещения при активации, для flick — направление скорости в момент отпускания. Остальные жесты игнорируют этот параметр."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'swipe', direction: 'right' }",
+    "range": "left, right, up, down",
+    "concise": "direction: 'right'",
+    "default": "undefined"
+  },
+  "GestureRule.edge": {
+    "text": [
+      "Start from this edge and move inward.",
+      "从指定边缘开始，向内滑动。",
+      "從指定邊緣開始，向內滑動。",
+      "この端から内側へ移動します。",
+      "지정한 가장자리에서 안쪽으로 움직입니다.",
+      "An dieser Kante beginnen und nach innen ziehen.",
+      "Commencez sur ce bord et glissez vers l’intérieur.",
+      "Empieza en este borde y desliza hacia dentro.",
+      "Comece nesta borda e deslize para dentro.",
+      "Начните у этого края и двигайтесь внутрь."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'edge', edge: 'bottom' }",
+    "default": "'left'",
+    "range": "left, right, top, bottom",
+    "concise": "edge: 'bottom'"
+  },
+  "GestureRule.inset": {
+    "text": [
+      "Width of the activation zone measured inward from the edge.",
+      "从边缘向内量取的激活区域宽度。",
+      "從邊緣向內量取的啟動區域寬度。",
+      "端から内側へ測った開始領域の幅。",
+      "가장자리에서 안쪽으로 잰 활성화 영역 너비입니다.",
+      "Breite des Aktivierungsbereichs von der Kante nach innen.",
+      "Largeur de la zone d’activation mesurée depuis le bord vers l’intérieur.",
+      "Ancho de la zona de activación desde el borde hacia dentro.",
+      "Largura da zona de ativação medida da borda para dentro.",
+      "Ширина зоны активации от края внутрь."
+    ],
+    "example": "import { type GestureRule } from 'better-drag/gestures/model'\n\nexport const rule: GestureRule = { name: 'edge', inset: 32 }",
+    "default": "24",
+    "range": "n ≥ 0 px",
+    "concise": "inset: 32"
+  },
+  "GestureTransform": {
+    "text": [
+      "Scale and rotate about zero, then translate by x and y.",
+      "先绕原点等比缩放和旋转，再按 x、y 平移。",
+      "先繞原點等比縮放與旋轉，再依 x、y 平移。",
+      "原点を中心に拡大縮小と回転を行い、最後に x、y だけ移動します。",
+      "원점 기준으로 확대와 회전을 적용한 다음 x, y만큼 이동합니다.",
+      "Am Ursprung skalieren und drehen, dann um x und y verschieben.",
+      "Applique la mise à l’échelle et la rotation autour de l’origine, puis la translation en x et y.",
+      "Escala y gira alrededor del origen, luego desplaza en x e y.",
+      "Escala e gira ao redor da origem e depois desloca em x e y.",
+      "Масштабирование и поворот вокруг начала координат, затем сдвиг по x и y."
+    ],
+    "example": "import { type GestureTransform } from 'better-drag/gestures/model'\n\nexport const transform: GestureTransform = { x: 24, y: 12, scale: 1.5, rotation: 30 }"
+  },
+  "GestureTransform.scale": {
+    "text": [
+      "Uniform scale factor. Inversion requires a nonzero value.",
+      "等比缩放倍数。求逆时不能为零。",
+      "等比縮放倍數。求逆時不得為零。",
+      "縦横共通の倍率。逆変換にはゼロ以外を指定します。",
+      "균일한 배율입니다. 역변환 시 0일 수 없습니다.",
+      "Einheitlicher Skalierungsfaktor. Für die Umkehrung muss er ungleich null sein.",
+      "Facteur d’échelle uniforme. Une valeur non nulle est requise pour l’inversion.",
+      "Factor de escala uniforme. Debe ser distinto de cero para invertir.",
+      "Fator de escala uniforme. Para inverter, o valor deve ser diferente de zero.",
+      "Единый коэффициент масштаба. Для обратного преобразования не должен равняться нулю."
+    ],
+    "example": "import { type GestureTransform } from 'better-drag/gestures/model'\n\nexport const transform: GestureTransform = { x: 24, y: 12, rotation: 30, scale: 1.5 }",
+    "range": "×",
+    "concise": "scale: 1.5"
+  },
+  "GestureTransform.rotation": {
+    "text": [
+      "Rotation angle, positive clockwise in screen coordinates.",
+      "旋转角度，屏幕坐标下顺时针为正。",
+      "旋轉角度，螢幕座標下順時針為正。",
+      "回転角。画面座標では時計回りが正です。",
+      "회전각입니다. 화면 좌표에서는 시계 방향이 양수입니다.",
+      "Drehwinkel, auf dem Bildschirm im Uhrzeigersinn positiv.",
+      "Angle de rotation, positif dans le sens horaire à l’écran.",
+      "Ángulo de giro, positivo en sentido horario en pantalla.",
+      "Ângulo de rotação, positivo no sentido horário na tela.",
+      "Угол поворота, положительный по часовой стрелке на экране."
+    ],
+    "example": "import { type GestureTransform } from 'better-drag/gestures/model'\n\nexport const transform: GestureTransform = { x: 24, y: 12, scale: 1.5, rotation: -30 }",
+    "range": "°",
+    "concise": "rotation: -30"
+  },
+  "ResizeHandle": {
+    "text": [
+      "Edge or corner to drag, named by compass direction.",
+      "按方位指定拖动的边或角。",
+      "依方位指定拖曳的邊或角。",
+      "ドラッグする辺や角を方角で指定します。",
+      "끌 변이나 모서리를 방위로 지정합니다.",
+      "Kante oder Ecke zum Ziehen nach Himmelsrichtung.",
+      "Bord ou coin à déplacer, désigné par un point cardinal ou intermédiaire.",
+      "Borde o esquina que se arrastra según la dirección de la brújula.",
+      "Borda ou canto a arrastar, indicado pela direção da bússola.",
+      "Край или угол для перетаскивания, заданный по сторонам света."
+    ],
+    "example": "import { type ResizeHandle } from 'better-drag/gestures/model'\n\nexport const handle: ResizeHandle = 'se'",
+    "range": "n, ne, e, se, s, sw, w, nw"
+  },
+  "ResizeOptions": {
+    "text": [
+      "Size constraints and anchoring for rectangle resizing.",
+      "矩形调整大小时的尺寸限制与锚点设置。",
+      "矩形調整大小時的尺寸限制與錨點設定。",
+      "矩形のサイズ変更時の制限と固定点。",
+      "사각형 크기 조절 시 크기 제한과 고정점 설정입니다.",
+      "Größengrenzen und Verankerung beim Ändern der Rechteckgröße.",
+      "Limites de taille et ancrage lors du redimensionnement du rectangle.",
+      "Límites de tamaño y anclaje al redimensionar un rectángulo.",
+      "Limites de tamanho e ancoragem ao redimensionar um retângulo.",
+      "Ограничения размеров и привязка при изменении прямоугольника."
+    ],
+    "example": "import { type ResizeOptions } from 'better-drag/gestures/model'\n\nexport const resize: ResizeOptions = { aspectRatio: true, fromCenter: true }",
+    "default": "{}"
+  },
+  "ResizeOptions.aspectRatio": {
+    "text": [
+      "Use true to preserve the initial ratio or a positive number for a fixed width-to-height ratio.",
+      "设为 true 保持原比例，传正数指定固定宽高比。",
+      "設為 true 保持原比例，傳入正數指定固定寬高比。",
+      "true なら元の比率を維持し、正の数なら幅と高さの比を固定します。",
+      "true이면 원래 비율을 유지하고 양수이면 지정한 가로세로비로 고정합니다.",
+      "true erhält das Ausgangsverhältnis. Eine positive Zahl legt Breite durch Höhe fest.",
+      "true conserve les proportions initiales. Un nombre positif fixe le rapport largeur sur hauteur.",
+      "Usa true para mantener la proporción inicial o un número positivo para fijar el ancho dividido por la altura.",
+      "Use true para manter a proporção inicial ou um número positivo para fixar a razão entre largura e altura.",
+      "Значение true сохраняет исходные пропорции. Положительное число задаёт отношение ширины к высоте."
+    ],
+    "example": "import { type ResizeOptions } from 'better-drag/gestures/model'\n\nexport const options: ResizeOptions = { aspectRatio: 16 / 9 }",
+    "default": "false",
+    "range": "boolean, width / height > 0",
+    "concise": "aspectRatio: 16 / 9"
+  },
+  "ResizeOptions.fromCenter": {
+    "text": [
+      "Keep the center fixed. Otherwise anchor the opposite edge or corner.",
+      "固定中心点。关闭时固定对边或对角。",
+      "固定中心點。關閉時固定對邊或對角。",
+      "中心を固定します。無効なら反対側の辺または角を固定します。",
+      "중심을 고정합니다. 끄면 반대쪽 변이나 모서리가 고정됩니다.",
+      "Mittelpunkt fixieren. Sonst bleibt die gegenüberliegende Kante oder Ecke fest.",
+      "Fixe le centre. Sinon, le bord ou le coin opposé reste fixe.",
+      "Fija el centro. Si se desactiva, fija el borde o la esquina opuesta.",
+      "Fixa o centro. Caso contrário, fixa a borda ou o canto oposto.",
+      "Фиксирует центр. В противном случае фиксируется противоположный край или угол."
+    ],
+    "example": "import { type ResizeOptions } from 'better-drag/gestures/model'\n\nexport const options: ResizeOptions = { fromCenter: true }",
+    "default": "false",
+    "range": "boolean",
+    "concise": "fromCenter: true"
+  },
+  "ResizeOptions.minWidth": {
+    "text": [
+      "Smallest permitted width after resizing.",
+      "调整后的最小允许宽度。",
+      "調整後允許的最小寬度。",
+      "変更後に許可する最小幅。",
+      "조절 후 허용되는 최소 너비입니다.",
+      "Kleinste zulässige Breite nach der Größenänderung.",
+      "Largeur minimale après redimensionnement.",
+      "Ancho mínimo permitido tras el ajuste.",
+      "Largura mínima permitida após o ajuste.",
+      "Минимальная ширина после изменения размера."
+    ],
+    "example": "import { type ResizeOptions } from 'better-drag/gestures/model'\n\nexport const options: ResizeOptions = { minWidth: 80 }",
+    "default": "0",
+    "range": "0 ≤ px ≤ maxWidth",
+    "concise": "minWidth: 80"
+  },
+  "ResizeOptions.minHeight": {
+    "text": [
+      "Smallest permitted height after resizing.",
+      "调整后的最小允许高度。",
+      "調整後允許的最小高度。",
+      "変更後に許可する最小の高さ。",
+      "조절 후 허용되는 최소 높이입니다.",
+      "Kleinste zulässige Höhe nach der Größenänderung.",
+      "Hauteur minimale après redimensionnement.",
+      "Altura mínima permitida tras el ajuste.",
+      "Altura mínima permitida após o ajuste.",
+      "Минимальная высота после изменения размера."
+    ],
+    "example": "import { type ResizeOptions } from 'better-drag/gestures/model'\n\nexport const options: ResizeOptions = { minHeight: 60 }",
+    "default": "0",
+    "range": "0 ≤ px ≤ maxHeight",
+    "concise": "minHeight: 60"
+  },
+  "ResizeOptions.maxWidth": {
+    "text": [
+      "Largest permitted width after resizing.",
+      "调整后的最大允许宽度。",
+      "調整後允許的最大寬度。",
+      "変更後に許可する最大幅。",
+      "조절 후 허용되는 최대 너비입니다.",
+      "Größte zulässige Breite nach der Größenänderung.",
+      "Largeur maximale après redimensionnement.",
+      "Ancho máximo permitido tras el ajuste.",
+      "Largura máxima permitida após o ajuste.",
+      "Максимальная ширина после изменения размера."
+    ],
+    "example": "import { type ResizeOptions } from 'better-drag/gestures/model'\n\nexport const options: ResizeOptions = { maxWidth: 640 }",
+    "default": "∞",
+    "range": "px ≥ minWidth",
+    "concise": "maxWidth: 640"
+  },
+  "ResizeOptions.maxHeight": {
+    "text": [
+      "Largest permitted height after resizing.",
+      "调整后的最大允许高度。",
+      "調整後允許的最大高度。",
+      "変更後に許可する最大の高さ。",
+      "조절 후 허용되는 최대 높이입니다.",
+      "Größte zulässige Höhe nach der Größenänderung.",
+      "Hauteur maximale après redimensionnement.",
+      "Altura máxima permitida tras el ajuste.",
+      "Altura máxima permitida após o ajuste.",
+      "Максимальная высота после изменения размера."
+    ],
+    "example": "import { type ResizeOptions } from 'better-drag/gestures/model'\n\nexport const options: ResizeOptions = { maxHeight: 480 }",
+    "default": "∞",
+    "range": "px ≥ minHeight",
+    "concise": "maxHeight: 480"
+  },
+  "SplitOptions": {
+    "text": [
+      "Length limits for adjacent panes sharing a divider.",
+      "共用同一分隔线的相邻面板尺寸限制。",
+      "共用同一分隔線的相鄰面板尺寸限制。",
+      "仕切りを共有する隣接ペインの長さの制限。",
+      "구분선을 공유하는 인접 창의 길이 제한입니다.",
+      "Längengrenzen benachbarter Bereiche an einer Trennlinie.",
+      "Limites de longueur des panneaux partageant un séparateur.",
+      "Límites de longitud de paneles con un separador común.",
+      "Limites de comprimento dos painéis que compartilham uma divisória.",
+      "Пределы размеров соседних панелей с общим разделителем."
+    ],
+    "example": "import { type SplitOptions } from 'better-drag/gestures/model'\n\nexport const limits: SplitOptions = { min: [80, 120], max: 480 }",
+    "default": "{}"
+  },
+  "SplitOptions.min": {
+    "text": [
+      "Minimum pane size, shared or indexed by pane.",
+      "面板的最小尺寸，可统一指定或按面板索引设置。",
+      "面板的最小尺寸，可統一指定或依面板索引設定。",
+      "ペインの最小サイズ。共通値またはペインごとの配列。",
+      "최소 창 크기를 공통 값이나 창별 배열로 지정합니다.",
+      "Mindestgröße als gemeinsamer Wert oder je Bereich.",
+      "Taille minimale commune ou propre à chaque panneau.",
+      "Tamaño mínimo común o por índice de panel.",
+      "Tamanho mínimo comum ou por índice de painel.",
+      "Минимальный размер, общий или по индексу панели."
+    ],
+    "example": "import { type SplitOptions } from 'better-drag/gestures/model'\n\nexport const options: SplitOptions = { min: [80, 120] }",
+    "default": "0",
+    "range": "0 ≤ min[i] ≤ max[i]",
+    "concise": "min: [80, 120]"
+  },
+  "SplitOptions.max": {
+    "text": [
+      "Maximum pane size, shared or indexed by pane.",
+      "面板的最大尺寸，可统一指定或按面板索引设置。",
+      "面板的最大尺寸，可統一指定或依面板索引設定。",
+      "ペインの最大サイズ。共通値またはペインごとの配列。",
+      "최대 창 크기를 공통 값이나 창별 배열로 지정합니다.",
+      "Höchstgröße als gemeinsamer Wert oder je Bereich.",
+      "Taille maximale commune ou propre à chaque panneau.",
+      "Tamaño máximo común o por índice de panel.",
+      "Tamanho máximo comum ou por índice de painel.",
+      "Максимальный размер, общий или по индексу панели."
+    ],
+    "example": "import { type SplitOptions } from 'better-drag/gestures/model'\n\nexport const options: SplitOptions = { max: [320, 560] }",
+    "default": "undefined (∞)",
+    "range": "min[i] ≤ max[i] < ∞",
+    "concise": "max: [320, 560]"
+  },
+  "WebGestureOptions": {
+    "text": [
+      "Recognition settings plus browser input and coordinate options.",
+      "手势识别设置及浏览器输入和坐标选项。",
+      "手勢辨識設定與瀏覽器輸入和座標選項。",
+      "認識設定とブラウザーの入力および座標の設定。",
+      "인식 설정과 브라우저 입력 및 좌표 옵션입니다.",
+      "Gestenerkennung sowie Eingabe- und Koordinatenoptionen im Browser.",
+      "Réglages de reconnaissance, de saisie et de coordonnées du navigateur.",
+      "Ajustes de reconocimiento, entrada y coordenadas del navegador.",
+      "Configurações de reconhecimento, entrada e coordenadas do navegador.",
+      "Параметры распознавания, ввода и координат браузера."
+    ],
+    "example": "import { type WebGestureOptions } from 'better-drag/gestures'\n\nexport const gestures: WebGestureOptions = { local: true, recognizers: ['pan', 'wheel'] }",
+    "default": "{}"
+  },
+  "WebGestureOptions.local": {
+    "text": [
+      "Subtract the element’s top-left position at first press from client coordinates.",
+      "从视口坐标减去首次按下时元素左上角的位置。",
+      "從視窗座標減去首次按下時元素左上角的位置。",
+      "クライアント座標から最初に押した時点の要素の左上位置を引きます。",
+      "클라이언트 좌표에서 처음 누른 시점의 요소 왼쪽 위 위치를 뺍니다.",
+      "Von den Clientkoordinaten die linke obere Elementposition beim ersten Drücken abziehen.",
+      "Soustrait des coordonnées client la position du coin supérieur gauche de l’élément au premier appui.",
+      "Resta de las coordenadas del cliente la esquina superior izquierda del elemento al pulsar.",
+      "Subtrai das coordenadas do cliente a posição do canto superior esquerdo do elemento no primeiro toque.",
+      "Вычитает из клиентских координат позицию верхнего левого угла элемента при первом нажатии."
+    ],
+    "example": "import { type WebGestureOptions } from 'better-drag/gestures'\n\nexport const options: WebGestureOptions = { local: true }",
+    "default": "false",
+    "range": "boolean",
+    "concise": "local: true"
+  },
+  "WebGestureOptions.preventWheel": {
+    "text": [
+      "Suppress the browser’s default wheel action for cancelable events when a wheel rule is present.",
+      "配置 wheel 规则后，阻止可取消滚轮事件的浏览器默认行为。",
+      "設定 wheel 規則後，阻止可取消滾輪事件的瀏覽器預設行為。",
+      "wheel ルールがある場合、取り消し可能なホイールイベントの既定動作を防ぎます。",
+      "wheel 규칙이 있으면 취소 가능한 휠 이벤트의 기본 동작을 막습니다.",
+      "Bei vorhandener wheel-Regel die Standardaktion abbrechbarer Radereignisse unterdrücken.",
+      "Avec une règle wheel, bloque l’action par défaut des événements de molette annulables.",
+      "Con una regla wheel, evita la acción predeterminada de los eventos de rueda cancelables.",
+      "Com uma regra wheel, bloqueia a ação padrão dos eventos de roda canceláveis.",
+      "При наличии правила wheel подавляет стандартное действие отменяемых событий колёсика."
+    ],
+    "example": "import { type WebGestureOptions } from 'better-drag/gestures'\n\nexport const options: WebGestureOptions = { recognizers: ['wheel'], preventWheel: true }",
+    "default": "false",
+    "range": "boolean",
+    "concise": "preventWheel: true"
+  },
+  "WebGestureOptions.lineHeight": {
+    "text": [
+      "Pixels per line when normalizing wheel deltas reported in lines.",
+      "将按行上报的滚动量换算为像素时，每行对应的像素数。",
+      "將以行為單位的捲動量換算為像素時，每行對應的像素數。",
+      "行単位のホイール量を変換するときの一行当たりのピクセル数。",
+      "줄 단위 휠 입력을 변환할 때 한 줄에 해당하는 픽셀 수입니다.",
+      "Pixel je Zeile zur Umrechnung zeilenweiser Mausradbewegungen.",
+      "Nombre de pixels par ligne pour convertir le défilement exprimé en lignes.",
+      "Píxeles por línea para convertir los desplazamientos de rueda expresados en líneas.",
+      "Pixels por linha usados na conversão de rolagem informada em linhas.",
+      "Число пикселей в строке при пересчёте построчной прокрутки."
+    ],
+    "example": "import { type WebGestureOptions } from 'better-drag/gestures'\n\nexport const options: WebGestureOptions = { recognizers: ['wheel'], lineHeight: 20 }",
+    "default": "16",
+    "range": "px/line",
+    "concise": "lineHeight: 20"
+  },
+  "WebGestureOptions.accept": {
+    "text": [
+      "Filter each new pointer before capture. False ignores it.",
+      "在捕获前筛选新指针，返回 false 即忽略。",
+      "在擷取前篩選新指標，回傳 false 即忽略。",
+      "キャプチャ前に新しいポインターを選別します。false なら無視します。",
+      "캡처하기 전에 새 포인터를 검사합니다. false이면 무시합니다.",
+      "Neue Zeiger vor der Erfassung prüfen. Bei false ignorieren.",
+      "Filtre les nouveaux pointeurs avant capture. La valeur false les ignore.",
+      "Filtra cada puntero antes de capturarlo. El valor false lo descarta.",
+      "Filtra cada ponteiro antes de capturá-lo. O valor false o ignora.",
+      "Проверяет новый указатель перед захватом. При false указатель игнорируется."
+    ],
+    "example": "import { type WebGestureOptions } from 'better-drag/gestures'\n\nexport const options: WebGestureOptions = { accept: e => e.pointerType === 'touch' }",
+    "default": "e => e.button === 0",
+    "concise": "accept: e => e.pointerType === 'touch'",
+    "range": "(event: PointerEvent) => boolean"
+  },
+  "WheelInput": {
+    "text": [
+      "Wheel sample with cursor position and deltas converted to pixels.",
+      "滚轮采样，含光标位置和已换算为像素的滚动量。",
+      "滾輪取樣，含游標位置與已換算為像素的捲動量。",
+      "カーソル位置とピクセル単位の変化量を含むホイール入力。",
+      "커서 위치와 픽셀로 변환된 스크롤 양을 포함한 휠 입력입니다.",
+      "Mausradeingabe mit Cursorposition und in Pixel umgerechneten Bewegungen.",
+      "Entrée de molette avec position du pointeur et déplacements convertis en pixels.",
+      "Entrada de rueda con posición del cursor y desplazamientos convertidos a píxeles.",
+      "Entrada da roda com a posição do cursor e variações convertidas em pixels.",
+      "Положение курсора и прокрутка колёсика в пикселях."
+    ],
+    "example": "import { type WheelInput } from 'better-drag/gestures/model'\n\nexport const wheel: WheelInput = { type: 'wheel', x: 24, y: 40, time: 80, deltaX: 0, deltaY: -32, ctrlKey: true }"
+  },
+  "WheelInput.type": {
+    "text": [
+      "Identifies this sample as wheel input.",
+      "标记这次采样来自滚轮。",
+      "標記此次取樣來自滾輪。",
+      "ホイール入力であることを示します。",
+      "이 샘플이 휠 입력임을 나타냅니다.",
+      "Kennzeichnet die Eingabe als Mausradbewegung.",
+      "Identifie une entrée de molette.",
+      "Identifica la entrada como un evento de rueda.",
+      "Identifica a amostra como entrada da roda.",
+      "Помечает ввод как событие колёсика."
+    ],
+    "example": "import { type WheelInput } from 'better-drag/gestures/model'\n\nexport const wheel: WheelInput = { x: 24, y: 40, time: 80, deltaX: 0, deltaY: -32, type: 'wheel' }",
+    "range": "wheel",
+    "concise": "type: 'wheel'"
+  },
+  "WheelInput.time": {
+    "text": [
+      "Timestamp on the shared monotonic input clock.",
+      "所有输入共用的单调时钟时间戳。",
+      "所有輸入共用的單調時鐘時間戳。",
+      "全入力で共通の単調時計による時刻。",
+      "모든 입력이 공유하는 단조 시계의 시각입니다.",
+      "Zeitstempel der gemeinsamen monotonen Eingabeuhr.",
+      "Horodatage sur l’horloge monotone commune aux entrées.",
+      "Marca de tiempo del reloj monotónico común a todas las entradas.",
+      "Instante no relógio monotônico compartilhado pelas entradas.",
+      "Метка времени по общим монотонным часам ввода."
+    ],
+    "example": "import { type WheelInput } from 'better-drag/gestures/model'\n\nexport const wheel: WheelInput = { type: 'wheel', x: 24, y: 40, deltaX: 0, deltaY: -32, time: 80 }",
+    "range": "ms, t ≥ t₋₁",
+    "concise": "time: 80"
+  },
+  "WheelInput.deltaX": {
+    "text": [
+      "Horizontal scroll distance in pixels.",
+      "以像素计的水平滚动量。",
+      "以像素計的水平捲動量。",
+      "ピクセル単位の水平スクロール量。",
+      "픽셀 단위의 가로 스크롤 양입니다.",
+      "Horizontaler Scrollweg in Pixeln.",
+      "Défilement horizontal en pixels.",
+      "Desplazamiento horizontal en píxeles.",
+      "Rolagem horizontal em pixels.",
+      "Горизонтальная прокрутка в пикселях."
+    ],
+    "example": "import { type WheelInput } from 'better-drag/gestures/model'\n\nexport const wheel: WheelInput = { type: 'wheel', x: 24, y: 40, time: 80, deltaY: -32, deltaX: 12 }",
+    "range": "px",
+    "concise": "deltaX: 12"
+  },
+  "WheelInput.deltaY": {
+    "text": [
+      "Vertical scroll distance. With Ctrl, negative values zoom in.",
+      "垂直滚动量。按下 Ctrl 时负值表示放大。",
+      "垂直捲動量。按住 Ctrl 時負值代表放大。",
+      "垂直スクロール量。Ctrl 使用時は負の値で拡大します。",
+      "세로 스크롤 양입니다. Ctrl을 누르면 음수는 확대를 뜻합니다.",
+      "Vertikaler Scrollweg. Mit Strg vergrößern negative Werte die Ansicht.",
+      "Défilement vertical. Avec Ctrl, une valeur négative agrandit la vue.",
+      "Desplazamiento vertical. Con Ctrl, los valores negativos amplían la vista.",
+      "Rolagem vertical. Com Ctrl, valores negativos ampliam a visualização.",
+      "Вертикальная прокрутка. С Ctrl отрицательные значения увеличивают масштаб."
+    ],
+    "example": "import { type WheelInput } from 'better-drag/gestures/model'\n\nexport const wheel: WheelInput = { type: 'wheel', x: 24, y: 40, time: 80, deltaX: 0, deltaY: -32 }",
+    "range": "px",
+    "concise": "deltaY: -32"
+  },
+  "WheelInput.ctrlKey": {
+    "text": [
+      "Request zoom around the cursor for this wheel input.",
+      "请求以光标为中心缩放。",
+      "要求以游標為中心縮放。",
+      "カーソルを中心にズームします。",
+      "커서를 중심으로 확대하거나 축소합니다.",
+      "Zoom um die Cursorposition anfordern.",
+      "Demande un zoom centré sur le pointeur.",
+      "Solicita zoom alrededor del cursor.",
+      "Solicita zoom em torno do cursor.",
+      "Запрашивает масштабирование вокруг курсора."
+    ],
+    "example": "import { type WheelInput } from 'better-drag/gestures/model'\n\nexport const wheel: WheelInput = {\n  type: 'wheel',\n  x: 24,\n  y: 40,\n  time: 80,\n  deltaX: 0,\n  deltaY: -32,\n  ctrlKey: true,\n}",
+    "default": "false",
+    "range": "boolean",
+    "concise": "ctrlKey: true"
+  },
+  "alignRect": {
+    "text": [
+      "Snap each axis to the nearest edge, center or gap. Ties favor earlier targets.",
+      "每个轴独立吸附到最近的边、中心或间距，等距时优先靠前的目标。",
+      "每個軸獨立吸附至最近的邊、中心或間距，等距時優先選用較前的目標。",
+      "各軸を最も近い辺、中心、間隔に合わせます。同距離なら先の対象を優先します。",
+      "각 축을 가장 가까운 변, 중심 또는 간격에 맞춥니다. 같은 거리면 앞선 대상을 우선합니다.",
+      "Jede Achse an der nächsten Kante, Mitte oder Lücke einrasten. Bei Gleichstand zählt die Reihenfolge.",
+      "Aligne chaque axe sur le bord, le centre ou l’écart le plus proche. À égalité, la première cible prime.",
+      "Ajusta cada eje al borde, centro o espacio más cercano. En empate gana el primer destino.",
+      "Encaixa cada eixo na borda, no centro ou no espaço mais próximo. Em empate, prefere o primeiro alvo.",
+      "Привязывает каждую ось к ближайшему краю, центру или зазору. При равенстве побеждает первая цель."
+    ],
+    "example": "import { alignRect } from 'better-drag/gestures/model'\n\nconst rect = { x: 88, y: 12, width: 60, height: 40 }\nconsole.log(alignRect(rect, [{ x: 0, y: 0, width: 80, height: 80 }], { gap: 12 }))"
+  },
+  "composeTransforms": {
+    "text": [
+      "Combine two transforms in application order, first then next.",
+      "按应用顺序合并变换，先执行 first 再执行 next。",
+      "依套用順序合併變換，先執行 first 再執行 next。",
+      "first、next の順に適用する変換を合成します。",
+      "first 다음에 next를 적용하는 순서로 두 변환을 합성합니다.",
+      "Zwei Transformationen in der Reihenfolge first, dann next verknüpfen.",
+      "Compose les transformations dans l’ordre d’application, first puis next.",
+      "Combina las transformaciones en orden de aplicación, primero first y luego next.",
+      "Combina as transformações na ordem de aplicação, first e depois next.",
+      "Объединяет преобразования в порядке применения, сначала first, затем next."
+    ],
+    "example": "import { composeTransforms } from 'better-drag/gestures/model'\n\nconst transform = { x: 24, y: 12, scale: 1.5, rotation: 30 }\nconsole.log(composeTransforms(transform, { x: 12, y: 0, scale: 1, rotation: 0 }))"
+  },
+  "createGestures": {
+    "text": [
+      "Create a platform-independent controller. Supply input and advance its clock manually.",
+      "创建与平台无关的控制器，由宿主提供输入并手动推进时钟。",
+      "建立與平台無關的控制器，由宿主提供輸入並手動推進時鐘。",
+      "環境に依存しないコントローラーを作ります。入力と時計の更新は呼び出し側が行います。",
+      "플랫폼 독립적인 컨트롤러를 만듭니다. 입력과 시간 진행은 직접 처리하세요.",
+      "Plattformunabhängigen Controller erstellen. Eingaben liefern und Uhr manuell fortschalten.",
+      "Crée un contrôleur indépendant de la plateforme. Fournissez les entrées et avancez son horloge.",
+      "Crea un controlador independiente de la plataforma. Proporciona las entradas y avanza su reloj.",
+      "Cria um controlador independente da plataforma. Forneça as entradas e avance o relógio.",
+      "Создаёт платформонезависимый контроллер. Передавайте ввод и продвигайте часы вручную."
+    ],
+    "example": "import { createGestures } from 'better-drag/gestures/model'\n\nconst controller = createGestures({\n  recognizers: ['pan'],\n  onGesture: e => console.log(e.name, e.phase),\n})\ncontroller.input({ type: 'down', id: 7, x: 12, y: 20, time: 0 })\ncontroller.input({ type: 'move', id: 7, x: 48, y: 20, time: 40 })",
+    "default": "options = {}"
+  },
+  "gesturePreset": {
+    "text": [
+      "Return fresh options for a common combination. Override fields before binding.",
+      "为常用组合返回新的选项对象，可在绑定前覆盖字段。",
+      "為常用組合回傳新的選項物件，可在繫結前覆寫欄位。",
+      "よく使う組み合わせの設定を新たに返します。バインド前に変更できます。",
+      "자주 쓰는 조합의 새 옵션을 반환합니다. 바인딩 전에 값을 바꿀 수 있습니다.",
+      "Neue Optionen für eine übliche Kombination abrufen. Felder vor der Bindung anpassen.",
+      "Renvoie de nouvelles options pour une combinaison courante. Modifiez-les avant la liaison.",
+      "Devuelve opciones nuevas para una combinación habitual. Ajusta los campos antes de vincular.",
+      "Retorna novas opções para uma combinação comum. Ajuste os campos antes de vincular.",
+      "Возвращает новые настройки типового сочетания. До привязки их можно изменить."
+    ],
+    "example": "import { gesturePreset } from 'better-drag/gestures/model'\n\nconsole.log(gesturePreset('holdThenPan'))",
+    "range": "viewport, holdThenPan, tapOrDoubleTap, panOrHold"
+  },
+  "gestures": {
+    "text": [
+      "Bind pointer input and optional wheel events to a DOM element. Destroy on unmount.",
+      "为 DOM 元素绑定指针输入及可选的滚轮事件，卸载时调用 destroy。",
+      "為 DOM 元素繫結指標輸入與可選的滾輪事件，卸載時呼叫 destroy。",
+      "DOM 要素にポインター入力と任意のホイール入力を接続します。アンマウント時に destroy を呼びます。",
+      "DOM 요소에 포인터 입력과 선택적 휠 이벤트를 연결합니다. 마운트 해제 시 destroy를 호출하세요.",
+      "Zeiger- und optional Radereignisse an ein DOM-Element binden. Beim Entfernen destroy aufrufen.",
+      "Lie le pointeur et éventuellement la molette à un élément DOM. Appelez destroy au démontage.",
+      "Vincula el puntero y opcionalmente la rueda a un elemento DOM. Llama a destroy al desmontar.",
+      "Vincula o ponteiro e opcionalmente a roda a um elemento DOM. Chame destroy ao desmontar.",
+      "Привязывает указатель и при необходимости колёсико к DOM-элементу. При размонтировании вызовите destroy."
+    ],
+    "example": "import { gestures } from 'better-drag/gestures'\n\nexport function bind(element: HTMLElement) {\n  const previous = element.style.touchAction\n  element.style.touchAction = 'none'\n  const binding = gestures(element, {\n    recognizers: ['transform'], local: true,\n    onGesture: e => console.log(e.transform),\n  })\n  return () => {\n    binding.destroy()\n    element.style.touchAction = previous\n  }\n}",
+    "default": "options = {}"
+  },
+  "inverseTransform": {
+    "text": [
+      "Invert a transform to map points back to the original coordinate space.",
+      "计算逆变换，将点映射回原坐标系。",
+      "計算逆變換，將點映射回原座標系。",
+      "逆変換を求め、点を元の座標系へ戻します。",
+      "점을 원래 좌표계로 되돌리는 역변환을 구합니다.",
+      "Umkehrung zur Rückführung von Punkten ins ursprüngliche Koordinatensystem berechnen.",
+      "Calcule la transformation inverse pour retrouver les coordonnées initiales.",
+      "Invierte una transformación para devolver puntos al sistema original.",
+      "Inverte a transformação para devolver pontos ao sistema original.",
+      "Вычисляет обратное преобразование для возврата точек в исходные координаты."
+    ],
+    "example": "import { inverseTransform } from 'better-drag/gestures/model'\n\nconst transform = { x: 24, y: 12, scale: 1.5, rotation: 30 }\nconsole.log(inverseTransform(transform))",
+    "range": "scale ≠ 0"
+  },
+  "resizeRect": {
+    "text": [
+      "Resize from the initial rectangle using total handle displacement. Incompatible limits throw RangeError.",
+      "按手柄总位移调整初始矩形。限制条件冲突时抛出 RangeError。",
+      "依控制點總位移調整初始矩形。限制條件衝突時擲出 RangeError。",
+      "ハンドルの累積移動量で初期矩形を変更します。制限が矛盾すると RangeError が発生します。",
+      "핸들의 총 변위로 초기 사각형의 크기를 조절합니다. 제한이 충돌하면 RangeError가 발생합니다.",
+      "Ausgangsrechteck mit der gesamten Griffbewegung skalieren. Widersprüchliche Grenzen lösen RangeError aus.",
+      "Redimensionne le rectangle initial selon le déplacement total de la poignée. Des limites incompatibles déclenchent RangeError.",
+      "Redimensiona el rectángulo inicial según el desplazamiento total del control. Los límites incompatibles provocan RangeError.",
+      "Redimensiona o retângulo inicial pelo deslocamento total da alça. Limites incompatíveis geram RangeError.",
+      "Изменяет исходный прямоугольник по полному смещению маркера. Несовместимые ограничения вызывают RangeError."
+    ],
+    "example": "import { resizeRect } from 'better-drag/gestures/model'\n\nconst rect = { x: 88, y: 12, width: 60, height: 40 }\nconsole.log(resizeRect(rect, 'se', { x: 20, y: 10 }, { aspectRatio: true }))",
+    "default": "options = {}"
+  },
+  "resizeSplit": {
+    "text": [
+      "Move the divider after index. Preserve the combined length of both neighboring panes.",
+      "移动第 index 项之后的分隔线，保持相邻两栏总长度不变。",
+      "移動第 index 項之後的分隔線，保持相鄰兩欄總長度不變。",
+      "index の直後の仕切りを移動し、両側のペインの合計長を保ちます。",
+      "index 뒤의 구분선을 이동하며 양쪽 창 길이의 합을 유지합니다.",
+      "Trennlinie nach index verschieben. Die Gesamtlänge beider Nachbarbereiche bleibt erhalten.",
+      "Déplace le séparateur après index en conservant la longueur totale des deux panneaux voisins.",
+      "Mueve el separador tras index y conserva la longitud total de los dos paneles adyacentes.",
+      "Move a divisória após index e mantém o comprimento total dos dois painéis vizinhos.",
+      "Смещает разделитель после index, сохраняя общую длину соседних панелей."
+    ],
+    "example": "import { resizeSplit } from 'better-drag/gestures/model'\n\nconsole.log(resizeSplit([200, 300], 0, 40, { min: [80, 100] }))",
+    "default": "options = {}",
+    "range": "0 ≤ index < sizes.length − 1"
+  },
+  "rotatePoint": {
+    "text": [
+      "Rotate a point clockwise around the supplied pivot.",
+      "围绕指定支点顺时针旋转一个点。",
+      "繞指定支點順時針旋轉一個點。",
+      "指定した中心の周りで点を時計回りに回転します。",
+      "지정한 중심을 기준으로 점을 시계 방향으로 회전합니다.",
+      "Punkt im Uhrzeigersinn um den angegebenen Drehpunkt drehen.",
+      "Fait tourner un point dans le sens horaire autour du pivot donné.",
+      "Gira un punto en sentido horario alrededor del centro indicado.",
+      "Gira um ponto no sentido horário em torno do centro indicado.",
+      "Поворачивает точку по часовой стрелке вокруг заданного центра."
+    ],
+    "example": "import { rotatePoint } from 'better-drag/gestures/model'\n\nconsole.log(rotatePoint({ x: 10, y: 20 }, 45, { x: 80, y: 60 }))",
+    "default": "pivot = { x: 0, y: 0 }",
+    "range": "°"
+  },
+  "transformGroup": {
+    "text": [
+      "Transform member centers, sizes and angles together while retaining extra fields.",
+      "统一变换各成员的中心、尺寸和角度，保留附加字段。",
+      "一併變換各成員的中心、尺寸與角度，保留附加欄位。",
+      "追加フィールドを維持しながら各要素の中心、サイズ、角度を一括変換します。",
+      "추가 필드를 유지하면서 각 항목의 중심, 크기, 각도를 한꺼번에 변환합니다.",
+      "Mittelpunkte, Größen und Winkel der Elemente gemeinsam ändern. Zusatzfelder bleiben erhalten.",
+      "Transforme ensemble les centres, tailles et angles des éléments en conservant les champs supplémentaires.",
+      "Transforma juntos los centros, tamaños y ángulos de los elementos y conserva los campos adicionales.",
+      "Transforma centros, tamanhos e ângulos dos elementos em conjunto e preserva os campos extras.",
+      "Преобразует центры, размеры и углы элементов вместе, сохраняя дополнительные поля."
+    ],
+    "example": "import { transformGroup } from 'better-drag/gestures/model'\n\nconst rect = { x: 88, y: 12, width: 60, height: 40 }\nconst transform = { x: 24, y: 12, scale: 1.5, rotation: 30 }\nconsole.log(transformGroup([{ ...rect, rotation: 15 }], transform))",
+    "range": "scale ≥ 0"
+  },
+  "transformPoint": {
+    "text": [
+      "Apply scale, rotation and translation to a point and return its new coordinates.",
+      "对点应用缩放、旋转和平移，返回新坐标。",
+      "對點套用縮放、旋轉與平移，回傳新座標。",
+      "点に拡大縮小、回転、平行移動を適用して新しい座標を返します。",
+      "점에 배율, 회전, 이동을 적용하고 새 좌표를 반환합니다.",
+      "Punkt skalieren, drehen und verschieben und die neuen Koordinaten zurückgeben.",
+      "Applique échelle, rotation et translation à un point et renvoie ses nouvelles coordonnées.",
+      "Aplica escala, giro y desplazamiento a un punto y devuelve sus coordenadas nuevas.",
+      "Aplica escala, rotação e deslocamento a um ponto e retorna suas novas coordenadas.",
+      "Масштабирует, поворачивает и сдвигает точку, возвращая новые координаты."
+    ],
+    "example": "import { transformPoint } from 'better-drag/gestures/model'\n\nconst transform = { x: 24, y: 12, scale: 1.5, rotation: 30 }\nconsole.log(transformPoint({ x: 12, y: 30 }, transform))"
+  }
+}

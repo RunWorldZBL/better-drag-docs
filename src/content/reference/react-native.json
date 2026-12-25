@@ -1,0 +1,666 @@
+{
+  "NativeDragOptions": {
+    "text": [
+      "Configure touch, accessibility and motion. If reducedMotion is omitted, useNativeDrag follows the system preference. The standalone createNativeDrag driver uses false.",
+      "配置触控、无障碍与运动。省略 reducedMotion 时，useNativeDrag 跟随系统偏好，独立驱动 createNativeDrag 默认使用 false。",
+      "設定觸控、無障礙與動態效果。省略 reducedMotion 時，useNativeDrag 依照系統偏好，獨立驅動程式 createNativeDrag 預設為 false。",
+      "タッチ、アクセシビリティ、動きを設定します。reducedMotion を省略すると、useNativeDrag はシステム設定に従い、単独の createNativeDrag は false を使います。",
+      "터치, 접근성, 모션을 설정합니다. reducedMotion을 생략하면 useNativeDrag는 시스템 설정을 따르고 독립적인 createNativeDrag는 false를 사용합니다.",
+      "Einstellungen für Berührung, Barrierefreiheit und Bewegung. Ohne reducedMotion folgt useNativeDrag der Systemeinstellung. Der eigenständige Treiber createNativeDrag verwendet false.",
+      "Configure le toucher, l’accessibilité et le mouvement. Si reducedMotion est omis, useNativeDrag suit la préférence système. Le pilote autonome createNativeDrag utilise false.",
+      "Configura el tacto, la accesibilidad y el movimiento. Si omites reducedMotion, useNativeDrag sigue la preferencia del sistema. El controlador independiente createNativeDrag usa false.",
+      "Configura toque, acessibilidade e movimento. Sem reducedMotion, useNativeDrag segue a preferência do sistema. O controlador independente createNativeDrag usa false.",
+      "Настройки касаний, доступности и движения. Без reducedMotion хук useNativeDrag учитывает системные настройки, а самостоятельный драйвер createNativeDrag использует false."
+    ],
+    "example": "import { type NativeDragOptions, createNativeDrag } from 'better-drag/react-native'\n\nconst options: NativeDragOptions = { axis: 'y', snap: 12, reducedMotion: true }\nexport const driver = createNativeDrag(options)"
+  },
+  "NativeDragOptions.secondPointer": {
+    "text": [
+      "Ignore a new finger, cancel, or track the midpoint of two contacts.",
+      "忽略新增手指、取消操作或跟踪两个触点的中点。",
+      "忽略新手指、取消操作，或追蹤兩個觸點的中點。",
+      "追加の指を無視するか、操作を中止するか、2 点の中点を追跡します。",
+      "새 손가락을 무시하거나 취소하거나 두 접점의 중점을 추적합니다.",
+      "Ignoriert weitere Finger, bricht ab oder verfolgt den Mittelpunkt zweier Kontakte.",
+      "Ignore le doigt supplémentaire, annule ou suit le milieu des deux contacts.",
+      "Ignora el segundo dedo, cancela o sigue el punto medio entre ambos contactos.",
+      "Ignora o novo dedo, cancela ou acompanha o ponto médio entre dois contatos.",
+      "Игнорирует второй палец, отменяет жест или отслеживает середину между касаниями."
+    ],
+    "example": "import { type NativeDragOptions } from 'better-drag/react-native'\n\nexport const options: NativeDragOptions = { secondPointer: 'transform' }",
+    "default": "'ignore'",
+    "range": "'ignore' | 'cancel' | 'transform'",
+    "concise": "secondPointer: 'transform'"
+  },
+  "NativeDragOptions.accessibilityStep": {
+    "text": [
+      "Input distance per increment or decrement in logical units, vertical for axis y.",
+      "每次增减操作的输入距离，单位为逻辑像素。轴为 y 时纵向移动。",
+      "每次增減的輸入距離，以邏輯像素表示。軸為 y 時垂直移動。",
+      "増減操作 1 回の入力距離を論理単位で指定します。y 軸では縦に動きます。",
+      "증감 한 번의 입력 거리를 논리 단위로 지정합니다. y축이면 세로로 이동합니다.",
+      "Eingabeweg je Erhöhung oder Verringerung in logischen Einheiten, bei y vertikal.",
+      "Distance logique par incrément ou décrément, verticale pour l’axe y.",
+      "Distancia lógica por incremento o decremento, vertical para el eje y.",
+      "Distância lógica por incremento ou decremento, vertical para o eixo y.",
+      "Шаг увеличения и уменьшения в логических единицах, для оси y по вертикали."
+    ],
+    "example": "import { type NativeDragOptions } from 'better-drag/react-native'\n\nexport const options: NativeDragOptions = { accessibilityStep: 12 }",
+    "default": "10",
+    "range": "px",
+    "concise": "accessibilityStep: 12"
+  },
+  "NativeDragOptions.mode": {
+    "text": [
+      "Auto supplies animated translation. Controlled and events leave drawing to the app.",
+      "自动模式提供动画平移，受控和纯事件模式由应用绘制。",
+      "自動模式提供平移動畫，受控與純事件模式交由應用程式繪製。",
+      "自動モードでは平行移動を提供し、制御モードとイベントモードではアプリが描画します。",
+      "자동 모드는 이동 애니메이션을 제공하며 제어 모드와 이벤트 모드에서는 앱이 그립니다.",
+      "Automatisch mit animierter Verschiebung. In den übrigen Modi zeichnet die App.",
+      "Le mode automatique anime la translation. Dans les autres modes, l’application dessine.",
+      "El modo automático anima el desplazamiento. En los demás modos dibuja la aplicación.",
+      "O modo automático anima a translação. Nos outros modos, o aplicativo desenha.",
+      "В автоматическом режиме доступна анимация сдвига. В остальных режимах рисует приложение."
+    ],
+    "example": "import { type NativeDragOptions } from 'better-drag/react-native'\n\nexport const options: NativeDragOptions = {\n  mode: 'controlled',\n  onChange: ({ position }) => console.log(position),\n}",
+    "default": "'auto'",
+    "range": "'auto' | 'controlled' | 'events'",
+    "concise": "mode: 'controlled'"
+  },
+  "NativeDragOptions.disabled": {
+    "text": [
+      "Cancel the current drag and reject new contacts while disabled.",
+      "禁用时取消当前拖动并拒绝新触点。",
+      "停用時取消目前的拖曳並拒絕新觸點。",
+      "無効時はドラッグを中止し、新しい接触を受け付けません。",
+      "비활성화하면 현재 드래그를 취소하고 새 터치를 차단합니다.",
+      "Bricht das Ziehen ab und blockiert neue Kontakte bei Deaktivierung.",
+      "La désactivation annule le déplacement et bloque les nouveaux contacts.",
+      "Al desactivar, cancela el arrastre y bloquea nuevos contactos.",
+      "Ao desativar, cancela o arraste e bloqueia novos contatos.",
+      "При отключении отменяет перетаскивание и блокирует новые касания."
+    ],
+    "example": "import { type NativeDragOptions } from 'better-drag/react-native'\n\nexport const options: NativeDragOptions = { disabled: true }",
+    "default": "false",
+    "range": "boolean",
+    "concise": "disabled: true"
+  },
+  "NativeDragOptions.allowTermination": {
+    "text": [
+      "Allow a parent to take over. By default this is possible before activation.",
+      "允许父级接管。默认仅在拖动激活前允许。",
+      "允許父層接手。預設只在拖曳啟動前允許。",
+      "親への引き継ぎを許可します。既定ではドラッグ開始前だけ許可します。",
+      "부모가 제스처를 넘겨받을 수 있습니다. 기본적으로 활성화 전에만 허용합니다.",
+      "Erlaubt die Übernahme durch ein Elternelement, standardmäßig nur vor der Aktivierung.",
+      "Autorise la reprise par un parent, par défaut avant l’activation seulement.",
+      "Permite que el contenedor tome el control, por defecto solo antes de la activación.",
+      "Permite que o componente pai assuma o controle, por padrão só antes da ativação.",
+      "Разрешает передачу управления родителю, по умолчанию лишь до активации."
+    ],
+    "example": "import { type NativeDragOptions } from 'better-drag/react-native'\n\nexport const options: NativeDragOptions = { allowTermination: false }",
+    "default": "!session.active",
+    "range": "boolean",
+    "concise": "allowTermination: false"
+  },
+  "NativeDragOptions.onTransform": {
+    "text": [
+      "In transform mode reports phase, scale, clockwise degrees and center after a second contact joins.",
+      "双指变换模式下，第二指加入后报告阶段、缩放倍数、顺时针角度和中点。",
+      "變換模式中，第二指加入後回報階段、縮放倍率、順時針角度和中點。",
+      "変換モードで 2 本目の指が触れた後、段階、倍率、時計回りの角度と中心を通知します。",
+      "변환 모드에서 두 번째 손가락이 닿으면 단계, 배율, 시계 방향 각도와 중심점을 알립니다.",
+      "Meldet im Transformationsmodus ab dem zweiten Kontakt Phase, Maßstab, Grad im Uhrzeigersinn und Mittelpunkt.",
+      "En mode transformation, le second contact déclenche le suivi de la phase, de l’échelle, des degrés horaires et du centre.",
+      "En modo de transformación, tras un segundo contacto informa de fase, escala, grados en sentido horario y centro.",
+      "No modo de transformação, após o segundo contato informa fase, escala, graus no sentido horário e centro.",
+      "В режиме преобразования после второго касания сообщает фазу, масштаб, угол по часовой стрелке в градусах и центр."
+    ],
+    "example": "import { type NativeDragOptions } from 'better-drag/react-native'\n\nexport const options: NativeDragOptions = {\n  secondPointer: 'transform',\n  onTransform: e => console.log(e.phase, e.center, e.scale, e.rotation),\n}",
+    "concise": "onTransform: e => console.log(e.phase, e.center, e.scale, e.rotation)",
+    "range": "(event: GestureEvent) => void",
+    "default": "undefined"
+  },
+  "NativeDragView": {
+    "text": [
+      "Renders an unstyled Animated.View with touch and accessibility handlers.",
+      "渲染无样式的 Animated.View，提供触控和无障碍操作。",
+      "算繪無樣式的 Animated.View，提供觸控和輔助使用操作。",
+      "タッチと支援操作に対応するスタイルなしの Animated.View を描画します。",
+      "터치와 접근성 조작을 지원하는 스타일 없는 Animated.View를 렌더링합니다.",
+      "Eine ungestaltete Animated.View mit Touch- und Bedienungshilfen.",
+      "Affiche une Animated.View sans style avec commandes tactiles et accessibles.",
+      "Muestra una Animated.View sin estilos con controles táctiles y accesibles.",
+      "Renderiza uma Animated.View sem estilos com ações de toque e acessibilidade.",
+      "Выводит Animated.View без стилей с поддержкой касаний и специальных возможностей."
+    ],
+    "example": "import { NativeDragView } from 'better-drag/react-native'\n\nexport function Tile() {\n  return <NativeDragView options={{ axis: 'x' }} style={{ width: 80, height: 80, backgroundColor: 'tomato' }} />\n}"
+  },
+  "NativeDragViewProps": {
+    "text": [
+      "Native View attributes and drag options.",
+      "原生 View 属性及拖动选项。",
+      "原生 View 屬性及拖曳選項。",
+      "ネイティブの View 属性とドラッグ設定です。",
+      "네이티브 View 속성과 드래그 옵션입니다.",
+      "Native View-Attribute und Einstellungen zum Ziehen.",
+      "Attributs de View native et options de glissement.",
+      "Atributos de View nativa y opciones de arrastre.",
+      "Atributos de View nativa e opções de arraste.",
+      "Атрибуты нативного View и параметры перетаскивания."
+    ],
+    "example": "import { type NativeDragViewProps } from 'better-drag/react-native'\n\nexport const props: NativeDragViewProps = { accessibilityLabel: 'Position' }"
+  },
+  "NativeDragViewProps.options": {
+    "text": [
+      "Configure the drag session and response to additional contacts.",
+      "配置拖动会话与新增触点的处理方式。",
+      "設定拖曳工作階段及新增觸點的處理方式。",
+      "ドラッグと追加の指への応答を設定します。",
+      "드래그 세션과 추가 터치 처리 방식을 설정합니다.",
+      "Legt die Sitzung und die Reaktion auf weitere Kontakte fest.",
+      "Configure la session et la réaction aux contacts supplémentaires.",
+      "Configura la sesión y la respuesta a contactos adicionales.",
+      "Configura a sessão e a reação a contatos adicionais.",
+      "Настраивает сеанс и реакцию на дополнительные касания."
+    ],
+    "example": "import { type NativeDragViewProps, NativeDragView } from 'better-drag/react-native'\n\nexport function Tile() {\n  const props: NativeDragViewProps = { style: { width: 80, height: 80, backgroundColor: 'tomato' } }\n  return <NativeDragView {...props} options={{ snap: 8, accessibilityStep: 8 }} />\n}",
+    "default": "{}",
+    "range": "NativeDragOptions",
+    "concise": "options={{ snap: 8, accessibilityStep: 8 }}"
+  },
+  "NativeGestureOptions": {
+    "text": [
+      "Configure the shared recognizers and native responder policy.",
+      "配置共享手势识别器和原生响应策略。",
+      "設定共用手勢辨識器及原生回應策略。",
+      "共通のジェスチャー認識とネイティブの応答方針を設定します。",
+      "공통 제스처 인식기와 네이티브 응답 정책을 설정합니다.",
+      "Konfiguriert die Gestenerkennung und die native Eingabezuordnung.",
+      "Configure la reconnaissance des gestes et la gestion native des contacts.",
+      "Configura los reconocedores compartidos y la gestión nativa de la entrada.",
+      "Configura os reconhecedores compartilhados e a política de resposta nativa.",
+      "Настраивает общие распознаватели и правила обработки нативного ввода."
+    ],
+    "example": "import { type NativeGestureOptions } from 'better-drag/react-native'\n\nexport const options: NativeGestureOptions = { recognizers: ['pinch', 'rotate'] }"
+  },
+  "NativeGestureOptions.disabled": {
+    "text": [
+      "Cancel recognition and reject new contacts while disabled.",
+      "禁用时取消识别并拒绝新触点。",
+      "停用時取消辨識並拒絕新觸點。",
+      "無効時は認識を中止し、新しい接触を受け付けません。",
+      "비활성화하면 인식을 취소하고 새 터치를 차단합니다.",
+      "Bricht die Erkennung ab und blockiert bei Deaktivierung neue Kontakte.",
+      "La désactivation annule la reconnaissance et bloque les nouveaux contacts.",
+      "Al desactivar, cancela el reconocimiento y bloquea nuevos contactos.",
+      "Ao desativar, cancela o reconhecimento e bloqueia novos contatos.",
+      "При отключении отменяет распознавание и блокирует новые касания."
+    ],
+    "example": "import { type NativeGestureOptions } from 'better-drag/react-native'\n\nexport const options: NativeGestureOptions = { disabled: true }",
+    "default": "false",
+    "range": "boolean",
+    "concise": "disabled: true"
+  },
+  "NativeGestureOptions.allowTermination": {
+    "text": [
+      "Allow another responder to take over the gesture.",
+      "允许其他响应者接管手势。",
+      "允許其他回應者接手手勢。",
+      "別のレスポンダーへの引き継ぎを許可します。",
+      "다른 응답자가 제스처를 넘겨받도록 허용합니다.",
+      "Erlaubt anderen Respondern, die Geste zu übernehmen.",
+      "Permet à un autre gestionnaire de reprendre le geste.",
+      "Permite que otro controlador se haga cargo del gesto.",
+      "Permite que outro componente assuma o gesto.",
+      "Разрешает передачу жеста другому обработчику."
+    ],
+    "example": "import { type NativeGestureOptions } from 'better-drag/react-native'\n\nexport const options: NativeGestureOptions = { allowTermination: true }",
+    "default": "false",
+    "range": "boolean",
+    "concise": "allowTermination: true"
+  },
+  "NativeGestureView": {
+    "text": [
+      "Renders a native View that reports gestures for the app to draw.",
+      "渲染原生 View，向应用报告手势以供绘制。",
+      "算繪原生 View，向應用程式回報手勢以供繪製。",
+      "ネイティブの View でジェスチャーを検出し、描画用にアプリへ通知します。",
+      "네이티브 View를 렌더링하고 앱에서 그릴 제스처 결과를 알립니다.",
+      "Native View, die der App Gesten zum Zeichnen meldet.",
+      "Affiche une View native qui signale les gestes à dessiner par l’application.",
+      "Muestra una View nativa que informa de gestos para que la aplicación los dibuje.",
+      "Renderiza uma View nativa que relata gestos para o aplicativo desenhar.",
+      "Выводит нативный View и сообщает приложению о жестах для отрисовки."
+    ],
+    "example": "import { NativeGestureView } from 'better-drag/react-native'\n\nexport function Tile() {\n  return <NativeGestureView options={{ recognizers: ['pan'], onGesture: e => console.log(e.delta) }} style={{ width: 80, height: 80, backgroundColor: 'tomato' }} />\n}"
+  },
+  "NativeGestureViewProps": {
+    "text": [
+      "Native View attributes and gesture options.",
+      "原生 View 属性及手势选项。",
+      "原生 View 屬性及手勢選項。",
+      "ネイティブの View 属性とジェスチャー設定です。",
+      "네이티브 View 속성과 제스처 옵션입니다.",
+      "Native View-Attribute und Gesteneinstellungen.",
+      "Attributs de View native et options des gestes.",
+      "Atributos de View nativa y opciones de gestos.",
+      "Atributos de View nativa e opções de gestos.",
+      "Атрибуты нативного View и параметры жестов."
+    ],
+    "example": "import { type NativeGestureViewProps } from 'better-drag/react-native'\n\nexport const props: NativeGestureViewProps = { testID: 'surface' }"
+  },
+  "NativeGestureViewProps.options": {
+    "text": [
+      "Choose recognizers, arbitration and the gesture callback.",
+      "选择识别器、竞争策略和手势回调。",
+      "選擇辨識器、競爭策略和手勢回呼。",
+      "認識する操作、競合の扱い、通知先を指定します。",
+      "인식기, 경쟁 방식과 제스처 콜백을 선택합니다.",
+      "Wählt Erkennung, Konfliktregel und Gesten-Callback.",
+      "Choisissez les gestes, leur arbitrage et le rappel associé.",
+      "Elige los reconocedores, el arbitraje y la función de respuesta.",
+      "Escolha reconhecedores, regras de disputa e a função de resposta ao gesto.",
+      "Выбирает распознаватели, правила разрешения конфликтов и обработчик жеста."
+    ],
+    "example": "import { type NativeGestureViewProps, NativeGestureView } from 'better-drag/react-native'\n\nexport function Tile() {\n  const props: NativeGestureViewProps = { style: { width: 80, height: 80, backgroundColor: 'tomato' } }\n  return <NativeGestureView {...props} options={{ recognizers: ['longPress'], onGesture: e => console.log(e.phase) }} />\n}",
+    "default": "{}",
+    "range": "NativeGestureOptions",
+    "concise": "options={{ recognizers: ['longPress'], onGesture: e => console.log(e.phase) }}"
+  },
+  "NativeSample": {
+    "text": [
+      "One changed contact in logical screen coordinates.",
+      "本次变化的单个触点，使用屏幕逻辑坐标。",
+      "本次變動的單一觸點，採用螢幕邏輯座標。",
+      "変化した接触点を画面の論理座標で表します。",
+      "변경된 접점 하나를 화면 논리 좌표로 나타냅니다.",
+      "Ein geänderter Kontakt in logischen Bildschirmkoordinaten.",
+      "Un contact modifié en coordonnées logiques de l’écran.",
+      "Un contacto modificado en coordenadas lógicas de pantalla.",
+      "Um contato alterado em coordenadas lógicas da tela.",
+      "Одно изменившееся касание в логических координатах экрана."
+    ],
+    "example": "import { type NativeSample } from 'better-drag/react-native'\n\nexport const touch: NativeSample = { identifier: 1, pageX: 24, pageY: 18 }"
+  },
+  "NativeSample.identifier": {
+    "text": [
+      "Stable identifier for this contact until it lifts.",
+      "触点抬起前保持不变的标识。",
+      "觸點離開前保持固定的識別碼。",
+      "指を離すまで変わらない接触の識別子です。",
+      "손가락을 뗄 때까지 유지되는 접점 식별자입니다.",
+      "Feste Kennung bis zum Abheben des Fingers.",
+      "Identifiant stable jusqu’au retrait du doigt.",
+      "Identificador estable hasta que se levanta el dedo.",
+      "Identificador estável até o dedo sair da tela.",
+      "Постоянный идентификатор до отрыва пальца."
+    ],
+    "example": "import { type NativeSample } from 'better-drag/react-native'\n\nexport const touch: NativeSample = { pageX: 24, pageY: 18, identifier: 1 }",
+    "range": "number",
+    "concise": "identifier: 1"
+  },
+  "NativeSample.pageX": {
+    "text": [
+      "Horizontal position in logical units from the left.",
+      "从屏幕左侧起算的水平逻辑坐标。",
+      "從螢幕左側起算的水平邏輯座標。",
+      "画面左端からの水平位置を論理単位で表します。",
+      "화면 왼쪽 기준 가로 위치를 논리 단위로 나타냅니다.",
+      "Horizontale Position in logischen Einheiten vom linken Rand.",
+      "Position horizontale depuis le bord gauche en unités logiques.",
+      "Posición horizontal desde la izquierda en unidades lógicas.",
+      "Posição horizontal a partir da esquerda em unidades lógicas.",
+      "Горизонтальная позиция от левого края в логических единицах."
+    ],
+    "example": "import { type NativeSample } from 'better-drag/react-native'\n\nexport const touch: NativeSample = { identifier: 1, pageY: 18, pageX: 24 }",
+    "range": "number",
+    "concise": "pageX: 24"
+  },
+  "NativeSample.pageY": {
+    "text": [
+      "Vertical position in logical units from the top.",
+      "从屏幕顶部起算的垂直逻辑坐标。",
+      "從螢幕頂端起算的垂直邏輯座標。",
+      "画面上端からの垂直位置を論理単位で表します。",
+      "화면 위쪽 기준 세로 위치를 논리 단위로 나타냅니다.",
+      "Vertikale Position in logischen Einheiten vom oberen Rand.",
+      "Position verticale depuis le haut en unités logiques.",
+      "Posición vertical desde arriba en unidades lógicas.",
+      "Posição vertical a partir do topo em unidades lógicas.",
+      "Вертикальная позиция от верхнего края в логических единицах."
+    ],
+    "example": "import { type NativeSample } from 'better-drag/react-native'\n\nexport const touch: NativeSample = { identifier: 1, pageX: 24, pageY: 18 }",
+    "range": "number",
+    "concise": "pageY: 18"
+  },
+  "NativeSample.force": {
+    "text": [
+      "Optional contact pressure supplied by the device.",
+      "设备提供的可选触点压力。",
+      "裝置提供的選用觸控壓力。",
+      "端末が対応していれば接触の圧力を渡せます。",
+      "기기가 지원할 경우 제공하는 터치 압력입니다.",
+      "Optionaler, vom Gerät gelieferter Kontaktdruck.",
+      "Pression facultative fournie par l’appareil.",
+      "Presión opcional proporcionada por el dispositivo.",
+      "Pressão opcional informada pelo dispositivo.",
+      "Давление касания, если устройство передаёт его."
+    ],
+    "example": "import { type NativeSample } from 'better-drag/react-native'\n\nexport const touch: NativeSample = { identifier: 1, pageX: 24, pageY: 18, force: 0.6 }",
+    "range": "number | undefined",
+    "concise": "force: 0.6"
+  },
+  "createNativeDrag": {
+    "text": [
+      "Create a drag driver for a custom native input loop.",
+      "为自定义原生输入流程创建拖动控制器。",
+      "為自訂原生輸入流程建立拖曳控制器。",
+      "独自のネイティブ入力処理向けのドラッグ制御を作成します。",
+      "사용자 지정 네이티브 입력을 위한 드래그 컨트롤러를 만듭니다.",
+      "Erzeugt eine Steuerung für eigene native Eingabeschleifen.",
+      "Crée un pilote de glissement pour une gestion native personnalisée.",
+      "Crea un controlador de arrastre para un flujo de entrada nativo propio.",
+      "Cria um controlador para um fluxo próprio de entrada nativa.",
+      "Создаёт контроллер для собственного цикла нативного ввода."
+    ],
+    "example": "import { createNativeDrag } from 'better-drag/react-native'\n\nconst driver = createNativeDrag({ inertia: true })\ndriver.start([{ identifier: 1, pageX: 24, pageY: 18 }], 0)\ndriver.move([{ identifier: 1, pageX: 60, pageY: 18 }], 16)\ndriver.end([{ identifier: 1, pageX: 64, pageY: 18 }], 32)\nconsole.log(driver.session.position)\ndriver.destroy()",
+    "default": "options = {}"
+  },
+  "createNativeDrag.session": {
+    "text": [
+      "Core session. Supply frame timestamps in milliseconds during animation.",
+      "核心会话。动画期间传入毫秒帧时间戳。",
+      "核心工作階段。動畫期間請傳入以毫秒表示的影格時間戳記。",
+      "共通セッションです。アニメーション中は各フレームの時刻をミリ秒で渡します。",
+      "공통 세션입니다. 애니메이션 중에는 프레임 시각을 밀리초로 전달합니다.",
+      "Kernsitzung. Übergib bei Animationen die Frame-Zeit in Millisekunden.",
+      "Session de base. Transmettez le temps de chaque image en millisecondes pendant l’animation.",
+      "Sesión principal. Pasa el tiempo de cada fotograma en milisegundos durante la animación.",
+      "Sessão principal. Informe o tempo de cada quadro em milissegundos durante a animação.",
+      "Базовый сеанс. Во время анимации передавайте время кадра в миллисекундах."
+    ],
+    "example": "import { createNativeDrag } from 'better-drag/react-native'\n\nconst driver = createNativeDrag({ inertia: true })\ndriver.start([{ identifier: 1, pageX: 24, pageY: 18 }], 0)\ndriver.move([{ identifier: 1, pageX: 60, pageY: 18 }], 16)\ndriver.end([{ identifier: 1, pageX: 64, pageY: 18 }], 32)\ndriver.session.tick(132)",
+    "concise": "driver.session.tick(132)"
+  },
+  "createNativeDrag.cancel": {
+    "text": [
+      "Abort tracked contacts and motion with a reason.",
+      "按指定原因取消正在跟踪的触点和运动。",
+      "依指定原因取消追蹤中的觸點與運動。",
+      "理由を指定して追跡中の入力と動きを中止します。",
+      "사유를 지정해 추적 중인 접점과 움직임을 취소합니다.",
+      "Bricht verfolgte Kontakte und Bewegung mit einer Begründung ab.",
+      "Annule le suivi des contacts et le mouvement en indiquant le motif.",
+      "Cancela los contactos y el movimiento indicando el motivo.",
+      "Cancela o rastreamento de contatos e o movimento com um motivo.",
+      "Отменяет отслеживание касаний и движение с указанием причины."
+    ],
+    "example": "import { createNativeDrag } from 'better-drag/react-native'\n\nconst driver = createNativeDrag({ inertia: true })\ndriver.start([{ identifier: 1, pageX: 24, pageY: 18 }], 0)\ndriver.cancel('interrupted')",
+    "default": "'cancel'",
+    "range": "string",
+    "concise": "driver.cancel('interrupted')"
+  },
+  "createNativeDrag.accessibility": {
+    "text": [
+      "Submit an accessibility action with a timestamp in milliseconds. Returns whether handled.",
+      "提交无障碍操作和毫秒时间戳，返回是否已处理。",
+      "提交輔助使用操作及毫秒時間戳記，傳回是否已處理。",
+      "支援操作とミリ秒単位の時刻を渡します。処理できたかを返します。",
+      "접근성 동작과 밀리초 시각을 전달하고 처리 여부를 반환합니다.",
+      "Verarbeitet eine Bedienungshilfe mit Zeitstempel in Millisekunden und meldet den Erfolg.",
+      "Transmet une action d’accessibilité horodatée en millisecondes et indique si elle a été traitée.",
+      "Envía una acción de accesibilidad con tiempo en milisegundos e indica si se procesó.",
+      "Envia uma ação de acessibilidade com tempo em milissegundos e informa se foi processada.",
+      "Принимает команду специальных возможностей и время в миллисекундах. Сообщает, обработана ли команда."
+    ],
+    "example": "import { createNativeDrag } from 'better-drag/react-native'\n\nconst driver = createNativeDrag({ inertia: true })\ndriver.accessibility('increment', 120)",
+    "range": "'increment' | 'decrement' | 'escape'",
+    "concise": "driver.accessibility('increment', 120)"
+  },
+  "createNativeDrag.destroy": {
+    "text": [
+      "Cancel work and permanently release input and gesture resources.",
+      "取消操作并永久释放输入和手势资源。",
+      "取消操作並永久釋放輸入和手勢資源。",
+      "処理を中止して入力とジェスチャーのリソースを完全に解放します。",
+      "작업을 취소하고 입력과 제스처 리소스를 영구 해제합니다.",
+      "Bricht ab und gibt Ressourcen für Eingabe und Gesten dauerhaft frei.",
+      "Annule le travail et libère définitivement les ressources de saisie et de reconnaissance.",
+      "Cancela el trabajo y libera definitivamente los recursos de entrada y gestos.",
+      "Cancela a operação e libera permanentemente os recursos de entrada e gestos.",
+      "Отменяет работу и окончательно освобождает ресурсы ввода и жестов."
+    ],
+    "example": "import { createNativeDrag } from 'better-drag/react-native'\n\nconst driver = createNativeDrag({ inertia: true })\ndriver.destroy()",
+    "concise": "driver.destroy()"
+  },
+  "createNativeDrag.updateOptions": {
+    "text": [
+      "Merge options. A new second-finger policy applies on the next press.",
+      "合并配置。新的第二指策略在下一次按下时生效。",
+      "合併設定。新的第二指策略在下次按下時生效。",
+      "設定をマージします。追加の指に対する変更は次の押下から有効です。",
+      "설정을 병합합니다. 두 번째 손가락 정책은 다음 터치부터 적용합니다.",
+      "Führt Optionen zusammen. Die Regel für weitere Finger gilt ab dem nächsten Drücken.",
+      "Fusionne les options. La règle du second doigt change au prochain appui.",
+      "Combina opciones. La política del segundo dedo cambia en la siguiente pulsación.",
+      "Combina opções. A regra do segundo dedo muda no próximo toque.",
+      "Объединяет настройки. Правило второго пальца меняется со следующего нажатия."
+    ],
+    "example": "import { createNativeDrag } from 'better-drag/react-native'\n\nconst driver = createNativeDrag({ inertia: true })\ndriver.updateOptions({ sensitivity: 0.5 })",
+    "concise": "driver.updateOptions({ sensitivity: 0.5 })"
+  },
+  "createNativeDrag.start": {
+    "text": [
+      "Start contacts with a shared monotonic time in milliseconds.",
+      "传入新增触点及共用的单调毫秒时间戳。",
+      "傳入新觸點及共用的單調毫秒時間戳記。",
+      "新しい接触点と共通の単調時計の時刻をミリ秒で渡します。",
+      "새 접점과 공통 단조 시계의 시각을 밀리초로 전달합니다.",
+      "Startet Kontakte mit gemeinsamer monotoner Zeit in Millisekunden.",
+      "Démarre les contacts avec un temps monotone commun en millisecondes.",
+      "Inicia los contactos con una marca de tiempo monotónica común en milisegundos.",
+      "Inicia os contatos com um tempo monotônico comum em milissegundos.",
+      "Регистрирует касания с общей монотонной отметкой времени в миллисекундах."
+    ],
+    "example": "import { createNativeDrag } from 'better-drag/react-native'\n\nconst driver = createNativeDrag({ inertia: true })\ndriver.start([{ identifier: 1, pageX: 24, pageY: 18 }], 0)",
+    "concise": "driver.start([{ identifier: 1, pageX: 24, pageY: 18 }], 0)"
+  },
+  "createNativeDrag.move": {
+    "text": [
+      "Update changed contacts with their coordinates and time in milliseconds.",
+      "用最新坐标和毫秒时间戳更新变化的触点。",
+      "用座標和毫秒時間戳記更新有變動的觸點。",
+      "変化した接触点の座標と時刻をミリ秒単位で渡します。",
+      "변경된 접점의 좌표와 밀리초 시각을 갱신합니다.",
+      "Aktualisiert geänderte Kontakte mit Koordinaten und Zeit in Millisekunden.",
+      "Actualise les contacts modifiés avec leurs coordonnées et le temps en millisecondes.",
+      "Actualiza los contactos modificados con sus coordenadas y tiempo en milisegundos.",
+      "Atualiza contatos alterados com coordenadas e tempo em milissegundos.",
+      "Обновляет координаты изменившихся касаний и время в миллисекундах."
+    ],
+    "example": "import { createNativeDrag } from 'better-drag/react-native'\n\nconst driver = createNativeDrag({ inertia: true })\ndriver.start([{ identifier: 1, pageX: 24, pageY: 18 }], 0)\ndriver.move([{ identifier: 1, pageX: 60, pageY: 18 }], 16)",
+    "concise": "driver.move([{ identifier: 1, pageX: 60, pageY: 18 }], 16)"
+  },
+  "createNativeDrag.end": {
+    "text": [
+      "Apply final coordinates and time in milliseconds before removing contacts.",
+      "先应用最终坐标和毫秒时间戳，再移除触点。",
+      "先套用最終座標和毫秒時間戳記，再移除觸點。",
+      "最終座標とミリ秒単位の時刻を反映してから接触点を除去します。",
+      "마지막 좌표와 밀리초 시각을 반영한 후 접점을 제거합니다.",
+      "Übernimmt Endkoordinaten und Zeit in Millisekunden vor dem Entfernen der Kontakte.",
+      "Applique les coordonnées finales et le temps en millisecondes avant de retirer les contacts.",
+      "Aplica las coordenadas finales y el tiempo en milisegundos antes de quitar los contactos.",
+      "Aplica coordenadas finais e tempo em milissegundos antes de remover os contatos.",
+      "Применяет конечные координаты и время в миллисекундах перед удалением касаний."
+    ],
+    "example": "import { createNativeDrag } from 'better-drag/react-native'\n\nconst driver = createNativeDrag({ inertia: true })\ndriver.start([{ identifier: 1, pageX: 24, pageY: 18 }], 0)\ndriver.move([{ identifier: 1, pageX: 60, pageY: 18 }], 16)\ndriver.end([{ identifier: 1, pageX: 64, pageY: 18 }], 32)",
+    "concise": "driver.end([{ identifier: 1, pageX: 64, pageY: 18 }], 32)"
+  },
+  "useNativeDrag": {
+    "text": [
+      "Connect native touch, frame scheduling and accessibility to one session.",
+      "将原生触控、动画帧调度和无障碍操作接入同一个会话。",
+      "將原生觸控、動畫影格排程和輔助使用操作接入同一工作階段。",
+      "タッチ、描画フレーム、支援操作を同じセッションに接続します。",
+      "터치, 프레임 예약과 접근성 동작을 같은 세션에 연결합니다.",
+      "Verbindet Touch, Frame-Planung und Bedienungshilfen mit einer Sitzung.",
+      "Associe le toucher, la planification des images et l’accessibilité à une session.",
+      "Conecta el tacto, los fotogramas y la accesibilidad a una sesión.",
+      "Conecta toque, agendamento de quadros e acessibilidade à mesma sessão.",
+      "Связывает касания, планирование кадров и специальные возможности в одном сеансе."
+    ],
+    "example": "import { useNativeDrag } from 'better-drag/react-native'\nimport { Animated } from 'react-native'\n\nexport function Tile() {\n  const tile = { width: 80, height: 80, backgroundColor: 'tomato' }\n  const drag = useNativeDrag({ axis: 'y', inertia: true })\n  return <Animated.View {...drag.bind} style={[tile, drag.style]} />\n}",
+    "default": "options = {}"
+  },
+  "useNativeDrag.bind": {
+    "text": [
+      "Spread touch handlers and accessibility actions onto the moving view.",
+      "在移动的视图上展开触控处理函数与无障碍操作。",
+      "在移動的檢視上展開觸控處理函式與輔助使用操作。",
+      "動かすビューにタッチ処理と支援操作の属性を展開します。",
+      "움직이는 뷰에 터치 처리기와 접근성 동작을 펼쳐 전달합니다.",
+      "Übertrage Touch-Handler und Bedienungshilfen auf die bewegliche View.",
+      "Appliquez les gestionnaires tactiles et les actions d’accessibilité à la vue mobile.",
+      "Aplica los controles táctiles y las acciones de accesibilidad a la vista móvil.",
+      "Aplique os manipuladores de toque e ações de acessibilidade à vista móvel.",
+      "Передайте перемещаемому представлению обработчики касаний и команды специальных возможностей."
+    ],
+    "example": "import { useNativeDrag } from 'better-drag/react-native'\nimport { Animated } from 'react-native'\n\nexport function Tile() {\n  const tile = { width: 80, height: 80, backgroundColor: 'tomato' }\n  const drag = useNativeDrag({ axis: 'y', inertia: true })\n  return <Animated.View {...drag.bind} style={[tile, drag.style]} />\n}",
+    "concise": "{...drag.bind}"
+  },
+  "useNativeDrag.style": {
+    "text": [
+      "Animated translation in auto mode, undefined when the app draws.",
+      "自动模式下的动画平移样式。应用自行绘制时为 undefined。",
+      "自動模式下的平移動畫樣式。應用程式自行繪製時為 undefined。",
+      "自動モード用の平行移動です。アプリが描画する場合は undefined です。",
+      "자동 모드의 이동 스타일입니다. 앱이 직접 그리면 undefined입니다.",
+      "Animierte Verschiebung im Automatikmodus, sonst undefined.",
+      "Translation animée en mode automatique, undefined quand l’application dessine.",
+      "Desplazamiento animado en modo automático, undefined cuando dibuja la aplicación.",
+      "Translação animada no modo automático, undefined quando o aplicativo desenha.",
+      "Анимированный сдвиг в автоматическом режиме, undefined при отрисовке приложением."
+    ],
+    "example": "import { useNativeDrag } from 'better-drag/react-native'\nimport { Animated } from 'react-native'\n\nexport function Tile() {\n  const tile = { width: 80, height: 80, backgroundColor: 'tomato' }\n  const drag = useNativeDrag({ axis: 'y', inertia: true })\n  return <Animated.View {...drag.bind} style={[tile, drag.style]} />\n}",
+    "concise": "style={[tile, drag.style]}"
+  },
+  "useNativeDrag.session": {
+    "text": [
+      "Read the current position or issue movement commands.",
+      "读取当前位置或执行移动指令。",
+      "讀取目前位置或下達移動指令。",
+      "現在位置の取得や移動の指示に使います。",
+      "현재 위치를 읽거나 이동 명령을 내립니다.",
+      "Lies die Position oder löse eine Bewegung aus.",
+      "Consultez la position ou commandez un déplacement.",
+      "Lee la posición actual o envía órdenes de movimiento.",
+      "Leia a posição atual ou envie comandos de movimento.",
+      "Читайте положение или отдавайте команды перемещения."
+    ],
+    "example": "import { useNativeDrag } from 'better-drag/react-native'\nimport { Animated, Button } from 'react-native'\n\nexport function Tile() {\n  const tile = { width: 80, height: 80, backgroundColor: 'tomato' }\n  const drag = useNativeDrag({ axis: 'y', inertia: true })\n  return <>\n    <Animated.View {...drag.bind} style={[tile, drag.style]} />\n    <Button title=\"session\" onPress={() => drag.session.moveBy({ x: 0, y: 12 })} />\n  </>\n}",
+    "concise": "drag.session.moveBy({ x: 0, y: 12 })"
+  },
+  "useNativeDrag.cancel": {
+    "text": [
+      "Cancel the drag or animation and report the reason.",
+      "取消拖动或动画并报告原因。",
+      "取消拖曳或動畫並回報原因。",
+      "ドラッグまたはアニメーションを中止し、理由を通知します。",
+      "드래그 또는 애니메이션을 취소하고 사유를 보고합니다.",
+      "Bricht Ziehen oder Animation ab und meldet den Grund.",
+      "Annule le déplacement ou l’animation et signale le motif.",
+      "Cancela el arrastre o la animación e informa del motivo.",
+      "Cancela o arraste ou a animação e informa o motivo.",
+      "Отменяет перетаскивание или анимацию и сообщает причину."
+    ],
+    "example": "import { useNativeDrag } from 'better-drag/react-native'\nimport { Animated, Button } from 'react-native'\n\nexport function Tile() {\n  const tile = { width: 80, height: 80, backgroundColor: 'tomato' }\n  const drag = useNativeDrag({ axis: 'y', inertia: true })\n  return <>\n    <Animated.View {...drag.bind} style={[tile, drag.style]} />\n    <Button title=\"cancel\" onPress={() => drag.cancel('escape')} />\n  </>\n}",
+    "default": "'cancel'",
+    "range": "string",
+    "concise": "drag.cancel('escape')"
+  },
+  "useNativeDrag.pause": {
+    "text": [
+      "Suspend movement and stop requesting animation frames.",
+      "暂停移动并停止请求动画帧。",
+      "暫停移動並停止要求動畫影格。",
+      "動きを一時停止してフレーム要求を止めます。",
+      "움직임을 일시 정지하고 프레임 요청을 멈춥니다.",
+      "Hält die Bewegung an und stoppt Frame-Anfragen.",
+      "Suspend le mouvement et les demandes d’images.",
+      "Pausa el movimiento y deja de solicitar fotogramas.",
+      "Pausa o movimento e interrompe as solicitações de quadros.",
+      "Приостанавливает движение и запросы кадров."
+    ],
+    "example": "import { useNativeDrag } from 'better-drag/react-native'\nimport { Animated, Button } from 'react-native'\n\nexport function Tile() {\n  const tile = { width: 80, height: 80, backgroundColor: 'tomato' }\n  const drag = useNativeDrag({ axis: 'y', inertia: true })\n  return <>\n    <Animated.View {...drag.bind} style={[tile, drag.style]} />\n    <Button title=\"pause\" onPress={() => drag.pause()} />\n  </>\n}",
+    "concise": "drag.pause()"
+  },
+  "useNativeDrag.resume": {
+    "text": [
+      "Continue movement without integrating elapsed pause time.",
+      "恢复运动，跳过暂停期间的时间。",
+      "繼續移動，略過暫停期間的時間。",
+      "一時停止中の時間を除外して動きを再開します。",
+      "일시 정지한 시간을 제외하고 움직임을 재개합니다.",
+      "Setzt die Bewegung ohne die verstrichene Pausenzeit fort.",
+      "Reprend le mouvement en excluant la durée de la pause.",
+      "Reanuda el movimiento sin sumar el tiempo de pausa.",
+      "Retoma o movimento sem incluir o tempo da pausa.",
+      "Продолжает движение без учёта времени паузы."
+    ],
+    "example": "import { useNativeDrag } from 'better-drag/react-native'\nimport { Animated, Button } from 'react-native'\n\nexport function Tile() {\n  const tile = { width: 80, height: 80, backgroundColor: 'tomato' }\n  const drag = useNativeDrag({ axis: 'y', inertia: true })\n  return <>\n    <Animated.View {...drag.bind} style={[tile, drag.style]} />\n    <Button title=\"resume\" onPress={() => drag.resume()} />\n  </>\n}",
+    "concise": "drag.resume()"
+  },
+  "useNativeGestures": {
+    "text": [
+      "Attach gesture recognition and timers to a native view.",
+      "为原生视图绑定手势识别器与计时器。",
+      "為原生檢視繫結手勢辨識器和計時器。",
+      "ネイティブビューにジェスチャー認識とタイマーを紐付けます。",
+      "네이티브 뷰에 제스처 인식기와 타이머를 연결합니다.",
+      "Bindet Gestenerkennung und Timer an eine native View.",
+      "Associe la reconnaissance des gestes et les minuteries à une vue native.",
+      "Asocia el reconocimiento de gestos y los temporizadores a una vista nativa.",
+      "Vincula reconhecimento de gestos e temporizadores a uma vista nativa.",
+      "Подключает распознавание жестов и таймеры к нативному представлению."
+    ],
+    "example": "import { useNativeGestures } from 'better-drag/react-native'\nimport { View } from 'react-native'\n\nexport function Tile() {\n  const input = useNativeGestures({\n    recognizers: ['tap', 'longPress'],\n    onGesture: e => console.log(e.name),\n  })\n  return <View {...input.bind} style={{ width: 80, height: 80, backgroundColor: 'tomato' }} />\n}",
+    "default": "options = {}"
+  },
+  "useNativeGestures.bind": {
+    "text": [
+      "Spread responder callbacks onto the gesture surface.",
+      "在手势区域展开响应回调。",
+      "在手勢區域展開回應回呼。",
+      "操作領域にレスポンダーのコールバックを展開します。",
+      "제스처 영역에 응답 콜백을 펼쳐 전달합니다.",
+      "Übertrage die Responder-Callbacks auf die Gestenfläche.",
+      "Appliquez les rappels de réponse à la surface tactile.",
+      "Aplica las funciones de respuesta a la superficie táctil.",
+      "Aplique as funções de resposta à superfície de gestos.",
+      "Передайте обработчики ввода области жестов."
+    ],
+    "example": "import { useNativeGestures } from 'better-drag/react-native'\nimport { View } from 'react-native'\n\nexport function Tile() {\n  const input = useNativeGestures({\n    recognizers: ['tap', 'longPress'],\n    onGesture: e => console.log(e.name),\n  })\n  return <View {...input.bind} style={{ width: 80, height: 80, backgroundColor: 'tomato' }} />\n}",
+    "concise": "{...input.bind}"
+  },
+  "useNativeGestures.cancel": {
+    "text": [
+      "Stop current recognition and pending timers with a reason.",
+      "按指定原因停止识别和待触发的计时器。",
+      "依指定原因停止辨識和待觸發的計時器。",
+      "理由を指定して現在の認識と待機中のタイマーを止めます。",
+      "사유를 지정해 인식과 대기 중인 타이머를 중단합니다.",
+      "Beendet Erkennung und ausstehende Timer mit einer Begründung.",
+      "Arrête la reconnaissance et les minuteries en attente en précisant le motif.",
+      "Detiene el reconocimiento y los temporizadores pendientes con un motivo.",
+      "Interrompe o reconhecimento e os temporizadores pendentes com um motivo.",
+      "Останавливает распознавание и ожидающие таймеры с указанием причины."
+    ],
+    "example": "import { useNativeGestures } from 'better-drag/react-native'\nimport { View, Button } from 'react-native'\n\nexport function Tile() {\n  const input = useNativeGestures({\n    recognizers: ['tap', 'longPress'],\n    onGesture: e => console.log(e.name),\n  })\n  return <>\n    <View {...input.bind} style={{ width: 80, height: 80, backgroundColor: 'tomato' }} />\n    <Button title=\"cancel\" onPress={() => input.cancel('background')} />\n  </>\n}",
+    "default": "'cancel'",
+    "range": "string",
+    "concise": "input.cancel('background')"
+  }
+}

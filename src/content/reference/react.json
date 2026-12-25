@@ -1,0 +1,115 @@
+{
+  "DragBinding": {
+    "text": [
+      "Stable reference and controller for one mounted element.",
+      "单个挂载元素的稳定引用和控制器。",
+      "單一掛載元素的穩定參照與控制器。",
+      "マウントした 1 要素に対する安定した参照とコントローラーです。",
+      "마운트된 요소 하나의 안정적인 참조와 컨트롤러입니다.",
+      "Stabile Referenz und Controller für ein eingebundenes Element.",
+      "Référence stable et contrôleur d’un seul élément monté.",
+      "Referencia estable y controlador de un elemento montado.",
+      "Referência estável e controlador de um elemento montado.",
+      "Стабильная ссылка и контроллер одного смонтированного элемента."
+    ],
+    "example": "import { type DragBinding, useDrag } from 'better-drag/react'\n\nexport function Tile() {\n  const tile: DragBinding<HTMLButtonElement> = useDrag<HTMLButtonElement>({ axis: 'x' })\n  return <button type=\"button\" ref={tile.ref}>Move</button>\n}"
+  },
+  "DragBinding.ref": {
+    "text": [
+      "Attach this callback to the element that moves.",
+      "将此回调绑定到要移动的元素。",
+      "將此回呼繫結到要移動的元素。",
+      "動かす要素にこのコールバックを渡します。",
+      "움직일 요소에 이 콜백을 연결합니다.",
+      "Weise diesen Callback dem beweglichen Element zu.",
+      "Associez ce rappel à l’élément à déplacer.",
+      "Asocia esta función al elemento que se mueve.",
+      "Associe esta função ao elemento que se move.",
+      "Передайте этот обработчик перемещаемому элементу."
+    ],
+    "example": "import { type DragBinding, useDrag } from 'better-drag/react'\n\nexport function Tile() {\n  const tile: DragBinding<HTMLButtonElement> = useDrag<HTMLButtonElement>({ axis: 'x' })\n  return <button type=\"button\" ref={tile.ref}>Move</button>\n}",
+    "concise": "ref={tile.ref}"
+  },
+  "DragBinding.current": {
+    "text": [
+      "Read the controller after mounting. Detaching resets it to null.",
+      "挂载后读取控制器，解绑后恢复为 null。",
+      "掛載後可讀取控制器，解除繫結後恢復為 null。",
+      "マウント後にコントローラーを取得します。解除後は null です。",
+      "마운트 후 컨트롤러를 읽습니다. 연결 해제 시 null로 돌아갑니다.",
+      "Nach dem Einbinden verfügbar, nach dem Lösen wieder null.",
+      "Accédez au contrôleur après le montage. Il redevient null au détachement.",
+      "Lee el controlador tras el montaje. Al desvincularlo vuelve a null.",
+      "Leia o controlador após a montagem. Ao desvincular, o valor volta a null.",
+      "После монтирования доступен контроллер. При отсоединении значение снова равно null."
+    ],
+    "example": "import { type DragBinding, useDrag } from 'better-drag/react'\n\nexport function Tile() {\n  const tile: DragBinding<HTMLButtonElement> = useDrag<HTMLButtonElement>({ axis: 'x' })\n  return <>\n    <button type=\"button\" ref={tile.ref}>Move</button>\n    <button type=\"button\" onClick={() => tile.current?.reset()}>Reset</button>\n  </>\n}",
+    "default": "null",
+    "range": "DragController | null",
+    "concise": "tile.current?.reset()"
+  },
+  "Draggable": {
+    "text": [
+      "Renders an unstyled draggable div and cleans up on unmount.",
+      "渲染无样式的可拖动 div，卸载时自动清理。",
+      "算繪無樣式的可拖曳 div，卸載時自動清理。",
+      "スタイルのないドラッグ可能な div を描画し、アンマウント時に解除します。",
+      "스타일 없는 드래그 가능한 div를 렌더링하고 언마운트할 때 정리합니다.",
+      "Erzeugt ein verschiebbares div ohne Stilvorgaben und räumt beim Entfernen auf.",
+      "Affiche un div déplaçable sans style et supprime la liaison au démontage.",
+      "Muestra un div arrastrable sin estilos y lo desvincula al desmontar.",
+      "Renderiza uma div arrastável sem estilos e desfaz o vínculo na desmontagem.",
+      "Выводит перетаскиваемый div без стилей и снимает привязку при размонтировании."
+    ],
+    "example": "import { Draggable } from 'better-drag/react'\n\nexport function Tile() {\n  return <Draggable options={{ axis: 'x' }}>Slide</Draggable>\n}"
+  },
+  "DraggableProps": {
+    "text": [
+      "Standard div attributes plus drag settings.",
+      "div 的标准属性及拖动设置。",
+      "div 的標準屬性及拖曳設定。",
+      "標準の div 属性とドラッグ設定です。",
+      "기본 div 속성과 드래그 설정입니다.",
+      "Standardattribute eines div und Einstellungen zum Ziehen.",
+      "Attributs standard d’un div et réglages du déplacement.",
+      "Atributos estándar de un div y ajustes de arrastre.",
+      "Atributos padrão de uma div e ajustes de arraste.",
+      "Стандартные атрибуты div и настройки перетаскивания."
+    ],
+    "example": "import { type DraggableProps } from 'better-drag/react'\n\nexport const props: DraggableProps = { className: 'tile', options: { snap: 8 } }"
+  },
+  "DraggableProps.options": {
+    "text": [
+      "Pass Web behavior here. HTML attributes go on the component.",
+      "在这里传入 Web 拖动行为，HTML 属性直接传给组件。",
+      "在此傳入網頁拖曳行為，HTML 屬性直接傳給元件。",
+      "Web のドラッグ設定を渡します。HTML 属性はコンポーネントに直接指定します。",
+      "웹 드래그 설정을 전달합니다. HTML 속성은 컴포넌트에 직접 지정합니다.",
+      "Web-Einstellungen für das Ziehen. HTML-Attribute gehören direkt an die Komponente.",
+      "Réglez ici le glissement Web. Passez les attributs HTML directement au composant.",
+      "Configura aquí el arrastre web. Pasa los atributos HTML directamente al componente.",
+      "Informe os ajustes de arraste web aqui e passe os atributos HTML diretamente ao componente.",
+      "Настройте здесь поведение в браузере. Атрибуты HTML передайте компоненту напрямую."
+    ],
+    "example": "import { type DraggableProps, Draggable } from 'better-drag/react'\n\nexport function Tile() {\n  const props: DraggableProps = { className: 'tile' }\n  return <Draggable {...props} options={{ axis: 'y' }}>Slide</Draggable>\n}",
+    "default": "{}",
+    "range": "WebDragOptions",
+    "concise": "options={{ axis: 'y' }}"
+  },
+  "useDrag": {
+    "text": [
+      "Bind one DOM element through a stable callback ref with automatic cleanup.",
+      "通过稳定的回调引用绑定一个 DOM 元素，卸载时自动清理。",
+      "透過穩定的回呼參照繫結單一 DOM 元素，卸載時自動清理。",
+      "安定したコールバック参照で DOM 要素を 1 つ紐付け、終了時に解除します。",
+      "안정적인 콜백 참조로 DOM 요소 하나를 연결하고 자동으로 정리합니다.",
+      "Bindet ein DOM-Element über eine stabile Callback-Ref und räumt automatisch auf.",
+      "Lie un élément DOM par une référence de rappel stable avec nettoyage automatique.",
+      "Vincula un elemento DOM con una referencia de función estable y limpieza automática.",
+      "Vincula um elemento DOM por uma ref de função estável com limpeza automática.",
+      "Привязывает один элемент DOM через стабильную функцию ref с автоматической очисткой."
+    ],
+    "example": "import { useDrag } from 'better-drag/react'\n\nexport function Tile() {\n  const tile = useDrag<HTMLButtonElement>({ axis: 'x' })\n  return <button type=\"button\" ref={tile.ref}>Move</button>\n}",
+    "default": "options = {}"
+  }
+}

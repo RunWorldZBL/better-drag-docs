@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import {
+  cpSync,
+  existsSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
+import { join, resolve } from 'node:path'
+import { json, treeDigest } from './archives.mjs'
+
+// Change a real guide in a disposable copy. Never edit a developer's active checkout.
+const copy = mkdtempSync('.artifacts/mutation-')
+const path = (...names) => join(copy, ...names)
+const run = (...args) => {
+  execFileSync(process.execPath, ['tools/build.mjs', ...args], { cwd: copy, stdio: 'pipe' })
+  return json(path('.artifacts/built.json'))
+}
+try {
+  for (const file of [
+    'index.html',
+    'LICENSE',
+    'docs/brand',
+    'src',
+    'pnpm-lock.yaml',
+    'package.json',
+    'config',
+    'vendor',
+    'vite.config.ts',
+    'tsconfig.json',
+    'tools',
+    '.artifacts/page-cache',
+    'archives',
+  ]) {
+    if (existsSync(file)) cpSync(file, path(file), { recursive: true })
+  }
+  symlinkSync(resolve('node_modules'), path('node_modules'), 'junction')
+  mkdirSync(path('.artifacts/examples'), { recursive: true })
+  for (const file of globSync('.artifacts/examples/*.{json,js}')) cpSync(file, path(file))
+  mkdirSync(path('public'))
+  writeFileSync(path('public/local-only.txt'), 'must stay private')
+  const article = path('src/content/guide/fr.json')
+  const changed = json(article)
+  const marker = 'Modification ciblée.'
+  changed.movement.sections[0].text.push(marker)
+  writeFileSync(article, JSON.stringify(changed))
+  const warm = run()
+  assert.equal(warm.rendered, 1)
+  assert.equal(warm.searchRendered, 1)
+  const dir = path('dist/v', warm.version)
+  assert.ok(!existsSync(join(dir, 'local-only.txt')))
+  assert.ok(readFileSync(join(dir, 'fr/guide/movement/index.html'), 'utf8').includes(marker))
+  const full = run('--full')
+  assert.equal(full.treeSha256, warm.treeSha256, 'An edit rebuilt the wrong set of pages')
+  const good = treeDigest(path('dist'))
+  const entry = path('index.html')
+  writeFileSync(
+    entry,
+    readFileSync(entry, 'utf8').replace('</body>', '<a href="/missing-file">Broken</a></body>'),
+  )
+  const bad = spawnSync(process.execPath, ['tools/build.mjs'], { cwd: copy, encoding: 'utf8' })
+  assert.notEqual(bad.status, 0, 'broken link reached dist')
+  assert.match(bad.stderr, /missing-file/)
+  assert.equal(treeDigest(path('dist')), good, 'The last good version must survive a broken link')
+  assert.deepEqual(json(path('.artifacts/built.json')), full)
+  console.log(
+    'A single French guide edit updated exactly one page and one search index. A broken link preserved the previous build.',
+  )
+} finally {
+  rmSync(copy, { force: true, recursive: true })
+}

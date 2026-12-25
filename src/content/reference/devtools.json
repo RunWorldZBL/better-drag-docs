@@ -1,0 +1,719 @@
+{
+  "applyAction": {
+    "text": [
+      "Apply one normalized command to a session immediately, without waiting for its timestamp.",
+      "立即向会话应用一条标准化指令，无需等待对应时间。",
+      "立即將一筆標準化指令套用至工作階段，無需等候對應時間。",
+      "正規化したコマンドを時刻まで待たずにセッションへ即時適用します。",
+      "정규화된 명령 하나를 타임스탬프까지 기다리지 않고 세션에 즉시 적용합니다.",
+      "Führt einen normalisierten Befehl in der Sitzung sofort aus, ohne auf den Zeitstempel zu warten.",
+      "Applique immédiatement une commande normalisée à la session, sans attendre l’instant indiqué.",
+      "Aplica de inmediato un comando normalizado a la sesión sin esperar a la hora indicada.",
+      "Aplica imediatamente um comando normalizado à sessão, sem aguardar o horário indicado.",
+      "Сразу применяет нормализованную команду к сеансу, не дожидаясь указанного времени."
+    ],
+    "example": "import { applyAction } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\napplyAction(session, { type: 'moveBy', point: { x: 20, y: 0 } })"
+  },
+  "createDevTools": {
+    "text": [
+      "Create a local inspector. Attach sessions and start recording explicitly. Nothing is saved or sent automatically.",
+      "创建本地调试器。需主动接入会话并手动开始录制，不会自动保存或上传数据。",
+      "建立本機偵錯器。需主動連結工作階段並手動開始錄製，不會自動儲存或上傳資料。",
+      "ローカルの検査ツールを作成します。セッションの接続と記録の開始は明示的に行います。自動保存や送信はありません。",
+      "로컬 검사기를 만듭니다. 세션 연결과 기록 시작은 직접 실행해야 합니다. 데이터를 자동으로 저장하거나 전송하지 않습니다.",
+      "Erstellt einen lokalen Inspektor. Sitzungen explizit verbinden und Aufnahme starten. Keine automatische Speicherung oder Übertragung.",
+      "Crée un inspecteur local. Connectez les sessions et lancez explicitement l’enregistrement. Aucune sauvegarde ni transmission automatique.",
+      "Crea un inspector local. Conecta sesiones e inicia la grabación de forma explícita. No se guarda ni envía nada automáticamente.",
+      "Cria um inspetor local. Conecte as sessões e inicie a gravação explicitamente. Nada é salvo ou enviado automaticamente.",
+      "Создаёт локальный инспектор. Сеансы подключаются и запись запускается явно. Автоматического сохранения или отправки данных нет."
+    ],
+    "example": "import { createDevTools } from 'better-drag/devtools'\n\nexport const inspector = createDevTools({ limit: 500 })",
+    "default": "{}"
+  },
+  "createDevTools.attach": {
+    "text": [
+      "Observe a session under a unique name, even outside recording. Returns a detach function.",
+      "用唯一名称监听会话，即使未录制也会收集事件。返回解除监听的函数。",
+      "以唯一名稱監聽工作階段，即使未錄製也會收集事件。傳回解除監聽的函式。",
+      "一意の名前でセッションを監視します。記録中でなくてもイベントを収集します。戻り値は監視を解除する関数です。",
+      "고유한 이름으로 세션을 관찰합니다. 기록 중이 아니어도 이벤트를 수집합니다. 관찰을 해제하는 함수를 반환합니다.",
+      "Beobachtet eine Sitzung unter eindeutigem Namen auch außerhalb der Aufnahme. Gibt eine Funktion zum Trennen zurück.",
+      "Observe une session sous un nom unique, même hors enregistrement. Renvoie une fonction de déconnexion.",
+      "Observa una sesión con nombre único incluso sin grabar. Devuelve una función para desconectarla.",
+      "Observa uma sessão com nome único mesmo fora da gravação. Retorna uma função para desconectá-la.",
+      "Наблюдает за сеансом с уникальным именем даже вне записи. Возвращает функцию отключения."
+    ],
+    "example": "import { createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')",
+    "default": "name = 'drag'",
+    "range": "name ≠ ''",
+    "concise": "inspector.attach(session, 'tile')"
+  },
+  "createDevTools.clear": {
+    "text": [
+      "Discard the recording, event history, contacts, conflicts and frame samples. Keep sessions attached.",
+      "清除录制数据、事件历史、触点、冲突和帧样本，保留会话连接。",
+      "清除錄製資料、事件歷程、觸點、衝突與影格樣本，保留工作階段連線。",
+      "記録、イベント履歴、接点、競合、フレームの標本を消去します。セッションの接続は維持します。",
+      "기록, 이벤트 이력, 접점, 충돌 및 프레임 샘플을 지웁니다. 세션 연결은 유지됩니다.",
+      "Verwirft Aufnahme, Ereignisverlauf, Kontakte, Konflikte und Frame-Messwerte. Sitzungen bleiben verbunden.",
+      "Efface l’enregistrement, l’historique des événements, les contacts, les conflits et les mesures d’images. Les sessions restent connectées.",
+      "Descarta la grabación, el historial de eventos, los contactos, los conflictos y las muestras de fotogramas. Conserva las conexiones.",
+      "Descarta a gravação, o histórico de eventos, os contatos, os conflitos e as amostras de quadros. Mantém as sessões conectadas.",
+      "Очищает запись, историю событий, контакты, конфликты и замеры кадров. Сеансы остаются подключёнными."
+    ],
+    "example": "import { createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\ninspector.clear()",
+    "concise": "inspector.clear()"
+  },
+  "createDevTools.destroy": {
+    "text": [
+      "Permanently detach and clear the inspector. The drag sessions remain usable.",
+      "永久关闭调试器，解除全部监听并清空数据。拖动会话仍可使用。",
+      "永久關閉偵錯器，解除全部監聽並清空資料。拖曳工作階段仍可使用。",
+      "すべての監視を解除し、検査ツールを消去して破棄します。ドラッグセッションは引き続き使えます。",
+      "모든 연결을 해제하고 검사기 데이터를 지운 뒤 검사기를 영구 폐기합니다. 드래그 세션은 계속 사용할 수 있습니다.",
+      "Trennt, leert und beendet den Inspektor endgültig. Die Drag-Sitzungen bleiben nutzbar.",
+      "Déconnecte, vide et ferme définitivement l’inspecteur. Les sessions de glissement restent utilisables.",
+      "Desconecta, vacía y cierra definitivamente el inspector. Las sesiones de arrastre siguen disponibles.",
+      "Desconecta, limpa e encerra o inspetor permanentemente. As sessões de arraste continuam disponíveis.",
+      "Отключает инспектор, очищает данные и завершает его работу навсегда. Сеансы перетаскивания остаются доступны."
+    ],
+    "example": "import { createDevTools } from 'better-drag/devtools'\n\nconst inspector = createDevTools()\ninspector.destroy()",
+    "concise": "inspector.destroy()"
+  },
+  "createDevTools.frame": {
+    "text": [
+      "Supply one timestamp per rendered frame to estimate frame rate. Nonfinite and nonincreasing samples are ignored.",
+      "每个渲染帧传入一个时间戳以估算帧率。非有限值以及未递增的时间戳会被忽略。",
+      "每個繪製影格傳入一個時間戳記以估算影格率。非有限值與未遞增的時間戳記會被忽略。",
+      "描画フレームごとに時刻を渡してフレームレートを推定します。有限でない値や前回以下の値は無視されます。",
+      "프레임 속도를 추정하려면 렌더링한 프레임마다 타임스탬프를 전달하세요. 유한하지 않거나 이전 값 이하인 샘플은 무시합니다.",
+      "Für die Bildrate pro gerendertem Frame einen Zeitstempel übergeben. Nicht endliche oder nicht steigende Werte werden ignoriert.",
+      "Fournissez un horodatage par image rendue pour estimer la fréquence. Les valeurs non finies ou non croissantes sont ignorées.",
+      "Pasa una marca de tiempo por fotograma renderizado para estimar la frecuencia. Se ignoran valores no finitos o que no aumenten.",
+      "Informe um horário por quadro renderizado para estimar a taxa de quadros. Valores não finitos ou que não aumentam são ignorados.",
+      "Передавайте метку времени каждого отрисованного кадра для оценки частоты. Неконечные и невозрастающие значения игнорируются."
+    ],
+    "example": "import { createDevTools } from 'better-drag/devtools'\n\nconst inspector = createDevTools()\nfor (const time of [0, 16, 32, 48]) {\n  inspector.frame(time)\n}\nexport const fps = inspector.snapshot().fps",
+    "range": "ms, tₙ > tₙ₋₁",
+    "concise": "inspector.frame(time)"
+  },
+  "createDevTools.plugin": {
+    "text": [
+      "Create a plugin that attaches the named session on installation. Start recording separately.",
+      "创建插件，安装时以指定名称监听会话。录制需另行启动。",
+      "建立外掛，安裝時以指定名稱監聽工作階段。錄製需另行啟動。",
+      "インストール時に指定名でセッションを監視するプラグインを作成します。記録は別途開始します。",
+      "설치 시 지정한 이름으로 세션을 관찰하는 플러그인을 만듭니다. 기록은 별도로 시작하세요.",
+      "Erstellt ein Plugin, das beim Installieren die benannte Sitzung verbindet. Die Aufnahme separat starten.",
+      "Crée un module qui connecte la session sous le nom choisi à l’installation. Lancez l’enregistrement séparément.",
+      "Crea un complemento que al instalarse conecta la sesión con el nombre indicado. Inicia la grabación por separado.",
+      "Cria um plugin que conecta a sessão com o nome escolhido ao ser instalado. Inicie a gravação separadamente.",
+      "Создаёт плагин, который при установке подключает сеанс под заданным именем. Запись запускается отдельно."
+    ],
+    "example": "import { createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst inspector = createDevTools()\nconst session = createDragSession()\nconst plugin = inspector.plugin('tile')\nconst detach = plugin.install({ session })\nsession.moveBy({ x: 12, y: 0 })\nexport const latest = inspector.snapshot().events.at(-1)\ndetach()",
+    "default": "name = 'drag'",
+    "range": "name ≠ ''",
+    "concise": "const plugin = inspector.plugin('tile')"
+  },
+  "createDevTools.record": {
+    "text": [
+      "Start recording commands, clearing history and capturing initial positions. Throws if any attached session is busy.",
+      "清空历史并保存初始位置，开始录制指令。若有已连接的会话不处于空闲状态则抛错。",
+      "清空歷程並保存初始位置，開始錄製指令。若有已連結的工作階段不在閒置狀態則擲出錯誤。",
+      "履歴を消去して初期位置を取得し、コマンドの記録を始めます。接続中の全セッションが待機状態でないと例外になります。",
+      "이력을 지우고 초기 위치를 저장한 뒤 명령 기록을 시작합니다. 연결된 세션 중 하나라도 대기 상태가 아니면 오류가 발생합니다.",
+      "Löscht den Verlauf, erfasst Startpositionen und beginnt die Aufnahme. Ist eine verbundene Sitzung beschäftigt, wird ein Fehler ausgelöst.",
+      "Efface l’historique, relève les positions initiales et lance l’enregistrement des commandes. Échoue si une session connectée est occupée.",
+      "Borra el historial, toma las posiciones iniciales y empieza a grabar comandos. Lanza un error si alguna sesión conectada está ocupada.",
+      "Limpa o histórico, captura as posições iniciais e começa a gravar comandos. Gera um erro se alguma sessão conectada estiver ocupada.",
+      "Очищает историю, сохраняет начальные позиции и начинает запись команд. Выдаёт ошибку, если хотя бы один подключённый сеанс занят."
+    ],
+    "example": "import { createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()",
+    "range": "phase = 'idle'",
+    "concise": "inspector.record()"
+  },
+  "createDevTools.snapshot": {
+    "text": [
+      "Read recent events, conflicts, frame rate and recording status without stopping observation.",
+      "读取最近的事件、冲突、帧率和录制状态，监听不会中断。",
+      "讀取最近的事件、衝突、影格率和錄製狀態，監聽不會中斷。",
+      "監視を続けたまま、最近のイベント、競合、フレームレート、記録状態を取得します。",
+      "관찰을 중단하지 않고 최근 이벤트, 충돌, 프레임 속도 및 기록 상태를 읽습니다.",
+      "Liest aktuelle Ereignisse, Konflikte, Bildrate und Aufnahmestatus bei laufender Beobachtung aus.",
+      "Lit les événements récents, les conflits, la fréquence d’images et l’état de l’enregistrement sans interrompre l’observation.",
+      "Consulta eventos recientes, conflictos, frecuencia de fotogramas y estado de grabación sin interrumpir la observación.",
+      "Consulta eventos recentes, conflitos, taxa de quadros e estado da gravação sem interromper a observação.",
+      "Показывает недавние события, конфликты, частоту кадров и состояние записи без остановки наблюдения."
+    ],
+    "example": "import { createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconsole.log(inspector.snapshot())",
+    "concise": "inspector.snapshot()"
+  },
+  "createDevTools.stop": {
+    "text": [
+      "Stop recording commands and return the in-memory recording. Event observation continues.",
+      "停止录制指令并返回内存中的录制结果，事件监听继续。",
+      "停止錄製指令並傳回記憶體中的錄製結果，事件監聽繼續。",
+      "コマンドの記録を停止し、メモリ上の記録を返します。イベントの監視は続きます。",
+      "명령 기록을 중지하고 메모리에 있는 기록을 반환합니다. 이벤트 관찰은 계속됩니다.",
+      "Beendet die Befehlsaufnahme und gibt sie aus dem Arbeitsspeicher zurück. Die Ereignisbeobachtung läuft weiter.",
+      "Arrête l’enregistrement des commandes et renvoie les données en mémoire. L’observation des événements continue.",
+      "Detiene la grabación de comandos y devuelve los datos en memoria. La observación de eventos continúa.",
+      "Interrompe a gravação de comandos e retorna os dados em memória. A observação dos eventos continua.",
+      "Останавливает запись команд и возвращает запись из памяти. Наблюдение за событиями продолжается."
+    ],
+    "example": "import { createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconsole.log(inspector.stop())",
+    "concise": "inspector.stop()"
+  },
+  "DragConflict": {
+    "text": [
+      "Several sessions reported the same contact. An intentional handoff can also appear here.",
+      "多个会话报告了同一触点，主动交接也可能产生这条记录。",
+      "多個工作階段回報了同一觸點，主動交接也可能產生此紀錄。",
+      "同じ接点を複数のセッションが報告しました。意図した引き継ぎも含まれます。",
+      "여러 세션이 같은 접점을 보고한 기록입니다. 의도한 인계도 포함될 수 있습니다.",
+      "Mehrere Sitzungen melden denselben Kontakt. Auch eine beabsichtigte Übergabe kann hier erscheinen.",
+      "Plusieurs sessions signalent le même contact. Un transfert volontaire peut aussi apparaître ici.",
+      "Varias sesiones detectaron el mismo contacto. También puede deberse a una transferencia intencional.",
+      "Várias sessões registraram o mesmo contato. Uma transferência intencional também pode aparecer aqui.",
+      "Несколько сеансов сообщили об одном контакте. Так может проявиться и намеренная передача."
+    ],
+    "example": "import { type DragConflict } from 'better-drag/devtools'\n\nexport const conflict: DragConflict = { id: 7, names: ['panel', 'list'], time: 140 }"
+  },
+  "DragConflict.id": {
+    "text": [
+      "Contact ID shared by the listed sessions.",
+      "所列会话共用的触点标识。",
+      "所列工作階段共用的觸點識別碼。",
+      "一覧のセッションが共有する接点 ID。",
+      "나열된 세션이 공유하는 접점 ID입니다.",
+      "Gemeinsame Kontakt-ID der aufgeführten Sitzungen.",
+      "Identifiant du contact commun aux sessions indiquées.",
+      "ID del contacto compartido por las sesiones indicadas.",
+      "ID do contato compartilhado pelas sessões listadas.",
+      "Идентификатор общего контакта перечисленных сеансов."
+    ],
+    "example": "import { type DragConflict } from 'better-drag/devtools'\n\nexport function inspect(conflict: DragConflict) {\n  console.log(conflict.id)\n}",
+    "range": "number",
+    "concise": "conflict.id"
+  },
+  "DragConflict.names": {
+    "text": [
+      "Names of the attached sessions sharing the contact.",
+      "共用触点的已接入会话名称。",
+      "共用觸點的已連結工作階段名稱。",
+      "接点を共有している接続済みセッションの名前。",
+      "접점을 공유하는 연결된 세션의 이름입니다.",
+      "Namen der beteiligten überwachten Sitzungen.",
+      "Noms des sessions reliées partageant le contact.",
+      "Nombres de las sesiones conectadas que comparten el contacto.",
+      "Nomes das sessões conectadas que compartilham o contato.",
+      "Имена подключённых сеансов с общим контактом."
+    ],
+    "example": "import { type DragConflict } from 'better-drag/devtools'\n\nexport function inspect(conflict: DragConflict) {\n  console.log(conflict.names.join(', '))\n}",
+    "range": "readonly string[]",
+    "concise": "conflict.names.join(', ')"
+  },
+  "DragConflict.time": {
+    "text": [
+      "Time of the press that revealed the shared contact.",
+      "发现触点共用时对应的按下时间。",
+      "發現觸點共用時對應的按下時間。",
+      "接点の共有を検出した押下時刻。",
+      "접점 공유가 확인된 누름 시각입니다.",
+      "Zeitpunkt des Drückens, das den gemeinsamen Kontakt erkennen ließ.",
+      "Instant de l’appui révélant le contact partagé.",
+      "Instante de la pulsación que reveló el contacto compartido.",
+      "Instante do toque que revelou o contato compartilhado.",
+      "Время нажатия, выявившего общий контакт."
+    ],
+    "example": "import { type DragConflict } from 'better-drag/devtools'\n\nexport function inspect(conflict: DragConflict) {\n  console.log(conflict.time)\n}",
+    "range": "ms",
+    "concise": "conflict.time"
+  },
+  "Inspection": {
+    "text": [
+      "A local observation pairing a session event with its target and measured delay.",
+      "一条本地观测，包含会话事件、目标名称和测得的延迟。",
+      "一筆本機觀測，包含工作階段事件、目標名稱與實測延遲。",
+      "セッションイベント、対象名、計測した遅延を含むローカルの観測データ。",
+      "세션 이벤트와 대상 이름, 측정한 지연을 담은 로컬 관측 기록입니다.",
+      "Lokaler Messwert mit Sitzungsereignis, Ziel und gemessener Latenz.",
+      "Observation locale associant un événement à sa cible et au délai mesuré.",
+      "Observación local con el evento de sesión, su destino y la demora medida.",
+      "Observação local com evento da sessão, destino e atraso medido.",
+      "Локальная запись события сеанса, имени цели и измеренной задержки."
+    ],
+    "example": "import { type Inspection, createDevTools } from 'better-drag/devtools'\n\nexport const inspector = createDevTools({\n  onEvent: (sample: Inspection) => console.log(sample.name, sample.latency),\n})"
+  },
+  "Inspection.event": {
+    "text": [
+      "Original drag notification with phase, position and input.",
+      "原始拖动通知，含阶段、位置和输入样本。",
+      "原始拖曳通知，含階段、位置與輸入樣本。",
+      "段階、位置、入力を含む元のドラッグ通知。",
+      "단계, 위치, 입력이 포함된 원래 드래그 알림입니다.",
+      "Ursprüngliches Drag-Ereignis mit Phase, Position und Eingabe.",
+      "Événement de glissement initial avec phase, position et entrée.",
+      "Evento de arrastre original con fase, posición y entrada.",
+      "Evento de arraste original com fase, posição e entrada.",
+      "Исходное событие перетаскивания с фазой, позицией и вводом."
+    ],
+    "example": "import { type Inspection } from 'better-drag/devtools'\n\nexport function inspect(sample: Inspection) {\n  console.log(sample.event.position)\n}",
+    "range": "DragEvent",
+    "concise": "sample.event.position"
+  },
+  "Inspection.latency": {
+    "text": [
+      "Input-to-handler delay for down, dragMove, release and tap. Other events return null.",
+      "从输入到处理器的延迟。仅测量 down、dragMove、release 和 tap，其余事件为 null。",
+      "從輸入到處理常式的延遲。僅測量 down、dragMove、release 與 tap，其餘事件為 null。",
+      "入力から処理までの遅延。down、dragMove、release、tap 以外は null。",
+      "입력에서 핸들러까지의 지연입니다. down, dragMove, release, tap 이외에는 null입니다.",
+      "Eingabeverzögerung bis zum Handler für down, dragMove, release und tap. Sonst null.",
+      "Délai entre entrée et gestionnaire pour down, dragMove, release et tap. Sinon null.",
+      "Demora de entrada al manejador para down, dragMove, release y tap. En los demás casos, null.",
+      "Atraso da entrada até o tratador para down, dragMove, release e tap. Nos demais casos, null.",
+      "Задержка от ввода до обработчика для down, dragMove, release и tap. В остальных случаях null."
+    ],
+    "example": "import { type Inspection } from 'better-drag/devtools'\n\nexport function inspect(sample: Inspection) {\n  console.log(sample.latency !== null)\n}",
+    "range": "ms ≥ 0, null",
+    "concise": "sample.latency !== null"
+  },
+  "Inspection.name": {
+    "text": [
+      "Name supplied when attaching the observed session.",
+      "接入被观测会话时指定的名称。",
+      "連結受觀測工作階段時指定的名稱。",
+      "観測するセッションの接続時に指定した名前。",
+      "관찰할 세션을 연결할 때 지정한 이름입니다.",
+      "Beim Anhängen der überwachten Sitzung angegebener Name.",
+      "Nom attribué à la session lors de sa connexion.",
+      "Nombre asignado al conectar la sesión observada.",
+      "Nome atribuído ao conectar a sessão observada.",
+      "Имя, заданное при подключении наблюдаемого сеанса."
+    ],
+    "example": "import { type Inspection } from 'better-drag/devtools'\n\nexport function inspect(sample: Inspection) {\n  console.log(sample.name)\n}",
+    "range": "string",
+    "concise": "sample.name"
+  },
+  "InspectorOptions": {
+    "text": [
+      "Configure local event retention, timing and observation.",
+      "设置本地事件保留、计时与观测方式。",
+      "設定本機事件保留、計時與觀測方式。",
+      "ローカルのイベント保持、計測、観測の設定。",
+      "로컬 이벤트 보관, 시간 측정, 관찰 설정입니다.",
+      "Lokale Ereignisaufbewahrung, Zeitmessung und Beobachtung einstellen.",
+      "Configure la conservation locale des événements, la mesure du temps et l’observation.",
+      "Configura la retención local de eventos, la medición y la observación.",
+      "Configura retenção local de eventos, medição de tempo e observação.",
+      "Настройки локального хранения событий, измерения времени и наблюдения."
+    ],
+    "example": "import { type InspectorOptions } from 'better-drag/devtools'\n\nexport const settings: InspectorOptions = { limit: 400, now: () => performance.now() }",
+    "default": "{}"
+  },
+  "InspectorOptions.limit": {
+    "text": [
+      "Cap each list. Events and conflicts keep the latest entries. Recordings keep the first commands.",
+      "各列表的容量上限。事件和冲突保留最新记录，录制保留最早的命令。",
+      "各清單的容量上限。事件與衝突保留最新紀錄，錄製保留最早的命令。",
+      "各一覧の上限。イベントと競合は直近の項目を、記録は先頭のコマンドを残します。",
+      "각 목록의 한도입니다. 이벤트와 충돌은 최신 항목을, 녹화는 처음 명령을 유지합니다.",
+      "Grenze pro Liste. Ereignisse und Konflikte behalten die neuesten Einträge, Aufzeichnungen die ersten Befehle.",
+      "Limite par liste. Les événements et conflits gardent les dernières entrées, les enregistrements les premières commandes.",
+      "Límite por lista. Los eventos y conflictos guardan lo último, las grabaciones conservan los primeros comandos.",
+      "Limite por lista. Eventos e conflitos guardam os itens mais recentes e gravações mantêm os primeiros comandos.",
+      "Лимит каждого списка. Для событий и конфликтов сохраняется конец списка, для записи — первые команды."
+    ],
+    "example": "import { type InspectorOptions } from 'better-drag/devtools'\n\nexport const options: InspectorOptions = { limit: 500 }",
+    "default": "2000",
+    "range": "ℤ ≥ 1",
+    "concise": "limit: 500"
+  },
+  "InspectorOptions.now": {
+    "text": [
+      "Monotonic clock using the same time origin as the input samples.",
+      "与输入样本使用相同时间原点的单调时钟。",
+      "與輸入樣本共用同一時間原點的單調時鐘。",
+      "入力サンプルと時刻の基準を共有する単調時計。",
+      "입력 샘플과 같은 기준 시점을 사용하는 단조 시계입니다.",
+      "Monotone Uhr mit demselben Zeitursprung wie die Eingaben.",
+      "Horloge monotone ayant la même origine temporelle que les entrées.",
+      "Reloj monotónico con el mismo origen temporal que las muestras.",
+      "Relógio monotônico com a mesma origem de tempo das entradas.",
+      "Монотонные часы с тем же началом отсчёта, что и у ввода."
+    ],
+    "example": "import { type InspectorOptions } from 'better-drag/devtools'\n\nexport const options: InspectorOptions = { now: () => performance.now() }",
+    "default": "() => performance.now()",
+    "range": "ms",
+    "concise": "now: () => performance.now()"
+  },
+  "InspectorOptions.onEvent": {
+    "text": [
+      "Runs on every notification while attached, even outside recording.",
+      "接入期间每次通知都会调用，即使未开启录制。",
+      "連結期間每次通知都會呼叫，即使未啟動錄製。",
+      "接続中は記録の有無にかかわらず通知ごとに呼び出されます。",
+      "연결 중에는 기록을 시작하지 않아도 알림마다 호출됩니다.",
+      "Während der Verbindung bei jeder Meldung aufgerufen, auch ohne Aufzeichnung.",
+      "Appelé à chaque notification pendant la connexion, même hors enregistrement.",
+      "Se ejecuta con cada aviso mientras haya conexión, incluso sin grabar.",
+      "É chamado a cada notificação durante a conexão, mesmo sem gravação.",
+      "Вызывается при каждом уведомлении подключённого сеанса, даже без записи."
+    ],
+    "example": "import { type InspectorOptions } from 'better-drag/devtools'\n\nexport const options: InspectorOptions = { onEvent: s => console.log(s.name, s.event.type) }",
+    "concise": "onEvent: s => console.log(s.name, s.event.type)",
+    "range": "(sample: Inspection) => void",
+    "default": "undefined"
+  },
+  "InspectorSnapshot": {
+    "text": [
+      "Current local inspection results and recording status.",
+      "当前本地检查结果与录制状态。",
+      "目前本機檢查結果與錄製狀態。",
+      "現在のローカル検査結果と記録状態。",
+      "현재 로컬 검사 결과와 기록 상태입니다.",
+      "Aktuelle lokale Prüfergebnisse und Aufzeichnungsstatus.",
+      "Résultats locaux et état de l’enregistrement.",
+      "Resultados locales y estado de la grabación.",
+      "Resultados locais e estado da gravação.",
+      "Текущие локальные результаты проверки и состояние записи."
+    ],
+    "example": "import { type InspectorSnapshot, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst snapshot: InspectorSnapshot = inspector.snapshot()\nconsole.log(snapshot.events)"
+  },
+  "InspectorSnapshot.conflicts": {
+    "text": [
+      "Recent contacts shared across observed sessions, including possible handoffs.",
+      "最近由多个被观测会话共用的触点，可能包括正常交接。",
+      "近期由多個受觀測工作階段共用的觸點，可能包含正常交接。",
+      "観測中のセッションで共有された最近の接点。引き継ぎも含まれます。",
+      "관찰 중인 세션이 공유한 최근 접점입니다. 정상 인계도 포함될 수 있습니다.",
+      "Zuletzt gemeinsam genutzte Kontakte, einschließlich möglicher Übergaben.",
+      "Contacts récents partagés par les sessions observées, transferts compris.",
+      "Contactos recientes compartidos por sesiones observadas, incluidas posibles transferencias.",
+      "Contatos recentes compartilhados entre sessões observadas, incluindo possíveis transferências.",
+      "Последние общие контакты наблюдаемых сеансов, включая возможные передачи."
+    ],
+    "example": "import { type InspectorSnapshot, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst snapshot: InspectorSnapshot = inspector.snapshot()\nconsole.log(snapshot.conflicts.at(-1)?.names)",
+    "range": "readonly DragConflict[]",
+    "concise": "snapshot.conflicts.at(-1)?.names"
+  },
+  "InspectorSnapshot.events": {
+    "text": [
+      "Retained notifications in arrival order.",
+      "按到达顺序保留的事件通知。",
+      "依抵達順序保留的事件通知。",
+      "到着順に保持している通知。",
+      "도착 순서대로 보관한 알림입니다.",
+      "Gespeicherte Meldungen in Eingangsreihenfolge.",
+      "Notifications conservées par ordre d’arrivée.",
+      "Avisos conservados en orden de llegada.",
+      "Notificações mantidas na ordem de chegada.",
+      "Уведомления в порядке поступления."
+    ],
+    "example": "import { type InspectorSnapshot, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst snapshot: InspectorSnapshot = inspector.snapshot()\nconsole.log(snapshot.events.at(-1)?.event.type)",
+    "range": "readonly Inspection[]",
+    "concise": "snapshot.events.at(-1)?.event.type"
+  },
+  "InspectorSnapshot.fps": {
+    "text": [
+      "Average rate over up to 120 supplied frame intervals. Null before two frames.",
+      "按最近最多 120 个上报的帧间隔计算平均帧率。不足两帧时为 null。",
+      "以最近最多 120 個回報的影格間隔計算平均影格率。不足兩幀時為 null。",
+      "報告された最大 120 区間の平均フレームレート。2 フレーム未満は null。",
+      "제공한 최근 최대 120개 프레임 간격의 평균 속도입니다. 두 프레임 미만이면 null입니다.",
+      "Mittlere Rate aus höchstens 120 gemeldeten Bildintervallen. Vor dem zweiten Bild null.",
+      "Fréquence moyenne sur les 120 derniers intervalles fournis au plus. Avant la deuxième image, null.",
+      "Frecuencia media de hasta 120 intervalos de fotogramas enviados. Antes del segundo fotograma, null.",
+      "Taxa média de até 120 intervalos de quadros informados. Antes do segundo quadro, null.",
+      "Средняя частота по последним 120 или меньшему числу интервалов. До второго кадра равна null."
+    ],
+    "example": "import { type InspectorSnapshot, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst snapshot: InspectorSnapshot = inspector.snapshot()\nconsole.log(snapshot.fps?.toFixed(1))",
+    "range": "Hz > 0, null",
+    "concise": "snapshot.fps?.toFixed(1)"
+  },
+  "InspectorSnapshot.recording": {
+    "text": [
+      "True while explicit command recording is enabled.",
+      "主动开始命令录制后为 true，直至停止。",
+      "主動開始命令錄製後為 true，直到停止。",
+      "明示的なコマンド記録が有効な間は true。",
+      "명령 기록을 직접 시작한 뒤 중지할 때까지 true입니다.",
+      "Während der ausdrücklich gestarteten Befehlsaufzeichnung true.",
+      "Vaut true pendant l’enregistrement explicite des commandes.",
+      "Es true durante la grabación explícita de comandos.",
+      "Vale true enquanto a gravação explícita de comandos está ativa.",
+      "Равно true во время явно запущенной записи команд."
+    ],
+    "example": "import { type InspectorSnapshot, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst snapshot: InspectorSnapshot = inspector.snapshot()\nconsole.log(snapshot.recording)",
+    "default": "false",
+    "range": "boolean",
+    "concise": "snapshot.recording"
+  },
+  "InspectorSnapshot.truncated": {
+    "text": [
+      "True if a command could not be stored after the recording limit was reached.",
+      "达到录制上限后若有命令未能保存，则为 true。",
+      "達錄製上限後若有命令無法儲存，則為 true。",
+      "記録上限に達し保存できなかったコマンドがあれば true。",
+      "기록 한도에 도달해 저장하지 못한 명령이 있으면 true입니다.",
+      "Bei wegen des Aufzeichnungslimits ausgelassenen Befehlen true.",
+      "Vaut true si la limite a empêché d’enregistrer une commande.",
+      "Es true si el límite impidió guardar un comando.",
+      "Vale true se o limite impediu a gravação de um comando.",
+      "Равно true, если после достижения лимита команда не была сохранена."
+    ],
+    "example": "import { type InspectorSnapshot, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst snapshot: InspectorSnapshot = inspector.snapshot()\nconsole.log(snapshot.truncated)",
+    "default": "false",
+    "range": "boolean",
+    "concise": "snapshot.truncated"
+  },
+  "Recording": {
+    "text": [
+      "In-memory command recording returned on stop. The caller controls saving or sharing.",
+      "停止时返回内存中的命令记录，由应用决定是否保存或分享。",
+      "停止時回傳記憶體中的命令紀錄，由應用程式決定是否儲存或分享。",
+      "停止時にメモリ上の記録を返します。保存や共有は呼び出し側が管理します。",
+      "중지하면 메모리의 명령 기록을 반환합니다. 저장과 공유는 호출자가 관리합니다.",
+      "Beim Stoppen zurückgegebene Befehlsaufzeichnung im Speicher. Speichern und Teilen steuert die Anwendung.",
+      "Enregistrement en mémoire renvoyé à l’arrêt. L’application gère la sauvegarde et le partage.",
+      "Grabación en memoria devuelta al detener. La aplicación controla si se guarda o comparte.",
+      "Gravação em memória retornada ao parar. O aplicativo controla o salvamento e o compartilhamento.",
+      "Запись команд в памяти, возвращаемая при остановке. Сохранением и передачей управляет приложение."
+    ],
+    "example": "import { type Recording, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording: Recording = inspector.stop()\nconsole.log(recording.actions)"
+  },
+  "Recording.actions": {
+    "text": [
+      "Commands in recording order. Callback functions are excluded.",
+      "按录制顺序排列的命令，不包含回调函数。",
+      "依錄製順序排列的命令，不含回呼函式。",
+      "記録順のコマンド。コールバック関数は含みません。",
+      "기록 순서대로 저장한 명령입니다. 콜백 함수는 제외됩니다.",
+      "Befehle in Aufnahmereihenfolge ohne Callback-Funktionen.",
+      "Commandes dans l’ordre d’enregistrement, sans fonctions de rappel.",
+      "Comandos en orden de grabación, sin funciones de retorno.",
+      "Comandos na ordem de gravação, sem funções de retorno.",
+      "Команды в порядке записи без функций обратного вызова."
+    ],
+    "example": "import { type Recording, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording: Recording = inspector.stop()\nconsole.log(recording.actions[0]?.action)",
+    "range": "readonly TraceEntry[]",
+    "concise": "recording.actions[0]?.action"
+  },
+  "Recording.initial": {
+    "text": [
+      "Starting position by session name at recording start or later attachment.",
+      "按会话名保存录制开始时的位置，中途接入则取接入时的位置。",
+      "依工作階段名稱儲存錄製開始時的位置，中途連結則取連結時的位置。",
+      "記録開始時、または途中で接続した時点の位置を名前別に保持します。",
+      "기록 시작 시 또는 나중에 연결한 시점의 위치를 세션 이름별로 저장합니다.",
+      "Startposition pro Sitzung bei Aufnahmebeginn oder späterem Anhängen.",
+      "Position de chaque session au début de l’enregistrement ou lors d’une connexion ultérieure.",
+      "Posición por sesión al empezar a grabar o al conectarse más tarde.",
+      "Posição por sessão no início da gravação ou na conexão posterior.",
+      "Начальная позиция по имени сеанса на момент начала записи или последующего подключения."
+    ],
+    "example": "import { type Recording, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording: Recording = inspector.stop()\nconsole.log(recording.initial['tile'])",
+    "range": "Readonly<Record<string, Point>>",
+    "concise": "recording.initial['tile']"
+  },
+  "Recording.origins": {
+    "text": [
+      "Construction coordinates used by reset() even if recording begins after a move.",
+      "按会话保存构造时的坐标，即使移动后才开始录制，reset() 也会回到原点。",
+      "依工作階段保留建立時的座標，移動後開始錄製也能用 reset() 回到原點。",
+      "移動後に記録を始めても、reset() が使う作成時の座標を保持します。",
+      "이동한 후 기록을 시작해도 reset()에 사용할 생성 시점의 좌표를 보관합니다.",
+      "Die Position beim Erstellen bleibt für reset() erhalten, auch wenn die Aufzeichnung später beginnt.",
+      "Coordonnées initiales utilisées par reset(), même si l’enregistrement débute après un déplacement.",
+      "Coordenadas de creación usadas por reset(), aunque se grabe después de mover.",
+      "Coordenadas de criação usadas por reset(), mesmo se a gravação começar após o movimento.",
+      "Координаты при создании для reset(), даже если запись началась после перемещения."
+    ],
+    "example": "import { type Recording, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording: Recording = inspector.stop()\nconsole.log(recording.origins?.['tile'])",
+    "range": "Readonly<Record<string, Point>> | undefined",
+    "concise": "recording.origins?.['tile']"
+  },
+  "Recording.truncated": {
+    "text": [
+      "True if a command could not be stored after the recording limit was reached.",
+      "达到录制上限后若有命令未能保存，则为 true。",
+      "達錄製上限後若有命令無法儲存，則為 true。",
+      "記録上限に達し保存できなかったコマンドがあれば true。",
+      "기록 한도에 도달해 저장하지 못한 명령이 있으면 true입니다.",
+      "Bei wegen des Aufzeichnungslimits ausgelassenen Befehlen true.",
+      "Vaut true si la limite a empêché d’enregistrer une commande.",
+      "Es true si el límite impidió guardar un comando.",
+      "Vale true se o limite impediu a gravação de um comando.",
+      "Равно true, если после достижения лимита команда не была сохранена."
+    ],
+    "example": "import { type Recording, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording: Recording = inspector.stop()\nconsole.log(recording.truncated)",
+    "range": "boolean",
+    "concise": "recording.truncated"
+  },
+  "Recording.version": {
+    "text": [
+      "Recording format version checked before replay.",
+      "回放前校验的记录格式版本。",
+      "回放前驗證的紀錄格式版本。",
+      "再生前に確認する記録形式のバージョン。",
+      "재생 전에 확인하는 기록 형식 버전입니다.",
+      "Vor der Wiedergabe geprüfte Formatversion.",
+      "Version du format vérifiée avant la relecture.",
+      "Versión del formato que se comprueba antes de reproducir.",
+      "Versão do formato verificada antes da reprodução.",
+      "Версия формата, проверяемая перед воспроизведением."
+    ],
+    "example": "import { type Recording, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording: Recording = inspector.stop()\nconsole.log(recording.version === 1)",
+    "range": "1",
+    "concise": "recording.version === 1"
+  },
+  "replay": {
+    "text": [
+      "Replay one session immediately with the original options and custom functions supplied by the caller. A truncated recording replays only the saved prefix.",
+      "立即回放一个会话，需传入原始配置和自定义函数。若录制被截断，仅回放已保存的开头部分。",
+      "立即重播一個工作階段，需傳入原始設定與自訂函式。若錄製遭截斷，只重播開頭已保存的部分。",
+      "元の設定とカスタム関数を渡して単一セッションを即時再生します。上限に達した記録は保存済みの冒頭部分だけを再生します。",
+      "원래 옵션과 사용자 정의 함수를 전달해 세션 하나를 즉시 재생합니다. 기록이 잘렸다면 저장된 앞부분만 재생합니다.",
+      "Spielt eine Sitzung sofort ab. Ursprüngliche Optionen und eigene Funktionen erneut angeben. Bei gekürzten Aufnahmen wird nur der gespeicherte Anfang abgespielt.",
+      "Rejoue immédiatement une session avec les options et fonctions personnalisées d’origine fournies par l’appelant. Si l’enregistrement est tronqué, seul le début conservé est rejoué.",
+      "Reproduce de inmediato una sesión con las opciones y funciones originales que proporciones. Si se truncó la grabación, solo se reproduce la parte inicial guardada.",
+      "Reproduz imediatamente uma sessão com as opções e funções originais fornecidas por quem chama. Se a gravação foi truncada, apenas o início salvo é reproduzido.",
+      "Сразу воспроизводит один сеанс. Передайте исходные параметры и пользовательские функции. При усечении записи воспроизводится только сохранённое начало."
+    ],
+    "example": "import { replay, createDevTools } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession({ threshold: 4 })\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording = inspector.stop()\nexport const { position } = replay(recording, { threshold: 4 }, 'tile')",
+    "default": "options = {}, name = actions[0]?.name ?? Object.keys(initial)[0]"
+  },
+  "ReplayResult": {
+    "text": [
+      "Final state and emitted events from a single replayed session.",
+      "单个会话回放结束时的状态及回放期间发出的事件。",
+      "單一工作階段回放結束時的狀態與回放期間發出的事件。",
+      "一つのセッションを再生した後の状態と発行イベント。",
+      "한 세션을 재생한 뒤의 최종 상태와 발생한 이벤트입니다.",
+      "Endzustand und Ereignisse einer wiedergegebenen Sitzung.",
+      "État final et événements émis par la session rejouée.",
+      "Estado final y eventos emitidos por una sesión reproducida.",
+      "Estado final e eventos emitidos pela sessão reproduzida.",
+      "Итоговое состояние и события одного воспроизведённого сеанса."
+    ],
+    "example": "import { type ReplayResult, createDevTools, replay } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording = inspector.stop()\nconst result: ReplayResult = replay(recording, {}, 'tile')\nconsole.log(result.position)"
+  },
+  "ReplayResult.events": {
+    "text": [
+      "Notifications generated by replay in dispatch order.",
+      "回放重新生成的通知，按派发顺序排列。",
+      "回放重新產生的通知，依派送順序排列。",
+      "再生で生成された通知を発行順に並べたもの。",
+      "재생 중 생성된 알림을 발생 순서대로 모은 목록입니다.",
+      "Bei der Wiedergabe erzeugte Meldungen in Ausgabereihenfolge.",
+      "Notifications générées à la relecture dans l’ordre d’émission.",
+      "Avisos generados al reproducir en orden de emisión.",
+      "Notificações geradas na reprodução em ordem de emissão.",
+      "Уведомления, созданные при воспроизведении, в порядке отправки."
+    ],
+    "example": "import { type ReplayResult, createDevTools, replay } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording = inspector.stop()\nconst result: ReplayResult = replay(recording, {}, 'tile')\nconsole.log(result.events.map(e => e.type))",
+    "range": "readonly DragEvent[]",
+    "concise": "result.events.map(e => e.type)"
+  },
+  "ReplayResult.phase": {
+    "text": [
+      "Phase after replay. A partial recording may end during a drag or animation.",
+      "回放后的阶段，部分记录可能结束于拖动或动画期间。",
+      "回放後的階段，部分紀錄可能在拖曳或動畫期間結束。",
+      "再生後の段階。部分記録はドラッグやアニメーションの途中で終わる場合があります。",
+      "재생 후 단계입니다. 일부만 기록했다면 드래그나 애니메이션 도중에 끝날 수 있습니다.",
+      "Phase nach der Wiedergabe. Eine Teilaufnahme kann mitten im Ziehen oder Animieren enden.",
+      "Phase après relecture. Une trace partielle peut finir pendant un glissement ou une animation.",
+      "Fase tras reproducir. Una grabación parcial puede terminar durante un arrastre o animación.",
+      "Fase após a reprodução. Uma gravação parcial pode terminar durante o arraste ou a animação.",
+      "Фаза после воспроизведения. Неполная запись может завершиться во время перетаскивания или анимации."
+    ],
+    "example": "import { type ReplayResult, createDevTools, replay } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording = inspector.stop()\nconst result: ReplayResult = replay(recording, {}, 'tile')\nconsole.log(result.phase === 'idle')",
+    "range": "DragPhase",
+    "concise": "result.phase === 'idle'"
+  },
+  "ReplayResult.position": {
+    "text": [
+      "Logical position after the last recorded command.",
+      "执行最后一条已录命令后的逻辑位置。",
+      "執行最後一筆已錄命令後的邏輯位置。",
+      "最後の記録コマンドを実行した後の論理位置。",
+      "마지막 기록 명령을 실행한 뒤의 논리 위치입니다.",
+      "Logische Position nach dem letzten aufgezeichneten Befehl.",
+      "Position logique après la dernière commande enregistrée.",
+      "Posición lógica tras el último comando grabado.",
+      "Posição lógica após o último comando gravado.",
+      "Логическая позиция после последней записанной команды."
+    ],
+    "example": "import { type ReplayResult, createDevTools, replay } from 'better-drag/devtools'\nimport { createDragSession } from 'better-drag/core'\n\nconst session = createDragSession()\nconst inspector = createDevTools()\ninspector.attach(session, 'tile')\ninspector.record()\nsession.moveBy({ x: 20, y: 0 })\nconst recording = inspector.stop()\nconst result: ReplayResult = replay(recording, {}, 'tile')\nconsole.log(result.position.x)",
+    "range": "Point",
+    "concise": "result.position.x"
+  },
+  "TraceEntry": {
+    "text": [
+      "A recorded command paired with its session name.",
+      "一条已录命令及其所属的会话名称。",
+      "一筆已錄命令與其所屬工作階段名稱。",
+      "記録されたコマンドとそのセッション名の組み合わせ。",
+      "기록된 명령과 해당 세션 이름의 쌍입니다.",
+      "Aufgezeichneter Befehl mit Sitzungsnamen.",
+      "Commande enregistrée avec le nom de sa session.",
+      "Comando grabado junto al nombre de su sesión.",
+      "Comando gravado com o nome da sessão.",
+      "Записанная команда с именем сеанса."
+    ],
+    "example": "import { type TraceEntry } from 'better-drag/devtools'\n\nexport const entry: TraceEntry = { name: 'tile', action: { type: 'reset' } }"
+  },
+  "TraceEntry.action": {
+    "text": [
+      "Normalized input or command data without DOM nodes.",
+      "标准化输入或命令数据，不含 DOM 节点。",
+      "標準化輸入或命令資料，不含 DOM 節點。",
+      "DOM ノードを含まない正規化入力またはコマンドデータ。",
+      "DOM 노드를 포함하지 않는 정규화된 입력이나 명령 데이터입니다.",
+      "Normalisierte Eingaben oder Befehlsdaten ohne DOM-Knoten.",
+      "Entrée normalisée ou commande sans nœud DOM.",
+      "Entrada normalizada o comando sin nodos DOM.",
+      "Entrada normalizada ou comando sem nós DOM.",
+      "Нормализованный ввод или команда без узлов DOM."
+    ],
+    "example": "import { type TraceEntry } from 'better-drag/devtools'\n\nexport function inspect(entry: TraceEntry) {\n  console.log(entry.action.type)\n}",
+    "range": "DragAction",
+    "concise": "entry.action.type"
+  },
+  "TraceEntry.cleared": {
+    "text": [
+      "Options explicitly set to undefined. Replay clears these keys after JSON import.",
+      "显式设为 undefined 的选项。回放时会在读取 JSON 后清除这些键。",
+      "明確設為 undefined 的選項。重播時讀取 JSON 後會清除這些鍵。",
+      "undefined を明示した設定です。JSON の読み込み後、再生時に解除します。",
+      "명시적으로 undefined로 지정한 옵션입니다. JSON을 불러온 후 재생할 때 해제합니다.",
+      "Explizit auf undefined gesetzte Optionen, die beim Abspielen nach dem JSON-Import zurückgesetzt werden.",
+      "Options explicitement définies sur undefined, réinitialisées à la relecture après import JSON.",
+      "Opciones marcadas como undefined que se restablecen al reproducir el JSON.",
+      "Opções definidas como undefined, restauradas na reprodução após importar o JSON.",
+      "Параметры, явно заданные как undefined. При воспроизведении после импорта JSON они сбрасываются."
+    ],
+    "example": "import { type TraceEntry } from 'better-drag/devtools'\n\nexport function inspect(entry: TraceEntry) {\n  console.log(entry.cleared?.includes('bounds'))\n}",
+    "range": "readonly (keyof DragOptions)[] | undefined",
+    "concise": "entry.cleared?.includes('bounds')"
+  },
+  "TraceEntry.name": {
+    "text": [
+      "Name supplied when attaching the observed session.",
+      "接入被观测会话时指定的名称。",
+      "連結受觀測工作階段時指定的名稱。",
+      "観測するセッションの接続時に指定した名前。",
+      "관찰할 세션을 연결할 때 지정한 이름입니다.",
+      "Beim Anhängen der überwachten Sitzung angegebener Name.",
+      "Nom attribué à la session lors de sa connexion.",
+      "Nombre asignado al conectar la sesión observada.",
+      "Nome atribuído ao conectar a sessão observada.",
+      "Имя, заданное при подключении наблюдаемого сеанса."
+    ],
+    "example": "import { type TraceEntry } from 'better-drag/devtools'\n\nexport function inspect(entry: TraceEntry) {\n  console.log(entry.name)\n}",
+    "range": "string",
+    "concise": "entry.name"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "install": {
+    "language": "sh",
+    "source": "npm install ./better-drag-{version}.tgz"
+  },
+  "web": {
+    "language": "ts",
+    "source": "import { drag } from 'better-drag'\n\nconst tile = document.createElement('button')\ntile.textContent = 'Move'\ndocument.body.append(tile)\nconst control = drag(tile)\ntile.ondblclick = () => control.reset()"
+  },
+  "script": {
+    "language": "html",
+    "source": "<button id=\"tile\">Move</button>\n<script src=\"/assets/better-drag.min.js\"></script>\n<script>\n  const tile = document.getElementById('tile')\n  if (tile) BetterDrag.drag(tile)\n</script>"
+  },
+  "react": {
+    "language": "tsx",
+    "source": "import { useDrag } from 'better-drag/react'\n\nexport function Tile() {\n  const tile = useDrag<HTMLButtonElement>({ axis: 'x' })\n  return (\n    <>\n      <button ref={tile.ref}>Move</button>\n      <button onClick={() => tile.current?.reset()}>Reset</button>\n    </>\n  )\n}"
+  },
+  "reactDiv": {
+    "language": "tsx",
+    "source": "import { Draggable } from 'better-drag/react'\n\nexport function GridItem() {\n  return (\n    <Draggable options={{ snap: 16 }}>\n      <span>16 px</span>\n    </Draggable>\n  )\n}"
+  },
+  "native": {
+    "language": "tsx",
+    "source": "import { NativeDragView } from 'better-drag/react-native'\n\nexport function Handle() {\n  return (\n    <NativeDragView\n      accessibilityLabel=\"Position\"\n      options={{ axis: 'x', snap: 12, accessibilityStep: 12 }}\n      style={{ width: 48, height: 48, backgroundColor: '#4872ed' }}\n    />\n  )\n}"
+  },
+  "nativeGesture": {
+    "language": "tsx",
+    "source": "import { NativeGestureView } from 'better-drag/react-native'\n\nexport function Surface() {\n  return (\n    <NativeGestureView\n      style={{ height: 240, backgroundColor: '#dde6fa' }}\n      options={{\n        recognizers: ['pinch', 'rotate'],\n        onGesture: e => console.log(e.scale, e.rotation)\n      }}\n    />\n  )\n}"
+  },
+  "nativeTransform": {
+    "language": "tsx",
+    "source": "import { NativeDragView } from 'better-drag/react-native'\n\nexport function Tile() {\n  return (\n    <NativeDragView\n      accessibilityLabel=\"Position\"\n      style={{ width: 180, height: 180, backgroundColor: '#4872ed' }}\n      options={{\n        secondPointer: 'transform',\n        onTransform: e => console.log(e.phase, e.center, e.scale, e.rotation)\n      }}\n    />\n  )\n}"
+  },
+  "axes": {
+    "language": "ts",
+    "source": "import { drag } from 'better-drag'\n\nexport function bindAxis(tile: HTMLElement) {\n  return drag(tile, {\n    axis: 'dynamic',\n    switchThreshold: 12,\n    threshold: { mouse: 4, touch: 8 }\n  })\n}"
+  },
+  "motion": {
+    "language": "ts",
+    "source": "import { drag, motionPresets } from 'better-drag'\n\nexport function bindMotion(tile: HTMLElement) {\n  return drag(tile, {\n    ...motionPresets.glide,\n    bounds: 'parent',\n    bounce: { elasticity: 0.25, restitution: 0.4 },\n    snap: { grid: 24, threshold: 10 }\n  })\n}"
+  },
+  "control": {
+    "language": "ts",
+    "source": "import { drag } from 'better-drag'\n\nexport function bindPosition(tile: HTMLElement) {\n  return drag(tile, {\n    mode: 'controlled',\n    onChange({ x, y }) {\n      tile.style.translate = `${x}px ${y}px`\n    }\n  })\n}"
+  },
+  "commit": {
+    "language": "ts",
+    "source": "import { drag, type Point } from 'better-drag'\n\nexport function track(tile: HTMLElement, save: (p: Point) => void) {\n  return drag(tile, {\n    inertia: true,\n    cancelBehavior: 'restore',\n    onSettled(e) {\n      if (e.commit) save(e.position)\n    }\n  })\n}"
+  },
+  "chain": {
+    "language": "ts",
+    "source": "import { drag } from 'better-drag'\n\nexport function connect(panel: HTMLElement, list: HTMLElement) {\n  const inner = drag(list, { axis: 'y', handle: () => false, keyboard: false })\n  const outer = drag(panel, {\n    axis: 'y',\n    bounds: { left: 0, right: 0, top: -160, bottom: 0 },\n    handoff: { target: inner, axis: 'y', mode: 'continuous' }\n  })\n  return () => {\n    outer.destroy()\n    inner.destroy()\n  }\n}"
+  },
+  "takeover": {
+    "language": "ts",
+    "source": "import { drag, type DragInput, type Point } from 'better-drag'\n\ntype Takeover = (pair: readonly [DragInput, DragInput], at: Point) => void\n\nexport function bindPhoto(photo: HTMLElement, begin: Takeover) {\n  return drag(photo, { secondPointer: 'takeover', onTakeover: begin })\n}"
+  },
+  "gestures": {
+    "language": "ts",
+    "source": "import { gestures } from 'better-drag/gestures'\n\nexport function watch(surface: HTMLElement) {\n  return gestures(surface, {\n    local: true,\n    recognizers: ['pinch', 'rotate'],\n    onGesture(e) {\n      console.log(e.name, e.phase, e.scale, e.rotation)\n    }\n  })\n}"
+  },
+  "rules": {
+    "language": "ts",
+    "source": "import { gestures } from 'better-drag/gestures'\n\nexport function choose(surface: HTMLElement) {\n  return gestures(surface, {\n    mode: 'race',\n    recognizers: [\n      { name: 'longPress', delay: 450, threshold: 8 },\n      { name: 'pan', threshold: 8 }\n    ],\n    onGesture: e => console.log(e.name, e.phase)\n  })\n}"
+  },
+  "sort": {
+    "language": "ts",
+    "source": "import { sortable } from 'better-drag/dnd'\n\nexport function board(a: HTMLElement, b: HTMLElement) {\n  const lists = [a, b].map(list => sortable(list, {\n    group: 'tasks',\n    onEnd: e => console.log(e.to, e.index)\n  }))\n  return () => lists.forEach(list => list.destroy())\n}"
+  },
+  "drop": {
+    "language": "ts",
+    "source": "import { draggable, dropZone } from 'better-drag/dnd'\n\nexport function link(card: HTMLElement, tray: HTMLElement) {\n  const source = draggable(card)\n  const target = dropZone(tray, {\n    accept: e => e.item.dataset.locked !== 'true',\n    onDrop: e => tray.append(e.item)\n  })\n  return () => {\n    source.destroy()\n    target.destroy()\n  }\n}"
+  },
+  "plugin": {
+    "language": "ts",
+    "source": "import { drag } from 'better-drag'\n\nexport function logReleases(tile: HTMLElement) {\n  const control = drag(tile)\n  const remove = control.use({\n    name: 'release-log',\n    install: c => c.on('release', e => console.log(e.velocity))\n  })\n  return { control, remove }\n}"
+  },
+  "queue": {
+    "language": "ts",
+    "source": "import { createPreviewQueue } from 'better-drag/async'\n\nexport function previews(output: HTMLElement) {\n  return createPreviewQueue(\n    async (url: string, { signal }) => {\n      const response = await fetch(url, { signal })\n      if (!response.ok) throw new Error(String(response.status))\n      return response.text()\n    },\n    { debounce: 60, apply: text => { output.textContent = text } }\n  )\n}"
+  },
+  "inspect": {
+    "language": "ts",
+    "source": "import { drag } from 'better-drag'\nimport { createDevTools, replay } from 'better-drag/devtools'\n\nexport function record(tile: HTMLElement) {\n  const tools = createDevTools()\n  const control = drag(tile, { plugins: [tools.plugin('tile')] })\n  tools.record()\n  return () => {\n    const trace = tools.stop()\n    control.destroy()\n    tools.destroy()\n    return replay(trace, {}, 'tile')\n  }\n}"
+  }
+}

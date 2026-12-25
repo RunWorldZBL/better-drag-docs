@@ -1,0 +1,80 @@
+# 验证官网的 React Native 下载示例
+
+官网的 React Native 下载包提供可放进现有应用的 `App.tsx`、本地依赖包和版本说明。以下检查使用一个独立的 React Native CLI 工程，按下载包的版本装依赖，并在同一个原生应用内切换九个示例。每个组件都直接来自其 ZIP。
+
+## 重现渲染与打包检查
+
+在官网仓库根目录使用项目指定的 Node 和 npm，安装仓库依赖并准备 Chrome。首次生成工程时需要访问 npm。可复用名称为 `BetterDragNative`、使用 npm 且带 `package-lock.json` 的干净 CLI 模板。
+
+```sh
+node tools/prepare-examples.mjs
+mkdir -p .local/verify-native
+(
+  cd .local/verify-native
+  npm exec --yes --package=@react-native-community/cli@21.1.2 -- \
+    rnc-cli init BetterDragNative --version 0.89.1 --pm npm \
+    --install-pods false --skip-git-init
+)
+node tools/verify-native.mjs .local/verify-native/BetterDragNative
+```
+
+[核验脚本](../tools/verify-native.mjs) 启动仅监听回环地址的 Vite 服务，在 Chrome 中调用官网的 `archive` 下载生成逻辑。使用英文和每个示例的默认参数，逐包校验 tgz 的 SHA-256。验证程序比较所有示例的依赖声明，使用其中一份相同的 tgz 执行 npm 安装，并对照 `package-lock.json` 校验本地文件来源及 SHA-512。
+
+[测试入口和用例](../tests/export-native/) 在独立工程里运行。TypeScript 使用 ZIP 中的编译配置检查全部组件。Jest 用 React Native 预设、匹配 React 版本的测试渲染器和实际安装的 Better Drag 模块挂载各组件、送入响应事件并卸载。Metro 分别生成 Android 和 iOS 的生产模式 JavaScript 包。每份源映射都必须包含九个下载组件，库的入口必须指向核验工程内通过 npm 安装的文件。
+
+结果写入 `.local/verify-native/<SHA-256 前 16 位>/`。可通过 `NATIVE_NPM_CACHE` 指定可复用的 npm 缓存。Jest 将安装包中的 ESM 一并交给 Babel 转译，该配置只用于测试。
+
+## Android 模拟器交互
+
+准备 JDK 17、模板所需的 Android SDK 和 NDK、ADB 以及一台名称以 `BetterDrag_` 或 `BetterDrag-` 开头的专用竖屏模拟器。使用默认屏幕尺寸，要求能读取 RGBA 屏幕数据和多点触控轴，并支持模拟器控制台的 `event send`。默认目标架构是 `arm64-v8a`，可用 `BETTER_DRAG_ABI` 指定目标。
+
+```sh
+node tools/verify-native.mjs .local/verify-native/BetterDragNative --android
+node tools/verify-native-android.mjs emulator-5586
+```
+
+将示例端口换成专用模拟器的实际序列号。检查脚本使用模板的测试签名，安装并重新启动 `com.betterdragnative`。它按页面标题核对入口，向系统发送触摸事件，读取屏幕上蓝色方块的质心、面积和朝向，并在结果目录保存九张截图。双指变换用面积比的平方根估计缩放倍率，以方块的四阶复矩估计方向变化。该角度估算只适用于本次小于 45° 的方块旋转。
+
+## iOS 模拟器交互
+
+准备 Xcode、CocoaPods 及一台名称以 `BetterDrag-` 或 `BetterDrag_` 开头的专用 iOS 模拟器。先完成本页的渲染与打包检查。iOS 核验复用库仓中可运行 `NativeSmoke` 的临时工程，原生外壳及 Pods 来自该工程。若首次创建，请在库仓按 [React Native 模拟器说明](https://github.com/RunWorldZBL/better-drag/blob/e9de5e3/docs/native.md) 准备。以下命令假设两仓同级，`sim` 为这台专用模拟器的标识。
+
+```sh
+xcrun simctl boot "$sim"
+# 如需生成首次使用的临时外壳和 UI 测试目标
+(cd ../better-drag && node tools/native.mjs ios "$sim")
+node tools/verify-native-ios.mjs ../better-drag/.local/native/BetterDragNative "$sim"
+xcrun simctl shutdown "$sim"
+```
+
+[检查脚本](../tools/verify-native-ios.mjs) 临时替换隔离工程中的 UI 测试及窗口初始化代码，运行结束后恢复两处文件。请勿同时在该临时工程中运行其他任务。Xcode 使用模拟器 SDK，关闭签名与测试并行，Xcode 和 Metro 各限两个工作进程。打包时将 JavaScript 工程根目录指向官网核验工程。脚本检查 Hermes 源映射中的九个组件和实际执行的库模块，逐一比对文件路径和源码内容。
+
+[触摸测试](../tests/export-native/ios-gallery.swift) 逐页切换入口、拖动、捏合、旋转、点击及长按。仅在辅助动作测试中，临时外壳显示[两个测试按钮](../tests/export-native/ios-actions.swift)，通过 UIKit 向具有可调整特征的原生视图发送增加和减少动作。断言读取屏幕上可访问视图的位置。双指检查从 XCUITest 截图核对面积及方向变化，方块朝向以 90° 为周期，不能据此推断连续旋转的完整角度。测试结果包和导出的截图保存在本页前述结果目录中。
+
+## 实测范围
+
+2026-12-26 使用库版本 `1.0.0-dev.0`、提交 `e9de5e3`，tgz 的 SHA-256 为 `26aa29233e35a12a3d16806ab108fc7ce3935a2c8587a78340ce39f445229386`。React 和测试渲染器均为 19.3.1，React Native 为 0.89.1。九个组件均通过渲染及双平台 Metro 打包。Android 34 Google APIs arm64 模拟器的屏幕为 1080 × 2400 像素。
+
+| 入口 | Android 检查 |
+| --- | --- |
+| free、controlled | 实际移动 169 × 80 像素，两种绘制方式一致 |
+| inertia、bounce | 拖动并核对最终可见位移，未测量完整运动曲线 |
+| snap | 横向两格、纵向一格，移动 210 × 105 像素 |
+| axis | 对角线拖动后只移动水平方向 |
+| multi | 拖动第一个独立方块 |
+| transform | 两个触点同时缩放和旋转，实测 1.70 倍、顺时针 28.1° |
+| recognizers | 点击后界面显示 tap 结束 |
+
+iOS 27.0 使用 iPhone 17 模拟器。四项 XCUITest 覆盖全部九个入口。
+
+| 入口 | iOS 检查 |
+| --- | --- |
+| free、controlled | 触摸移动 76 × 38 点。辅助动作增加 10 点，减少后回到原位 |
+| inertia、bounce | 拖动并检查可见位移，未测量完整运动曲线 |
+| snap | 拖动后吸附至 80 × 40 点。辅助动作增加 40 点，减少后回到原位 |
+| axis | 对角线手势只产生横向 76 点位移 |
+| multi | 依次移动两个方块，分别确认另一个保持位置 |
+| transform | 双指捏合后屏幕方块约放大 3 倍，旋转后朝向发生变化 |
+| recognizers | 点击和长按分别显示 tap 和 longPress 结束 |
+
+本轮没有在物理设备运行下载组件，没有检验屏幕阅读器实际朗读、所有非默认参数或九个独立安装工程。

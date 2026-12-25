@@ -1,0 +1,950 @@
+{
+  "DragController": {
+    "text": [
+      "Live state and controls for one bound HTML element.",
+      "单个已绑定 HTML 元素的实时状态与控制方法。",
+      "單一已繫結 HTML 元素的即時狀態與控制方法。",
+      "バインドした一つの HTML 要素の現在の状態と操作。",
+      "연결된 HTML 요소 하나의 실시간 상태와 제어 기능입니다.",
+      "Aktueller Zustand und Steuerung eines gebundenen HTML-Elements.",
+      "État courant et commandes d’un élément HTML lié.",
+      "Estado actual y controles de un elemento HTML vinculado.",
+      "Estado atual e controles de um elemento HTML vinculado.",
+      "Текущее состояние и управление одним привязанным HTML-элементом."
+    ],
+    "example": "import { type DragController, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controller: DragController = drag(element)\n  return () => controller.destroy()\n}"
+  },
+  "DragController.element": {
+    "text": [
+      "The bound HTML element.",
+      "绑定的 HTML 元素。",
+      "繫結的 HTML 元素。",
+      "バインドした HTML 要素。",
+      "연결된 HTML 요소입니다.",
+      "Gebundenes HTML-Element.",
+      "Élément HTML lié.",
+      "Elemento HTML vinculado.",
+      "Elemento HTML vinculado.",
+      "Привязанный HTML-элемент."
+    ],
+    "example": "import { type DragController, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controller: DragController = drag(element)\n  controller.element.focus()\n  return () => controller.destroy()\n}",
+    "range": "HTMLElement",
+    "concise": "controller.element.focus()"
+  },
+  "DragController.session": {
+    "text": [
+      "Underlying drag session for direct observation or explicit inspection.",
+      "底层拖动会话，可直接订阅或主动接入调试工具。",
+      "底層拖曳工作階段，可直接訂閱或主動連結偵錯工具。",
+      "直接購読したり検査対象に追加したりできるドラッグセッション。",
+      "직접 구독하거나 검사기에 연결할 수 있는 내부 드래그 세션입니다.",
+      "Zugrunde liegende Drag-Sitzung zum Beobachten oder gezielten Prüfen.",
+      "Session de glissement sous-jacente à observer ou à relier à l’inspecteur.",
+      "Sesión de arrastre subyacente para observarla o conectarla al inspector.",
+      "Sessão de arraste subjacente para observar ou conectar ao inspetor.",
+      "Базовый сеанс перетаскивания для наблюдения или подключения к инспектору."
+    ],
+    "example": "import { type DragController, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controller: DragController = drag(element)\n  const off = controller.session.on('change', e => console.log(e.delta))\n  return () => {\n    off()\n    controller.destroy()\n  }\n}",
+    "range": "DragSession",
+    "concise": "controller.session.on('change', e => console.log(e.delta))"
+  },
+  "DragController.phase": {
+    "text": [
+      "Current lifecycle phase, including pause and disposal.",
+      "当前生命周期阶段，含暂停和销毁状态。",
+      "目前生命週期階段，含暫停與銷毀狀態。",
+      "一時停止や破棄を含む現在の段階。",
+      "일시 정지와 해제를 포함한 현재 단계입니다.",
+      "Aktuelle Phase einschließlich Pause und Freigabe.",
+      "Phase actuelle, y compris la pause et la destruction.",
+      "Fase actual, incluidas la pausa y la destrucción.",
+      "Fase atual, incluindo pausa e destruição.",
+      "Текущая фаза, включая паузу и уничтожение."
+    ],
+    "example": "import { type DragController, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controller: DragController = drag(element)\n  console.log(controller.phase === 'pending')\n  return () => controller.destroy()\n}",
+    "range": "DragPhase",
+    "concise": "controller.phase === 'pending'"
+  },
+  "DragController.position": {
+    "text": [
+      "Current logical position, independent of the rendering mode.",
+      "当前逻辑位置，与渲染模式无关。",
+      "目前邏輯位置，與繪製模式無關。",
+      "描画モードに依存しない現在の論理位置。",
+      "렌더링 모드와 무관한 현재 논리 위치입니다.",
+      "Aktuelle logische Position unabhängig vom Darstellungsmodus.",
+      "Position logique actuelle, indépendante du mode de rendu.",
+      "Posición lógica actual, independiente del modo de renderizado.",
+      "Posição lógica atual, independente do modo de renderização.",
+      "Текущая логическая позиция независимо от режима отрисовки."
+    ],
+    "example": "import { type DragController, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controller: DragController = drag(element)\n  console.log(controller.position.x)\n  return () => controller.destroy()\n}",
+    "range": "Point",
+    "concise": "controller.position.x"
+  },
+  "DragController.enabled": {
+    "text": [
+      "False after disabling or disposal. Pause has its own flag.",
+      "禁用或销毁后为 false。暂停状态单独判断。",
+      "停用或銷毀後為 false。暫停狀態另行判斷。",
+      "無効化または破棄すると false。一時停止は別のフラグです。",
+      "비활성화하거나 해제하면 false입니다. 일시 정지는 따로 확인합니다.",
+      "Nach Deaktivierung oder Freigabe false. Pausen haben ein eigenes Flag.",
+      "Vaut false après désactivation ou destruction. La pause a son propre indicateur.",
+      "Es false tras desactivar o destruir. La pausa tiene su propio indicador.",
+      "Vale false após desativação ou destruição. A pausa tem um indicador próprio.",
+      "После отключения или уничтожения равно false. Для паузы есть отдельный флаг."
+    ],
+    "example": "import { type DragController, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controller: DragController = drag(element)\n  console.log(controller.enabled && !controller.paused)\n  return () => controller.destroy()\n}",
+    "range": "boolean",
+    "concise": "controller.enabled && !controller.paused"
+  },
+  "DragController.active": {
+    "text": [
+      "True during an activated drag, including a paused drag, until release or cancellation.",
+      "拖动激活后至松手或取消前为 true，暂停中的拖动也计入。",
+      "拖曳啟動後至放開或取消前為 true，暫停中的拖曳也計入。",
+      "ドラッグ開始から離すか取り消すまで、一時停止中も true です。",
+      "드래그가 시작되면 놓거나 취소할 때까지 일시 정지 중에도 true입니다.",
+      "Vom aktivierten Ziehen bis zum Loslassen oder Abbruch true, auch bei Pause.",
+      "Vaut true du début du glissement au relâchement ou à l’annulation, même en pause.",
+      "Es true desde la activación hasta soltar o cancelar, incluso en pausa.",
+      "Vale true da ativação até soltar ou cancelar, mesmo em pausa.",
+      "После активации и до отпускания или отмены равно true, в том числе на паузе."
+    ],
+    "example": "import { type DragController, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controller: DragController = drag(element)\n  console.log(controller.active)\n  return () => controller.destroy()\n}",
+    "range": "boolean",
+    "concise": "controller.active"
+  },
+  "DragController.paused": {
+    "text": [
+      "Whether movement is currently suspended.",
+      "当前移动是否已暂停。",
+      "目前移動是否已暫停。",
+      "現在動きが一時停止しているかどうか。",
+      "현재 움직임이 일시 정지되었는지 나타냅니다.",
+      "Zeigt an, ob die Bewegung pausiert.",
+      "Indique si le mouvement est suspendu.",
+      "Indica si el movimiento está en pausa.",
+      "Indica se o movimento está pausado.",
+      "Приостановлено ли движение."
+    ],
+    "example": "import { type DragController, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controller: DragController = drag(element)\n  console.log(controller.paused)\n  return () => controller.destroy()\n}",
+    "range": "boolean",
+    "concise": "controller.paused"
+  },
+  "DragController.animating": {
+    "text": [
+      "True while inertia, bounce or snapping runs without a pause.",
+      "惯性、回弹或吸附动画正在运行且未暂停时为 true。",
+      "慣性、回彈或吸附動畫正在執行且未暫停時為 true。",
+      "慣性、跳ね返り、スナップのアニメーションが再生中なら true。",
+      "관성, 반동, 스냅 애니메이션이 정지하지 않고 실행 중이면 true입니다.",
+      "Während laufender Trägheits-, Rückprall- oder Einrastanimationen true.",
+      "Vaut true pendant une animation active d’inertie, de rebond ou d’accrochage.",
+      "Es true durante la animación de inercia, rebote o ajuste sin pausa.",
+      "Vale true durante uma animação ativa de inércia, retorno ou encaixe.",
+      "Равно true во время анимации инерции, отскока или привязки без паузы."
+    ],
+    "example": "import { type DragController, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controller: DragController = drag(element)\n  console.log(controller.animating)\n  return () => controller.destroy()\n}",
+    "range": "boolean",
+    "concise": "controller.animating"
+  },
+  "DragControls": {
+    "text": [
+      "Commands shared by a single binding and a group.",
+      "单个绑定与分组共用的控制方法。",
+      "單一繫結與群組共用的控制方法。",
+      "単体のバインドとグループに共通の操作。",
+      "개별 바인딩과 그룹이 공유하는 명령입니다.",
+      "Gemeinsame Befehle für Einzelbindung und Gruppe.",
+      "Commandes communes à une liaison et à un groupe.",
+      "Comandos comunes a una vinculación y a un grupo.",
+      "Comandos comuns a um vínculo e a um grupo.",
+      "Общие команды для одной привязки и группы."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return () => controls.destroy()\n}"
+  },
+  "DragControls.enable": {
+    "text": [
+      "Allow new input after disabling. Destroyed bindings stay inactive.",
+      "重新启用输入，已销毁的绑定无法恢复。",
+      "重新啟用輸入，已銷毀的繫結無法復原。",
+      "入力を再び有効にします。破棄済みのバインドは復元できません。",
+      "입력을 다시 허용합니다. 해제된 바인딩은 복원되지 않습니다.",
+      "Eingaben wieder erlauben. Freigegebene Bindungen bleiben inaktiv.",
+      "Réactive les entrées. Les liaisons détruites restent inactives.",
+      "Vuelve a admitir entradas. Las vinculaciones destruidas siguen inactivas.",
+      "Volta a aceitar entradas. Vínculos destruídos continuam inativos.",
+      "Снова разрешает ввод. Уничтоженные привязки не восстанавливаются."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return { run: () => controls.enable(), destroy: () => controls.destroy() }\n}",
+    "concise": "controls.enable()"
+  },
+  "DragControls.disable": {
+    "text": [
+      "Cancel current work and reject new input until enabled.",
+      "取消当前操作，在重新启用前拒绝新输入。",
+      "取消目前操作，重新啟用前拒絕新輸入。",
+      "現在の操作を取り消し、再び有効にするまで入力を拒否します。",
+      "현재 작업을 취소하고 다시 활성화할 때까지 입력을 차단합니다.",
+      "Laufende Aktion abbrechen und Eingaben bis zur Aktivierung sperren.",
+      "Annule l’action et refuse les entrées jusqu’à la réactivation.",
+      "Cancela la acción e impide nuevas entradas hasta reactivar.",
+      "Cancela a ação e recusa entradas até reativar.",
+      "Отменяет действие и блокирует ввод до повторного включения."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return { run: () => controls.disable(), destroy: () => controls.destroy() }\n}",
+    "concise": "controls.disable()"
+  },
+  "DragControls.pause": {
+    "text": [
+      "Freeze movement. Releasing during a pause cancels the drag.",
+      "冻结移动，暂停期间松手会取消拖动。",
+      "凍結移動，暫停期間放開會取消拖曳。",
+      "動きを止めます。一時停止中に離すとドラッグは取り消されます。",
+      "움직임을 멈춥니다. 일시 정지 중에 놓으면 드래그가 취소됩니다.",
+      "Bewegung anhalten. Loslassen während der Pause bricht das Ziehen ab.",
+      "Suspend le mouvement. Relâcher pendant la pause annule le glissement.",
+      "Pausa el movimiento. Soltar durante la pausa cancela el arrastre.",
+      "Pausa o movimento. Soltar durante a pausa cancela o arraste.",
+      "Останавливает движение. Отпускание на паузе отменяет перетаскивание."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return { run: () => controls.pause(), destroy: () => controls.destroy() }\n}",
+    "concise": "controls.pause()"
+  },
+  "DragControls.resume": {
+    "text": [
+      "Continue without integrating the time spent paused.",
+      "继续操作，动画计算跳过暂停时段。",
+      "繼續操作，動畫計算略過暫停時段。",
+      "一時停止中の時間を計算に含めず再開します。",
+      "멈춘 시간을 계산에 넣지 않고 계속합니다.",
+      "Fortsetzen, ohne die Pausenzeit einzurechnen.",
+      "Reprend sans intégrer la durée de la pause.",
+      "Reanuda sin contar el tiempo en pausa.",
+      "Retoma sem incluir o tempo em pausa.",
+      "Продолжает движение без учёта времени паузы."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return { run: () => controls.resume(), destroy: () => controls.destroy() }\n}",
+    "concise": "controls.resume()"
+  },
+  "DragControls.cancel": {
+    "text": [
+      "Stop tracking and motion, applying the configured cancellation policy.",
+      "停止输入跟踪和动画，并应用已配置的取消策略。",
+      "停止輸入追蹤與動畫，並套用設定的取消策略。",
+      "入力追跡と動きを止め、設定したキャンセル方針を適用します。",
+      "입력 추적과 동작을 멈추고 설정한 취소 정책을 적용합니다.",
+      "Eingabeverfolgung und Bewegung mit dem gewählten Abbruchverhalten beenden.",
+      "Arrête le suivi et le mouvement selon la politique d’annulation configurée.",
+      "Detiene el seguimiento y el movimiento según la política de cancelación.",
+      "Interrompe o rastreamento e o movimento conforme a política de cancelamento.",
+      "Останавливает отслеживание и движение согласно настройкам отмены."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return { run: () => controls.cancel('navigation'), destroy: () => controls.destroy() }\n}",
+    "default": "reason = 'cancel'",
+    "concise": "controls.cancel('navigation')"
+  },
+  "DragControls.reset": {
+    "text": [
+      "Cancel and return to the construction position within current constraints.",
+      "取消当前操作，在现有限制内回到创建时的位置。",
+      "取消目前操作，在現有限制內回到建立時的位置。",
+      "操作を取り消し、現在の制約内で作成時の位置に戻します。",
+      "동작을 취소하고 현재 제약 안에서 생성 시 위치로 돌아갑니다.",
+      "Abbrechen und innerhalb der aktuellen Grenzen zur Ausgangsposition zurückkehren.",
+      "Annule et revient à la position de création dans les limites actuelles.",
+      "Cancela y vuelve a la posición inicial dentro de los límites actuales.",
+      "Cancela e volta à posição de criação dentro dos limites atuais.",
+      "Отменяет действие и возвращает позицию при создании с учётом текущих ограничений."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return { run: () => controls.reset(), destroy: () => controls.destroy() }\n}",
+    "concise": "controls.reset()"
+  },
+  "DragControls.moveTo": {
+    "text": [
+      "Interrupt animation and set a constrained absolute position.",
+      "中断动画并设置受约束的绝对位置。",
+      "中斷動畫並設定受限制的絕對位置。",
+      "アニメーションを中断し、制約を適用して絶対位置を設定します。",
+      "애니메이션을 중단하고 제약을 적용한 절대 위치로 이동합니다.",
+      "Animation unterbrechen und die absolute Position unter Beachtung der Grenzen setzen.",
+      "Interrompt l’animation et fixe une position absolue soumise aux contraintes.",
+      "Interrumpe la animación y fija una posición absoluta con las restricciones aplicadas.",
+      "Interrompe a animação e define uma posição absoluta com as restrições aplicadas.",
+      "Прерывает анимацию и задаёт абсолютную позицию с учётом ограничений."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return { run: () => controls.moveTo({ x: 80, y: 24 }), destroy: () => controls.destroy() }\n}",
+    "range": "px",
+    "concise": "controls.moveTo({ x: 80, y: 24 })"
+  },
+  "DragControls.moveBy": {
+    "text": [
+      "Move relative to the current position using the same constraints as moveTo.",
+      "从当前位置相对移动，应用与 moveTo 相同的约束。",
+      "從目前位置相對移動，套用與 moveTo 相同的限制。",
+      "現在位置からの相対移動。moveTo と同じ制約を適用します。",
+      "현재 위치에서 상대 이동하며 moveTo와 같은 제약을 적용합니다.",
+      "Relativ zur aktuellen Position mit denselben Grenzen wie bei moveTo verschieben.",
+      "Déplace par rapport à la position actuelle avec les mêmes contraintes que moveTo.",
+      "Desplaza desde la posición actual con las mismas restricciones que moveTo.",
+      "Desloca a partir da posição atual com as mesmas restrições de moveTo.",
+      "Сдвигает относительно текущей позиции с ограничениями moveTo."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return { run: () => controls.moveBy({ x: 8, y: 0 }), destroy: () => controls.destroy() }\n}",
+    "range": "px",
+    "concise": "controls.moveBy({ x: 8, y: 0 })"
+  },
+  "DragControls.updateOptions": {
+    "text": [
+      "Shallow-merge options. Supply whole nested objects.",
+      "浅合并配置，嵌套对象需完整传入。",
+      "淺層合併設定，巢狀物件須完整傳入。",
+      "設定を浅くマージします。入れ子の設定は全体を渡してください。",
+      "옵션을 얕게 병합합니다. 중첩 객체는 통째로 전달하세요.",
+      "Optionen flach zusammenführen. Verschachtelte Objekte vollständig angeben.",
+      "Fusionne les options au premier niveau. Fournissez les objets imbriqués en entier.",
+      "Combina opciones a un nivel. Pasa completos los objetos anidados.",
+      "Mescla opções no primeiro nível. Passe objetos aninhados completos.",
+      "Объединяет настройки на верхнем уровне. Вложенные объекты передавайте целиком."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return { run: () => controls.updateOptions({ axis: 'x', threshold: 4 }), destroy: () => controls.destroy() }\n}",
+    "concise": "controls.updateOptions({ axis: 'x', threshold: 4 })"
+  },
+  "DragControls.refresh": {
+    "text": [
+      "Recompute dynamic bounds. Selector groups also rescan matching elements.",
+      "重新计算动态边界。选择器分组还会重新匹配元素。",
+      "重新計算動態邊界。選擇器群組也會重新比對元素。",
+      "動的な境界を再計算します。セレクターのグループは要素も再検索します。",
+      "동적 경계를 다시 계산합니다. 선택자 그룹은 일치하는 요소도 다시 찾습니다.",
+      "Dynamische Grenzen neu berechnen. Selektorgruppen suchen passende Elemente erneut.",
+      "Recalcule les limites dynamiques. Les groupes par sélecteur recherchent aussi les éléments correspondants.",
+      "Recalcula límites dinámicos. Los grupos por selector vuelven a buscar coincidencias.",
+      "Recalcula limites dinâmicos. Grupos por seletor também buscam novamente os elementos.",
+      "Пересчитывает динамические границы. Группы по селектору также обновляют список элементов."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return { run: () => controls.refresh(), destroy: () => controls.destroy() }\n}",
+    "concise": "controls.refresh()"
+  },
+  "DragControls.destroy": {
+    "text": [
+      "Cancel permanently, detach listeners and plugins, and restore styles managed by the binding.",
+      "永久停止操作，移除监听器与插件，并恢复由绑定管理的样式。",
+      "永久停止操作，移除監聽器與外掛，並還原繫結管理的樣式。",
+      "操作を終了し、リスナーとプラグインを解除して管理対象のスタイルを戻します。",
+      "동작을 영구 종료하고 리스너와 플러그인을 제거한 뒤 관리하던 스타일을 복원합니다.",
+      "Dauerhaft beenden, Listener und Plugins entfernen und verwaltete Stile wiederherstellen.",
+      "Arrête définitivement, retire les écouteurs et les extensions et restaure les styles gérés.",
+      "Finaliza, retira escuchas y complementos y restaura los estilos gestionados.",
+      "Encerra em definitivo, remove ouvintes e plugins e restaura os estilos gerenciados.",
+      "Окончательно завершает работу, удаляет обработчики и плагины, восстанавливает управляемые стили."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  return () => controls.destroy()\n}",
+    "concise": "controls.destroy()"
+  },
+  "DragControls.on": {
+    "text": [
+      "Subscribe to one event or all events. Call the returned function to unsubscribe.",
+      "订阅指定事件或全部事件，调用返回的函数取消订阅。",
+      "訂閱指定事件或全部事件，呼叫回傳的函式取消訂閱。",
+      "個別または全イベントを購読します。戻り値の関数で購読を解除します。",
+      "특정 이벤트 또는 전체 이벤트를 구독합니다. 반환된 함수를 호출하면 구독이 해제됩니다.",
+      "Ein oder alle Ereignisse abonnieren. Die zurückgegebene Funktion beendet das Abo.",
+      "Abonne à un événement ou à tous. La fonction renvoyée désabonne.",
+      "Suscribe a uno o todos los eventos. La función devuelta cancela la suscripción.",
+      "Assina um ou todos os eventos. A função retornada cancela a assinatura.",
+      "Подписывает на одно или все события. Возвращённая функция отменяет подписку."
+    ],
+    "example": "import { type DragControls, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  const off = controls.on('release', e => console.log(e.position))\n  return () => {\n    off()\n    controls.destroy()\n  }\n}",
+    "range": "DragEventType, '*'",
+    "concise": "controls.on('release', e => console.log(e.position))"
+  },
+  "DragControls.use": {
+    "text": [
+      "Install a plugin now and return its uninstall function.",
+      "立即安装插件，返回卸载函数。",
+      "立即安裝外掛，回傳解除安裝函式。",
+      "プラグインをすぐに登録し、解除用の関数を返します。",
+      "플러그인을 바로 설치하고 제거 함수를 반환합니다.",
+      "Plugin sofort installieren und eine Funktion zum Entfernen zurückgeben.",
+      "Installe immédiatement une extension et renvoie sa fonction de désinstallation.",
+      "Instala el complemento y devuelve una función para desinstalarlo.",
+      "Instala o plugin de imediato e retorna a função de remoção.",
+      "Устанавливает плагин и возвращает функцию его удаления."
+    ],
+    "example": "import { type DragControls, drag, type DragPlugin } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controls: DragControls = drag(element)\n  const plugin: DragPlugin = {\n    name: 'audit',\n    install: c => c.on('settled', e => console.log(e.position)),\n  }\n  const uninstall = controls.use(plugin)\n  return () => {\n    uninstall()\n    controls.destroy()\n  }\n}",
+    "concise": "controls.use(plugin)"
+  },
+  "DragGroup": {
+    "text": [
+      "Batch controls for elements selected by a selector or iterable.",
+      "批量控制由选择器或可迭代集合提供的元素。",
+      "批次控制由選擇器或可迭代集合提供的元素。",
+      "セレクターや反復可能オブジェクトで指定した要素を一括操作します。",
+      "선택자나 반복 가능한 객체로 지정한 요소를 일괄 제어합니다.",
+      "Elemente aus einem Selektor oder einer iterierbaren Sammlung gemeinsam steuern.",
+      "Commandes groupées pour les éléments d’un sélecteur ou d’un itérable.",
+      "Control conjunto de elementos de un selector o iterable.",
+      "Controle em lote dos elementos de um seletor ou iterável.",
+      "Групповое управление элементами из селектора или итерируемой коллекции."
+    ],
+    "example": "import { type DragGroup, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const group: DragGroup = drag('.card', { live: true, root: element })\n  return () => group.destroy()\n}"
+  },
+  "DragGroup.instances": {
+    "text": [
+      "Snapshot of the current controller order with duplicate elements removed.",
+      "按当前顺序返回控制器列表快照，重复元素已去重。",
+      "依目前順序回傳控制器清單快照，重複元素已移除。",
+      "重複要素を除いた、現在の順序のコントローラー一覧のコピー。",
+      "중복 요소를 제외하고 현재 순서대로 복사한 컨트롤러 목록입니다.",
+      "Kopie der aktuellen Controllerliste ohne doppelte Elemente.",
+      "Copie de la liste ordonnée des contrôleurs sans éléments en double.",
+      "Copia ordenada de los controladores actuales sin elementos duplicados.",
+      "Cópia ordenada dos controladores atuais sem elementos repetidos.",
+      "Копия текущего упорядоченного списка контроллеров без повторяющихся элементов."
+    ],
+    "example": "import { type DragGroup, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const group: DragGroup = drag('.card', { live: true, root: element })\n  console.log(group.instances.map(c => c.position))\n  return () => group.destroy()\n}",
+    "range": "readonly DragController[]",
+    "concise": "group.instances.map(c => c.position)"
+  },
+  "DragGroup.length": {
+    "text": [
+      "Number of elements currently bound.",
+      "当前绑定的元素数。",
+      "目前繫結的元素數量。",
+      "現在バインドされている要素数。",
+      "현재 연결된 요소 수입니다.",
+      "Anzahl aktuell gebundener Elemente.",
+      "Nombre d’éléments actuellement liés.",
+      "Número de elementos vinculados actualmente.",
+      "Número de elementos vinculados no momento.",
+      "Число привязанных элементов."
+    ],
+    "example": "import { type DragGroup, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const group: DragGroup = drag('.card', { live: true, root: element })\n  console.log(group.length)\n  return () => group.destroy()\n}",
+    "range": "0, 1, 2, …",
+    "concise": "group.length"
+  },
+  "DragGroup.at": {
+    "text": [
+      "Get one controller by index. Negative indices count from the end. Out of range returns undefined.",
+      "按索引取控制器，负数从末尾计数，越界返回 undefined。",
+      "依索引取得控制器，負數從末尾計算，超出範圍回傳 undefined。",
+      "添字で取得します。負数は末尾から数え、範囲外は undefined です。",
+      "인덱스로 가져옵니다. 음수는 끝에서 세며 범위를 벗어나면 undefined입니다.",
+      "Controller nach Index abrufen. Negative Werte zählen vom Ende, außerhalb des Bereichs kommt undefined zurück.",
+      "Renvoie le contrôleur par indice. Un indice négatif part de la fin. Hors limites, renvoie undefined.",
+      "Obtiene el controlador por índice. Los negativos cuentan desde el final. Fuera de rango devuelve undefined.",
+      "Obtém o controlador pelo índice. Negativos contam do fim. Fora dos limites retorna undefined.",
+      "Возвращает контроллер по индексу. Отрицательные индексы считаются с конца, вне диапазона возвращается undefined."
+    ],
+    "example": "import { type DragGroup, drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const group: DragGroup = drag('.card', { live: true, root: element })\n  group.at(-1)?.reset()\n  return () => group.destroy()\n}",
+    "range": "ℤ",
+    "concise": "group.at(-1)?.reset()"
+  },
+  "DragMode": {
+    "text": [
+      "Choose who renders movement and whether the binding manages interaction styles.",
+      "选择由谁渲染移动，以及绑定是否管理交互样式。",
+      "選擇由誰繪製移動，以及繫結是否管理互動樣式。",
+      "移動の描画担当と操作用スタイルの管理方法を選びます。",
+      "이동을 렌더링할 주체와 상호작용 스타일 관리 여부를 선택합니다.",
+      "Legt fest, wer Bewegungen darstellt und ob die Bindung Interaktionsstile verwaltet.",
+      "Détermine qui affiche le mouvement et si la liaison gère les styles d’interaction.",
+      "Determina quién dibuja el movimiento y si el vínculo gestiona los estilos de interacción.",
+      "Define quem renderiza o movimento e se o vínculo gerencia estilos de interação.",
+      "Определяет, кто отображает движение и управляет стилями взаимодействия."
+    ],
+    "example": "import { type DragMode } from 'better-drag/web'\n\nexport const mode: DragMode = 'controlled'",
+    "range": "auto, controlled, events"
+  },
+  "DragPlugin": {
+    "text": [
+      "Named extension installed separately on each controller.",
+      "在各控制器上分别安装的具名扩展。",
+      "在各控制器上分別安裝的具名擴充功能。",
+      "各コントローラーに個別に登録する名前付きの拡張。",
+      "컨트롤러별로 설치하는 이름 있는 확장입니다.",
+      "Benannte Erweiterung pro Controller.",
+      "Extension nommée installée sur chaque contrôleur.",
+      "Extensión con nombre instalada por controlador.",
+      "Extensão nomeada instalada por controlador.",
+      "Именованное расширение для каждого контроллера."
+    ],
+    "example": "import { type DragPlugin } from 'better-drag/web'\n\nexport const plugin: DragPlugin = { name: 'audit', install: c => c.on('settled', e => console.log(e.position)) }"
+  },
+  "DragPlugin.name": {
+    "text": [
+      "Unique per controller. Repeated installation under the same name is ignored.",
+      "每个控制器内名称唯一，重复安装同名插件会被忽略。",
+      "每個控制器內名稱唯一，重複安裝同名外掛會被忽略。",
+      "コントローラー内で一意の名前。同名での再登録は無視されます。",
+      "컨트롤러 안에서 고유한 이름입니다. 같은 이름의 중복 설치는 무시됩니다.",
+      "Pro Controller eindeutig. Mehrfache Installation unter gleichem Namen wird ignoriert.",
+      "Nom unique par contrôleur. Les installations répétées sous le même nom sont ignorées.",
+      "Nombre único por controlador. Las instalaciones repetidas se ignoran.",
+      "Nome único por controlador. Instalações repetidas são ignoradas.",
+      "Уникальное имя в пределах контроллера. Повторная установка с тем же именем игнорируется."
+    ],
+    "example": "import { type DragPlugin } from 'better-drag/web'\n\nexport const plugin: DragPlugin = {\n  install: c => c.on('settled', e => console.log(e.position)),\n  name: 'audit',\n}",
+    "range": "string",
+    "concise": "name: 'audit'"
+  },
+  "DragPlugin.priority": {
+    "text": [
+      "Higher values install first in the initial plugin list.",
+      "初始插件列表中数值较大的先安装。",
+      "初始外掛清單中數值較大的先安裝。",
+      "初期プラグイン一覧では値の大きい順に登録します。",
+      "초기 플러그인 목록에서 값이 클수록 먼저 설치됩니다.",
+      "Anfangs werden Plugins mit höheren Werten zuerst installiert.",
+      "Dans la liste initiale, les valeurs élevées sont installées en premier.",
+      "En la lista inicial se instalan primero los de mayor prioridad.",
+      "Na lista inicial, valores maiores são instalados primeiro.",
+      "В исходном списке плагины с большим значением устанавливаются первыми."
+    ],
+    "example": "import { type DragPlugin } from 'better-drag/web'\n\nexport const plugin: DragPlugin = {\n  name: 'audit',\n  install: c => c.on('settled', e => console.log(e.position)),\n  priority: 10,\n}",
+    "default": "0",
+    "range": "ℝ",
+    "concise": "priority: 10"
+  },
+  "DragPlugin.install": {
+    "text": [
+      "Called on installation. Return cleanup for listeners, timers and retained references.",
+      "安装时调用。可返回清理函数释放监听器、计时器和持有的引用。",
+      "安裝時呼叫。可回傳清理函式釋放監聽器、計時器與保留的參照。",
+      "登録時に呼び出されます。リスナー、タイマー、参照を解放する関数を返せます。",
+      "설치 시 호출됩니다. 리스너, 타이머, 참조를 해제하는 함수를 반환할 수 있습니다.",
+      "Beim Installieren aufgerufen. Eine Funktion zum Freigeben von Listenern, Timern und Referenzen zurückgeben.",
+      "Appelé à l’installation. Renvoyez une fonction libérant écouteurs, minuteries et références.",
+      "Se llama al instalar. Devuelve una función para liberar escuchas, temporizadores y referencias.",
+      "Chamado na instalação. Retorne uma função para liberar ouvintes, temporizadores e referências.",
+      "Вызывается при установке. Верните функцию очистки обработчиков, таймеров и ссылок."
+    ],
+    "example": "import { type DragPlugin } from 'better-drag/web'\n\nexport const plugin: DragPlugin = {\n  name: 'audit',\n  install: c => c.on('change', e => console.log(e.position)),\n}",
+    "concise": "install: c => c.on('change', e => console.log(e.position))",
+    "range": "(controller: DragController) => void | (() => void)"
+  },
+  "HandoffOptions": {
+    "text": [
+      "Explicitly pass unconsumed drag movement to another controller. Release or cancellation propagates to the recipient.",
+      "显式把未消费的拖动位移交给另一控制器，松手或取消时同步通知接收方。",
+      "明確將未消耗的拖曳位移交給另一控制器，放開或取消時同步通知接收端。",
+      "未消費の移動量を別のコントローラーに明示的に渡します。終了やキャンセルも転送します。",
+      "남은 드래그 이동량을 다른 컨트롤러에 명시적으로 전달합니다. 놓기와 취소도 전달됩니다.",
+      "Übrige Verschiebung gezielt an einen anderen Controller übergeben. Loslassen oder Abbruch wird weitergeleitet.",
+      "Transmet explicitement le déplacement restant à un autre contrôleur, puis le relâchement ou l’annulation.",
+      "Transfiere el movimiento restante a otro controlador y le comunica la liberación o cancelación.",
+      "Transfere explicitamente o movimento restante para outro controlador e repassa a liberação ou o cancelamento.",
+      "Явно передаёт остаток смещения другому контроллеру. Отпускание или отмена также передаются получателю."
+    ],
+    "example": "import { type HandoffOptions, type DragController } from 'better-drag/web'\n\nexport function configure(target: DragController) {\n  const options: HandoffOptions = { target, axis: 'y', mode: 'continuous' }\n  return options\n}"
+  },
+  "HandoffOptions.target": {
+    "text": [
+      "Controller that receives overflow. It need not be a DOM ancestor.",
+      "接收剩余位移的控制器，不要求是 DOM 祖先。",
+      "接收剩餘位移的控制器，不必是 DOM 祖先。",
+      "残りの移動量を受け取るコントローラー。DOM の祖先である必要はありません。",
+      "남은 이동량을 받는 컨트롤러입니다. DOM 상위 요소일 필요는 없습니다.",
+      "Empfänger der Restbewegung. Ein DOM-Vorfahr ist nicht erforderlich.",
+      "Contrôleur recevant le déplacement restant. Il peut être extérieur aux ancêtres DOM.",
+      "Controlador que recibe el movimiento restante. No necesita ser ancestro en el DOM.",
+      "Controlador que recebe o movimento restante. Não precisa ser ancestral no DOM.",
+      "Контроллер, принимающий остаток движения. Ему не обязательно быть предком в DOM."
+    ],
+    "example": "import { type HandoffOptions, type DragController } from 'better-drag/web'\n\nexport function configure(controller: DragController) {\n  const options: HandoffOptions = { target: controller }\n  return options\n}",
+    "range": "DragController",
+    "concise": "target: controller"
+  },
+  "HandoffOptions.mode": {
+    "text": [
+      "Continuous transfers overflow immediately. Discrete waits for another press and overflow in a matching direction.",
+      "连续模式立即传递剩余位移。分段模式等到重新按下且再次向同方向越界时才传递。",
+      "連續模式立即傳遞剩餘位移。分段模式等重新按下且再次往同方向越界才傳遞。",
+      "continuous は残りを即座に渡します。discrete は次の押下で同じ方向に境界を越えるまで待ちます。",
+      "continuous는 남은 이동량을 즉시 넘깁니다. discrete는 다시 누른 뒤 같은 방향으로 경계를 넘을 때까지 기다립니다.",
+      "continuous übergibt den Rest sofort. discrete wartet auf erneutes Drücken und Überlauf in passender Richtung.",
+      "continuous transfère immédiatement le reste. discrete attend un nouvel appui et un dépassement dans le même sens.",
+      "continuous transfiere el excedente al instante. discrete espera otra pulsación y un exceso en la misma dirección.",
+      "continuous transfere a sobra imediatamente. discrete espera outro toque e novo excesso na mesma direção.",
+      "continuous сразу передаёт остаток. discrete ждёт нового нажатия и выхода за границу в том же направлении."
+    ],
+    "example": "import { type HandoffOptions, type DragController } from 'better-drag/web'\n\nexport function configure(target: DragController) {\n  const options: HandoffOptions = { target: target, mode: 'discrete' }\n  return options\n}",
+    "default": "'continuous'",
+    "range": "continuous, discrete",
+    "concise": "mode: 'discrete'"
+  },
+  "HandoffOptions.when": {
+    "text": [
+      "Filter each dragMove before axis selection and transfer. False skips this movement.",
+      "每次 dragMove 在选轴和交接前判断，返回 false 跳过本次移动。",
+      "每次 dragMove 在選軸與交接前判斷，回傳 false 跳過本次移動。",
+      "各 dragMove で軸選択と引き継ぎの前に判定し、false なら今回の移動を渡しません。",
+      "각 dragMove에서 축 선택과 인계 전에 검사합니다. false이면 이번 이동을 건너뜁니다.",
+      "Jedes dragMove vor Achsenwahl und Übergabe prüfen. false überspringt die aktuelle Bewegung.",
+      "Filtre chaque dragMove avant la sélection d’axe et le transfert. false ignore ce mouvement.",
+      "Filtra cada dragMove antes de elegir el eje y transferir. false omite ese movimiento.",
+      "Filtra cada dragMove antes da seleção do eixo e da transferência. false ignora o movimento atual.",
+      "Фильтрует каждый dragMove до выбора оси и передачи. При false текущее движение пропускается."
+    ],
+    "example": "import { type HandoffOptions, type DragController } from 'better-drag/web'\n\nexport function configure(target: DragController) {\n  const options: HandoffOptions = { target: target, when: e => e.remaining.y < 0 }\n  return options\n}",
+    "default": "() => true",
+    "concise": "when: e => e.remaining.y < 0",
+    "range": "(event: DragEvent) => boolean"
+  },
+  "HandoffOptions.axis": {
+    "text": [
+      "Pass only the selected component of the remaining displacement.",
+      "仅传递剩余位移在指定轴上的分量。",
+      "僅傳遞剩餘位移在指定軸上的分量。",
+      "残りの移動量のうち指定した軸の成分だけを渡します。",
+      "남은 이동량 중 선택한 축의 성분만 넘깁니다.",
+      "Nur die gewählte Komponente der Restbewegung übergeben.",
+      "Transmet uniquement la composante choisie du déplacement restant.",
+      "Transfiere solo el componente elegido del desplazamiento restante.",
+      "Transfere apenas a componente escolhida do deslocamento restante.",
+      "Передаёт только выбранную составляющую остаточного смещения."
+    ],
+    "example": "import { type HandoffOptions, type DragController } from 'better-drag/web'\n\nexport function configure(target: DragController) {\n  const options: HandoffOptions = { target: target, axis: 'y' }\n  return options\n}",
+    "default": "x + y",
+    "range": "x, y",
+    "concise": "axis: 'y'"
+  },
+  "KeyboardOptions": {
+    "text": [
+      "Arrow-key distances for the focused element.",
+      "获得焦点的元素使用方向键时的移动距离。",
+      "取得焦點的元素使用方向鍵時的移動距離。",
+      "フォーカス中の要素を矢印キーで動かす距離。",
+      "포커스가 있는 요소를 방향키로 움직이는 거리입니다.",
+      "Schrittweiten für Pfeiltasten am fokussierten Element.",
+      "Pas des flèches pour l’élément ayant le focus.",
+      "Distancias de las flechas para el elemento con foco.",
+      "Distâncias das setas para o elemento em foco.",
+      "Шаг перемещения стрелками для элемента в фокусе."
+    ],
+    "example": "import { type KeyboardOptions } from 'better-drag/web'\n\nexport const keys: KeyboardOptions = { step: 4, accelerated: 24 }"
+  },
+  "KeyboardOptions.step": {
+    "text": [
+      "Logical pixels per arrow-key press.",
+      "每次按方向键移动的逻辑像素数。",
+      "每次按方向鍵移動的邏輯像素數。",
+      "矢印キーを一度押したときの論理ピクセル数。",
+      "방향키를 한 번 누를 때 이동하는 논리 픽셀 수입니다.",
+      "Logische Pixel pro Pfeiltastendruck.",
+      "Pixels logiques par appui sur une flèche.",
+      "Píxeles lógicos por pulsación de flecha.",
+      "Pixels lógicos por toque na seta.",
+      "Логические пиксели за одно нажатие стрелки."
+    ],
+    "example": "import { type KeyboardOptions } from 'better-drag/web'\n\nexport const options: KeyboardOptions = { step: 4 }",
+    "default": "10",
+    "range": "px",
+    "concise": "step: 4"
+  },
+  "KeyboardOptions.accelerated": {
+    "text": [
+      "Arrow-key step while holding Shift.",
+      "按住 Shift 时的方向键步长。",
+      "按住 Shift 時的方向鍵步長。",
+      "Shift を押しながら矢印キーで動かす距離。",
+      "Shift 키를 누른 채 방향키로 이동하는 거리입니다.",
+      "Schrittweite der Pfeiltasten mit gedrückter Umschalttaste.",
+      "Pas des flèches avec la touche Maj enfoncée.",
+      "Paso de las flechas al mantener pulsada la tecla Mayús.",
+      "Passo das setas com Shift pressionado.",
+      "Шаг стрелки при нажатой клавише Shift."
+    ],
+    "example": "import { type KeyboardOptions } from 'better-drag/web'\n\nexport const options: KeyboardOptions = { accelerated: 24 }",
+    "default": "50",
+    "range": "px",
+    "concise": "accelerated: 24"
+  },
+  "WebDragOptions": {
+    "text": [
+      "Core drag options plus DOM input, rendering, grouping and handoff settings.",
+      "在核心拖动选项之外配置 DOM 输入、渲染、分组和交接。",
+      "在核心拖曳選項之外設定 DOM 輸入、繪製、群組與交接。",
+      "基本設定に加え、DOM 入力、描画、グループ、引き継ぎを設定します。",
+      "기본 드래그 옵션에 DOM 입력, 렌더링, 그룹, 인계 설정을 추가합니다.",
+      "Grundoptionen mit Einstellungen für DOM-Eingaben, Darstellung, Gruppen und Übergaben.",
+      "Options de base complétées par les entrées DOM, le rendu, les groupes et le transfert.",
+      "Opciones básicas más ajustes de entrada DOM, renderizado, grupos y transferencia.",
+      "Opções básicas com entrada DOM, renderização, grupos e transferência.",
+      "Базовые настройки с параметрами ввода DOM, отрисовки, групп и передачи."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = { handle: '.grip', bounds: 'parent', keyboard: true }",
+    "default": "{}"
+  },
+  "WebDragOptions.mode": {
+    "text": [
+      "Auto writes CSS translate. Controlled lets the app render positions. Events leaves styles and focus untouched.",
+      "auto 写入 CSS translate，controlled 由应用渲染位置，events 保留原样式和焦点设置。",
+      "auto 寫入 CSS translate，controlled 由應用程式繪製位置，events 保留原樣式與焦點設定。",
+      "auto は CSS translate を更新し、controlled はアプリが描画します。events はスタイルやフォーカスを変更しません。",
+      "auto는 CSS translate를 쓰고 controlled는 앱이 위치를 그립니다. events는 스타일과 포커스를 바꾸지 않습니다.",
+      "auto setzt CSS translate, controlled überlässt die Darstellung der Anwendung, events lässt Stil und Fokus unverändert.",
+      "auto écrit CSS translate, controlled confie le rendu à l’application et events préserve les styles et le focus.",
+      "auto usa CSS translate, controlled delega el dibujo a la aplicación y events conserva estilos y foco.",
+      "auto usa CSS translate, controlled deixa a renderização com o app e events mantém estilos e foco.",
+      "auto задаёт CSS translate, controlled передаёт отрисовку приложению, events сохраняет стили и фокус."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport function configure(element: HTMLElement) {\n  const options: WebDragOptions = {\n    mode: 'controlled',\n    onChange: ({ x, y }) => { element.style.translate = `${x}px ${y}px` },\n  }\n  return options\n}",
+    "default": "'auto'",
+    "range": "auto, controlled, events",
+    "concise": "mode: 'controlled'"
+  },
+  "WebDragOptions.bounds": {
+    "text": [
+      "Limit position. Parent and callback bounds refresh on press, resize, option updates and refresh().",
+      "限制位置。父容器和回调边界会在按下、尺寸变化、更新选项及调用 refresh() 时重算。",
+      "限制位置。父容器和回呼邊界會在按下、尺寸變化、更新選項與呼叫 refresh() 時重算。",
+      "位置を制限します。親要素と関数の境界は押下、サイズ変更、設定更新、refresh() で再計算します。",
+      "위치를 제한합니다. 부모 또는 콜백 경계는 누름, 크기 변경, 옵션 변경, refresh() 때 갱신됩니다.",
+      "Position begrenzen. Eltern- und Funktionsgrenzen werden bei Druck, Größenänderung, Optionsänderung und refresh() neu berechnet.",
+      "Limite la position. Les limites du parent ou de la fonction sont recalculées à l’appui, au redimensionnement, aux changements d’options et à refresh().",
+      "Limita la posición. Los límites del padre o de la función se recalculan al pulsar, redimensionar, cambiar opciones o llamar a refresh().",
+      "Limita a posição. Os limites do pai ou da função são revistos ao pressionar, redimensionar, alterar opções ou chamar refresh().",
+      "Ограничивает позицию. Границы родителя или функции обновляются при нажатии, изменении размера и настроек и при refresh()."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = { bounds: 'parent' }",
+    "default": "undefined",
+    "range": "Bounds, 'parent', (element) => Bounds",
+    "concise": "bounds: 'parent'"
+  },
+  "WebDragOptions.handle": {
+    "text": [
+      "Only start pointer drags from a matching handle or an accepted press.",
+      "仅允许从匹配的手柄或判断函数接受的按下开始拖动。",
+      "僅允許從相符的把手或判斷函式接受的按下開始拖曳。",
+      "一致するハンドルまたは判定を通った押下からのみドラッグを開始します。",
+      "일치하는 핸들이나 판정 함수가 허용한 누름에서만 드래그를 시작합니다.",
+      "Zeigerziehen nur am passenden Griff oder bei akzeptiertem Druck starten.",
+      "Ne démarre le glissement que depuis une poignée correspondante ou un appui accepté.",
+      "Inicia el arrastre solo desde un control coincidente o una pulsación aceptada.",
+      "Inicia o arraste apenas em uma alça correspondente ou ao aceitar o toque.",
+      "Запускает перетаскивание только за подходящий маркер или при разрешённом нажатии."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = { handle: '.grip' }",
+    "range": "string, (event) => boolean",
+    "concise": "handle: '.grip'",
+    "default": "undefined"
+  },
+  "WebDragOptions.ignore": {
+    "text": [
+      "Ignore presses on matching elements and their descendants.",
+      "忽略匹配元素及其后代上的按下事件。",
+      "忽略相符元素與其後代上的按下事件。",
+      "一致する要素とその子孫への押下を無視します。",
+      "일치하는 요소와 그 하위 요소에서 발생한 누름을 무시합니다.",
+      "Drücken auf passende Elemente und ihre Nachfahren ignorieren.",
+      "Ignore les appuis sur les éléments correspondants et leurs descendants.",
+      "Ignora pulsaciones en los elementos coincidentes y sus descendientes.",
+      "Ignora toques nos elementos correspondentes e nos descendentes.",
+      "Игнорирует нажатия на подходящих элементах и их потомках."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = { ignore: 'a, input, textarea' }",
+    "range": "CSS selector",
+    "concise": "ignore: 'a, input, textarea'",
+    "default": "undefined"
+  },
+  "WebDragOptions.touchAction": {
+    "text": [
+      "Set CSS touch-action. False or events mode preserves the host style.",
+      "设置 CSS touch-action。设为 false 或使用 events 模式会保留宿主样式。",
+      "設定 CSS touch-action。設為 false 或使用 events 模式會保留宿主樣式。",
+      "CSS touch-action を設定します。false または events では元のスタイルを保ちます。",
+      "CSS touch-action을 설정합니다. false 또는 events 모드에서는 기존 스타일을 유지합니다.",
+      "CSS touch-action festlegen. false oder events behält den ursprünglichen Stil bei.",
+      "Définit touch-action en CSS. false ou le mode events préserve le style initial.",
+      "Configura touch-action de CSS. false o el modo events conserva el estilo original.",
+      "Define touch-action do CSS. false ou o modo events preserva o estilo original.",
+      "Задаёт CSS touch-action. Значение false или режим events сохраняет исходный стиль."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = { touchAction: 'pan-y' }",
+    "default": "x → pan-y · y → pan-x · * → none",
+    "range": "none, pan-x, pan-y, manipulation, auto, false",
+    "concise": "touchAction: 'pan-y'"
+  },
+  "WebDragOptions.keyboard": {
+    "text": [
+      "Enable arrow-key drags or tune their steps. Escape can still cancel an active pointer drag.",
+      "开启方向键拖动或设置步长。即使关闭方向键，Escape 仍可取消指针拖动。",
+      "開啟方向鍵拖曳或設定步長。即使關閉方向鍵，Escape 仍可取消指標拖曳。",
+      "矢印キー操作の有効化や移動幅を設定します。無効時も Escape でポインター操作を取り消せます。",
+      "방향키 드래그나 이동 간격을 설정합니다. 비활성화해도 Escape로 포인터 드래그를 취소할 수 있습니다.",
+      "Pfeiltasten aktivieren oder Schrittweiten ändern. Escape bricht weiterhin eine Zeigergeste ab.",
+      "Active les flèches ou règle leur pas. Échap peut toujours annuler un glissement au pointeur.",
+      "Activa las flechas o ajusta sus pasos. Escape aún puede cancelar un arrastre con puntero.",
+      "Ativa as setas ou ajusta seus passos. Escape ainda cancela o arraste com ponteiro.",
+      "Включает стрелки или задаёт их шаг. Escape по-прежнему отменяет перетаскивание указателем."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = { keyboard: { step: 8, accelerated: 32 } }",
+    "default": "true",
+    "range": "boolean, KeyboardOptions",
+    "concise": "keyboard: { step: 8, accelerated: 32 }"
+  },
+  "WebDragOptions.reducedMotion": {
+    "text": [
+      "Override the system motion preference. Omit to follow changes automatically.",
+      "覆盖系统减少动态效果偏好。省略时自动跟随系统变化。",
+      "覆寫系統減少動態效果偏好。省略時自動跟隨系統變化。",
+      "システムの動きの軽減設定を上書きします。省略すると変更に追従します。",
+      "시스템 동작 줄이기 설정을 재정의합니다. 생략하면 시스템 변경을 따릅니다.",
+      "Systemeinstellung für reduzierte Bewegung überschreiben. Ohne Angabe folgt sie dem System.",
+      "Remplace la préférence système de réduction des mouvements. Omettez pour suivre le système.",
+      "Sustituye la preferencia del sistema para reducir el movimiento. Omítela para seguir los cambios.",
+      "Substitui a preferência do sistema para reduzir movimento. Omita para acompanhar as mudanças.",
+      "Переопределяет системное уменьшение движения. Без параметра отслеживает настройки системы."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = { reducedMotion: true }",
+    "default": "prefers-reduced-motion: reduce",
+    "range": "boolean",
+    "concise": "reducedMotion: true"
+  },
+  "WebDragOptions.secondPointer": {
+    "text": [
+      "For a second touch on this element, ignore it, cancel the drag, or preserve the position and transfer control.",
+      "同一元素出现第二个触点时，可忽略、取消拖动或保留位置并移交控制。",
+      "同一元素出現第二個觸點時，可忽略、取消拖曳或保留位置並移交控制。",
+      "同じ要素への二本目のタッチを無視するか、ドラッグを取り消すか、位置を保って引き継ぎます。",
+      "같은 요소의 두 번째 터치를 무시하거나 드래그를 취소하거나 위치를 유지해 제어권을 넘깁니다.",
+      "Zweite Berührung am Element ignorieren, Ziehen abbrechen oder Position beibehalten und Kontrolle übergeben.",
+      "Au deuxième contact sur cet élément, ignorez-le, annulez le geste ou transférez le contrôle en gardant la position.",
+      "Ante un segundo toque en el elemento, ignóralo, cancela o transfiere el control conservando la posición.",
+      "No segundo toque no elemento, ignore, cancele ou transfira o controle mantendo a posição.",
+      "Второе касание элемента можно игнорировать, отменить перетаскивание или передать управление с сохранением позиции."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = { secondPointer: 'takeover' }",
+    "default": "'ignore'",
+    "range": "ignore, cancel, takeover",
+    "concise": "secondPointer: 'takeover'"
+  },
+  "WebDragOptions.onTakeover": {
+    "text": [
+      "After takeover cancels the drag in place, receive both touch samples and the preserved position. The app handles further input.",
+      "takeover 保留原位并取消拖动后，回调收到两个触点样本和当前位置。后续输入由应用处理。",
+      "takeover 保留原位並取消拖曳後，回呼收到兩個觸點樣本與目前位置。後續輸入由應用程式處理。",
+      "takeover で位置を保ったままドラッグを中止した後、二つの入力と位置を受け取ります。以後の入力はアプリが扱います。",
+      "takeover가 위치를 유지하며 드래그를 취소한 뒤 두 터치 샘플과 현재 위치를 받습니다. 이후 입력은 앱이 처리합니다.",
+      "Nach dem Abbruch durch takeover erhält die Funktion beide Berührungen und die beibehaltene Position. Weitere Eingaben übernimmt die Anwendung.",
+      "Après l’annulation sur place par takeover, reçoit les deux contacts et la position conservée. L’application traite la suite.",
+      "Tras cancelar el arrastre sin moverlo, takeover entrega ambos contactos y la posición. La aplicación gestiona las entradas posteriores.",
+      "Após cancelar o arraste mantendo a posição, takeover entrega os dois contatos e a posição. O app trata as entradas seguintes.",
+      "После отмены через takeover получает оба касания и сохранённую позицию. Дальнейший ввод обрабатывает приложение."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = {\n  secondPointer: 'takeover',\n  onTakeover: ([a, b], position) => console.log(a.id, b.id, position),\n}",
+    "concise": "onTakeover: ([a, b], position) => console.log(a.id, b.id, position)",
+    "range": "(contacts: readonly [DragInput, DragInput], position: Point) => void",
+    "default": "undefined"
+  },
+  "WebDragOptions.handoff": {
+    "text": [
+      "Opt in to transferring unused movement at a boundary. Disabling handoff or changing target, axis or mode ends the current transfer. Changing only when keeps it active.",
+      "主动开启边界剩余位移交接。停用交接或更改 target、axis、mode 中的任一项会结束当前交接。仅更改 when 时交接继续。",
+      "主動啟用邊界剩餘位移交接。停用交接或變更 target、axis、mode 中的任一項會結束目前的交接。僅變更 when 時交接會繼續。",
+      "境界で余った移動量の引き継ぎを有効にします。引き継ぎを無効にするか、target、axis、mode のいずれかを変えると現在の引き継ぎが終了します。when だけを変えた場合は継続します。",
+      "경계에서 남은 이동량의 인계를 활성화합니다. 인계를 끄거나 target, axis, mode 중 하나를 변경하면 현재 인계가 종료됩니다. when만 바꾸면 인계가 유지됩니다.",
+      "Restbewegung an Grenzen gezielt weitergeben. Das Abschalten der Übergabe oder eine Änderung von target, axis oder mode beendet die laufende Übergabe. Änderst du nur when, bleibt sie aktiv.",
+      "Active le transfert du déplacement restant à la limite. Désactiver le transfert ou modifier target, axis ou mode met fin au transfert en cours. Modifier uniquement when le laisse actif.",
+      "Activa la transferencia del movimiento restante en un límite. Desactivar la transferencia o cambiar target, axis o mode termina la transferencia en curso. Si solo cambias when, sigue activa.",
+      "Ativa a transferência da sobra no limite. Desativar a transferência ou alterar target, axis ou mode encerra a transferência atual. Se você mudar apenas when, ela continuará ativa.",
+      "Включает передачу остатка движения у границы. Отключение передачи или изменение target, axis либо mode завершает текущую передачу. Если изменить только when, передача продолжится."
+    ],
+    "example": "import { type WebDragOptions, type DragController } from 'better-drag/web'\n\nexport function configure(target: DragController) {\n  const options: WebDragOptions = {\n    bounds: 'parent',\n    handoff: { target, axis: 'y' },\n  }\n  return options\n}",
+    "default": "false",
+    "range": "HandoffOptions, false",
+    "concise": "handoff: { target, axis: 'y' }"
+  },
+  "WebDragOptions.mapInput": {
+    "text": [
+      "Map pointer coordinates before session processing. Preserve contact identity and time.",
+      "在会话处理前映射指针坐标，保留触点标识和时间。",
+      "在工作階段處理前映射指標座標，保留觸點識別碼與時間。",
+      "セッション処理の前に座標を変換します。接点 ID と時刻は維持します。",
+      "세션 처리 전에 포인터 좌표를 변환합니다. 접점 ID와 시각은 유지하세요.",
+      "Zeigerkoordinaten vor der Verarbeitung umrechnen. Kontakt-ID und Zeit beibehalten.",
+      "Convertit les coordonnées avant traitement. Préservez l’identité du contact et son horodatage.",
+      "Convierte coordenadas antes del procesamiento. Conserva el ID y el tiempo del contacto.",
+      "Converte coordenadas antes do processamento. Preserve o ID e o tempo do contato.",
+      "Преобразует координаты до обработки. Сохраните идентификатор контакта и время."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = { mapInput: p => ({ ...p, x: p.x / 2, y: p.y / 2 }) }",
+    "default": "input => input",
+    "concise": "mapInput: p => ({ ...p, x: p.x / 2, y: p.y / 2 })",
+    "range": "(input: DragInput, event: PointerEvent) => DragInput"
+  },
+  "WebDragOptions.plugins": {
+    "text": [
+      "Install at binding in descending priority order. Call use() for later installation.",
+      "绑定时按优先级从高到低安装。后续安装调用 use()。",
+      "繫結時依優先級由高到低安裝。後續安裝呼叫 use()。",
+      "バインド時に優先度の高い順に登録します。後から追加するには use() を使います。",
+      "바인딩 시 우선순위가 높은 순으로 설치합니다. 나중에 추가하려면 use()를 호출하세요.",
+      "Bei der Bindung nach absteigender Priorität installieren. Später use() aufrufen.",
+      "Installe à la liaison par priorité décroissante. Pour ajouter ensuite, appelez use().",
+      "Instala al vincular por prioridad descendente. Para añadir después, llama a use().",
+      "Instala ao vincular por prioridade decrescente. Para adicionar depois, chame use().",
+      "Устанавливает при привязке по убыванию приоритета. Для последующего добавления вызовите use()."
+    ],
+    "example": "import { type WebDragOptions, type DragPlugin } from 'better-drag/web'\n\nconst plugin: DragPlugin = { name: 'audit', install: c => c.on('settled', e => console.log(e.position)) }\nexport const options: WebDragOptions = { plugins: [plugin] }",
+    "default": "[]",
+    "range": "readonly DragPlugin[]",
+    "concise": "plugins: [plugin]"
+  },
+  "WebDragOptions.live": {
+    "text": [
+      "Rescan selector groups on DOM changes. Iterable groups remain fixed.",
+      "DOM 变化时重新匹配选择器分组。可迭代集合的成员保持固定。",
+      "DOM 變更時重新比對選擇器群組。可迭代集合的成員保持固定。",
+      "DOM の変化時にセレクターを再検索します。反復可能オブジェクトで作ったグループは固定です。",
+      "DOM 변경 시 선택자 그룹을 다시 찾습니다. 반복 가능한 객체로 만든 그룹은 고정됩니다.",
+      "Selektorgruppen bei DOM-Änderungen aktualisieren. Übergebene Sammlungen bleiben fest.",
+      "Actualise les groupes par sélecteur lors des changements du DOM. Les groupes par itérable restent fixes.",
+      "Actualiza grupos por selector cuando cambia el DOM. Los grupos de iterables son fijos.",
+      "Atualiza grupos por seletor quando o DOM muda. Grupos por iterável permanecem fixos.",
+      "Обновляет группы по селектору при изменениях DOM. Состав переданной коллекции фиксирован."
+    ],
+    "example": "import { drag, type WebDragOptions } from 'better-drag/web'\n\nexport function watch(root: HTMLElement) {\n  const options: WebDragOptions = { root, live: true }\n  const cards = drag('.card', options)\n  return () => cards.destroy()\n}",
+    "default": "false",
+    "range": "boolean",
+    "concise": "live: true"
+  },
+  "WebDragOptions.root": {
+    "text": [
+      "Scope selector queries and live observation to this node.",
+      "限定选择器查询和动态监听的根节点。",
+      "限定選擇器查詢與動態監聽的根節點。",
+      "セレクターの検索と変更監視の起点。",
+      "선택자 검색과 실시간 관찰의 기준 노드입니다.",
+      "Wurzel für Selektorsuche und Änderungsbeobachtung.",
+      "Nœud racine des recherches par sélecteur et du suivi des changements.",
+      "Nodo raíz de las consultas de selector y la observación de cambios.",
+      "Nó raiz da busca por seletor e da observação de mudanças.",
+      "Корневой узел для поиска по селектору и наблюдения за изменениями."
+    ],
+    "example": "import { type WebDragOptions } from 'better-drag/web'\n\nexport const options: WebDragOptions = { root: document.body }",
+    "default": "document",
+    "range": "ParentNode",
+    "concise": "root: document.body"
+  },
+  "drag": {
+    "text": [
+      "Bind drag behavior. An HTML element returns one controller. A selector or iterable always returns a group.",
+      "绑定拖动行为。传入单个 HTML 元素返回控制器，传入选择器或可迭代集合始终返回分组。",
+      "繫結拖曳行為。傳入單一 HTML 元素會傳回控制器，傳入選擇器或可迭代集合一律傳回群組。",
+      "ドラッグ操作を設定します。HTML 要素には単一のコントローラーを、セレクターや反復可能な値には常にグループを返します。",
+      "드래그 동작을 연결합니다. HTML 요소는 컨트롤러 하나를, 선택자나 이터러블은 항상 그룹을 반환합니다.",
+      "Bindet Drag-Verhalten. Für ein HTML-Element wird ein Controller zurückgegeben, für einen Selektor oder ein Iterable immer eine Gruppe.",
+      "Active le glissement. Un élément HTML renvoie un contrôleur. Un sélecteur ou un itérable renvoie toujours un groupe.",
+      "Vincula el arrastre. Un elemento HTML devuelve un controlador. Un selector o iterable siempre devuelve un grupo.",
+      "Vincula o arraste. Um elemento HTML retorna um controlador. Um seletor ou iterável sempre retorna um grupo.",
+      "Подключает перетаскивание. Для HTML-элемента возвращает контроллер, для селектора или итерируемого объекта всегда группу."
+    ],
+    "example": "import { drag } from 'better-drag/web'\n\nexport function bind(element: HTMLElement) {\n  const controller = drag(element, { bounds: 'parent' })\n  return () => controller.destroy()\n}",
+    "default": "options = {}"
+  }
+}

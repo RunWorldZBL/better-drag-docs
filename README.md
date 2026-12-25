@@ -1,26 +1,45 @@
+![Better Drag](docs/brand/cover.png)
+
 # Better Drag Docs
 
-The independent documentation and examples workspace for Better Drag. The site will use its own accessible UI, versioned examples and ten languages.
+[简体中文](README.zh-CN.md) · [Library](https://github.com/RunWorldZBL/better-drag) · [Architecture](docs/architecture.md) · [Verification](docs/verification.md) · [MIT](LICENSE)
 
-[简体中文](README.zh-CN.md) · [Project decisions](docs/project/README.md) · [Architecture](docs/architecture.md) · [Library](https://github.com/RunWorldZBL/better-drag)
+Try a gesture, change its behavior and take the working code into your own editor. This is the independent documentation site for Better Drag. Its React UI uses a local icon font and its own components. The library stays headless.
 
-## Development setup
+## Run the private preview
 
-This is an engineering baseline. No public website has been released. Use Node.js 24.21.0 and pnpm 10.33.1. With Node available in PATH or the default nvm directory, run from the repository root:
+Use Node.js 24.21.0 and pnpm 10.33.1. The locked dependency is a local archive of the library. A separate library checkout is only needed when updating that archive.
+
+```sh
+./tools/dev install --frozen-lockfile
+./tools/dev dev
+```
+
+Open the loopback URL printed by Vite. For the complete static site, including archived versions, use `./tools/dev build` and `./tools/dev preview`. Hosting assumes the root of a domain. A loopback QR code points at the scanning device. To share across devices, use a private origin that both can reach.
+
+## A five-minute tour
+
+1. Drag any of the three shapes or focus one and press the arrow keys. Choose **Open playground**.
+2. Try **Free drag**. Compare the default release with inertia, then add snapping. The option guide distinguishes demo settings from library defaults. Switch between the event log, graph and changed values.
+3. Open the code tab. Copy a snippet or download a project with the exact package used by the example. Web downloads include an offline `index.html`. Native downloads include `App.tsx` for a React Native project.
+4. Search for `onRelease` with Ctrl/⌘ K. Jump to the member, switch language and save the page. Choose a different version to compare the same location.
+5. In **DevTools**, record a gesture and replay it. Recordings stay in memory until you choose to export. The site uses no analytics.
+
+The site covers nine guides, 27 examples and ten languages. English is the default. Appearance, accessibility preferences, saved pages and reading history stay in the browser.
+
+## Work on the site
 
 ```sh
 ./tools/dev doctor
-./tools/dev install --frozen-lockfile
 ./tools/dev check
 ./tools/dev check:all
 ```
 
-The last command adds a headless browser probe. Install Chrome or set `CHROME_PATH` to a Chromium executable. For Windows and native prerequisites see [Environment](docs/environment.md).
+`check` validates the source, extracted API, translations and examples and builds the static site. `check:all` also exercises the browser UI, downloads, keyboard and touch paths, accessibility checks and incremental rebuilds. Install Chrome first. See [environment](docs/environment.md) for Firefox and WebKit and [native examples](docs/native-examples.md) for the separate simulator workflow.
 
-`check` validates the repository and its vendored skills, checks types, runs Node tests and builds a React input fixture. It verifies the language inventory, not translation completeness. Browser checks exercise mouse, emulated touch and keyboard input. No product feature or real-device performance is certified by these probes.
+- [Update the library and preserve old versions](docs/integration.md)
+- [Product decisions](docs/project/README.md) · [UI specification](docs/ui-spec.md) · [Review](docs/review.md)
+- [Glossary](GLOSSARY.md) · [Workflow](docs/agents/workflow.md) · [GitHub Issues](https://github.com/RunWorldZBL/better-drag-docs/issues)
+- [Third-party notices](THIRD_PARTY.md) · [Skills license](.agents/skills/LICENSE)
 
-## Contributing
-
-Read the [glossary](GLOSSARY.md), [decisions](docs/adr/) and [workflow](docs/agents/workflow.md). Use [this repository’s Issues](https://github.com/RunWorldZBL/better-drag-docs/issues) for new work. Keep private records out of commits.
-
-[MIT](LICENSE) · [Third-party skills license](.agents/skills/LICENSE)
+This checkout contains private development previews. No public deployment or registry publication is required to use it.

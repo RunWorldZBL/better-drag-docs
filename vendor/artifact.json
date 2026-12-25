@@ -1,0 +1,82 @@
+{
+  "name": "better-drag",
+  "version": "1.0.0-dev.0",
+  "revision": "e9de5e3e24c738f82e666486d730239143822b6f",
+  "dirty": false,
+  "sha256": "26aa29233e35a12a3d16806ab108fc7ce3935a2c8587a78340ce39f445229386",
+  "filename": "better-drag-1.0.0-dev.0.tgz",
+  "entries": {
+    ".": "entry/src/index",
+    "./core": "core/src/index",
+    "./web": "web/src/index",
+    "./react": "react/src/index",
+    "./gestures": "gestures/src/index",
+    "./gestures/model": "gestures/src/model",
+    "./dnd": "dnd/src/index",
+    "./dnd/model": "dnd/src/model",
+    "./async": "async/src/index",
+    "./devtools": "devtools/src/index",
+    "./full": "entry/src/full",
+    "./react-native": "react-native/src/index"
+  },
+  "sizes": {
+    ".": {
+      "bytes": 22235,
+      "gzip": 8860
+    },
+    "better-drag.min.js": {
+      "bytes": 22329,
+      "gzip": 8912
+    },
+    "./core": {
+      "bytes": 12497,
+      "gzip": 5204
+    },
+    "./web": {
+      "bytes": 21048,
+      "gzip": 8354
+    },
+    "./react": {
+      "bytes": 21720,
+      "gzip": 8634
+    },
+    "./gestures": {
+      "bytes": 13807,
+      "gzip": 5539
+    },
+    "./gestures/model": {
+      "bytes": 11406,
+      "gzip": 4669
+    },
+    "./dnd": {
+      "bytes": 20839,
+      "gzip": 7530
+    },
+    "./dnd/model": {
+      "bytes": 2613,
+      "gzip": 1270
+    },
+    "./async": {
+      "bytes": 2202,
+      "gzip": 1092
+    },
+    "./devtools": {
+      "bytes": 14617,
+      "gzip": 6060
+    },
+    "./full": {
+      "bytes": 62467,
+      "gzip": 22651
+    },
+    "better-drag.full.min.js": {
+      "bytes": 62477,
+      "gzip": 22561
+    },
+    "./react-native": {
+      "bytes": 25437,
+      "gzip": 9967
+    }
+  },
+  "packageBytes": 123398,
+  "measurement": "c6e0bd78f18e326482827142189ec2e3e464bb7c81abb0710c0c40c6d8b85595"
+}

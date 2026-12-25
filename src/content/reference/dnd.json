@@ -1,0 +1,1481 @@
+{
+  "Binding": {
+    "text": [
+      "Lifecycle controls returned by Web drag and drop bindings.",
+      "Web 拖放绑定返回的生命周期控制器。",
+      "Web 拖放繫結傳回的生命週期控制器。",
+      "Web のドラッグ＆ドロップ登録時に返る制御用オブジェクトです。",
+      "웹 드래그 앤 드롭 바인딩이 반환하는 제어 객체입니다.",
+      "Lebenszyklussteuerung einer Web-Drag-and-drop-Bindung.",
+      "Contrôles du cycle de vie d’une liaison de glisser-déposer Web.",
+      "Controles del ciclo de vida de una vinculación de arrastre web.",
+      "Controles do ciclo de vida de uma vinculação de arrastar e soltar na Web.",
+      "Управление жизненным циклом привязки перетаскивания в браузере."
+    ],
+    "example": "import { type Binding, sortable, type SortableOptions } from 'better-drag/dnd'\n\nexport function bind(container: HTMLElement) {\n  const list: Binding<SortableOptions> = sortable(container)\n  return () => list.destroy()\n}"
+  },
+  "Binding.cancel": {
+    "text": [
+      "Abort the active drag or pending drop without disabling the binding.",
+      "中止当前拖动或待确认投放，保留绑定。",
+      "中止目前的拖曳或待確認的放置，保留繫結。",
+      "登録を維持したままドラッグや保留中のドロップを中止します。",
+      "바인딩을 유지하면서 드래그나 대기 중인 놓기를 취소합니다.",
+      "Bricht Ziehen oder ausstehendes Ablegen ab. Die Bindung bleibt aktiv.",
+      "Annule le déplacement ou le dépôt en attente en gardant la liaison active.",
+      "Cancela el arrastre o la entrega pendiente sin desactivar la vinculación.",
+      "Cancela o arraste ou a entrega pendente sem desativar a vinculação.",
+      "Отменяет перетаскивание или ожидающий перенос, сохраняя привязку."
+    ],
+    "example": "import { type Binding, sortable, type SortableOptions } from 'better-drag/dnd'\n\nexport function bind(container: HTMLElement) {\n  const list: Binding<SortableOptions> = sortable(container)\n  list.cancel()\n  return () => list.destroy()\n}",
+    "concise": "list.cancel()"
+  },
+  "Binding.destroy": {
+    "text": [
+      "Detach listeners and observers permanently. Safe to call repeatedly.",
+      "永久移除监听器和观察器，可重复调用。",
+      "永久移除監聽器與觀察器，可重複呼叫。",
+      "リスナーと監視を解除します。複数回呼んでも安全です。",
+      "리스너와 관찰자를 제거합니다. 여러 번 호출해도 됩니다.",
+      "Entfernt Listener und Beobachter dauerhaft. Mehrfach aufrufbar.",
+      "Supprime les écouteurs et observateurs. Les appels répétés sont sûrs.",
+      "Elimina escuchas y observadores. Se puede llamar varias veces.",
+      "Remove ouvintes e observadores. Pode ser chamado várias vezes.",
+      "Окончательно удаляет обработчики и наблюдатели. Повторный вызов безопасен."
+    ],
+    "example": "import { type Binding, sortable, type SortableOptions } from 'better-drag/dnd'\n\nexport function bind(container: HTMLElement) {\n  const list: Binding<SortableOptions> = sortable(container)\n  return () => list.destroy()\n}",
+    "concise": "list.destroy()"
+  },
+  "Binding.disable": {
+    "text": [
+      "Cancel interaction and release temporary input overrides.",
+      "取消操作并还原临时输入设置。",
+      "取消操作並還原暫時的輸入設定。",
+      "操作を中止し、一時的な入力設定を元に戻します。",
+      "동작을 취소하고 임시 입력 설정을 복원합니다.",
+      "Bricht die Aktion ab und setzt temporäre Eingabeeinstellungen zurück.",
+      "Annule l’action et rétablit les réglages de saisie.",
+      "Cancela la operación y restaura los ajustes de entrada.",
+      "Cancela a ação e restaura as configurações de entrada.",
+      "Отменяет действие и восстанавливает настройки ввода."
+    ],
+    "example": "import { type Binding, sortable, type SortableOptions } from 'better-drag/dnd'\n\nexport function bind(container: HTMLElement) {\n  const list: Binding<SortableOptions> = sortable(container)\n  list.disable()\n  return () => list.destroy()\n}",
+    "concise": "list.disable()"
+  },
+  "Binding.enable": {
+    "text": [
+      "Resume input on a disabled binding.",
+      "恢复已禁用绑定的输入。",
+      "恢復已停用繫結的輸入。",
+      "無効にした入力を再開します。",
+      "비활성화된 입력을 다시 받습니다.",
+      "Aktiviert die Eingabe wieder.",
+      "Réactive la saisie.",
+      "Reactiva la entrada.",
+      "Reativa a entrada.",
+      "Возобновляет приём ввода."
+    ],
+    "example": "import { type Binding, sortable, type SortableOptions } from 'better-drag/dnd'\n\nexport function bind(container: HTMLElement) {\n  const list: Binding<SortableOptions> = sortable(container)\n  list.disable()\n  list.enable()\n  return () => list.destroy()\n}",
+    "concise": "list.enable()"
+  },
+  "Binding.update": {
+    "text": [
+      "Cancel pending interaction before merging new options.",
+      "先取消当前操作，再合并新选项。",
+      "先取消目前操作，再合併新選項。",
+      "進行中の操作を中止してから新しい設定を統合します。",
+      "진행 중인 동작을 취소한 뒤 새 옵션을 병합합니다.",
+      "Bricht die aktuelle Aktion ab und führt dann die Optionen zusammen.",
+      "Annule l’action en cours avant de fusionner les options.",
+      "Cancela la operación en curso antes de combinar las opciones.",
+      "Cancela a operação atual antes de mesclar as opções.",
+      "Отменяет текущую операцию перед объединением параметров."
+    ],
+    "example": "import { type Binding, sortable, type SortableOptions } from 'better-drag/dnd'\n\nexport function bind(container: HTMLElement) {\n  const list: Binding<SortableOptions> = sortable(container)\n  list.update({ disabled: true })\n  return () => list.destroy()\n}",
+    "concise": "list.update({ disabled: true })"
+  },
+  "CancelInfo": {
+    "text": [
+      "Source drag data and the cause of cancellation.",
+      "源端拖动数据与取消原因。",
+      "來源端拖曳資料與取消原因。",
+      "ドラッグ元のデータと中止理由です。",
+      "드래그 원본 데이터와 취소 사유입니다.",
+      "Daten der Quelle und Abbruchursache.",
+      "Données de la source et cause de l’annulation.",
+      "Datos del origen y motivo de cancelación.",
+      "Dados da origem e motivo do cancelamento.",
+      "Данные источника и причина отмены."
+    ],
+    "example": "import { type CancelInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onCancel: (cancellation: CancelInfo) => {\n    const { start, reason, error } = cancellation\n    console.log({ start, reason, error })\n  },\n}"
+  },
+  "CancelInfo.error": {
+    "text": [
+      "Original exception if a callback or DOM operation failed.",
+      "回调或 DOM 操作失败时的原始异常。",
+      "回呼或 DOM 操作失敗時的原始例外。",
+      "コールバックや DOM 操作が失敗した際の元の例外です。",
+      "콜백 또는 DOM 작업에서 발생한 원래 예외입니다.",
+      "Ursprüngliche Ausnahme bei Callback- oder DOM-Fehlern.",
+      "Exception d’origine en cas d’échec du rappel ou de l’opération DOM.",
+      "Excepción original si falla una función de respuesta o una operación DOM.",
+      "Exceção original em caso de falha da função ou operação DOM.",
+      "Исходное исключение при ошибке обработчика или операции DOM."
+    ],
+    "example": "import { type CancelInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onCancel: (cancellation: CancelInfo) => {\n    if (cancellation.error instanceof Error) console.error(cancellation.error.message)\n  },\n}",
+    "concise": "if (cancellation.error instanceof Error) console.error(cancellation.error.message)"
+  },
+  "CancelInfo.reason": {
+    "text": [
+      "Reason the drag or drop was cancelled.",
+      "导致拖动或投放取消的原因。",
+      "導致拖曳或放置取消的原因。",
+      "ドラッグやドロップが中止された理由です。",
+      "드래그나 놓기가 취소된 이유입니다.",
+      "Grund für den Abbruch des Ziehens oder Ablegens.",
+      "Motif d’annulation du glisser-déposer.",
+      "Motivo de cancelación del arrastre o la entrega.",
+      "Motivo do cancelamento do arraste ou da entrega.",
+      "Причина отмены перетаскивания или переноса."
+    ],
+    "example": "import { type CancelInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onCancel: (cancellation: CancelInfo) => {\n    if (cancellation.reason === 'escape') console.log(cancellation.start)\n  },\n}",
+    "concise": "if (cancellation.reason === 'escape') console.log(cancellation.start)"
+  },
+  "Collision": {
+    "text": [
+      "Target scoring rule. Highest score wins and null excludes a target.",
+      "目标评分规则，最高分胜出，返回 null 排除目标。",
+      "目標評分規則，最高分勝出，傳回 null 排除目標。",
+      "対象の採点規則です。最高点を選び、null は除外します。",
+      "가장 높은 점수의 대상을 선택하고 null은 제외합니다.",
+      "Bewertungsregel für Ziele. Der höchste Wert gewinnt, null schließt aus.",
+      "Règle de classement des cibles. Le meilleur score gagne, null exclut la cible.",
+      "Regla de puntuación. Gana el valor más alto y null excluye el destino.",
+      "Regra de pontuação. Vence a maior nota e null exclui o destino.",
+      "Правило оценки целей. Побеждает наибольшая оценка, null исключает цель."
+    ],
+    "example": "import { type Collision } from 'better-drag/dnd/model'\n\nexport const score: Collision = ({ rect }) => rect.width || null"
+  },
+  "DragInfo": {
+    "text": [
+      "Source session data for pointer and keyboard drags.",
+      "指针和键盘拖动共用的源会话数据。",
+      "指標和鍵盤拖曳共用的來源工作階段資料。",
+      "ポインターとキーボードに共通するドラッグ元の情報です。",
+      "포인터와 키보드 드래그의 원본 세션 데이터입니다.",
+      "Quelldaten für Ziehen mit Zeiger oder Tastatur.",
+      "Données de la source pour le glissement au pointeur ou au clavier.",
+      "Datos del origen para arrastrar con puntero o teclado.",
+      "Dados da origem ao arrastar com ponteiro ou teclado.",
+      "Данные источника при перетаскивании указателем или клавиатурой."
+    ],
+    "example": "import { type DragInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onMove: (dragInfo: DragInfo) => {\n    const { item, indices, point } = dragInfo\n    console.log({ item, indices, point })\n  },\n}"
+  },
+  "DragInfo.copy": {
+    "text": [
+      "Whether the proposed action copies the items.",
+      "本次操作是否复制项目。",
+      "這次操作是否複製項目。",
+      "項目をコピーする操作かどうかを示します。",
+      "항목을 복사하는 동작인지 나타냅니다.",
+      "Gibt an, ob die Elemente kopiert werden.",
+      "Indique si les éléments seront copiés.",
+      "Indica si se copiarán los elementos.",
+      "Indica se os itens serão copiados.",
+      "Будут ли элементы скопированы."
+    ],
+    "example": "import { type DragInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onMove: (dragInfo: DragInfo) => {\n    if (dragInfo.copy) console.log(dragInfo.items.length)\n  },\n}",
+    "concise": "if (dragInfo.copy) console.log(dragInfo.items.length)"
+  },
+  "DragInfo.from": {
+    "text": [
+      "Source container or standalone draggable element.",
+      "源容器或独立可拖动元素。",
+      "來源容器或獨立可拖曳元素。",
+      "元のコンテナまたは単独のドラッグ要素です。",
+      "원본 컨테이너 또는 독립 드래그 요소입니다.",
+      "Quellcontainer oder einzeln ziehbares Element.",
+      "Conteneur source ou élément déplaçable indépendant.",
+      "Contenedor de origen o elemento arrastrable independiente.",
+      "Contêiner de origem ou elemento arrastável independente.",
+      "Исходный контейнер или отдельный перетаскиваемый элемент."
+    ],
+    "example": "import { type DragInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onMove: (dragInfo: DragInfo) => {\n    const source = dragInfo.from\n    console.log(source)\n  },\n}",
+    "concise": "const source = dragInfo.from"
+  },
+  "DragInfo.indices": {
+    "text": [
+      "Absolute source indices captured at pickup, even in virtual windows.",
+      "拾取时记录的源绝对索引，虚拟列表也用全局位置。",
+      "拾取時記錄的來源絕對索引，虛擬清單也使用全域位置。",
+      "開始時の絶対インデックスです。仮想リストでも全体基準です。",
+      "가상 목록에서도 전체를 기준으로 시작 시 기록한 절대 인덱스입니다.",
+      "Absolute Quellindizes bei Aufnahme, auch in virtuellen Listen.",
+      "Indices absolus au début du déplacement, même dans les listes virtuelles.",
+      "Índices absolutos iniciales, también en listas virtuales.",
+      "Índices absolutos iniciais, inclusive em listas virtuais.",
+      "Абсолютные исходные индексы в начале операции, включая виртуальные списки."
+    ],
+    "example": "import { type DragInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onMove: (dragInfo: DragInfo) => {\n    const rows = dragInfo.indices.map(i => i + 1)\n    console.log(rows)\n  },\n}",
+    "range": "0…count − 1",
+    "concise": "const rows = dragInfo.indices.map(i => i + 1)"
+  },
+  "DragInfo.input": {
+    "text": [
+      "Input device that began the drag.",
+      "发起拖动的输入设备。",
+      "啟動拖曳的輸入裝置。",
+      "ドラッグを開始した入力機器です。",
+      "드래그를 시작한 입력 장치입니다.",
+      "Eingabegerät beim Start.",
+      "Périphérique à l’origine du glissement.",
+      "Dispositivo que inició el arrastre.",
+      "Dispositivo que iniciou o arraste.",
+      "Устройство, начавшее перетаскивание."
+    ],
+    "example": "import { type DragInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onMove: (dragInfo: DragInfo) => {\n    if (dragInfo.input === 'keyboard') console.log(dragInfo.point)\n  },\n}",
+    "range": "'mouse' | 'touch' | 'pen' | 'keyboard' | string",
+    "concise": "if (dragInfo.input === 'keyboard') console.log(dragInfo.point)"
+  },
+  "DragInfo.item": {
+    "text": [
+      "Element where the drag began.",
+      "发起拖动的元素。",
+      "開始拖曳的元素。",
+      "ドラッグを開始した要素です。",
+      "드래그를 시작한 요소입니다.",
+      "Element am Start des Ziehvorgangs.",
+      "Élément à l’origine du glissement.",
+      "Elemento donde empezó el arrastre.",
+      "Elemento onde o arraste começou.",
+      "Элемент, с которого началось перетаскивание."
+    ],
+    "example": "import { type DragInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onMove: (dragInfo: DragInfo) => {\n    const title = dragInfo.item.textContent\n    console.log(title)\n  },\n}",
+    "concise": "const title = dragInfo.item.textContent"
+  },
+  "DragInfo.items": {
+    "text": [
+      "Source elements in list order, including tree descendants.",
+      "按列表顺序排列的源元素，包含树节点的后代。",
+      "依清單順序排列的來源元素，包含樹節點的後代。",
+      "子孫を含むリスト順のドラッグ元要素です。",
+      "하위 노드를 포함한 목록 순서의 원본 요소입니다.",
+      "Quellelemente in Listenreihenfolge einschließlich Nachfahren.",
+      "Éléments sources dans l’ordre de la liste, descendants compris.",
+      "Elementos de origen en orden de lista, incluidos los descendientes.",
+      "Elementos de origem na ordem da lista, incluindo descendentes.",
+      "Исходные элементы в порядке списка, включая потомков."
+    ],
+    "example": "import { type DragInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onMove: (dragInfo: DragInfo) => {\n    const count = dragInfo.items.length\n    console.log(count)\n  },\n}",
+    "concise": "const count = dragInfo.items.length"
+  },
+  "DragInfo.point": {
+    "text": [
+      "Current viewport coordinates.",
+      "当前视口坐标。",
+      "目前視窗座標。",
+      "現在のビューポート座標です。",
+      "현재 뷰포트 좌표입니다.",
+      "Aktuelle Koordinaten im sichtbaren Bereich.",
+      "Coordonnées actuelles dans la fenêtre.",
+      "Coordenadas actuales en la ventana.",
+      "Coordenadas atuais na área visível.",
+      "Текущие координаты в области просмотра."
+    ],
+    "example": "import { type DragInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onMove: (dragInfo: DragInfo) => {\n    const { x, y } = dragInfo.point\n    console.log({ x, y })\n  },\n}",
+    "range": "CSS px",
+    "concise": "const { x, y } = dragInfo.point"
+  },
+  "DragInfo.signal": {
+    "text": [
+      "Abort signal for work tied to the drag session.",
+      "会话取消时通知相关任务中止。",
+      "工作階段取消時通知相關工作中止。",
+      "セッション中止を関連処理に通知します。",
+      "세션 취소를 관련 작업에 알립니다.",
+      "Abbruchsignal für Aufgaben dieser Sitzung.",
+      "Signal d’annulation des tâches de cette session.",
+      "Señal de cancelación de tareas de esta sesión.",
+      "Sinal de cancelamento das tarefas desta sessão.",
+      "Сигнал отмены для задач этого сеанса."
+    ],
+    "example": "import { type DragInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onMove: (dragInfo: DragInfo) => {\n    dragInfo.signal.throwIfAborted()\n  },\n}",
+    "concise": "dragInfo.signal.throwIfAborted()"
+  },
+  "DragInfo.start": {
+    "text": [
+      "Starting viewport position before activation.",
+      "激活前按下时的视口坐标。",
+      "啟動前按下時的視窗座標。",
+      "開始判定前の押下位置です。",
+      "활성화 전 누른 위치의 뷰포트 좌표입니다.",
+      "Startposition vor der Aktivierung.",
+      "Position initiale avant activation.",
+      "Posición inicial antes de la activación.",
+      "Posição inicial antes da ativação.",
+      "Начальная позиция до активации."
+    ],
+    "example": "import { type DragInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onMove: (dragInfo: DragInfo) => {\n    const dx = dragInfo.point.x - dragInfo.start.x\n    console.log(dx)\n  },\n}",
+    "range": "CSS px",
+    "concise": "const dx = dragInfo.point.x - dragInfo.start.x"
+  },
+  "DragPoint": {
+    "text": [
+      "Two logical coordinates in a shared reference frame.",
+      "同一坐标系内的两个逻辑坐标。",
+      "相同座標系內的兩個邏輯座標。",
+      "同じ座標系の論理座標の組です。",
+      "같은 좌표계의 논리 좌표 쌍입니다.",
+      "Zwei logische Koordinaten im selben Bezugssystem.",
+      "Deux coordonnées logiques dans le même repère.",
+      "Dos coordenadas lógicas en un mismo sistema.",
+      "Duas coordenadas lógicas no mesmo sistema.",
+      "Пара логических координат в одной системе."
+    ],
+    "example": "import { type DragPoint } from 'better-drag/dnd/model'\n\nexport const point: DragPoint = { x: 64, y: 32 }",
+    "range": "px"
+  },
+  "DragPoint.x": {
+    "text": [
+      "Horizontal coordinate.",
+      "横坐标。",
+      "水平座標。",
+      "水平座標です。",
+      "가로 좌표입니다.",
+      "Horizontale Koordinate.",
+      "Coordonnée horizontale.",
+      "Coordenada horizontal.",
+      "Coordenada horizontal.",
+      "Горизонтальная координата."
+    ],
+    "example": "import { type DragPoint } from 'better-drag/dnd/model'\n\nexport const point: DragPoint = { y: 32, x: 64 }",
+    "range": "px",
+    "concise": "x: 64"
+  },
+  "DragPoint.y": {
+    "text": [
+      "Vertical coordinate.",
+      "纵坐标。",
+      "垂直座標。",
+      "垂直座標です。",
+      "세로 좌표입니다.",
+      "Vertikale Koordinate.",
+      "Coordonnée verticale.",
+      "Coordenada vertical.",
+      "Coordenada vertical.",
+      "Вертикальная координата."
+    ],
+    "example": "import { type DragPoint } from 'better-drag/dnd/model'\n\nexport const point: DragPoint = { x: 64, y: 32 }",
+    "range": "px",
+    "concise": "y: 32"
+  },
+  "DragRect": {
+    "text": [
+      "Axis-aligned rectangle for hit testing and placement.",
+      "用于碰撞检测和定位的轴对齐矩形。",
+      "用於碰撞偵測與定位的軸對齊矩形。",
+      "当たり判定と配置に使う軸に平行な矩形です。",
+      "충돌 판정과 배치에 사용하는 축 정렬 직사각형입니다.",
+      "Achsenparalleles Rechteck für Trefferprüfung und Platzierung.",
+      "Rectangle aligné sur les axes pour la détection et le placement.",
+      "Rectángulo alineado con los ejes para detección y colocación.",
+      "Retângulo alinhado aos eixos para detecção e posicionamento.",
+      "Прямоугольник вдоль осей для проверки попадания и размещения."
+    ],
+    "example": "import { type DragRect } from 'better-drag/dnd/model'\n\nexport const rect: DragRect = { left: 0, top: 0, width: 100, height: 60 }",
+    "range": "px"
+  },
+  "DragRect.height": {
+    "text": [
+      "Rectangle height in logical pixels.",
+      "矩形高度，以逻辑像素计。",
+      "矩形高度，以邏輯像素計。",
+      "矩形の高さを論理ピクセルで表します。",
+      "논리 픽셀 단위의 사각형 높이입니다.",
+      "Rechteckhöhe in logischen Pixeln.",
+      "Hauteur en pixels logiques.",
+      "Alto en píxeles lógicos.",
+      "Altura em pixels lógicos.",
+      "Высота в логических пикселях."
+    ],
+    "example": "import { type DragRect } from 'better-drag/dnd/model'\n\nexport const rect: DragRect = { left: 0, top: 0, width: 100, height: 72 }",
+    "range": "≥ 0 px",
+    "concise": "height: 72"
+  },
+  "DragRect.left": {
+    "text": [
+      "Left edge coordinate.",
+      "左边缘坐标。",
+      "左邊緣座標。",
+      "左端の座標です。",
+      "왼쪽 가장자리 좌표입니다.",
+      "Koordinate des linken Rands.",
+      "Coordonnée du bord gauche.",
+      "Coordenada del borde izquierdo.",
+      "Coordenada da borda esquerda.",
+      "Координата левого края."
+    ],
+    "example": "import { type DragRect } from 'better-drag/dnd/model'\n\nexport const rect: DragRect = { top: 0, width: 100, height: 60, left: 16 }",
+    "range": "px",
+    "concise": "left: 16"
+  },
+  "DragRect.top": {
+    "text": [
+      "Top edge coordinate.",
+      "上边缘坐标。",
+      "上邊緣座標。",
+      "上端の座標です。",
+      "위쪽 가장자리 좌표입니다.",
+      "Koordinate des oberen Rands.",
+      "Coordonnée du bord supérieur.",
+      "Coordenada del borde superior.",
+      "Coordenada da borda superior.",
+      "Координата верхнего края."
+    ],
+    "example": "import { type DragRect } from 'better-drag/dnd/model'\n\nexport const rect: DragRect = { left: 0, width: 100, height: 60, top: 24 }",
+    "range": "px",
+    "concise": "top: 24"
+  },
+  "DragRect.width": {
+    "text": [
+      "Rectangle width in logical pixels.",
+      "矩形宽度，以逻辑像素计。",
+      "矩形寬度，以邏輯像素計。",
+      "矩形の幅を論理ピクセルで表します。",
+      "논리 픽셀 단위의 사각형 너비입니다.",
+      "Rechteckbreite in logischen Pixeln.",
+      "Largeur en pixels logiques.",
+      "Ancho en píxeles lógicos.",
+      "Largura em pixels lógicos.",
+      "Ширина в логических пикселях."
+    ],
+    "example": "import { type DragRect } from 'better-drag/dnd/model'\n\nexport const rect: DragRect = { left: 0, top: 0, height: 60, width: 160 }",
+    "range": "≥ 0 px",
+    "concise": "width: 160"
+  },
+  "DraggableOptions": {
+    "text": [
+      "Source activation, feedback and drag callbacks.",
+      "拖动源的激活、反馈与回调。",
+      "拖曳來源的啟動、回饋和回呼。",
+      "ドラッグ元の開始条件、表示、コールバックです。",
+      "드래그 원본의 활성화, 피드백 및 콜백입니다.",
+      "Aktivierung, Rückmeldung und Callbacks der Quelle.",
+      "Activation, retour visuel et rappels de la source.",
+      "Activación, respuesta visual y funciones del origen.",
+      "Ativação, retorno visual e funções da origem.",
+      "Активация, обратная связь и обработчики источника."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const source: DraggableOptions = { handle: '.grip', threshold: 5 }"
+  },
+  "DraggableOptions.autoScroll": {
+    "text": [
+      "Scroll near an edge. Configure the active band and peak speed or disable with false.",
+      "靠近边缘时自动滚动。可设触发宽度和最高速度，false 关闭。",
+      "靠近邊緣時自動捲動。可設觸發寬度和最高速度，false 關閉。",
+      "端で自動スクロールします。範囲と最高速度を設定でき、false で無効です。",
+      "가장자리에서 자동 스크롤합니다. 영역 폭과 최고 속도를 설정하거나 false로 끕니다.",
+      "Scrollt am Rand. Randbreite und Höchstgeschwindigkeit sind einstellbar. false deaktiviert.",
+      "Défile près du bord. Réglez la largeur et la vitesse maximale ou désactivez avec false.",
+      "Desplaza cerca del borde. Configura la franja y la velocidad máxima o desactiva con false.",
+      "Rola perto da borda. Ajuste a faixa e a velocidade máxima ou desative com false.",
+      "Прокручивает у края. Задайте ширину зоны и максимальную скорость или отключите через false."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { autoScroll: { edge: 32, speed: 600 } }",
+    "default": "{ edge: 40, speed: 720 }",
+    "range": "false | { edge: ≥ 0 px, speed: ≥ 0 px/s }",
+    "concise": "autoScroll: { edge: 32, speed: 600 }"
+  },
+  "DraggableOptions.collision": {
+    "text": [
+      "Choose a zone by visible pointer hit, overlap area, nearest center or a custom score.",
+      "按指针命中、重叠面积、最近中心或自定义评分选择投放区。",
+      "依指標命中、重疊面積、最近中心或自訂評分選擇放置區。",
+      "ポインター位置、重なり面積、中心距離、独自スコアで対象を選びます。",
+      "포인터 위치, 겹치는 면적, 가장 가까운 중심 또는 사용자 점수로 영역을 선택합니다.",
+      "Wählt Ziele per Zeigertreffer, Überlappung, nächstem Zentrum oder eigener Wertung.",
+      "Choisit la zone selon le pointeur, le chevauchement, le centre le plus proche ou un score personnalisé.",
+      "Elige la zona por puntero, solapamiento, centro más cercano o puntuación propia.",
+      "Escolhe a área por ponteiro, sobreposição, centro mais próximo ou pontuação própria.",
+      "Выбирает область по указателю, площади пересечения, ближайшему центру или собственной оценке."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { collision: 'overlap' }",
+    "default": "'pointer'",
+    "range": "'pointer' | 'overlap' | 'closest' | Collision",
+    "concise": "collision: 'overlap'"
+  },
+  "DraggableOptions.copy": {
+    "text": [
+      "Copy instead of moving when true or when the input predicate succeeds.",
+      "设为 true 或输入判定通过时复制，其他情况移动。",
+      "設為 true 或輸入判斷通過時複製，其餘情況移動。",
+      "true または入力判定が成立した場合は移動の代わりにコピーします。",
+      "true이거나 입력 조건을 충족하면 이동 대신 복사합니다.",
+      "Kopiert bei true oder erfüllter Eingabebedingung, sonst wird verschoben.",
+      "Copie si la valeur ou la condition d’entrée est vraie, sinon déplace.",
+      "Copia si el valor o la condición de entrada es verdadero. En otro caso mueve.",
+      "Copia quando o valor ou a condição de entrada é verdadeiro. Caso contrário, move.",
+      "Копирует при true или выполнении условия ввода, иначе перемещает."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { copy: event => event.altKey }",
+    "default": "false",
+    "range": "boolean | (event) => boolean",
+    "concise": "copy: event => event.altKey"
+  },
+  "DraggableOptions.disabled": {
+    "text": [
+      "Block input until enabled.",
+      "启用前不接收拖动输入。",
+      "啟用前不接收拖曳輸入。",
+      "有効になるまで入力を受け付けません。",
+      "활성화될 때까지 입력을 차단합니다.",
+      "Sperrt Eingaben bis zur Aktivierung.",
+      "Bloque la saisie jusqu’à l’activation.",
+      "Bloquea la entrada hasta la activación.",
+      "Bloqueia a entrada até a ativação.",
+      "Блокирует ввод до включения."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { disabled: true }",
+    "default": "false",
+    "range": "boolean",
+    "concise": "disabled: true"
+  },
+  "DraggableOptions.group": {
+    "text": [
+      "Match targets by name. Unnamed standalone items use unnamed zones.",
+      "按组名匹配目标。未分组的独立元素匹配未分组投放区。",
+      "依群組名稱配對目標。未分組的獨立元素配對未分組的放置區。",
+      "同じグループ名の対象と連携します。名前のない単独要素は無名の領域に対応します。",
+      "그룹 이름이 같은 대상을 연결합니다. 이름 없는 독립 항목은 이름 없는 영역과 연결됩니다.",
+      "Gleiche Gruppennamen verbinden. Einzelelemente ohne Namen nutzen unbenannte Ziele.",
+      "Associe les noms de groupe identiques. Les éléments indépendants sans nom utilisent les zones sans nom.",
+      "Vincula grupos del mismo nombre. Los elementos independientes sin grupo usan zonas sin grupo.",
+      "Conecta grupos de mesmo nome. Itens independentes sem grupo usam áreas sem grupo.",
+      "Связывает одноимённые группы. Отдельные элементы без группы используют области без группы."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { group: 'cards' }",
+    "default": "undefined",
+    "range": "string",
+    "concise": "group: 'cards'"
+  },
+  "DraggableOptions.handle": {
+    "text": [
+      "Limit pickup and touch behavior to matching handles. Otherwise use the whole item.",
+      "仅匹配的手柄可开始拖动并接管触摸。默认使用整个元素。",
+      "僅符合的把手可開始拖曳並接管觸控。預設使用整個元素。",
+      "ドラッグ開始とタッチ制御を指定のハンドルに限定します。省略時は要素全体です。",
+      "드래그 시작과 터치 처리를 지정한 손잡이로 제한합니다. 기본은 항목 전체입니다.",
+      "Beschränkt Start und Touch-Verhalten auf passende Griffe, sonst auf das gesamte Element.",
+      "Limite le départ et le contrôle tactile aux poignées ciblées. Sinon, utilise tout l’élément.",
+      "Limita el inicio y el control táctil a las asas indicadas. Por defecto se usa todo el elemento.",
+      "Limita o início e o toque às alças indicadas. Por padrão usa o item inteiro.",
+      "Ограничивает начало и обработку касаний выбранными ручками. По умолчанию используется весь элемент."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { handle: '.grip' }",
+    "default": "undefined",
+    "range": "CSS selector",
+    "concise": "handle: '.grip'"
+  },
+  "DraggableOptions.onCancel": {
+    "text": [
+      "Notify the source of the original position and reason after cancellation or failure.",
+      "取消或失败后向源端报告起点和原因。",
+      "取消或失敗後向來源端回報起點和原因。",
+      "中止や失敗時に開始位置と理由を通知します。",
+      "취소나 실패 후 원본에 시작 위치와 이유를 알립니다.",
+      "Meldet bei Abbruch oder Fehler Startposition und Grund.",
+      "Signale la position initiale et le motif après annulation ou échec.",
+      "Informa de la posición inicial y el motivo tras cancelar o fallar.",
+      "Informa a posição inicial e o motivo após cancelamento ou falha.",
+      "После отмены или ошибки сообщает начальную позицию и причину."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { onCancel: ({ start, reason }) => console.log(start, reason) }",
+    "concise": "onCancel: ({ start, reason }) => console.log(start, reason)",
+    "range": "(cancel: CancelInfo) => void",
+    "default": "undefined"
+  },
+  "DraggableOptions.onEnd": {
+    "text": [
+      "Notify the source of the final proposal after successful acceptance.",
+      "投放成功后向源端报告最终方案。",
+      "放置成功後向來源端回報最終方案。",
+      "ドロップ成功後に確定した配置を元の要素に通知します。",
+      "놓기에 성공하면 원본에 최종 위치를 알립니다.",
+      "Meldet der Quelle nach Erfolg die endgültige Platzierung.",
+      "Signale à la source le placement final après acceptation.",
+      "Notifica al origen la posición final tras la aceptación.",
+      "Informa à origem a posição final após a aceitação.",
+      "После успешного переноса сообщает источнику итоговую позицию."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { onEnd: ({ to, index }) => console.log(to, index) }",
+    "concise": "onEnd: ({ to, index }) => console.log(to, index)",
+    "range": "(drop: DropInfo) => void",
+    "default": "undefined"
+  },
+  "DraggableOptions.onMove": {
+    "text": [
+      "Receive each drag update and a valid proposal, or null on miss or veto.",
+      "每次更新收到拖动数据和有效投放建议。未命中或被拒绝时建议为 null。",
+      "每次更新收到拖曳資料和有效放置建議。未命中或被拒絕時建議為 null。",
+      "更新ごとにドラッグ情報と候補を受け取ります。対象外や拒否時は null です。",
+      "갱신마다 드래그 정보와 유효한 위치를 받습니다. 대상이 없거나 거부되면 null입니다.",
+      "Meldet Bewegung und gültigen Vorschlag, bei Fehltreffer oder Ablehnung null.",
+      "Reçoit le mouvement et la proposition valide, ou null sans cible ou en cas de refus.",
+      "Recibe el movimiento y la propuesta válida, o null sin destino o si hay rechazo.",
+      "Recebe o movimento e a proposta válida, ou null sem destino ou em caso de recusa.",
+      "Получает движение и допустимую позицию либо null при промахе или отказе."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { onMove: (drag, drop) => console.log(drag.point, drop?.to) }",
+    "concise": "onMove: (drag, drop) => console.log(drag.point, drop?.to)",
+    "range": "(drag: DragInfo, drop: DropInfo | null) => void",
+    "default": "undefined"
+  },
+  "DraggableOptions.onStart": {
+    "text": [
+      "Receive the source and starting position once after activation.",
+      "激活后收到一次源元素和起点。",
+      "啟動後收到一次來源元素與起點。",
+      "開始確定後に要素と開始位置を一度受け取ります。",
+      "활성화 후 원본과 시작 위치를 한 번 받습니다.",
+      "Meldet Quelle und Startposition einmal nach Aktivierung.",
+      "Reçoit une fois la source et la position après activation.",
+      "Recibe una vez el origen y la posición inicial tras la activación.",
+      "Recebe uma vez a origem e a posição inicial após a ativação.",
+      "Один раз получает источник и начальную позицию после активации."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { onStart: ({ item, start }) => console.log(item, start) }",
+    "concise": "onStart: ({ item, start }) => console.log(item, start)",
+    "range": "(drag: DragInfo) => void",
+    "default": "undefined"
+  },
+  "DraggableOptions.preview": {
+    "text": [
+      "Return a detached preview node for pointer drags. Set false to hide it.",
+      "指针拖动时返回脱离 DOM 的预览节点。设为 false 关闭。",
+      "指標拖曳時傳回未掛載的預覽節點。設為 false 關閉。",
+      "ポインター操作用に未接続のプレビュー要素を返します。false で非表示です。",
+      "포인터 드래그에 사용할 분리된 미리보기 노드를 반환합니다. false로 숨깁니다.",
+      "Liefert ein nicht eingehängtes Vorschauelement. false blendet es aus.",
+      "Renvoie un aperçu détaché pour le pointeur. false le masque.",
+      "Devuelve una vista previa sin insertar para el puntero. false la oculta.",
+      "Retorna um nó de prévia separado para o ponteiro. false oculta a prévia.",
+      "Возвращает отдельный узел предпросмотра для указателя. false скрывает его."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nfunction previewLabel(item: HTMLElement) {\n  const label = item.ownerDocument.createElement('div')\n  label.textContent = item.textContent\n  return label\n}\n\nexport const options: DraggableOptions = {\n  preview: ({ item }) => previewLabel(item),\n}",
+    "default": "cloneNode(true)",
+    "range": "false | (drag) => HTMLElement",
+    "concise": "preview: ({ item }) => previewLabel(item)"
+  },
+  "DraggableOptions.threshold": {
+    "text": [
+      "Minimum pointer travel before drag activation.",
+      "激活拖动前指针需要移动的最小距离。",
+      "啟動拖曳前指標需要移動的最短距離。",
+      "ドラッグ開始に必要な最小移動距離です。",
+      "드래그를 시작하는 최소 포인터 이동 거리입니다.",
+      "Mindestweg des Zeigers für die Aktivierung.",
+      "Distance minimale du pointeur avant activation.",
+      "Recorrido mínimo del puntero para iniciar el arrastre.",
+      "Distância mínima do ponteiro para iniciar o arraste.",
+      "Минимальное смещение указателя для начала перетаскивания."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { threshold: 6 }",
+    "default": "mouse 3 px · touch 6 px · pen 2 px",
+    "range": "≥ 0 px",
+    "concise": "threshold: 6"
+  },
+  "DraggableOptions.touchAxis": {
+    "text": [
+      "Require the initial touch direction and preserve perpendicular scrolling. Unset allows any direction.",
+      "限定触摸起始方向，保留垂直于该轴的滚动。省略时方向自由。",
+      "限制觸控起始方向，保留垂直於該軸的捲動。省略時方向自由。",
+      "タッチ開始方向を指定し、直交方向のスクロールを許可します。省略時は全方向です。",
+      "초기 터치 방향을 제한하고 직교 방향 스크롤을 유지합니다. 기본은 자유 방향입니다.",
+      "Legt die anfängliche Touch-Richtung fest und erlaubt quer dazu Scrollen. Standardmäßig frei.",
+      "Limite le geste tactile initial à un axe et préserve le défilement perpendiculaire. Direction libre par défaut.",
+      "Exige un eje táctil inicial y conserva el desplazamiento perpendicular. Dirección libre por defecto.",
+      "Restringe o toque inicial a um eixo e preserva a rolagem perpendicular. Direção livre por padrão.",
+      "Задаёт начальную ось касания и сохраняет поперечную прокрутку. По умолчанию направление свободное."
+    ],
+    "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nexport const options: DraggableOptions = { touchAxis: 'x' }",
+    "default": "undefined",
+    "range": "'x' | 'y'",
+    "concise": "touchAxis: 'x'"
+  },
+  "DropInfo": {
+    "text": [
+      "Drag data extended with the destination and proposed placement.",
+      "拖动数据加上目标和建议插入位置。",
+      "拖曳資料加上目標與建議插入位置。",
+      "ドラッグ情報に移動先と挿入候補を加えたものです。",
+      "대상과 삽입 위치를 포함한 드래그 데이터입니다.",
+      "Daten des Ziehvorgangs mit Ziel und vorgeschlagener Position.",
+      "Données du glissement avec cible et position proposée.",
+      "Datos del arrastre con destino y posición propuesta.",
+      "Dados do arraste com destino e posição proposta.",
+      "Данные перетаскивания с целью и предлагаемой позицией."
+    ],
+    "example": "import { type DropInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onDrop: (drop: DropInfo) => {\n    const { from, to, indices, index, depth } = drop\n    console.log({ from, to, indices, index, depth })\n  },\n}"
+  },
+  "DropInfo.depth": {
+    "text": [
+      "Proposed tree depth. Flat lists and tree roots use zero.",
+      "建议的树深度，平面列表和根节点均为零。",
+      "建議的樹狀深度，平面清單和根節點皆為零。",
+      "挿入先の深さです。通常のリストとルートはゼロです。",
+      "제안된 깊이입니다. 일반 목록과 루트는 0입니다.",
+      "Vorgeschlagene Baumtiefe. Flache Listen und Wurzeln haben Tiefe null.",
+      "Profondeur proposée. Les racines et les listes plates utilisent zéro.",
+      "Profundidad propuesta. Las raíces y las listas planas usan cero.",
+      "Profundidade proposta. Raízes e listas planas usam zero.",
+      "Предложенная глубина. Для корня и плоского списка равна нулю."
+    ],
+    "example": "import { type DropInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onDrop: (drop: DropInfo) => {\n    const newLevel = drop.depth\n    console.log(newLevel)\n  },\n}",
+    "range": "0, 1, 2, …",
+    "concise": "const newLevel = drop.depth"
+  },
+  "DropInfo.index": {
+    "text": [
+      "Target gap before removing dragged rows. The last gap appends.",
+      "移除拖动项之前的目标间隙索引，最后一个位置表示追加。",
+      "移除拖曳項目前的目標間隙索引，最後一個位置表示附加。",
+      "行を取り除く前の挿入位置です。最後の位置は末尾への追加です。",
+      "행을 제거하기 전의 삽입 위치입니다. 마지막 위치는 끝에 추가합니다.",
+      "Einfügestelle vor dem Entfernen der Zeilen. Die letzte Stelle hängt an.",
+      "Position avant retrait des lignes. La dernière ajoute à la fin.",
+      "Hueco de destino antes de retirar filas. El último añade al final.",
+      "Posição antes de remover as linhas. A última acrescenta ao fim.",
+      "Место вставки до удаления строк. Последняя позиция добавляет в конец."
+    ],
+    "example": "import { type DropInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onDrop: (drop: DropInfo) => {\n    const gap = drop.index\n    console.log(gap)\n  },\n}",
+    "range": "0…count",
+    "concise": "const gap = drop.index"
+  },
+  "DropInfo.to": {
+    "text": [
+      "Receiving container or drop zone.",
+      "接收容器或投放区。",
+      "接收容器或放置區。",
+      "受け入れ先のコンテナまたはドロップ領域です。",
+      "받는 컨테이너나 놓기 영역입니다.",
+      "Empfangender Container oder Ablagebereich.",
+      "Conteneur ou zone de dépôt de destination.",
+      "Contenedor o zona de destino.",
+      "Contêiner ou área de destino.",
+      "Контейнер или область приёма."
+    ],
+    "example": "import { type DropInfo, type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = {\n  onDrop: (drop: DropInfo) => {\n    const movedAcross = drop.from !== drop.to\n    console.log(movedAcross)\n  },\n}",
+    "concise": "const movedAcross = drop.from !== drop.to"
+  },
+  "DropReason": {
+    "text": [
+      "Cancellation codes, including stale placement after a layout change.",
+      "取消原因代码，包括目标列表变更后位置失效。",
+      "取消原因代碼，包括目標清單變更後位置失效。",
+      "リスト変更で位置が無効になった場合などの中止コードです。",
+      "목록 변경으로 위치가 무효가 된 경우 등을 나타내는 취소 코드입니다.",
+      "Abbruchcodes, etwa für eine durch Listenänderung ungültige Position.",
+      "Codes d’annulation, dont une position invalidée par un changement de liste.",
+      "Códigos de cancelación, incluida una posición invalidada al cambiar la lista.",
+      "Códigos de cancelamento, como uma posição invalidada por mudanças na lista.",
+      "Коды отмены, включая потерю актуальности позиции после изменения списка."
+    ],
+    "example": "import { type DropReason } from 'better-drag/dnd'\n\nexport const reason: DropReason = 'stale'"
+  },
+  "FileDropOptions": {
+    "text": [
+      "Local file filters and native drop notifications.",
+      "本地文件筛选和原生投放通知。",
+      "本機檔案篩選與原生放置通知。",
+      "ローカルファイルの絞り込みとドロップ通知です。",
+      "로컬 파일 필터와 기본 놓기 알림입니다.",
+      "Lokale Dateifilter und native Ablagemeldungen.",
+      "Filtres de fichiers locaux et notifications de dépôt natif.",
+      "Filtros locales de archivos y avisos de entrega nativa.",
+      "Filtros de arquivos locais e avisos de entrega nativa.",
+      "Локальные фильтры файлов и уведомления о переносе."
+    ],
+    "example": "import { type FileDropOptions } from 'better-drag/dnd'\n\nexport const receiver: FileDropOptions = { onFiles: files => console.log(files.length) }"
+  },
+  "FileDropOptions.accept": {
+    "text": [
+      "Filter each file locally when dropped.",
+      "投放时在本地逐个筛选文件。",
+      "放置時在本機逐一篩選檔案。",
+      "ドロップ時に各ファイルを端末内で判定します。",
+      "놓을 때 각 파일을 기기에서 필터링합니다.",
+      "Filtert jede Datei beim Ablegen lokal.",
+      "Filtre chaque fichier localement au dépôt.",
+      "Filtra cada archivo localmente al soltarlo.",
+      "Filtra cada arquivo localmente ao soltar.",
+      "Локально проверяет каждый файл при переносе."
+    ],
+    "example": "import { type FileDropOptions } from 'better-drag/dnd'\n\nexport const options: FileDropOptions = {\n  onFiles: files => console.log(files.length),\n  accept: file => file.type.startsWith('image/'),\n}",
+    "default": "() => true",
+    "concise": "accept: file => file.type.startsWith('image/')",
+    "range": "(file: File) => boolean"
+  },
+  "FileDropOptions.disabled": {
+    "text": [
+      "Ignore native file drops until enabled.",
+      "启用前忽略系统文件拖入。",
+      "啟用前忽略系統檔案拖入。",
+      "有効になるまでファイルのドロップを無視します。",
+      "활성화될 때까지 파일 놓기를 무시합니다.",
+      "Ignoriert Dateiablagen bis zur Aktivierung.",
+      "Ignore les dépôts de fichiers jusqu’à l’activation.",
+      "Ignora archivos arrastrados hasta la activación.",
+      "Ignora arquivos soltos até a ativação.",
+      "Игнорирует перенос файлов до включения."
+    ],
+    "example": "import { type FileDropOptions } from 'better-drag/dnd'\n\nexport const options: FileDropOptions = { onFiles: files => console.log(files.length), disabled: true }",
+    "default": "false",
+    "range": "boolean",
+    "concise": "disabled: true"
+  },
+  "FileDropOptions.onActive": {
+    "text": [
+      "Receive true on file entry and false on leave, drop or cancellation.",
+      "文件进入时收到 true，离开、投放或取消时收到 false。",
+      "檔案進入時收到 true，離開、放置或取消時收到 false。",
+      "ファイル進入時は true、退出・ドロップ・中止時は false を受け取ります。",
+      "파일이 들어오면 true, 나가거나 놓거나 취소하면 false를 받습니다.",
+      "Meldet true beim Eintritt und false beim Verlassen, Ablegen oder Abbruch.",
+      "Reçoit true à l’entrée, false à la sortie, au dépôt ou à l’annulation.",
+      "Recibe true al entrar y false al salir, soltar o cancelar.",
+      "Recebe true na entrada e false na saída, entrega ou cancelamento.",
+      "Получает true при входе и false при выходе, переносе или отмене."
+    ],
+    "example": "import { type FileDropOptions } from 'better-drag/dnd'\n\nexport const options: FileDropOptions = {\n  onFiles: files => console.log(files.length),\n  onActive: active => console.log(active),\n}",
+    "range": "(active: boolean) => void",
+    "concise": "onActive: active => console.log(active)",
+    "default": "undefined"
+  },
+  "FileDropOptions.onFiles": {
+    "text": [
+      "After filtering, receive the nonempty accepted list and the drop event.",
+      "筛选后仅在有文件通过时收到文件列表和投放事件。",
+      "篩選後僅在有檔案通過時收到檔案清單與放置事件。",
+      "受け入れたファイルがある場合、その一覧とドロップイベントを受け取ります。",
+      "허용된 파일이 있으면 목록과 놓기 이벤트를 받습니다.",
+      "Empfängt nach dem Filtern die nicht leere Liste akzeptierter Dateien und das Ereignis.",
+      "Reçoit les fichiers acceptés et l’événement si la liste est non vide.",
+      "Recibe la lista de archivos aceptados y el evento si hay alguno.",
+      "Recebe os arquivos aceitos e o evento se houver ao menos um arquivo aceito.",
+      "Получает список принятых файлов и событие, если список не пуст."
+    ],
+    "example": "import { type FileDropOptions } from 'better-drag/dnd'\n\nexport const options: FileDropOptions = {\n  onFiles: (files, event) => console.log(files.length, event.clientX),\n}",
+    "concise": "onFiles: (files, event) => console.log(files.length, event.clientX)",
+    "range": "(files: File[], event: DragEvent) => void"
+  },
+  "FileDropOptions.onReject": {
+    "text": [
+      "Receive rejected files and the event if any file fails the filter.",
+      "有文件未通过筛选时收到拒绝列表和事件。",
+      "有檔案未通過篩選時收到拒絕清單與事件。",
+      "拒否されたファイルがあればその一覧とイベントを受け取ります。",
+      "거부된 파일이 있으면 목록과 이벤트를 받습니다.",
+      "Empfängt abgelehnte Dateien und das Ereignis bei mindestens einer Ablehnung.",
+      "Reçoit les fichiers refusés et l’événement en cas de refus.",
+      "Recibe los archivos rechazados y el evento si hay rechazos.",
+      "Recebe os arquivos recusados e o evento em caso de recusa.",
+      "Получает отклонённые файлы и событие при наличии отказов."
+    ],
+    "example": "import { type FileDropOptions } from 'better-drag/dnd'\n\nexport const options: FileDropOptions = {\n  accept: file => file.type.startsWith('image/'),\n  onFiles: files => console.log(files.length),\n  onReject: files => console.warn(files.length),\n}",
+    "concise": "onReject: files => console.warn(files.length)",
+    "range": "(files: File[], event: DragEvent) => void",
+    "default": "undefined"
+  },
+  "SortLayout": {
+    "text": [
+      "Reading order used to locate an insertion gap.",
+      "确定插入间隙所用的排列顺序。",
+      "判定插入位置所用的排列順序。",
+      "挿入位置を決めるための並び順です。",
+      "삽입 위치를 찾는 데 사용하는 배열 순서입니다.",
+      "Leserichtung zur Bestimmung der Einfügestelle.",
+      "Ordre de lecture utilisé pour situer l’insertion.",
+      "Orden de lectura para determinar la inserción.",
+      "Ordem de leitura usada para localizar a inserção.",
+      "Порядок обхода для поиска места вставки."
+    ],
+    "example": "import { type SortLayout } from 'better-drag/dnd/model'\n\nexport const layout: SortLayout = 'tree'"
+  },
+  "SortableOptions": {
+    "text": [
+      "Combine source and target behavior with reordering rules.",
+      "组合拖动源、目标行为和排序规则。",
+      "組合拖曳來源、目標行為和排序規則。",
+      "ドラッグ元と移動先の動作に並べ替え規則を加えます。",
+      "원본과 대상 동작을 정렬 규칙과 결합합니다.",
+      "Verbindet Quell- und Zielverhalten mit Sortierregeln.",
+      "Combine les comportements de la source et de la cible avec les règles de tri.",
+      "Combina el comportamiento del origen y el destino con reglas de ordenación.",
+      "Combina o comportamento da origem e do destino com regras de ordenação.",
+      "Объединяет поведение источника и цели с правилами сортировки."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = { group: 'tasks', layout: 'grid' }"
+  },
+  "SortableOptions.canDrag": {
+    "text": [
+      "Block pickup if any source row is ineligible.",
+      "任一源行不符合条件时阻止拖动。",
+      "任一來源列不符條件時阻止拖曳。",
+      "対象行にひとつでも不可の行があれば開始を防ぎます。",
+      "원본 행 하나라도 허용되지 않으면 드래그를 막습니다.",
+      "Verhindert den Start, wenn eine Quellzeile unzulässig ist.",
+      "Bloque le départ si une ligne source est interdite.",
+      "Impide iniciar el arrastre si alguna fila no está permitida.",
+      "Impede o arraste se alguma linha de origem não for permitida.",
+      "Запрещает начало, если хотя бы одна исходная строка недоступна."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = { canDrag: item => !item.hasAttribute('data-locked') }",
+    "default": "() => true",
+    "concise": "canDrag: item => !item.hasAttribute('data-locked')",
+    "range": "(item: HTMLElement) => boolean"
+  },
+  "SortableOptions.clone": {
+    "text": [
+      "Return a fresh detached element per copy. The built-in clone removes HTML IDs.",
+      "每个副本返回一个新的未挂载节点，默认克隆会移除 HTML ID。",
+      "每個副本傳回新的未掛載節點，預設複製會移除 HTML ID。",
+      "コピーごとに別の未接続要素を返します。既定では HTML ID を削除します。",
+      "복사마다 분리된 새 요소를 반환합니다. 기본 복제는 HTML ID를 제거합니다.",
+      "Liefert je Kopie ein neues, nicht eingehängtes Element. Standardmäßig werden HTML-IDs entfernt.",
+      "Renvoie un élément détaché par copie. Le clonage intégré retire les identifiants HTML.",
+      "Devuelve un elemento nuevo sin insertar por copia. La clonación predeterminada elimina los ID de HTML.",
+      "Retorna um novo elemento separado por cópia. A clonagem padrão remove os IDs HTML.",
+      "Возвращает новый отдельный элемент для каждой копии. По умолчанию удаляются HTML-идентификаторы."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\n\nfunction copyRow(item: HTMLElement) {\n  const row = item.ownerDocument.createElement('li')\n  row.textContent = item.textContent\n  return row\n}\n\nexport const options: SortableOptions = { copy: true, clone: copyRow }",
+    "default": "cloneNode(true) − id",
+    "concise": "clone: copyRow",
+    "range": "(item: HTMLElement) => HTMLElement"
+  },
+  "SortableOptions.indent": {
+    "text": [
+      "Horizontal distance for one tree level.",
+      "树形列表一级缩进的水平距离。",
+      "樹狀清單一層縮排的水平距離。",
+      "木の一階層分の横幅です。",
+      "트리 한 단계의 가로 들여쓰기 거리입니다.",
+      "Horizontaler Abstand je Baumebene.",
+      "Distance horizontale par niveau de l’arbre.",
+      "Distancia horizontal por nivel del árbol.",
+      "Distância horizontal por nível da árvore.",
+      "Горизонтальный отступ одного уровня дерева."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = { layout: 'tree', indent: 24 }",
+    "default": "24 px",
+    "range": "> 0 px",
+    "concise": "indent: 24"
+  },
+  "SortableOptions.insert": {
+    "text": [
+      "Override pointer insertion. Reject noninteger or out-of-bounds gaps.",
+      "自定义指针插入位置，非整数或越界位置会被拒绝。",
+      "自訂指標插入位置，非整數或越界位置會遭拒。",
+      "ポインターの挿入位置を指定します。整数以外や範囲外は拒否されます。",
+      "포인터 삽입 위치를 지정합니다. 정수가 아니거나 범위를 벗어나면 거부됩니다.",
+      "Legt die Einfügestelle fest. Nur ganze Werte im gültigen Bereich werden akzeptiert.",
+      "Personnalise l’insertion au pointeur. Les valeurs non entières ou hors limites sont refusées.",
+      "Personaliza la inserción del puntero. Se rechazan posiciones no enteras o fuera de rango.",
+      "Personaliza a inserção do ponteiro. Posições não inteiras ou fora do intervalo são recusadas.",
+      "Переопределяет место вставки. Дробные и выходящие за границы позиции отклоняются."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\nimport { insertionIndex } from 'better-drag/dnd/model'\n\nexport const options: SortableOptions = {\n  insert: (point, rects) => insertionIndex(point, rects, 'horizontal'),\n}",
+    "default": "undefined",
+    "range": "0…count",
+    "concise": "insert: (point, rects) => insertionIndex(point, rects, 'horizontal')"
+  },
+  "SortableOptions.items": {
+    "text": [
+      "Match direct children only. All direct HTML children participate by default.",
+      "只匹配直接子元素，默认包含全部 HTML 直接子元素。",
+      "僅比對直接子元素，預設包含所有 HTML 直接子元素。",
+      "直下の子要素だけが対象です。既定では直下の全 HTML 要素です。",
+      "직계 자식만 선택합니다. 기본은 모든 HTML 직계 자식입니다.",
+      "Wählt direkte Kinder aus, standardmäßig alle direkten HTML-Kinder.",
+      "Cible uniquement les enfants directs, par défaut tous les enfants HTML directs.",
+      "Selecciona solo hijos directos, por defecto todos los hijos HTML directos.",
+      "Seleciona apenas filhos diretos, por padrão todos os filhos HTML diretos.",
+      "Выбирает только непосредственных потомков, по умолчанию все дочерние HTML-элементы."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = { items: '[data-row]' }",
+    "default": "undefined",
+    "range": "CSS selector",
+    "concise": "items: '[data-row]'"
+  },
+  "SortableOptions.layout": {
+    "text": [
+      "Choose a list, row-major grid or flattened preorder tree.",
+      "选择列表、逐行网格或按先序展开的树。",
+      "選擇清單、逐列網格或按前序展開的樹。",
+      "リスト、行優先グリッド、先行順で展開した木を選びます。",
+      "목록, 행 우선 그리드 또는 전위 순회로 펼친 트리를 선택합니다.",
+      "Wählt Liste, zeilenweises Raster oder flachen Baum in Präorder.",
+      "Choisit une liste, une grille par lignes ou un arbre aplati en préordre.",
+      "Elige lista, cuadrícula por filas o árbol aplanado en preorden.",
+      "Escolhe lista, grade por linhas ou árvore plana em pré-ordem.",
+      "Выбирает список, построчную сетку или дерево в прямом порядке обхода."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = { layout: 'grid' }",
+    "default": "'vertical'",
+    "range": "'vertical' | 'horizontal' | 'grid' | 'tree'",
+    "concise": "layout: 'grid'"
+  },
+  "SortableOptions.mode": {
+    "text": [
+      "Auto updates the DOM after acceptance. Controlled and virtual lists leave changes to the app.",
+      "自动模式在接受投放后更新 DOM。受控或虚拟列表由应用更新。",
+      "自動模式在接受放置後更新 DOM。受控或虛擬清單由應用程式更新。",
+      "自動モードは承認後に DOM を更新します。制御モードと仮想リストはアプリが更新します。",
+      "자동 모드는 승인 후 DOM을 갱신합니다. 제어 모드나 가상 목록은 앱이 갱신합니다.",
+      "Automatisch wird das DOM nach Annahme aktualisiert. Kontrollierte und virtuelle Listen aktualisiert die App.",
+      "Le mode automatique actualise le DOM après acceptation. L’application gère les listes contrôlées et virtuelles.",
+      "El modo automático actualiza el DOM tras aceptar. La aplicación actualiza las listas controladas y virtuales.",
+      "O modo automático atualiza o DOM após a aceitação. O aplicativo atualiza listas controladas e virtuais.",
+      "Автоматический режим обновляет DOM после принятия. Управляемые и виртуальные списки обновляет приложение."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = { mode: 'controlled' }",
+    "default": "'auto'",
+    "range": "'auto' | 'controlled'",
+    "concise": "mode: 'controlled'"
+  },
+  "SortableOptions.placeholder": {
+    "text": [
+      "Provide a detached insertion marker or false to hide it.",
+      "返回未挂载的插入标记，或设为 false 隐藏。",
+      "傳回未掛載的插入標記，或設為 false 隱藏。",
+      "未接続の挿入マーカーを返します。false で非表示です。",
+      "분리된 삽입 표시를 반환하거나 false로 숨깁니다.",
+      "Liefert eine separate Einfügemarke. false blendet sie aus.",
+      "Fournit un repère d’insertion détaché. false le masque.",
+      "Proporciona un marcador sin insertar. false lo oculta.",
+      "Fornece um marcador de inserção separado. false o oculta.",
+      "Задаёт отдельный маркер вставки. false скрывает его."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = { placeholder: () => document.createElement('span') }",
+    "default": "div · 2 px",
+    "range": "false | (drop) => HTMLElement",
+    "concise": "placeholder: () => document.createElement('span')"
+  },
+  "SortableOptions.selected": {
+    "text": [
+      "Picking up a selected row includes the other selected rows in that list.",
+      "拖动已选行时一并带走同列表中其他已选行。",
+      "拖曳已選列時一併帶走同清單內其他已選列。",
+      "選択行をドラッグすると同じリストの他の選択行も含めます。",
+      "선택한 행을 끌면 같은 목록의 다른 선택 행도 포함합니다.",
+      "Beim Ziehen einer ausgewählten Zeile werden alle markierten Zeilen der Liste erfasst.",
+      "Déplacer une ligne sélectionnée inclut les autres lignes sélectionnées de la liste.",
+      "Al arrastrar una fila seleccionada se incluyen las demás seleccionadas de la lista.",
+      "Arrastar uma linha selecionada inclui as demais selecionadas da lista.",
+      "При перетаскивании выделенной строки включаются остальные выделенные строки списка."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = { selected: item => item.matches('[aria-selected=true]') }",
+    "default": "undefined",
+    "concise": "selected: item => item.matches('[aria-selected=true]')",
+    "range": "(item: HTMLElement) => boolean"
+  },
+  "SortableOptions.virtual": {
+    "text": [
+      "Use absolute positions in a controlled vertical or horizontal window.",
+      "在受控的纵向或横向虚拟窗口中使用绝对位置。",
+      "在受控的垂直或水平虛擬視窗中使用絕對位置。",
+      "制御された縦または横の仮想リストで絶対位置を使います。",
+      "제어되는 세로 또는 가로 가상 창에서 절대 위치를 사용합니다.",
+      "Nutzt absolute Positionen im kontrollierten vertikalen oder horizontalen Ausschnitt.",
+      "Utilise des positions absolues dans une fenêtre contrôlée verticale ou horizontale.",
+      "Usa posiciones absolutas en una ventana controlada vertical u horizontal.",
+      "Usa posições absolutas em uma janela controlada vertical ou horizontal.",
+      "Использует абсолютные позиции в управляемом вертикальном или горизонтальном окне."
+    ],
+    "example": "import { type SortableOptions } from 'better-drag/dnd'\n\nexport const options: SortableOptions = { mode: 'controlled', virtual: { count: 5000, size: 40 } }",
+    "default": "undefined",
+    "concise": "virtual: { count: 5000, size: 40 }",
+    "range": "VirtualList"
+  },
+  "VirtualList": {
+    "text": [
+      "Map a scrollable window to the full ordered dataset.",
+      "将滚动窗口映射到完整有序数据集。",
+      "將捲動視窗對應至完整有序資料集。",
+      "スクロール領域を並び順に沿ったデータ全体に対応付けます。",
+      "스크롤 창을 정렬된 전체 데이터에 연결합니다.",
+      "Ordnet einen scrollbaren Ausschnitt dem vollständigen Datensatz zu.",
+      "Associe une fenêtre défilante à toutes les données ordonnées.",
+      "Asocia una ventana desplazable al conjunto ordenado completo.",
+      "Associa uma janela rolável ao conjunto ordenado completo.",
+      "Сопоставляет прокручиваемое окно с полным упорядоченным набором данных."
+    ],
+    "example": "import { type VirtualList } from 'better-drag/dnd'\n\nexport const windowed: VirtualList = { count: 1000, size: 48 }"
+  },
+  "VirtualList.count": {
+    "text": [
+      "Total rows, including those outside the rendered window.",
+      "总行数，包含未渲染的行。",
+      "總列數，包含未算繪的列。",
+      "未描画の行も含む総行数です。",
+      "렌더링되지 않은 행을 포함한 전체 행 수입니다.",
+      "Gesamtzahl der Zeilen einschließlich nicht gerenderter Zeilen.",
+      "Nombre total de lignes, y compris hors de la fenêtre affichée.",
+      "Total de filas, incluidas las que no se muestran.",
+      "Total de linhas, incluindo as não exibidas.",
+      "Общее число строк, включая неотрисованные."
+    ],
+    "example": "import { type VirtualList } from 'better-drag/dnd'\n\nconst rows = ['a', 'b', 'c']\nexport const windowed: VirtualList = { size: 48, count: () => rows.length }",
+    "range": "count ∈ ℤ, 0 ≤ count ≤ Number.MAX_SAFE_INTEGER",
+    "concise": "count: () => rows.length"
+  },
+  "VirtualList.index": {
+    "text": [
+      "Read the absolute source index of a rendered row.",
+      "读取已渲染行在完整列表中的绝对索引。",
+      "讀取已算繪列在完整清單中的絕對索引。",
+      "描画した行のリスト全体での位置を取得します。",
+      "렌더링된 행의 전체 목록 기준 인덱스를 읽습니다.",
+      "Liest den absoluten Index einer gerenderten Zeile.",
+      "Lit l’indice absolu de la ligne affichée.",
+      "Lee el índice absoluto de una fila mostrada.",
+      "Lê o índice absoluto da linha exibida.",
+      "Читает абсолютный индекс отрисованной строки."
+    ],
+    "example": "import { type VirtualList } from 'better-drag/dnd'\n\nexport const windowed: VirtualList = { count: 1000, size: 48, index: item => Number(item.dataset.row) }",
+    "default": "item => Number(item.dataset.index)",
+    "range": "0…count − 1",
+    "concise": "index: item => Number(item.dataset.row)"
+  },
+  "VirtualList.size": {
+    "text": [
+      "Pass a positive fixed size or return each boundary’s absolute offset from index 0 through count. Offsets must be finite and nondecreasing.",
+      "传入固定正数，或为从 0 到 count 的每个边界返回绝对偏移，含末尾边界。偏移必须有限且不递减。",
+      "傳入固定正數，或為 0 到 count 的每個邊界傳回絕對偏移，包含最後一個邊界。偏移必須有限且不遞減。",
+      "正の固定サイズを渡すか、0 から count までの各境界の絶対位置を返します。位置は有限値で、前の値以上にします。",
+      "양수인 고정 크기를 전달하거나 0부터 count까지 각 경계의 절대 오프셋을 반환합니다. 오프셋은 유한하며 이전 값보다 작아지면 안 됩니다.",
+      "Eine feste positive Größe angeben oder für jede Grenze von 0 bis einschließlich count den absoluten Versatz liefern. Die Werte müssen endlich sein und dürfen nicht abnehmen.",
+      "Indiquez une taille fixe positive ou renvoyez la position absolue de chaque limite de 0 à count inclus. Les valeurs doivent être finies et ne jamais décroître.",
+      "Usa un tamaño fijo positivo o devuelve la posición absoluta de cada límite de 0 a count inclusive. Las posiciones deben ser finitas y no decrecientes.",
+      "Informe um tamanho fixo positivo ou retorne a posição absoluta de cada limite de 0 até count, inclusive. Os valores devem ser finitos e não decrescentes.",
+      "Задайте положительный размер или верните абсолютное смещение каждой границы от 0 до count включительно. Значения должны быть конечными и неубывающими."
+    ],
+    "example": "import { type VirtualList } from 'better-drag/dnd'\n\nexport const windowed: VirtualList = { count: 1000, size: index => index * 40 + Math.min(index, 3) * 8 }",
+    "range": "size > 0 px | offset(i + 1) ≥ offset(i), 0 ≤ i < count",
+    "concise": "size: index => index * 40 + Math.min(index, 3) * 8"
+  },
+  "VirtualSize": {
+    "text": [
+      "Fixed size or a lookup for boundaries zero through count, including the last edge.",
+      "固定尺寸，或查询从零到总行数的边界偏移，含末端。",
+      "固定尺寸，或查詢從零至總列數的邊界偏移，包含末端。",
+      "固定サイズまたは末尾を含む 0 から総行数までの境界位置です。",
+      "고정 크기 또는 끝 경계를 포함한 0부터 전체 행 수까지의 경계 조회입니다.",
+      "Feste Größe oder Grenzpositionen von null bis zur Zeilenzahl einschließlich Endkante.",
+      "Taille fixe ou positions des limites de zéro au nombre de lignes, fin incluse.",
+      "Tamaño fijo o límites desde cero hasta el número de filas, incluido el final.",
+      "Tamanho fixo ou limites de zero até o número de linhas, incluindo o fim.",
+      "Фиксированный размер или позиции границ от нуля до числа строк включительно."
+    ],
+    "example": "import { type VirtualSize } from 'better-drag/dnd/model'\n\nexport const size: VirtualSize = i => i * 48",
+    "range": "size > 0 px | (index: 0…count) => offset"
+  },
+  "ZoneOptions": {
+    "text": [
+      "Configure eligible sources and how to handle a drop.",
+      "配置允许的拖动源和投放处理方式。",
+      "設定允許的拖曳來源和放置處理方式。",
+      "受け入れる対象とドロップの処理方法を設定します。",
+      "허용할 원본과 놓기 처리 방식을 설정합니다.",
+      "Legt zulässige Quellen und Ablageverhalten fest.",
+      "Définit les sources autorisées et le traitement du dépôt.",
+      "Configura los orígenes permitidos y el tratamiento de la entrega.",
+      "Configura as origens permitidas e o tratamento da entrega.",
+      "Задаёт допустимые источники и обработку переноса."
+    ],
+    "example": "import { type ZoneOptions } from 'better-drag/dnd'\n\nexport const zone: ZoneOptions = { group: 'images' }"
+  },
+  "ZoneOptions.accept": {
+    "text": [
+      "Evaluate each proposed placement. Return false to block the drop.",
+      "逐次评估建议位置，返回 false 禁止投放。",
+      "逐次評估建議位置，傳回 false 禁止放置。",
+      "候補位置を判定し、false でドロップを拒否します。",
+      "제안 위치를 평가하고 false로 놓기를 차단합니다.",
+      "Prüft jede vorgeschlagene Position. false sperrt die Ablage.",
+      "Évalue chaque proposition. Renvoyez false pour bloquer le dépôt.",
+      "Evalúa cada posición propuesta. Devuelve false para impedir la entrega.",
+      "Avalia cada posição proposta. Retorne false para impedir a entrega.",
+      "Проверяет каждую позицию. Верните false, чтобы запретить перенос."
+    ],
+    "example": "import { type ZoneOptions } from 'better-drag/dnd'\n\nexport const options: ZoneOptions = { accept: ({ items }) => items.length <= 3 }",
+    "default": "() => true",
+    "concise": "accept: ({ items }) => items.length <= 3",
+    "range": "(drop: DropInfo) => boolean"
+  },
+  "ZoneOptions.disabled": {
+    "text": [
+      "Exclude the zone from possible targets.",
+      "从候选目标中排除此区域。",
+      "從候選目標中排除此區域。",
+      "この領域を対象から除外します。",
+      "이 영역을 후보에서 제외합니다.",
+      "Schließt die Zone als Ziel aus.",
+      "Exclut la zone des cibles possibles.",
+      "Excluye la zona de los destinos posibles.",
+      "Exclui a área dos destinos possíveis.",
+      "Исключает область из возможных целей."
+    ],
+    "example": "import { type ZoneOptions } from 'better-drag/dnd'\n\nexport const options: ZoneOptions = { disabled: true }",
+    "default": "false",
+    "range": "boolean",
+    "concise": "disabled: true"
+  },
+  "ZoneOptions.group": {
+    "text": [
+      "Accept matching group names. An unnamed sortable stays isolated.",
+      "仅匹配同名组，未设组名的排序列表相互隔离。",
+      "僅配對同名群組，未設群組的排序清單互相隔離。",
+      "同名グループに対応します。無名の並べ替えリストは独立します。",
+      "같은 이름의 그룹과 연결합니다. 이름 없는 정렬 목록은 독립적입니다.",
+      "Verbindet gleiche Gruppennamen. Unbenannte sortierbare Listen bleiben isoliert.",
+      "Associe les groupes de même nom. Les listes triables sans nom restent isolées.",
+      "Vincula grupos del mismo nombre. Las listas ordenables sin nombre quedan aisladas.",
+      "Conecta grupos de mesmo nome. Listas ordenáveis sem grupo ficam isoladas.",
+      "Связывает группы с одинаковым именем. Списки без имени остаются независимыми."
+    ],
+    "example": "import { type ZoneOptions } from 'better-drag/dnd'\n\nexport const options: ZoneOptions = { group: 'images' }",
+    "default": "undefined",
+    "range": "string",
+    "concise": "group: 'images'"
+  },
+  "ZoneOptions.onDrop": {
+    "text": [
+      "The target receives the proposal before any automatic DOM update. Return false to veto it. A Promise pauses the drop until it settles. Rejection cancels with reason error.",
+      "目标在自动更新 DOM 前收到投放方案。返回 false 可拒绝。若返回 Promise，投放会等待结果，Promise 拒绝时以 error 为原因取消。",
+      "目標在自動更新 DOM 前收到放置方案。傳回 false 可拒絕。若傳回 Promise，放置會等待結果，Promise 拒絕時以 error 為原因取消。",
+      "DOM の自動更新前に対象が提案を受け取ります。false を返すと拒否します。Promise を返すと結果を待ち、拒否された場合は理由 error で中止します。",
+      "자동 DOM 갱신 전에 대상이 배치 제안을 받습니다. false를 반환하면 거절합니다. Promise를 반환하면 결과를 기다리며 거부되면 error 사유로 취소합니다.",
+      "Das Ziel erhält den Vorschlag vor der automatischen DOM-Änderung. false lehnt ihn ab. Bei einem Promise wartet die Ablage auf das Ergebnis. Ein abgelehntes Promise führt zum Abbruch mit dem Grund error.",
+      "La cible reçoit la proposition avant la mise à jour automatique du DOM. Renvoyez false pour la refuser. Le dépôt attend le résultat d’une Promise et s’annule avec le motif error si elle est rejetée.",
+      "El destino recibe la propuesta antes de actualizar el DOM automáticamente. Devuelve false para denegarla. Si devuelves una Promise, se espera su resultado y, si se rechaza, se cancela con el motivo error.",
+      "O destino recebe a proposta antes da atualização automática do DOM. Retorne false para recusá-la. Se retornar uma Promise, a operação aguarda o resultado e, em caso de rejeição, é cancelada pelo motivo error.",
+      "Цель получает предложение до автоматического обновления DOM. Верните false, чтобы отказаться. При возврате Promise операция ждёт результата. Отклонение Promise отменяет её с причиной error."
+    ],
+    "example": "import { type ZoneOptions } from 'better-drag/dnd'\n\nexport const options: ZoneOptions = {\n  onDrop: async ({ index, signal }) => !signal.aborted && index < 20,\n}",
+    "concise": "onDrop: async ({ index, signal }) => !signal.aborted && index < 20",
+    "range": "(drop: DropInfo) => unknown | PromiseLike<unknown>",
+    "default": "undefined"
+  },
+  "collisionIndex": {
+    "text": [
+      "Return the first best-scoring target index or −1 if no target qualifies.",
+      "返回最高分目标中首个目标的索引，无合格目标时返回 −1。",
+      "傳回最高分目標中第一個的索引，無合格目標時傳回 −1。",
+      "最高点の最初の対象のインデックスを返します。候補なしは −1 です。",
+      "최고 점수인 첫 대상의 인덱스를 반환합니다. 대상이 없으면 −1입니다.",
+      "Liefert den ersten Index mit Höchstwert oder −1 ohne passendes Ziel.",
+      "Renvoie le premier indice de score maximal ou −1 sans cible valide.",
+      "Devuelve el primer índice con mayor puntuación o −1 sin destino válido.",
+      "Retorna o primeiro índice com maior pontuação ou −1 sem destino válido.",
+      "Возвращает индекс первой цели с наивысшей оценкой или −1 при отсутствии целей."
+    ],
+    "example": "import { collisionIndex } from 'better-drag/dnd/model'\n\nconst point = { x: 16, y: 52 }\nconst dragBox = { left: 8, top: 40, width: 28, height: 20 }\nconst zones = [{ left: 0, top: 0, width: 100, height: 60 }]\nexport const hit = collisionIndex(point, dragBox, zones, 'overlap')",
+    "default": "collision = 'pointer'",
+    "range": "−1 | 0…rects.length − 1"
+  },
+  "draggable": {
+    "text": [
+      "Register a standalone source for pointer or keyboard dragging.",
+      "注册可用指针或键盘拖动的独立源元素。",
+      "註冊可用指標或鍵盤拖曳的獨立來源元素。",
+      "ポインターやキーボードでドラッグできる単独の要素を登録します。",
+      "포인터나 키보드로 끌 수 있는 독립 원본을 등록합니다.",
+      "Registriert eine einzelne Quelle für Zeiger und Tastatur.",
+      "Enregistre une source indépendante pour le pointeur ou le clavier.",
+      "Registra un origen independiente para arrastrar con puntero o teclado.",
+      "Registra uma origem independente para arrastar com ponteiro ou teclado.",
+      "Регистрирует отдельный источник для перетаскивания указателем или клавиатурой."
+    ],
+    "example": "import { draggable } from 'better-drag/dnd'\n\nexport function bind(card: HTMLElement) {\n  const source = draggable(card)\n  return () => source.destroy()\n}",
+    "default": "options = {}"
+  },
+  "dropZone": {
+    "text": [
+      "Register a destination. Your callback decides how to update the content.",
+      "注册投放目标，由应用回调决定如何更新内容。",
+      "註冊放置目標，由應用程式回呼決定如何更新內容。",
+      "ドロップ先を登録します。内容の更新はコールバックで行います。",
+      "놓기 대상을 등록합니다. 내용 갱신은 콜백에서 처리합니다.",
+      "Registriert ein Ziel. Der Callback übernimmt die Inhaltsänderung.",
+      "Enregistre une cible. Le rappel gère les changements de contenu.",
+      "Registra un destino. La función de respuesta controla los cambios de contenido.",
+      "Registra um destino. A função de retorno controla as alterações no conteúdo.",
+      "Регистрирует цель. Содержимое обновляет обработчик приложения."
+    ],
+    "example": "import { dropZone } from 'better-drag/dnd'\n\nexport function bind(tray: HTMLElement) {\n  const target = dropZone(tray, { onDrop: ({ item }) => tray.append(item) })\n  return () => target.destroy()\n}",
+    "default": "options = {}"
+  },
+  "edgeVelocity": {
+    "text": [
+      "Compute signed scroll speed near each edge. Outside the rectangle both axes return zero.",
+      "计算靠近各边缘的有向滚动速度，矩形外两轴均为零。",
+      "計算靠近各邊緣的帶方向捲動速度，矩形外兩軸均為零。",
+      "端に近づくと方向付きのスクロール速度を計算します。矩形外では両軸ともゼロです。",
+      "가장자리의 방향별 스크롤 속도를 구합니다. 영역 밖에서는 두 축 모두 0입니다.",
+      "Berechnet die Scrollgeschwindigkeit mit Vorzeichen am Rand. Außerhalb sind beide Werte null.",
+      "Calcule la vitesse signée près des bords. Hors du rectangle, les deux valeurs sont nulles.",
+      "Calcula la velocidad con signo junto al borde. Fuera del rectángulo ambos ejes valen cero.",
+      "Calcula a velocidade com sinal perto das bordas. Fora do retângulo ambos os eixos valem zero.",
+      "Вычисляет скорость прокрутки со знаком у краёв. Вне прямоугольника обе компоненты равны нулю."
+    ],
+    "example": "import { edgeVelocity } from 'better-drag/dnd/model'\n\nconst point = { x: 16, y: 52 }\nconst viewport = { left: 0, top: 0, width: 100, height: 60 }\nexport const velocity = edgeVelocity(point, viewport, 32, 600)",
+    "default": "edge = 40 px · speed = 720 px/s",
+    "range": "edge ≥ 0 px · speed ≥ 0 px/s"
+  },
+  "fileDrop": {
+    "text": [
+      "Receive browser file drops locally without reading or uploading contents.",
+      "在浏览器本地接收拖入的文件，不读取或上传内容。",
+      "在瀏覽器本機接收拖入的檔案，不讀取或上傳內容。",
+      "ブラウザーでファイルを受け取ります。内容の読み取りや送信は行いません。",
+      "브라우저에서 파일을 받습니다. 내용은 읽거나 업로드하지 않습니다.",
+      "Empfängt lokale Dateiablagen ohne Inhalte zu lesen oder hochzuladen.",
+      "Reçoit les fichiers déposés dans le navigateur sans lire ni envoyer leur contenu.",
+      "Recibe archivos en el navegador sin leer ni subir su contenido.",
+      "Recebe arquivos no navegador sem ler ou enviar o conteúdo.",
+      "Принимает файлы в браузере без чтения или отправки содержимого."
+    ],
+    "example": "import { fileDrop } from 'better-drag/dnd'\n\nexport function bind(zone: HTMLElement) {\n  const receiver = fileDrop(zone, { onFiles: files => console.log(files.length) })\n  return () => receiver.destroy()\n}"
+  },
+  "insertionIndex": {
+    "text": [
+      "Find a gap in reading order using row or cell midpoints.",
+      "依据行或单元格中点，按排列顺序确定插入间隙。",
+      "依各列或儲存格中點，按排列順序決定插入位置。",
+      "行やセルの中点から並び順に沿って挿入位置を求めます。",
+      "행이나 셀의 중점을 기준으로 읽기 순서에 맞는 삽입 위치를 찾습니다.",
+      "Ermittelt die Einfügestelle anhand der Zeilen- oder Zellenmitten.",
+      "Détermine la position selon l’ordre de lecture et le milieu des lignes ou cellules.",
+      "Determina la inserción según el orden y los centros de filas o celdas.",
+      "Determina a inserção na ordem de leitura pelos centros das linhas ou células.",
+      "Находит место вставки по порядку обхода и серединам строк или ячеек."
+    ],
+    "example": "import { insertionIndex } from 'better-drag/dnd/model'\n\nconst point = { x: 16, y: 52 }\nconst boxes = [{ left: 0, top: 0, width: 100, height: 60 }]\nexport const gap = insertionIndex(point, boxes, 'grid')",
+    "default": "layout = 'vertical'",
+    "range": "0…rects.length"
+  },
+  "sortable": {
+    "text": [
+      "Make direct children sortable. Match groups to transfer between lists.",
+      "让直接子元素可排序。使用同名组在列表间转移。",
+      "讓直接子元素可排序。使用同名群組在清單間轉移。",
+      "直下の要素を並べ替え可能にします。同じグループ間で移動できます。",
+      "직계 자식을 정렬할 수 있게 합니다. 같은 그룹의 목록 사이로 옮길 수 있습니다.",
+      "Macht direkte Kinder sortierbar. Gleiche Gruppen erlauben Listenwechsel.",
+      "Rend les enfants directs triables. Un même groupe permet les transferts entre listes.",
+      "Permite ordenar hijos directos y moverlos entre listas del mismo grupo.",
+      "Permite ordenar filhos diretos e movê-los entre listas do mesmo grupo.",
+      "Позволяет сортировать дочерние элементы и переносить их между списками одной группы."
+    ],
+    "example": "import { sortable } from 'better-drag/dnd'\n\nexport function bind(container: HTMLElement) {\n  const list = sortable(container, { group: 'tasks' })\n  return () => list.destroy()\n}",
+    "default": "options = {}"
+  },
+  "transfer": {
+    "text": [
+      "Move selected rows without mutating inputs. Pass one array twice to reorder or a clone function to copy.",
+      "移动选中行，保留原数组。重复传入同一数组可重排，传入克隆函数可复制。",
+      "移動選取列，保留原陣列。重複傳入相同陣列可重排，傳入複製函式可複製。",
+      "入力を変更せず選択行を移します。同じ配列を二度渡すと並べ替え、複製関数を渡すとコピーします。",
+      "원본을 바꾸지 않고 선택 행을 옮깁니다. 같은 배열을 두 번 전달하면 재정렬하고 복제 함수를 전달하면 복사합니다.",
+      "Verschiebt ausgewählte Zeilen unveränderlich. Dasselbe Array zweimal sortiert um. Eine Klonfunktion kopiert.",
+      "Déplace les lignes sans modifier les entrées. Passez deux fois le même tableau pour réordonner ou une fonction de clonage pour copier.",
+      "Mueve filas sin alterar las entradas. Pasa el mismo arreglo dos veces para reordenar o una función de clonación para copiar.",
+      "Move linhas sem alterar as entradas. Passe o mesmo array duas vezes para reordenar ou uma função de clonagem para copiar.",
+      "Переносит строки без изменения входных массивов. Передайте один массив дважды для сортировки или функцию клонирования для копирования."
+    ],
+    "example": "import { transfer } from 'better-drag/dnd/model'\n\nconst items = ['a', 'b', 'c', 'd', 'e']\nconst { target } = transfer(items, [1, 3], items, 5)\nconsole.log(target)",
+    "default": "clone = undefined",
+    "range": "indices ⊆ 0…source.length − 1 · index ∈ 0…target.length"
+  },
+  "transfer.source": {
+    "text": [
+      "Source array after the operation. Keeps originals when copying across lists.",
+      "操作后的源数组。跨列表复制时保留原项。",
+      "操作後的來源陣列。跨清單複製時保留原項。",
+      "操作後の元配列です。別リストへのコピーでは元の項目が残ります。",
+      "작업 후 원본 배열입니다. 목록 간 복사 시 원본을 유지합니다.",
+      "Quellarray nach der Aktion. Beim Kopieren zwischen Listen bleiben Originale erhalten.",
+      "Tableau source après l’opération. Les originaux restent lors d’une copie entre listes.",
+      "Arreglo de origen tras la operación. Conserva los originales al copiar entre listas.",
+      "Array de origem após a operação. Mantém os originais ao copiar entre listas.",
+      "Исходный массив после операции. При копировании между списками оригиналы сохраняются."
+    ],
+    "example": "import { transfer } from 'better-drag/dnd/model'\n\nconst source = ['a', 'b']\nconst target = ['c']\nconst remaining = transfer(source, [0], target, 1).source\nconsole.log(remaining)",
+    "concise": "const remaining = transfer(source, [0], target, 1).source"
+  },
+  "transfer.target": {
+    "text": [
+      "Destination array containing the inserted rows in source order.",
+      "插入后的目标数组，插入项保持源顺序。",
+      "插入後的目標陣列，插入項保持來源順序。",
+      "元の順序で行を挿入した移動先配列です。",
+      "원본 순서대로 행이 삽입된 대상 배열입니다.",
+      "Zielarray mit eingefügten Zeilen in Quellreihenfolge.",
+      "Tableau cible avec les lignes insérées dans l’ordre source.",
+      "Arreglo de destino con las filas insertadas en el orden original.",
+      "Array de destino com as linhas inseridas na ordem original.",
+      "Целевой массив со вставленными строками в исходном порядке."
+    ],
+    "example": "import { transfer } from 'better-drag/dnd/model'\n\nconst rows = ['a', 'b', 'c', 'd', 'e']\nexport const reordered = transfer(rows, [0], rows, 3).target",
+    "concise": "const reordered = transfer(rows, [0], rows, 3).target"
+  },
+  "treeDepth": {
+    "text": [
+      "Clamp indentation to legal parents. Return null for a gap inside the moving subtree.",
+      "按合法父节点限制缩进。落入移动子树内部时返回 null。",
+      "依合法父節點限制縮排。落在移動子樹內時傳回 null。",
+      "有効な親に合わせて深さを制限し、移動中の部分木内では null を返します。",
+      "유효한 부모에 맞게 깊이를 제한합니다. 이동 중인 하위 트리 안이면 null을 반환합니다.",
+      "Begrenzt die Tiefe auf gültige Eltern. Im bewegten Teilbaum wird null zurückgegeben.",
+      "Limite le niveau aux parents valides et renvoie null dans le sous-arbre déplacé.",
+      "Limita la profundidad a padres válidos. Devuelve null dentro del subárbol movido.",
+      "Limita a profundidade aos pais válidos. Retorna null dentro da subárvore movida.",
+      "Ограничивает глубину допустимыми родителями. Внутри перемещаемого поддерева возвращает null."
+    ],
+    "example": "import { treeDepth } from 'better-drag/dnd/model'\n\nexport const depth = treeDepth([0, 1, 0], 2, 3, [2])",
+    "default": "moving = []",
+    "range": "0, 1, 2, … | null"
+  },
+  "treeRange": {
+    "text": [
+      "Return preorder indices for a root and all descendants.",
+      "按先序返回根节点及其全部后代的索引。",
+      "依前序傳回根節點及其全部後代的索引。",
+      "根とすべての子孫のインデックスを先行順で返します。",
+      "루트와 모든 하위 노드의 인덱스를 전위 순서로 반환합니다.",
+      "Liefert Indizes von Wurzel und Nachfahren in Präorder.",
+      "Renvoie les indices de la racine et de ses descendants en préordre.",
+      "Devuelve los índices de la raíz y sus descendientes en preorden.",
+      "Retorna os índices da raiz e dos descendentes em pré-ordem.",
+      "Возвращает индексы корня и всех потомков в прямом порядке обхода."
+    ],
+    "example": "import { treeRange } from 'better-drag/dnd/model'\n\nexport const branch = treeRange([0, 1, 2, 1, 0], 1)",
+    "range": "index ∈ 0…depths.length − 1"
+  },
+  "virtualIndex": {
+    "text": [
+      "Find the nearest absolute gap from a scroll offset, using binary search for variable sizes.",
+      "按滚动偏移查找最近的绝对插入位置，变长行使用二分查找。",
+      "依捲動偏移尋找最近的絕對插入位置，可變尺寸使用二分搜尋。",
+      "スクロール位置から最寄りの絶対挿入位置を求めます。可変サイズは二分探索します。",
+      "스크롤 오프셋으로 가장 가까운 절대 삽입 위치를 구합니다. 가변 크기는 이진 탐색을 사용합니다.",
+      "Sucht die nächstgelegene absolute Einfügestelle, bei variablen Größen per Binärsuche.",
+      "Trouve la position absolue la plus proche du décalage, par recherche binaire si les tailles varient.",
+      "Busca el hueco absoluto más cercano al desplazamiento, con búsqueda binaria para tamaños variables.",
+      "Encontra a posição absoluta mais próxima do deslocamento, com busca binária para tamanhos variáveis.",
+      "Находит ближайшее абсолютное место вставки по смещению. Для переменных размеров используется двоичный поиск."
+    ],
+    "example": "import { virtualIndex } from 'better-drag/dnd/model'\n\nexport const gap = virtualIndex(480, 10000, 40)",
+    "range": "count ∈ ℤ, 0 ≤ count ≤ Number.MAX_SAFE_INTEGER · 0…count"
+  }
+}

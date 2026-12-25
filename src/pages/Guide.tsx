@@ -1,0 +1,139 @@
+import { release, useSite } from '../app/context.tsx'
+import { articles, guideLinks, snippet, tarball, topic, topics } from '../app/data.ts'
+import api from '../generated/api.json'
+import { Code } from '../ui/Code.tsx'
+import { Icon } from '../ui/Icon.tsx'
+import { PageTitle, Reading } from '../ui/Reading.tsx'
+
+export const hasTopic = (id: string) => topic(id) === id
+const symbols = new Set(api.map((item) => item.name))
+const topicsForLinks: Record<string, string[]> = {
+  start: ['DragControls'],
+  react: ['DragBinding', 'DraggableProps'],
+  native: ['NativeDragOptions', 'GestureOptions'],
+  movement: ['motionPresets', 'DragOptions'],
+  lifecycle: ['DragOptions', 'DragEvent', 'DragControls'],
+  nesting: ['HandoffOptions', 'WebDragOptions'],
+  gestures: ['WebGestureOptions', 'GestureRule'],
+  sorting: ['SortableOptions', 'DraggableOptions', 'DropInfo'],
+  extensions: ['DragPlugin', 'PreviewQueue', 'PreviewOptions'],
+}
+function Text({ value }: { value: string }) {
+  const { link, route } = useSite()
+  const targets = topicsForLinks[topic(route.id)] ?? []
+  return (
+    <p>
+      {Array.from(value.matchAll(/`([^`]+)`|[^`]+/g), (match) => {
+        const piece = match[1]
+        if (!piece) return match[0]
+        const name =
+          piece
+            .replace(/\([^)]*\)$/, '')
+            .split('.')
+            .at(-1) ?? piece
+        const type = targets.find((target) =>
+          api.find((item) => item.name === target)?.members.some((member) => member.name === name),
+        )
+        const url = symbols.has(name)
+          ? link('api', name)
+          : type
+            ? `${link('api', type)}#${type}.${name}`
+            : undefined
+        return url ? (
+          <a key={match.index} href={url}>
+            <code>{piece}</code>
+          </a>
+        ) : (
+          <code key={match.index}>{piece}</code>
+        )
+      })}
+    </p>
+  )
+}
+export function GuidePage() {
+  const { route, t, link } = useSite()
+  const docs = articles(route.locale)
+  const current = topic(route.id)
+  const article = docs[current]
+  const index = topics.indexOf(current)
+  const next = topics[index + 1]
+  const previous = topics[index - 1]
+  const related = guideLinks[current]
+  const nav = (
+    <nav className="doc-links">
+      <strong>{t('nav.guide')}</strong>
+      {topics.map((id) => (
+        <a key={id} href={link('guide', id)} aria-current={current === id ? 'page' : undefined}>
+          <Icon name={guideLinks[id].icon} />
+          {t(`guide.${id}`)}
+        </a>
+      ))}
+    </nav>
+  )
+  const toc = (
+    <nav className="toc-links">
+      <strong>{t('common.toc')}</strong>
+      {article.sections.map((s) => (
+        <a key={s.id} href={`#${s.id}`}>
+          {s.title}
+        </a>
+      ))}
+    </nav>
+  )
+  return (
+    <Reading nav={nav} contents={toc} activeId={current}>
+      <PageTitle section={t('nav.guide')} title={article.title} summary={article.summary} />
+      <div className="button-row guide-next">
+        <a className="button small" href={link('lab', related.id)}>
+          <Icon name="play-circle-line" />
+          {t('common.run')}
+        </a>
+        <a className="button small" href={link('api', related.api)}>
+          <Icon name="braces-line" />
+          {related.api}
+        </a>
+      </div>
+      {article.sections.map((s) => {
+        const sample = s.code ? snippet(s.code) : null
+        return (
+          <section key={s.id} id={s.id} className="guide-section">
+            <h2>
+              <a href={`#${s.id}`}>{s.title}</a>
+            </h2>
+            {s.text.map((line) => (
+              <Text value={line} key={line} />
+            ))}
+            {current === 'start' && s.id === 'setup' ? (
+              <a className="text-link" href={tarball} download={release.filename}>
+                <Icon name="download-line" />
+                {release.filename}
+              </a>
+            ) : null}
+            {sample ? <Code {...sample} /> : null}
+          </section>
+        )
+      })}
+      <div className="doc-turn">
+        {previous ? (
+          <a href={link('guide', previous)}>
+            <small>← {t('common.previous')}</small>
+            <span>{docs[previous].title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <a href={link('guide', next)}>
+            <small>{t('common.next')} →</small>
+            <span>{docs[next].title}</span>
+          </a>
+        ) : (
+          <a href={link('examples')}>
+            <small>{t('common.next')} →</small>
+            <span>{t('nav.examples')}</span>
+          </a>
+        )}
+      </div>
+    </Reading>
+  )
+}

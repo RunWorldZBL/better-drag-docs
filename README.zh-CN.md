@@ -1,22 +1,45 @@
-# Better Drag Docs
+![Better Drag](docs/brand/cover.png)
 
-Better Drag 独立官网与技术文档工程。自建 UI、可运行示例、只读代码、十种语言与历史版本。
+# Better Drag 官网
 
-当前是开发前置工程。正式官网尚未构建或部署。 [English](README.md) · [项目记忆与决定](docs/project/README.md) · [架构方案](docs/architecture.md) · [实施计划](docs/project/plan.md) · [配套仓库](https://github.com/RunWorldZBL/better-drag)
+[English](README.md) · [拖拽库](https://github.com/RunWorldZBL/better-drag) · [站点架构](docs/architecture.md) · [验收记录](docs/verification.md) · [MIT 许可](LICENSE)
 
-## 本地验证
+先拖动，再调手感，最后把可以运行的代码带回自己的 IDE。本站独立维护文档、交互示例和安装包。官网用 React、图标字体和自建组件实现界面，拖拽库保持无样式。
+
+## 本地运行
+
+使用 Node.js 24.21.0 和 pnpm 10.33.1。官网已经带有所需版本的库安装包，可以单独检出。只有更新库版本时才需要另一个仓库。
+
+```sh
+./tools/dev install --frozen-lockfile
+./tools/dev dev
+```
+
+打开 Vite 输出的本机地址。查看含历史版本的完整站点，运行 `./tools/dev build` 后再运行 `./tools/dev preview`。静态站点按域名根路径生成。本机地址生成的二维码会指向扫码设备自己。跨设备体验需要两台设备均可访问的私有站点。
+
+## 体验路线
+
+1. 在首页拖动三个图形中的任意一个，或聚焦图形后按方向键。用右下角的按钮复位。
+2. 进入实验室的自由拖动示例，对比松手即停、惯性和吸附。参数说明区分示例设置与库默认行为。查看事件、曲线和改动前后的数值。
+3. 打开代码页签，复制片段或下载当前配置的项目。Web 示例有可离线打开的 `index.html`。React Native 示例提供能放进原生工程的 `App.tsx`。每个下载包都带有同版本的库。
+4. 按 Ctrl/⌘ K，搜索 `onRelease` 或中文拼音。打开具体字段，切换语言、收藏页面，再通过版本入口对照历史文档。
+5. 在开发工具中录制并回放手势。主动导出前，录制数据只保存在内存。本站不收集使用数据。
+
+官网提供九篇指南、27 个示例和十种语言，默认英文。主题、无障碍偏好、收藏和浏览历史保存在浏览器中。
+
+## 开发和复验
 
 ```sh
 ./tools/dev doctor
-./tools/dev install --frozen-lockfile
 ./tools/dev check
 ./tools/dev check:all
 ```
 
-需要 Node.js 24.21.0 和 pnpm 10.33.1。最后一步还需要 Chrome，或用 `CHROME_PATH` 指定 Chromium 可执行文件。[环境手册](docs/environment.md) 包含 Windows 和原生平台说明。
+`check` 校验源码、公开 API、翻译、示例并构建静态站点。`check:all` 还会用浏览器检查触控、键盘、辅助功能、下载项目和增量构建。请先安装 Chrome。Firefox、WebKit 与原生模拟器分别见[环境说明](docs/environment.md)和[原生下载验收](docs/native-examples.md)。
 
-检查包含格式和静态检查、类型边界、技能完整性、分诊标签、文档相对链接、语言配置、浏览器测试页构建。完整检查还会用独立无头浏览器验证鼠标、模拟触摸与键盘输入。验收产品时必须另外验证真实行为。
+- [更新运行时并保留历史文档](docs/integration.md)
+- [项目记录](docs/project/README.md) · [视觉与操作规范](docs/ui-spec.md) · [独立评审](docs/review.md)
+- [词汇表](GLOSSARY.md) · [开发流程](docs/agents/workflow.md) · [本仓 Issues](https://github.com/RunWorldZBL/better-drag-docs/issues)
+- [第三方声明](THIRD_PARTY.md) · [技能许可](.agents/skills/LICENSE)
 
-## 协作
-
-从[本仓工单](https://github.com/RunWorldZBL/better-drag-docs/issues)和[代理工作流](docs/agents/workflow.md)进入。先核对[术语](GLOSSARY.md)与[决策](docs/adr/)，涉及另一个仓时遵循[跨仓约定](docs/integration.md)。本项目采用 [MIT](LICENSE)，第三方技能保留[原始许可](.agents/skills/LICENSE)。
+当前提供私有开发预览，可直接在本机运行。尚未公开部署或发布到 npm。

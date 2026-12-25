@@ -9,7 +9,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -19,4 +19,5 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: ./tools/dev install --frozen-lockfile
-      - run: ./tools/dev check:all
+      - run: node node_modules/playwright-core/cli.js install --with-deps firefox webkit
+      - run: REQUIRE_ALL_BROWSERS=1 ./tools/dev check:all

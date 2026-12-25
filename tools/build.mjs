@@ -1,0 +1,280 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import {
+  existsSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { dirname } from 'node:path'
+import { build, createServer } from 'vite'
+import { fileHash, json, restoreArchives, sha, treeDigest, validVersion } from './archives.mjs'
+
+const read = (file) => readFileSync(file, 'utf8')
+const write = (file, body) => {
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, body)
+}
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+const pin = json('vendor/artifact.json')
+const siteRevision = existsSync('.git') ? git('rev-parse', 'HEAD') : null
+const clean = !!siteRevision && !git('status', '--porcelain')
+const full = process.argv.includes('--full')
+const version = validVersion(pin.version)
+const base = `/v/${version}/`
+const cache = '.artifacts/page-cache'
+mkdirSync(cache, { recursive: true })
+const stage = mkdtempSync('.artifacts/site-')
+const dir = stage + base
+const renderCount = { rendered: 0, reused: 0, searchRendered: 0, searchReused: 0 }
+const retained = new Set()
+async function cached(key, compute, kind = 'html') {
+  const file = `${cache}/${sha(JSON.stringify(key))}.${kind}`
+  retained.add(file)
+  const hit = !full && existsSync(file)
+  const value = hit ? read(file) : await compute()
+  if (!hit) write(file, value)
+  if (kind === 'html') renderCount[hit ? 'reused' : 'rendered']++
+  else renderCount[hit ? 'searchReused' : 'searchRendered']++
+  return value
+}
+const hashFiles = (...patterns) =>
+  sha(
+    JSON.stringify(
+      globSync(patterns)
+        .sort()
+        .map((file) => [file, fileHash(file)]),
+    ),
+  )
+const textOnly = (html) =>
+  html
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+const attribute = (value) =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+
+async function bundle() {
+  await build({
+    base,
+    logLevel: 'warn',
+    build: {
+      outDir: dir,
+      emptyOutDir: true,
+      assetsInlineLimit: 0,
+      cssCodeSplit: false,
+      manifest: true,
+    },
+  })
+  const manifest = json(`${dir}.vite/manifest.json`)
+  function asset(extension) {
+    const match = Object.values(manifest).find((item) => item.file.endsWith(extension))
+    assert.ok(match, `Missing bundled asset ${extension}`)
+    return base + match.file
+  }
+  const tarball = asset('.tgz')
+  const performanceUrl = Object.values(manifest).find(
+    (item) => item.file.includes('performance-') && item.file.endsWith('.json'),
+  )
+  assert.ok(performanceUrl)
+  assert.equal(fileHash(stage + tarball), pin.sha256)
+  const template = read(`${dir}index.html`)
+  rmSync(`${dir}.vite`, { recursive: true })
+  const notices = [
+    'LICENSE',
+    'node_modules/@fontsource-variable/manrope/LICENSE',
+    'node_modules/@fontsource-variable/space-grotesk/LICENSE',
+    'node_modules/@fontsource/ibm-plex-mono/LICENSE',
+    'node_modules/remixicon/License',
+    `${dir}licenses/dependencies.txt`,
+  ]
+  const credits = notices
+    .map((file) =>
+      [
+        file === `${dir}licenses/dependencies.txt`
+          ? 'Bundled dependencies'
+          : file === 'LICENSE'
+            ? 'Better Drag'
+            : file.split('/').slice(1, -1).join('/'),
+        read(file),
+      ].join('\n\n'),
+    )
+    .join('\n\n----\n\n')
+  assert.ok(!credits.includes(process.cwd()))
+  write(`${dir}licenses/notice.txt`, credits)
+  rmSync(`${dir}licenses/dependencies.txt`)
+  write(`${dir}release.json`, read('vendor/artifact.json'))
+  return { template, assets: { tarball, performanceUrl: base + performanceUrl.file } }
+}
+
+async function prerender({ template, assets }) {
+  const server = await createServer({
+    appType: 'custom',
+    logLevel: 'error',
+    server: { middlewareMode: true, hmr: false, watch: null },
+  })
+  try {
+    const ssr = await server.ssrLoadModule('/src/prerender.tsx')
+    const common = hashFiles(
+      'src/app/*.{ts,tsx}',
+      'src/ui/*.{ts,tsx}',
+      'src/prerender.tsx',
+      'config/locales.json',
+      'vendor/artifact.json',
+      'tools/incremental.ts',
+      'tools/build.mjs',
+      'pnpm-lock.yaml',
+    )
+    const shape = sha(JSON.stringify(ssr.structure))
+    const dependencies = {
+      home: hashFiles(
+        'src/pages/{Home,Hero,Previews}.tsx',
+        'src/content/guide/snippets.json',
+        'src/examples/catalog.ts',
+        'src/examples/motion/index.ts',
+      ),
+      lab: hashFiles('src/pages/{Examples,Lab}.tsx', 'src/examples/*.{ts,tsx}', 'src/export/*.ts'),
+      examples: hashFiles('src/pages/Examples.tsx', 'src/examples/*.{ts,tsx}'),
+      api:
+        shape +
+        hashFiles(
+          'src/pages/Reference.tsx',
+          'src/examples/catalog.ts',
+          'src/examples/option-map.ts',
+        ),
+      guide: shape + hashFiles('src/pages/Guide.tsx'),
+      inspector: hashFiles('src/pages/Inspector.tsx'),
+      versions: hashFiles('src/pages/Versions.tsx'),
+      performance: hashFiles('src/pages/Performance.tsx', 'vendor/*.json'),
+    }
+    const searchShape = hashFiles(
+      'src/generated/api.json',
+      'src/examples/catalog.ts',
+      'src/content/guide/snippets.json',
+    )
+    const modules = new Map()
+    const routes = new Set()
+    for (const locale of ssr.languages) {
+      const dictionary = json(`src/locales/${locale}.json`)
+      const labels = sha(JSON.stringify(dictionary))
+      const localized = JSON.stringify(ssr.translation(locale))
+      const searchKeys = [
+        common,
+        locale,
+        labels,
+        searchShape,
+        sha(localized),
+        fileHash(`src/content/guide/${locale}.json`),
+      ]
+      const index = await cached(
+        searchKeys,
+        async () => JSON.stringify(await ssr.index(locale)),
+        'json',
+      )
+      write(`${dir}search/${locale}.json`, index)
+      write(`${dir}reference/${locale}.json`, localized)
+      for (const route of ssr.routes(locale)) {
+        const target = ssr.link(route)
+        assert.ok(target.startsWith(base) && !routes.has(target.toLowerCase()), target)
+        routes.add(target.toLowerCase())
+        const data = ssr.dependencies(route)
+        const module = data?.module
+        if (module && !modules.has(module))
+          modules.set(module, hashFiles(`src/examples/${module}/*.{json,ts}`))
+        const group = dependencies[route.page]
+        assert.ok(group, route.page)
+        const key = [common, labels, group, route, data, modules.get(module)]
+        let markup = await cached(key, () => ssr.markup(route))
+        assert.ok(
+          markup.includes('<h1') &&
+            !markup.includes('<template data-') &&
+            !markup.includes('data-missing'),
+          target,
+        )
+        for (const [key, url] of Object.entries(assets))
+          markup = markup.replaceAll(ssr.sourceAssets[key], () => url)
+        const title = textOnly(markup.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? 'Better Drag')
+        const description = textOnly(markup.match(/<h1[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '')
+        const alternates = ssr.languages.map(
+          (lang) =>
+            '<link rel="alternate" hreflang="' +
+            lang +
+            '" href="' +
+            ssr.link({ ...route, locale: lang }) +
+            '">',
+        )
+        const html = template
+          .replace('lang="en"', `lang="${locale}"`)
+          .replace(
+            '<title>Better Drag</title>',
+            () =>
+              '<title>' +
+              title +
+              (title === 'Better Drag' ? '' : ' · Better Drag') +
+              '</title>\n  ' +
+              alternates.join('\n  '),
+          )
+          .replace(
+            /<meta name="description"[^>]*>/,
+            () =>
+              '<meta name="description" content="' +
+              (description.length > 20
+                ? description.slice(0, 180)
+                : attribute(dictionary['home.description'])) +
+              '">',
+          )
+          .replace('<div id="root"></div>', () => `<div id="root">${markup}</div>`)
+        write(`${stage + target}index.html`, html)
+      }
+    }
+    const home = read(`${dir}en/index.html`)
+    write(`${dir}index.html`, home)
+    write(`${stage}/index.html`, home)
+    write(
+      `${stage}/404.html`,
+      template.replace('<title>', '<meta name="robots" content="noindex"><title>404 · '),
+    )
+  } finally {
+    await server.close()
+  }
+}
+
+try {
+  await prerender(await bundle())
+  const versions = restoreArchives(stage, pin)
+  write(`${stage}/versions.json`, `${JSON.stringify(versions, null, 2)}\n`)
+  execFileSync(process.execPath, ['tools/test-static.mjs', stage], { stdio: 'inherit' })
+  const treeSha256 = treeDigest(dir.slice(0, -1))
+  const summary = {
+    version,
+    siteRevision,
+    clean,
+    treeSha256,
+    ...renderCount,
+    versions: versions.length,
+  }
+  if (clean) assert.equal(git('status', '--porcelain'), '', 'Source changed during build')
+  if (existsSync('dist')) renameSync('dist', `${stage}-old`)
+  try {
+    renameSync(stage, 'dist')
+  } catch (error) {
+    if (existsSync(`${stage}-old`)) renameSync(`${stage}-old`, 'dist')
+    throw error
+  }
+  rmSync(`${stage}-old`, { recursive: true, force: true })
+  write('.artifacts/built.json', `${JSON.stringify(summary, null, 2)}\n`)
+  for (const file of globSync(`${cache}/*.{html,json}`)) {
+    if (!retained.has(file)) rmSync(file, { force: true })
+  }
+  console.log(summary)
+} finally {
+  rmSync(stage, { recursive: true, force: true })
+}

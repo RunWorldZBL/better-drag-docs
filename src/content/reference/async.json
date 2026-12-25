@@ -1,0 +1,353 @@
+{
+  "PreviewContext": {
+    "text": [
+      "Job identity and cancellation signal for the worker.",
+      "工作函数收到的任务标识和取消信号。",
+      "工作函式收到的工作識別與取消訊號。",
+      "ワーカーに渡すジョブ識別情報と中止シグナルです。",
+      "작업자에게 전달되는 작업 ID와 취소 신호입니다.",
+      "Auftragskennung und Abbruchsignal für den Worker.",
+      "Identifiant de tâche et signal d’annulation transmis au traitement.",
+      "Identificador y señal de cancelación que recibe el proceso.",
+      "Identificação da tarefa e sinal de cancelamento enviados ao executor.",
+      "Идентификатор задания и сигнал отмены для обработчика."
+    ],
+    "example": "import { type PreviewContext, createPreviewQueue } from 'better-drag/async'\n\nconst queue = createPreviewQueue((zoom: number, context: PreviewContext) => {\n  const { key, revision, signal } = context\n  console.log({ key, revision, signal })\n  return zoom * 100\n})\nawait queue.schedule(0.8, 'cover')"
+  },
+  "PreviewContext.key": {
+    "text": [
+      "Groups jobs that replace each other.",
+      "同一键下的新任务会取代旧任务。",
+      "相同鍵的新工作會取代舊工作。",
+      "同じキーの新しいジョブが古いジョブを置き換えます。",
+      "같은 키의 새 작업이 이전 작업을 대체합니다.",
+      "Ein neuer Auftrag ersetzt ältere mit demselben Schlüssel.",
+      "Une nouvelle tâche remplace les précédentes de même clé.",
+      "Una tarea nueva sustituye las anteriores con la misma clave.",
+      "Uma nova tarefa substitui as anteriores com a mesma chave.",
+      "Новое задание заменяет предыдущие с тем же ключом."
+    ],
+    "example": "import { type PreviewContext, createPreviewQueue } from 'better-drag/async'\n\nconst queue = createPreviewQueue((zoom: number, context: PreviewContext) => {\n  console.log(context.key === 'cover')\n  return zoom * 100\n})\nawait queue.schedule(0.8, 'cover')",
+    "default": "'default'",
+    "concise": "context.key === 'cover'"
+  },
+  "PreviewContext.revision": {
+    "text": [
+      "Increasing revision number shared by all keys in this queue.",
+      "队列内所有键共用的递增版本号。",
+      "佇列內所有鍵共用的遞增版本號。",
+      "キュー内の全キーで共有する連番です。",
+      "대기열의 모든 키가 공유하는 증가 번호입니다.",
+      "Fortlaufende Versionsnummer über alle Schlüssel der Warteschlange.",
+      "Numéro de version croissant commun à toutes les clés de la file.",
+      "Número de versión creciente compartido por todas las claves de la cola.",
+      "Número de versão crescente compartilhado por todas as chaves da fila.",
+      "Сквозной номер версии для всех ключей очереди."
+    ],
+    "example": "import { type PreviewContext, createPreviewQueue } from 'better-drag/async'\n\nconst queue = createPreviewQueue((zoom: number, context: PreviewContext) => {\n  const sequence = context.revision\n  console.log(sequence)\n  return zoom * 100\n})\nawait queue.schedule(0.8, 'cover')",
+    "range": "1, 2, 3, …",
+    "concise": "const sequence = context.revision"
+  },
+  "PreviewContext.signal": {
+    "text": [
+      "Pass to work that can stop when cancelled or superseded.",
+      "传给可中断的任务，取消或被替换时停止计算。",
+      "傳給可中斷的工作，取消或被取代時停止運算。",
+      "中止可能な処理に渡し、取り消しや置き換えを通知します。",
+      "중단 가능한 작업에 전달해 취소나 교체를 알립니다.",
+      "Informiert abbrechbare Vorgänge über Abbruch oder Ersetzung.",
+      "Signale une annulation ou un remplacement au traitement interruptible.",
+      "Avisa de una cancelación o sustitución al proceso interrumpible.",
+      "Avisa o processamento interrompível sobre cancelamento ou substituição.",
+      "Сообщает прерываемой операции об отмене или замене."
+    ],
+    "example": "import { type PreviewContext, createPreviewQueue } from 'better-drag/async'\n\nconst queue = createPreviewQueue(async (zoom: number, context: PreviewContext) => {\n  const percent = await Promise.resolve(Math.round(zoom * 100))\n  context.signal.throwIfAborted()\n  return percent\n})\nconst result = queue.schedule(0.8, 'cover')\nqueue.cancel('cover')\nexport const status = (await result).status",
+    "concise": "context.signal.throwIfAborted()"
+  },
+  "PreviewOptions": {
+    "text": [
+      "Configure scheduling, result handling and cleanup.",
+      "设置调度、结果处理和资源清理。",
+      "設定排程、結果處理和資源清理。",
+      "実行間隔、結果の処理、後片付けを設定します。",
+      "실행 일정과 결과 처리 및 정리를 설정합니다.",
+      "Konfiguriert Planung, Ergebnisverarbeitung und Freigabe.",
+      "Configure la planification, le traitement des résultats et le nettoyage.",
+      "Configura la planificación, el tratamiento de resultados y la limpieza.",
+      "Configura o agendamento, o tratamento dos resultados e a limpeza.",
+      "Настройки запуска, обработки результатов и очистки."
+    ],
+    "example": "import { type PreviewOptions } from 'better-drag/async'\n\nexport const settings: PreviewOptions<number, number> = { throttle: 16 }"
+  },
+  "PreviewOptions.apply": {
+    "text": [
+      "Commit a valid result synchronously after the revision check.",
+      "版本校验通过后同步提交结果。",
+      "版本檢查通過後同步套用結果。",
+      "版の確認後、有効な結果を同期的に反映します。",
+      "버전 확인 후 유효한 결과를 동기적으로 적용합니다.",
+      "Übernimmt gültige Ergebnisse nach der Versionsprüfung synchron.",
+      "Applique le résultat valide de façon synchrone après vérification de la version.",
+      "Aplica el resultado válido de forma síncrona tras verificar la versión.",
+      "Aplica o resultado válido de forma síncrona após verificar a versão.",
+      "Синхронно применяет актуальный результат после проверки версии."
+    ],
+    "example": "import { type PreviewOptions } from 'better-drag/async'\n\nexport const settings: PreviewOptions<number, number> = { apply: (value, { revision }) => console.log(revision, value) }",
+    "concise": "apply: (value, { revision }) => console.log(revision, value)",
+    "range": "(result: Output, context: PreviewContext) => void",
+    "default": "undefined"
+  },
+  "PreviewOptions.concurrency": {
+    "text": [
+      "Maximum concurrent workers, including cancelled jobs still running.",
+      "并发上限，包含已取消但尚未退出的任务。",
+      "同時執行上限，包含已取消但尚未結束的工作。",
+      "中止後も動作中の処理を含む最大同時実行数です。",
+      "취소 후에도 실행 중인 작업을 포함한 최대 동시 작업 수입니다.",
+      "Maximale Parallelität einschließlich noch laufender abgebrochener Aufträge.",
+      "Nombre maximal de tâches simultanées, y compris celles annulées encore actives.",
+      "Máximo de tareas simultáneas, incluidas las canceladas que siguen activas.",
+      "Máximo de tarefas simultâneas, incluindo as canceladas ainda em execução.",
+      "Максимум одновременных заданий, включая отменённые, которые ещё выполняются."
+    ],
+    "example": "import { type PreviewOptions } from 'better-drag/async'\n\nexport const settings: PreviewOptions<number, number> = { concurrency: 2 }",
+    "default": "1",
+    "range": "n ∈ ℤ, n ≥ 1",
+    "concise": "concurrency: 2"
+  },
+  "PreviewOptions.debounce": {
+    "text": [
+      "Wait for a quiet period after the latest request for each key.",
+      "每个键分别等待最后一次请求后的静默期。",
+      "每個鍵分別等待最後一次請求後的靜默期。",
+      "キーごとに最後の要求から指定時間待機します。",
+      "키별로 마지막 요청 후 지정한 시간만큼 기다립니다.",
+      "Wartezeit seit der letzten Anforderung je Schlüssel.",
+      "Délai après la dernière demande de chaque clé.",
+      "Espera tras la última solicitud de cada clave.",
+      "Tempo de espera após o último pedido de cada chave.",
+      "Пауза после последнего запроса для каждого ключа."
+    ],
+    "example": "import { type PreviewOptions } from 'better-drag/async'\n\nexport const settings: PreviewOptions<number, number> = { debounce: 80 }",
+    "default": "0 ms",
+    "range": "0–2147483647 ms",
+    "concise": "debounce: 80"
+  },
+  "PreviewOptions.discard": {
+    "text": [
+      "Release resources returned by cancelled or superseded jobs.",
+      "释放已取消或被替换的任务返回的资源。",
+      "釋放已取消或被取代的工作所傳回的資源。",
+      "中止または置き換え後に返されたリソースを解放します。",
+      "취소되거나 교체된 작업이 반환한 자원을 해제합니다.",
+      "Gibt Ressourcen aus abgebrochenen oder ersetzten Aufträgen frei.",
+      "Libère les ressources renvoyées par les tâches annulées ou remplacées.",
+      "Libera recursos devueltos por tareas canceladas o sustituidas.",
+      "Libera recursos devolvidos por tarefas canceladas ou substituídas.",
+      "Освобождает ресурсы, возвращённые отменёнными или заменёнными заданиями."
+    ],
+    "example": "import { type PreviewOptions } from 'better-drag/async'\n\ntype RenderedFrame = { close(): void }\n\nexport const settings: PreviewOptions<number, RenderedFrame> = {\n  discard: frame => frame.close(),\n}",
+    "concise": "discard: frame => frame.close()",
+    "range": "(result: Output, context: PreviewContext) => void",
+    "default": "undefined"
+  },
+  "PreviewOptions.merge": {
+    "text": [
+      "Combine waiting inputs with the same key before work starts.",
+      "仅在任务启动前合并同键的待处理输入。",
+      "僅在工作啟動前合併同鍵的待處理輸入。",
+      "開始前の同じキーの入力だけを結合します。",
+      "시작 전인 같은 키의 입력만 병합합니다.",
+      "Führt wartende Eingaben desselben Schlüssels vor dem Start zusammen.",
+      "Fusionne les entrées en attente de même clé avant le démarrage.",
+      "Combina entradas pendientes de la misma clave antes de empezar.",
+      "Combina entradas pendentes da mesma chave antes da execução.",
+      "Объединяет ожидающие входные данные одного ключа до запуска."
+    ],
+    "example": "import { type PreviewOptions, createPreviewQueue } from 'better-drag/async'\n\ntype Patch = { x?: number, y?: number }\nconst settings: PreviewOptions<Patch, Patch> = {\n  debounce: 16,\n  merge: (waiting, next) => ({ ...waiting, ...next }),\n}\nconst queue = createPreviewQueue((patch: Patch) => patch, settings)\nqueue.schedule({ x: 2 })\nconst latest = queue.schedule({ y: 4 })\nawait queue.flush()\nexport const merged = await latest",
+    "default": "(_, next) => next",
+    "concise": "merge: (waiting, next) => ({ ...waiting, ...next })",
+    "range": "(waiting: Input, next: Input) => Input"
+  },
+  "PreviewOptions.throttle": {
+    "text": [
+      "Minimum time between job starts across the entire queue.",
+      "整个队列中两次任务启动的最小间隔。",
+      "整個佇列中兩次工作啟動的最短間隔。",
+      "キュー全体でのジョブ開始間隔の下限です。",
+      "전체 대기열에서 두 작업 시작 사이의 최소 간격입니다.",
+      "Mindestabstand zwischen Starts in der gesamten Warteschlange.",
+      "Intervalle minimal entre deux démarrages dans la file entière.",
+      "Intervalo mínimo entre inicios en toda la cola.",
+      "Intervalo mínimo entre inícios em toda a fila.",
+      "Минимальный интервал между запусками во всей очереди."
+    ],
+    "example": "import { type PreviewOptions } from 'better-drag/async'\n\nexport const settings: PreviewOptions<number, number> = { throttle: 16 }",
+    "default": "0 ms",
+    "range": "0–2147483647 ms",
+    "concise": "throttle: 16"
+  },
+  "PreviewQueue": {
+    "text": [
+      "Schedule previews and inspect or cancel outstanding work.",
+      "安排预览，查看或取消未完成的任务。",
+      "安排預覽，查看或取消未完成的工作。",
+      "プレビューを予約し、未完了の処理を確認または中止します。",
+      "미리보기를 예약하고 남은 작업을 확인하거나 취소합니다.",
+      "Plant Vorschauen, zeigt offene Aufträge und bricht sie ab.",
+      "Planifie les aperçus et permet de consulter ou d’annuler les tâches restantes.",
+      "Programa vistas previas y permite consultar o cancelar tareas pendientes.",
+      "Agenda prévias e permite consultar ou cancelar tarefas pendentes.",
+      "Планирует предпросмотры, позволяет проверить или отменить задания."
+    ],
+    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue((n: number) => n)\nconsole.log(await queue.schedule(0.8))"
+  },
+  "PreviewQueue.active": {
+    "text": [
+      "Number of occupied worker slots.",
+      "已占用的并发槽位数。",
+      "已佔用的執行槽位數。",
+      "使用中のワーカー数です。",
+      "사용 중인 작업 슬롯 수입니다.",
+      "Anzahl belegter Ausführungsplätze.",
+      "Nombre de places de traitement occupées.",
+      "Número de plazas de ejecución ocupadas.",
+      "Número de vagas de execução ocupadas.",
+      "Число занятых рабочих слотов."
+    ],
+    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (n: number) => n * 100,\n  { debounce: 0 },\n)\nconst result = queue.schedule(0.8, 'cover')\nexport const busy = queue.active > 0\nconsole.log(await result)",
+    "range": "0…concurrency",
+    "concise": "const busy = queue.active > 0"
+  },
+  "PreviewQueue.cancel": {
+    "text": [
+      "Cancel one key, or all jobs if no key is supplied.",
+      "取消指定键的任务，省略键时取消全部。",
+      "取消指定鍵的工作，省略鍵時取消全部。",
+      "指定キーのジョブを中止します。省略時はすべてが対象です。",
+      "지정한 키의 작업을 취소합니다. 생략하면 모두 취소합니다.",
+      "Bricht Aufträge eines Schlüssels ab, ohne Schlüssel alle.",
+      "Annule les tâches d’une clé ou toutes les tâches si la clé est omise.",
+      "Cancela las tareas de una clave o todas si se omite la clave.",
+      "Cancela as tarefas de uma chave ou todas se a chave for omitida.",
+      "Отменяет задания одного ключа, без ключа отменяет все."
+    ],
+    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (n: number) => n * 100,\n  { debounce: 16 },\n)\nconst result = queue.schedule(0.8, 'cover')\nqueue.cancel('cover')\nconsole.log(await result)",
+    "concise": "queue.cancel('cover')",
+    "default": "key = undefined"
+  },
+  "PreviewQueue.destroy": {
+    "text": [
+      "Stop permanently. Later requests resolve as cancelled.",
+      "永久停止队列，后续请求直接返回取消状态。",
+      "永久停止佇列，後續請求直接傳回取消狀態。",
+      "キューを停止し、以降の要求は中止扱いにします。",
+      "대기열을 영구 중지하고 이후 요청을 취소로 처리합니다.",
+      "Stoppt dauerhaft. Spätere Anfragen gelten als abgebrochen.",
+      "Arrêt définitif. Les demandes suivantes sont annulées.",
+      "Detiene la cola definitivamente. Las solicitudes futuras se cancelan.",
+      "Encerra a fila permanentemente. Novas solicitações são canceladas.",
+      "Останавливает очередь навсегда. Новые запросы получают статус отмены."
+    ],
+    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (n: number) => n * 100,\n  { debounce: 16 },\n)\nconst result = queue.schedule(0.8, 'cover')\nqueue.destroy()\nconsole.log(await result)",
+    "concise": "queue.destroy()"
+  },
+  "PreviewQueue.flush": {
+    "text": [
+      "Skip pending delays and wait until the queue drains.",
+      "跳过尚未结束的延时，等待队列清空。",
+      "略過尚未結束的延遲，等候佇列清空。",
+      "待ち時間を省き、全処理の完了を待ちます。",
+      "대기 시간을 건너뛰고 모든 작업이 끝날 때까지 기다립니다.",
+      "Überspringt Wartezeiten und wartet auf den Abschluss aller Aufträge.",
+      "Ignore les délais en attente et attend la fin de toutes les tâches.",
+      "Omite las demoras pendientes y espera a que se vacíe la cola.",
+      "Ignora os atrasos pendentes e aguarda o esvaziamento da fila.",
+      "Пропускает задержки и ждёт завершения всех заданий."
+    ],
+    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (n: number) => n * 100,\n  { debounce: 16 },\n)\nconst result = queue.schedule(0.8, 'cover')\nawait queue.flush()\nconsole.log(await result)",
+    "concise": "await queue.flush()"
+  },
+  "PreviewQueue.pending": {
+    "text": [
+      "Keys waiting for a timer or an available worker.",
+      "等待计时器或空闲执行槽位的键数。",
+      "等候計時器或可用執行槽位的鍵數。",
+      "タイマーや空きワーカーを待つキーの数です。",
+      "타이머나 작업 슬롯을 기다리는 키 수입니다.",
+      "Anzahl der auf Timer oder freie Plätze wartenden Schlüssel.",
+      "Nombre de clés en attente d’un délai ou d’une place.",
+      "Cantidad de claves que esperan un temporizador o una plaza.",
+      "Quantidade de chaves que aguardam um temporizador ou uma vaga.",
+      "Число ключей, ожидающих таймера или свободного слота."
+    ],
+    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (n: number) => n * 100,\n  { debounce: 16 },\n)\nconst result = queue.schedule(0.8, 'cover')\nexport const waiting = queue.pending\nconsole.log(await result)",
+    "range": "0, 1, 2, …",
+    "concise": "const waiting = queue.pending"
+  },
+  "PreviewQueue.schedule": {
+    "text": [
+      "A new request for the same key resolves the previous request as superseded and aborts its signal. A running worker still occupies a slot until it exits.",
+      "同一键收到新请求时，旧请求立即以 superseded 状态结束，并触发旧任务的 signal。已启动的工作仍会占用并发名额，直到退出。",
+      "同一鍵收到新請求時，舊請求立即以 superseded 狀態結束，並觸發舊工作的 signal。已啟動的工作仍會佔用並行名額，直到結束。",
+      "同じキーで再要求すると、前の要求は superseded で解決され、signal が中断を通知します。実行中の処理は終了まで枠を使います。",
+      "같은 키의 새 요청은 이전 요청을 superseded로 완료하고 signal로 중단을 알립니다. 실행 중인 작업은 종료될 때까지 자리를 차지합니다.",
+      "Eine neue Anfrage mit demselben Schlüssel beendet die vorige mit superseded und löst deren signal aus. Ein laufender Auftrag belegt seinen Platz bis zum Ende.",
+      "Une nouvelle demande pour la même clé résout la précédente avec le statut superseded et déclenche son signal d’annulation. Une tâche en cours occupe sa place jusqu’à sa fin.",
+      "Una nueva solicitud con la misma clave resuelve la anterior con el estado superseded y activa su signal de cancelación. El trabajo en curso ocupa su plaza hasta terminar.",
+      "Uma nova solicitação com a mesma chave resolve a anterior com o estado superseded e aciona seu signal de cancelamento. A tarefa em execução ocupa a vaga até terminar.",
+      "Новый запрос с тем же ключом завершает предыдущий со статусом superseded и передаёт отмену через signal. Запущенная задача занимает слот до завершения."
+    ],
+    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (zoom: number) => zoom * 100,\n  { debounce: 16 },\n)\nconst first = queue.schedule(0.5, 'cover')\nconst latest = queue.schedule(0.8, 'cover')\nawait queue.flush()\nexport const statuses = [(await first).status, (await latest).status]",
+    "default": "key = 'default'",
+    "concise": "const latest = queue.schedule(0.8, 'cover')"
+  },
+  "PreviewQueue.whenIdle": {
+    "text": [
+      "Wait for all work to finish, including cancelled workers.",
+      "等待全部任务退出，包括已取消但仍在运行的任务。",
+      "等候所有工作結束，包括已取消但仍在執行的工作。",
+      "中止済みの処理も含めてすべての終了を待ちます。",
+      "취소된 작업까지 모두 종료될 때까지 기다립니다.",
+      "Wartet auch auf das Ende bereits abgebrochener Aufträge.",
+      "Attend la fin de toutes les tâches, même annulées.",
+      "Espera a que terminen todas las tareas, incluso las canceladas.",
+      "Aguarda o fim de todas as tarefas, inclusive as canceladas.",
+      "Ждёт завершения всех заданий, включая отменённые."
+    ],
+    "example": "import { type PreviewQueue, createPreviewQueue } from 'better-drag/async'\n\nconst queue: PreviewQueue<number, number> = createPreviewQueue(\n  (n: number) => n * 100,\n  { debounce: 16 },\n)\nconst result = queue.schedule(0.8, 'cover')\nawait queue.whenIdle()\nconsole.log(await result)",
+    "concise": "await queue.whenIdle()"
+  },
+  "PreviewResult": {
+    "text": [
+      "Outcome for a key and revision. Check status before reading value or error.",
+      "指定键和版本的结果。先检查状态，再读取值或错误。",
+      "指定鍵與版本的結果。先檢查狀態，再讀取值或錯誤。",
+      "キーと版ごとの結果です。値やエラーは状態を確認してから読みます。",
+      "키와 버전별 결과입니다. 값이나 오류를 읽기 전에 상태를 확인하세요.",
+      "Ergebnis je Schlüssel und Version. Vor Wert oder Fehler den Status prüfen.",
+      "Résultat par clé et version. Vérifiez le statut avant de lire la valeur ou l’erreur.",
+      "Resultado por clave y versión. Comprueba el estado antes de leer el valor o el error.",
+      "Resultado por chave e versão. Verifique o estado antes de ler o valor ou erro.",
+      "Результат для ключа и версии. Проверьте статус перед чтением значения или ошибки."
+    ],
+    "example": "import { type PreviewResult, createPreviewQueue } from 'better-drag/async'\n\nconst queue = createPreviewQueue((n: number) => n * 100)\nconst result: PreviewResult<number> = await queue.schedule(0.8, 'cover')\nif (result.status === 'applied') console.log(result.value)\nif (result.status === 'failed') console.error(result.error)",
+    "range": "'applied' | 'superseded' | 'cancelled' | 'failed'"
+  },
+  "createPreviewQueue": {
+    "text": [
+      "Run preview jobs and apply only the latest revision per key.",
+      "协调预览任务，每个键只应用最新版本。",
+      "協調預覽工作，每個鍵只套用最新版本。",
+      "プレビューを処理し、キーごとに最新の結果だけを反映します。",
+      "키마다 최신 미리보기만 적용합니다.",
+      "Verarbeitet Vorschauen und übernimmt je Schlüssel nur die neueste Version.",
+      "Traite les aperçus et applique uniquement la dernière version de chaque clé.",
+      "Procesa vistas previas y aplica solo la última versión de cada clave.",
+      "Processa prévias e aplica apenas a versão mais recente de cada chave.",
+      "Обрабатывает предпросмотры и применяет только последнюю версию для каждого ключа."
+    ],
+    "example": "import { createPreviewQueue } from 'better-drag/async'\n\nconst queue = createPreviewQueue((zoom: number) => Math.round(100 * zoom), {\n  concurrency: 2,\n  apply: (percent, { key }) => console.log(key, percent),\n})\nawait queue.schedule(0.8, 'cover')",
+    "default": "options = {}"
+  }
+}

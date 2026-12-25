@@ -1,11 +1,14 @@
 # 官网项目索引
 
-**阶段**　独立工程与开发工具就绪。十种语言是交付范围，当前语言配置仅定义标识与名称，不代表翻译或页面已经完成。工程入口为[环境说明](../environment.md)和[工作流](../agents/workflow.md)。
+**当前阶段**　独立私有开发预览。九篇指南、公开 API 参考、27 个交互示例、调参和下载、开发工具、性能与版本页均可本地运行。站点默认英文，支持十种语言。自动检查覆盖内容结构、技术示例和部分交互，仍需母语审校与真机验收。
 
-- [站点产品决定](requirements.md) 记录站点范围和历次纠正。
-- [架构设计](../architecture.md)、[词汇表](../../GLOSSARY.md)和 [ADR](../adr/) 约束页面与依赖。
-- [实施和验收](plan.md) 说明下一项可验证的工作。
-- [跨仓约定](../integration.md) 说明怎样对齐库版本、工件和示例。
-- [库仓的 Q1–Q43](https://github.com/RunWorldZBL/better-drag/blob/main/docs/project/decisions.md) 保存完整产品决定，[调研](https://github.com/RunWorldZBL/better-drag/blob/main/docs/project/research.md) 保留讨论、取舍和开发者反馈链接。
+| 想做什么 | 入口 |
+| --- | --- |
+| 运行开发站和多版本静态站 | [中文说明](../../README.zh-CN.md)、[环境](../environment.md) |
+| 理解产品定位、Pure Admin 取舍和历次纠正 | [需求](requirements.md)、[库仓 Q1–Q43](https://github.com/RunWorldZBL/better-drag/blob/main/docs/project/decisions.md)、[调研](https://github.com/RunWorldZBL/better-drag/blob/main/docs/project/research.md) |
+| 设计页面或新增示例 | [视觉规范](../ui-spec.md)、[站点架构](../architecture.md)、[词汇表](../../GLOSSARY.md)、[决策](../adr/) |
+| 更新库版本、参考和历史文档 | [跨仓流程](../integration.md)、[当前绑定](../../vendor/artifact.json) |
+| 复核工作 | [验收计划](plan.md)、[测试记录](../verification.md)、[原生模拟器](../native-examples.md)、[独立评审](../review.md) |
+| 维护仓库 | [工作流](../agents/workflow.md)、[Issues](../agents/issue-tracker.md)、[第三方许可](../../THIRD_PARTY.md) |
 
-维护范围以实际可交付版本为准。库的行为语义在库仓维护。站点维护读者路径、翻译、内容和示例。若文档与真实行为不一致，先记录复现与版本，修复责任仓库。
+运行行为由库仓维护。站点负责读者路径、翻译、示例和版本一致性。发现文档和实际行为不同时，先以版本和可复现操作定位责任仓库。私人工作区和本机记录不进入站点。

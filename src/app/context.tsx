@@ -1,0 +1,102 @@
+import { createContext, useContext } from 'react'
+import languages from '../../config/locales.json'
+import release from '../../vendor/artifact.json'
+import english from '../locales/en.json'
+import { initial, type Preferences } from './preferences.ts'
+import { slug, symbolId } from './slugs.ts'
+
+export { release }
+export const locales = languages.locales
+export type Locale = keyof typeof locales
+export const pages = [
+  'home',
+  'guide',
+  'examples',
+  'lab',
+  'api',
+  'inspector',
+  'performance',
+  'versions',
+] as const
+export type Page = (typeof pages)[number]
+export type Route = {
+  locale: Locale
+  page: Page
+  id: string
+  query: string
+  hash: string
+  missing?: boolean
+}
+export type Translate = (key: string) => string
+export const tEn: Translate = (key) => (english as Record<string, string>)[key] ?? key
+export function parseRoute(url: URL): Route {
+  const parts = url.pathname.split('/').filter(Boolean)
+  if (parts.at(-1) === 'index.html') parts.pop()
+  const invalidVersion = parts[0] === 'v' && parts[1] !== release.version
+  if (parts[0] === 'v') parts.splice(0, 2)
+  const [locale, path, segment] = parts
+  const id = symbolId(path, segment) ?? (path === 'lab' ? 'free' : path === 'guide' ? 'start' : '')
+  const missing =
+    invalidVersion ||
+    parts.length > 3 ||
+    Boolean(
+      (locale && !Object.hasOwn(locales, locale)) ||
+        (path && !pages.includes(path as Page)) ||
+        (id && !/^[a-zA-Z0-9._-]+$/.test(id)),
+    )
+  return {
+    missing,
+    locale: locale && Object.hasOwn(locales, locale) ? (locale as Locale) : 'en',
+    page: path && pages.includes(path as Page) ? (path as Page) : 'home',
+    id: id && /^[a-zA-Z0-9._-]+$/.test(id) ? id : '',
+    query: url.search,
+    hash: url.hash,
+  }
+}
+export function href(route: Partial<Route> = {}, version = release.version) {
+  const parts = [
+    route.locale ?? 'en',
+    route.page !== 'home' ? route.page : undefined,
+    slug(route.page, route.id),
+  ].filter(Boolean)
+  return `/v/${version}/${parts.join('/')}/${route.query ?? ''}${route.hash ?? ''}`
+}
+export type ContextValue = {
+  prefs: Preferences
+  updatePrefs: (options: Partial<Preferences>) => void
+  dark: boolean
+  reduced: boolean
+  navigate: (target: string, replace?: boolean) => void
+  currentVersion: string
+  openSearch: () => void
+  openVersions: () => void
+  saved: string[]
+  recent: string[]
+  savePages: (pages: string[]) => void
+  toggleSaved: (key: string) => void
+  clearRecent: () => void
+  route: Route
+  t: Translate
+  link: (page: Page, id?: string, query?: string) => string
+}
+export const SiteContext = createContext<ContextValue>({
+  saved: [],
+  recent: [],
+  toggleSaved() {},
+  savePages() {},
+  clearRecent() {},
+  prefs: initial,
+  dark: false,
+  reduced: false,
+  updatePrefs() {},
+  navigate() {},
+  currentVersion: release.version,
+  openSearch() {},
+  openVersions() {},
+  route: { locale: 'en', page: 'home', id: '', query: '', hash: '' },
+  t: tEn,
+  link: (page, id = '', query = '') => href({ page, id, query }),
+})
+export function useSite() {
+  return useContext(SiteContext)
+}

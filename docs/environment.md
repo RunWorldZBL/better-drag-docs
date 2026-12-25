@@ -57,6 +57,21 @@ xcrun simctl list runtimes
 xcrun simctl list devices available
 ```
 
-## Continuous integration
+## 浏览器和静态站点
 
-[Verification workflow](ci/verify.yml) is a template. Runs are local until a maintainer with workflow permissions enables it under `.github/workflows/`. It requests read-only access and contains no publishing steps.
+基础构建与类型检查用 `./tools/dev check`。全量 `./tools/dev check:all` 还需要本机 Chrome。开发站和预览站默认仅绑定本机。下列命令安装与锁文件匹配的 Firefox 和 WebKit 到工程缓存，并把三引擎都设为必测。
+
+```sh
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/node_modules/.cache/browsers"
+node node_modules/playwright-core/cli.js install --no-remove firefox webkit
+REQUIRE_ALL_BROWSERS=1 ./tools/dev check:all
+./tools/dev preview
+```
+
+未安装可选引擎时，生产站测试会逐一提示跳过。Linux 如需安装浏览器系统依赖，可在专用的 CI 运行环境中使用 Playwright CLI 的 `install --with-deps`。本机执行时先了解系统改动及权限要求。
+
+构建输出为 `dist/`。需要支持目录的 `index.html`、根目录的 `404.html` 和版本目录中的静态资源。生产主机应对 `/versions.json` 与当前首页进行重新验证。Vue、Element 和云端预览服务都不属于运行前置条件。
+
+## 持续集成
+
+[只读工作流](ci/verify.yml)是待启用的模板。维护者获得工作流写入权限后可以放入 `.github/workflows/`。模板不包含发布步骤。当前验收采用本地检查结果。

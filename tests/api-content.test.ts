@@ -1,0 +1,200 @@
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { createGestures } from 'better-drag/gestures/model'
+import languages from '../config/locales.json' with { type: 'json' }
+import api from '../src/generated/api.json' with { type: 'json' }
+
+type Note = { text: string[]; example: string; concise?: string; default?: string; range?: string }
+const dir = new URL('../src/content/reference/', import.meta.url)
+const files = readdirSync(dir)
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => ({
+    file,
+    entries: JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as Record<string, Note>,
+  }))
+const notes = new Map(files.flatMap(({ entries }) => Object.entries(entries)))
+
+test('each public symbol and own member has one ten-language entry in its module', () => {
+  const expected = new Map<string, string>()
+  for (const { name, entry, members } of api) {
+    for (const key of [name, ...members.map((m) => `${name}.${m.name}`)]) {
+      expected.set(key, `${entry.split('/')[1] ?? 'core'}.json`)
+    }
+  }
+  const locales = Object.keys(languages.locales)
+  assert.deepEqual(locales, ['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'de', 'fr', 'es', 'pt-BR', 'ru'])
+  for (const { file, entries } of files) {
+    for (const [id, note] of Object.entries(entries)) {
+      assert.equal(expected.get(id), file, id)
+      assert.equal(note.text.length, locales.length, id)
+      for (const [index, line] of note.text.entries()) {
+        const label = `${id}/${locales[index]}`
+        assert.ok(line.trim(), label)
+        if (index) assert.notEqual(line, note.text[0], label)
+        const script = [
+          /\p{Script=Latin}/u,
+          /\p{Script=Han}/u,
+          /\p{Script=Han}/u,
+          /[\p{Script=Katakana}\p{Script=Hiragana}]/u,
+          /\p{Script=Hangul}/u,
+          /\p{Script=Latin}/u,
+          /\p{Script=Latin}/u,
+          /\p{Script=Latin}/u,
+          /\p{Script=Latin}/u,
+          /\p{Script=Cyrillic}/u,
+        ][index]
+        assert.ok(script)
+        assert.match(line, script, label)
+      }
+      assert.ok(note.example.trim(), id)
+      expected.delete(id)
+    }
+  }
+  assert.deepEqual([...expected.keys()], [])
+})
+
+test('every example is a complete module with the documented API, including its inline excerpt', () => {
+  for (const { name, entry, members } of api) {
+    for (const field of ['', ...members.map((member) => member.name)]) {
+      const id = field ? `${name}.${field}` : name
+      const note = notes.get(id)
+      assert.ok(note, id)
+      assert.ok(note.example.includes(`from '${entry}'`), id)
+      assert.match(note.example, new RegExp(`\\b${name}\\b`), id)
+      assert.doesNotMatch(note.example, /@ts-|\bany\b|\bas unknown\b/, id)
+      if (field) {
+        assert.ok(note.concise?.trim(), id)
+        assert.doesNotMatch(note.concise ?? '', /\n|\{\s*$/, id)
+        assert.match(note.concise ?? '', new RegExp(`\\b${field}\\b`), id)
+        assert.ok(note.example.includes(note.concise ?? ''), id)
+      }
+    }
+  }
+})
+
+test('configurable fields explain what happens when omitted and which values they admit', () => {
+  for (const { name, members } of api) {
+    if (!name.endsWith('Options') && !['GestureRule', 'DragPlugin', 'VirtualList'].includes(name))
+      continue
+    for (const member of members) {
+      const id = `${name}.${member.name}`
+      const note = notes.get(id)
+      assert.ok(note?.range?.trim(), `${id} range`)
+      if (member.optional) assert.ok(note?.default?.trim(), `${id} default`)
+    }
+  }
+})
+
+test('translated guidance keeps the identifiers needed to configure related options', () => {
+  const related = {
+    Axis: ['lock', 'dynamic'],
+    'DragOptions.switchThreshold': ['dynamic'],
+    'DragOptions.deadZone': ['threshold'],
+    'DragOptions.velocity': ['100', '16'],
+    'DragOptions.cancelBehavior': ['restore', 'keep', 'commit', 'cancel()', 'interruptible'],
+    'DragOptions.onRelease': ['onSettled'],
+    'GestureRule.threshold': ['pinch', 'rotate', 'transform', 'tap', 'doubleTap', 'longPress'],
+    'GestureRule.direction': ['pan', 'swipe', 'edge', 'pinch', 'rotate', 'transform', 'flick'],
+    'GestureOptions.mode': ['simultaneous', 'race', 'exclusive', 'sequence'],
+    'VirtualList.size': ['count'],
+    'ZoneOptions.onDrop': ['false', 'Promise'],
+    'PreviewQueue.schedule': ['superseded', 'signal'],
+    NativeDragOptions: ['useNativeDrag', 'createNativeDrag', 'reducedMotion'],
+    'WebDragOptions.onTakeover': ['takeover'],
+    'WebDragOptions.handoff': ['target', 'axis', 'mode', 'when'],
+    'DragSession.updateOptions': ['inertia'],
+  }
+  for (const [id, names] of Object.entries(related)) {
+    const note = notes.get(id)
+    assert.ok(note, id)
+    for (const [i, text] of note.text.entries())
+      for (const name of names) {
+        assert.ok(text.includes(name), `${id}/${Object.keys(languages.locales)[i]} omits ${name}`)
+      }
+  }
+})
+
+async function runModule(id: string): Promise<Record<string, unknown>> {
+  const note = notes.get(id)
+  assert.ok(note, id)
+  const { default: ts } = await import('typescript')
+  const compiled = ts.transpileModule(note.example, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  })
+  // A data URL has no package resolution base. Keep the original public imports.
+  const source = compiled.outputText.replace(/from ['"]([^'"]+)['"]/g, (_, name: string) => {
+    assert.match(name, /^better-drag\/(core|async|gestures\/model|dnd\/model|devtools)$/)
+    return `from ${JSON.stringify(import.meta.resolve(name))}`
+  })
+  return import(`data:text/javascript,${encodeURIComponent(source)}`)
+}
+
+test('copying the preview recipe produces one superseded and one applied request', async () => {
+  const example = await runModule('PreviewQueue.schedule')
+  assert.deepEqual(example.statuses, ['superseded', 'applied'])
+})
+
+test('release precedes snapping and the committed point is only read after settling', async () => {
+  const example = await runModule('DragOptions.onRelease')
+  assert.deepEqual(example.history, [
+    ['release', 17],
+    ['settled', 20],
+  ])
+  assert.equal((await runModule('DragSession.tick')).needsFrame, true)
+})
+
+test('explicit cancellation honors commit during inertia and a new press keeps without saving', async () => {
+  const { cancelled } = await runModule('DragOptions.cancelBehavior')
+  assert.deepEqual(cancelled, [
+    ['cancel', true],
+    ['interrupted', false],
+  ])
+})
+
+test('advancing the gesture clock recognizes a stationary hold at its deadline', async () => {
+  assert.deepEqual((await runModule('GestureController.advance')).events, [
+    ['longPress', 'start', 500],
+  ])
+})
+
+test('the threshold recipe recognizes a hold below 8 pixels and a pan at 8 pixels', async () => {
+  const { rules } = await runModule('GestureRule.threshold')
+  assert.ok(Array.isArray(rules))
+  for (const [distance, expected] of [
+    [7, 'longPress'],
+    [8, 'pan'],
+  ] as const) {
+    const started: string[] = []
+    const gestures = createGestures({
+      recognizers: rules,
+      onGesture: (e) => {
+        if (e.phase === 'start') started.push(e.name)
+      },
+    })
+    gestures.input({ type: 'down', x: 0, y: 0, id: 1, time: 0, pointerType: 'mouse' })
+    gestures.input({ type: 'move', x: distance, y: 0, id: 1, time: 100 })
+    gestures.advance(500)
+    assert.deepEqual(started, [expected])
+    gestures.destroy()
+  }
+})
+
+test('model examples preserve tree order and absolute virtual gaps', async () => {
+  assert.deepEqual((await runModule('treeRange')).branch, [1, 2])
+  assert.equal((await runModule('virtualIndex')).gap, 12)
+  assert.deepEqual((await runModule('transfer.target')).reordered, ['b', 'c', 'a', 'd', 'e'])
+})
+
+test('the replay example reconstructs the recorded move', async () => {
+  assert.deepEqual((await runModule('replay')).position, { x: 20, y: 0 })
+})
+
+test('the rejection example actually filters files and keeps both result paths available', async () => {
+  const { options } = await runModule('FileDropOptions.onReject')
+  assert.ok(options && typeof options === 'object')
+  assert.ok('accept' in options && typeof options.accept === 'function')
+  assert.equal(options.accept(new File([], 'portrait.png', { type: 'image/png' })), true)
+  assert.equal(options.accept(new File([], 'notes.txt', { type: 'text/plain' })), false)
+  assert.ok('onReject' in options && 'onFiles' in options)
+})

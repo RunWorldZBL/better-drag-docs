@@ -1,0 +1,142 @@
+.dialog.search {
+  width: min(660px, calc(100% - 26px));
+  max-height: 90dvh;
+}
+.search-view .search-box {
+  width: 100%;
+}
+.search-view .search-box input {
+  font-size: 16px;
+}
+.search-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  min-height: 126px;
+  max-height: min(480px, 50dvh);
+  padding: 5px 3px;
+  margin: 12px -3px 0;
+}
+.search-scroll ol {
+  list-style: none;
+  padding: 0;
+}
+.search-results a,
+.quick-list li,
+.quick-list > div,
+.quick-list a,
+.quick-list button,
+.reorder,
+.search-keys {
+  display: flex;
+  align-items: center;
+}
+.search-results a,
+.quick-list li {
+  padding: 10px 12px;
+  border-radius: 10px;
+  gap: 14px;
+  font-size: 15px;
+}
+.search-results a[data-picked="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.search-results a:hover,
+.quick-list li:hover {
+  background: var(--paper);
+}
+.search-results i,
+.quick-list i {
+  color: var(--muted);
+  font-size: 18px;
+}
+.search-results a > div,
+.quick-list a {
+  min-width: 0;
+  flex: 1;
+}
+.search-results b,
+.search-results span,
+.quick-list a span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.search-results span,
+.search-results small,
+.quick-list small,
+.quick-list h3,
+.search-keys {
+  font-size: 12px;
+  color: var(--muted);
+}
+.quick-list > div,
+.quick-list a {
+  justify-content: space-between;
+  gap: 12px;
+}
+.quick-list > div {
+  padding: 6px 4px;
+}
+.quick-list h3 {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.quick-list > div button {
+  font-size: 13px;
+  color: var(--accent);
+}
+.quick-list li {
+  min-height: 42px;
+  gap: 10px;
+  padding-block: 4px;
+}
+.quick-list li button {
+  height: 34px;
+  width: 30px;
+  justify-content: center;
+  border-radius: 6px;
+}
+.quick-list li button:hover {
+  background: var(--tint);
+}
+.quick-list li .drag-saved {
+  cursor: grab;
+}
+.quick-list li a {
+  padding: 6px 0;
+}
+.quick-list li a:hover {
+  color: var(--accent);
+}
+.quick-list + .quick-list,
+.search-keys {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 12px;
+}
+.search-keys {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.search-keys kbd:not(:first-child) {
+  margin-left: 10px;
+}
+@media (max-width: 560px) {
+  .search-keys,
+  .quick-list small,
+  .search-results small {
+    display: none;
+  }
+  .quick-list li {
+    padding-inline: 0;
+  }
+  .search-scroll {
+    max-height: 54dvh;
+  }
+  .search-results a {
+    padding-inline: 8px;
+  }
+}
