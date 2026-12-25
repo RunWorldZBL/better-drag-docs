@@ -178,12 +178,45 @@ async function walk(engine) {
       assert.equal(file.suggestedFilename(), `${name}-${current.version}.json`)
       assert.equal(sha(readFileSync(await file.path())), digest)
     }
+    await page.setViewportSize({ width: 390, height: 844 })
     const timeline = page.locator('#soak input[type=range]')
     assert.equal(await timeline.getAttribute('max'), '24')
     await timeline.press('Home')
     assert.match(await timeline.getAttribute('aria-valuetext'), /^0 min, Better Drag 0 KiB/)
     await timeline.press('End')
     assert.match(await timeline.getAttribute('aria-valuetext'), /^120 min, Better Drag [0-9.]+ KiB/)
+    for (const [width, scale] of [
+      [390, 100],
+      [320, 130],
+      [1280, 130],
+    ]) {
+      await page.setViewportSize({ width, height: 844 })
+      if (scale === 130 && width === 320) {
+        await page.evaluate(() =>
+          localStorage.setItem('better-drag.preferences', JSON.stringify({ scale: 130 })),
+        )
+        await page.reload()
+        await page.waitForSelector('html[data-ready]')
+        await page.evaluate(() => document.fonts.ready)
+      }
+      assert.equal(
+        await page.evaluate(() =>
+          Number(document.documentElement.style.getPropertyValue('--font-scale')),
+        ),
+        scale / 100,
+      )
+      await timeline.press('Home')
+      const clearance = await timeline.evaluate((slider) => {
+        const figure = slider.closest('figure')
+        const before = figure.querySelector('.soak-plot span + span').getBoundingClientRect()
+        const after = figure.querySelector('.soak-scale').getBoundingClientRect()
+        const box = slider.getBoundingClientRect()
+        const style = getComputedStyle(slider)
+        const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+        return Math.min(box.top - before.bottom, after.top - box.bottom) - reach
+      })
+      assert.ok(clearance >= 1, `Focus outline enters a chart label by ${-clearance}px`)
+    }
     if (engine === chromium) {
       const failed = await create()
       await failed.addInitScript(() =>
