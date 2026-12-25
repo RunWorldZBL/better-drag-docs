@@ -1,0 +1,59 @@
+#!/bin/sh
+set -eu
+CDPATH='' cd "$(dirname "$0")/.."
+
+fail() { printf '%s\n' "$1" >&2; exit 1; }
+
+version=$(tr -d '[:space:]' < .nvmrc)
+nvm_bin="${NVM_DIR:-$HOME/.nvm}/versions/node/v${version#v}/bin"
+if [ -x "$nvm_bin/node" ]; then
+  PATH="$nvm_bin:$PATH"
+fi
+for extra in "$HOME/.local/bin" /opt/homebrew/bin /usr/local/bin; do
+  if [ -d "$extra" ]; then PATH="$PATH:$extra"; fi
+done
+export PATH
+[ "$(node -v 2>/dev/null || true)" = "v${version#v}" ] ||
+  fail "需要 Node.js ${version#v}。请按 docs/environment.md 安装。"
+
+# GUI 和非交互 shell 可能没有加载开发者的 shell 配置。
+if [ -z "${JAVA_HOME:-}" ]; then
+  for jdk in /opt/homebrew/opt/openjdk@17 /usr/local/opt/openjdk@17 /usr/lib/jvm/java-17-openjdk*; do
+    if [ -x "$jdk/libexec/openjdk.jdk/Contents/Home/bin/javac" ]; then
+      jdk="$jdk/libexec/openjdk.jdk/Contents/Home"
+    fi
+    if [ -x "$jdk/bin/javac" ]; then
+      JAVA_HOME=$jdk
+      break
+    fi
+  done
+fi
+if [ -n "${JAVA_HOME:-}" ]; then
+  export JAVA_HOME
+  PATH="$JAVA_HOME/bin:$PATH"
+fi
+if [ -z "${ANDROID_HOME:-}" ]; then
+  for sdk in "${ANDROID_SDK_ROOT:-}" "$HOME/Library/Android/sdk" "$HOME/Android/Sdk"; do
+    if [ -d "$sdk" ]; then
+      ANDROID_HOME=$sdk
+      break
+    fi
+  done
+fi
+if [ -n "${ANDROID_HOME:-}" ]; then
+  export ANDROID_HOME
+  PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+fi
+
+# pnpm 自带同名 doctor 命令，显式运行仓库脚本。
+if [ "${1:-}" = doctor ]; then
+  set -- --silent run "$@"
+fi
+
+if command -v corepack >/dev/null 2>&1; then
+  exec corepack pnpm "$@"
+fi
+manager=$(node -p 'require("./package.json").packageManager.split("+")[0]')
+[ "pnpm@$(pnpm --version 2>/dev/null || true)" = "$manager" ] ||
+  fail "需要 Corepack 或 $manager。请参阅 docs/environment.md。"
+exec pnpm "$@"
