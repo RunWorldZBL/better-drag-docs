@@ -37,6 +37,13 @@ async function stable(page, pattern, trigger, slot, ready) {
     release()
   }
 }
+// FontFaceSet.ready can resolve before the browser paints its new text metrics.
+// Compare painted frames on both sides of the blocked script.
+async function painted(page) {
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  )
+}
 async function initialFrame(page, route, frame, ready, marker) {
   const release = await hold(page, '**/assets/index-*.js')
   try {
@@ -46,6 +53,7 @@ async function initialFrame(page, route, frame, ready, marker) {
     const placeholder = page.locator(frame + ' .skeleton:visible').first()
     await placeholder.waitFor()
     await page.evaluate(() => document.fonts.ready)
+    await painted(page)
     const shimmer = await placeholder.evaluate(
       (el) => getComputedStyle(el, '::after').animationName,
     )
@@ -79,9 +87,7 @@ async function initialFrame(page, route, frame, ready, marker) {
     })
     release()
     await page.locator(ready).first().waitFor()
-    await page.evaluate(
-      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-    )
+    await painted(page)
     const after = await position()
     assert.ok(
       before.every((value, i) => Math.abs(value - after[i]) <= 1),

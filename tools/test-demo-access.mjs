@@ -138,6 +138,12 @@ try {
     timeline: ['.bd-studio-head', 'ArrowRight', 'seek'],
     orbit: ['.bd-studio-view', 'ArrowRight', 'rotate'],
   }
+  // Keep file chooser interception active before either input, including a
+  // keyboard press that can reach Chromium as soon as the listener is added.
+  let choosers = 0
+  page.on('filechooser', () => {
+    choosers++
+  })
   const choose = async (action) => {
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), action()])
     await chooser.setFiles({
@@ -185,7 +191,9 @@ try {
     const { x, y, width, height } = await locator.boundingBox()
     return [x + width / 2, y + height / 2]
   }
-  for (const id of ids) {
+  // Chromium can consume the next tap to stop a fling. Exercise the native
+  // button before sending any synthetic drag on this page.
+  for (const id of ['files', ...ids.filter((id) => id !== 'files')]) {
     await mount(id, id === 'orbit' ? '?inertia=false' : '')
     const [selector, , expected] = targets[id] ?? ['.motion-handle', '', 'change']
     const target = page.locator(selector).first()
@@ -222,6 +230,7 @@ try {
         throw Error(`${id} touch ${JSON.stringify(await page.evaluate(() => window.events))}`)
       })
   }
+  assert.equal(choosers, 2, 'one file chooser each for Enter and touch')
   for (const dark of [false, true]) {
     await page.evaluate((value) => document.body.classList.toggle('dark', value), dark)
     for (const [id, query] of [
