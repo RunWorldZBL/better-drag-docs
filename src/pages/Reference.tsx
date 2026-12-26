@@ -299,9 +299,13 @@ export function Reference() {
   const toc = (
     <nav className="toc-links">
       <strong>{t('common.toc')}</strong>
-      {item ? <a href="#signature">{t('ref.signature')}</a> : null}
+      {item ? (
+        <a href="#signature" aria-current={route.hash === '#signature' ? 'location' : undefined}>
+          {t('ref.signature')}
+        </a>
+      ) : null}
       {links.map(({ text, href }) => (
-        <a href={href} key={href}>
+        <a href={href} key={href} aria-current={route.hash === href ? 'location' : undefined}>
           <code>{text}</code>
         </a>
       ))}

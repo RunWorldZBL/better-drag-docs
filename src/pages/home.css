@@ -286,6 +286,7 @@
   font-size: 22px;
 }
 .mini-picture {
+  padding: 12px;
   height: clamp(172px, 13.2vw, 275px);
   position: relative;
   overflow: clip;
@@ -306,7 +307,11 @@
 [data-mini="free"] {
   background: color-mix(in srgb, #cdd5ff 36%, var(--paper));
 }
-[data-mini="free"] .mini-picture {
+[data-mini="free"] .mini-picture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background:
     radial-gradient(circle, color-mix(in srgb, #708fff 50%, transparent) 1px, transparent 1.25px)
     center / 18px 18px;
@@ -353,13 +358,15 @@
   z-index: -1;
   opacity: 0.6;
   background:
-    linear-gradient(to right, #80903955 1px, transparent 1px) center / 40px 100%,
-    linear-gradient(to bottom, #80903955 1px, transparent 1px) center / 100% 40px;
+    linear-gradient(to right, #80903955 1px, transparent 1px) calc(50% - var(--grid) / 2) center /
+    var(--grid) 100%,
+    linear-gradient(to bottom, #80903955 1px, transparent 1px) center calc(50% - var(--grid) / 2) /
+    100% var(--grid);
   mask-image: radial-gradient(ellipse, #000 25%, transparent 75%);
 }
 [data-mini="snap"] .mini-piece {
-  width: 63px;
-  height: 63px;
+  width: 64px;
+  height: 64px;
   border-radius: 15px;
   box-shadow:
     0 3px #99b11c,
@@ -373,6 +380,8 @@
   padding: 8px 0 0;
 }
 [data-mini="board"] ol {
+  position: relative;
+  --row-height: 44px;
   width: 67%;
   display: grid;
   gap: 6px;
@@ -383,7 +392,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  min-height: 42px;
+  min-height: var(--row-height);
   padding: 5px 12px;
   border: 1px solid var(--line);
   background: var(--panel);
@@ -391,6 +400,29 @@
   box-shadow: 0 3px 5px #14227a09;
   cursor: grab;
   touch-action: none;
+}
+[data-mini="board"] [data-sorting]::before {
+  content: "";
+  position: absolute;
+  inset: var(--slot) 0 auto;
+  height: var(--row-height);
+  box-sizing: border-box;
+  border: 1px dashed var(--accent);
+  background: var(--tint);
+  border-radius: 9px;
+}
+[data-mini="board"] [data-sorting] li {
+  pointer-events: none;
+}
+[data-mini="board"] [data-sorting="keyboard"] li,
+[data-mini="board"] [data-sorting="pointer"] li:not([data-lifted]) {
+  transition: translate 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-mini="board"] li[data-lifted] {
+  z-index: 1;
+  cursor: grabbing;
+  border-color: var(--accent);
+  box-shadow: 0 8px 18px -4px #14227a40;
 }
 [data-mini="board"] li i {
   font-size: 17px;

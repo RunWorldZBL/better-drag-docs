@@ -74,7 +74,11 @@ export function GuidePage() {
     <nav className="toc-links">
       <strong>{t('common.toc')}</strong>
       {article.sections.map((s) => (
-        <a key={s.id} href={`#${s.id}`}>
+        <a
+          key={s.id}
+          href={`#${s.id}`}
+          aria-current={route.hash === `#${s.id}` ? 'location' : undefined}
+        >
           {s.title}
         </a>
       ))}
