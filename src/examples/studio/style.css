@@ -300,6 +300,17 @@
   color: var(--sub);
   margin-right: auto;
 }
+.bd-studio .bd-studio-touch {
+  display: none;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .bd-studio:not(:has(:focus-visible)) .bd-studio-hint:not(.bd-studio-touch) {
+    display: none;
+  }
+  .bd-studio:not(:has(:focus-visible)) .bd-studio-touch {
+    display: inline;
+  }
+}
 .bd-studio button.bd-studio-nudge {
   width: 36px;
   height: 36px;

@@ -8,7 +8,7 @@
     "sort.art5": "Leaf",
     "sort.library": "Library",
     "sort.edition": "Edition",
-    "sort.board": "Select prints to move together. Ctrl + ← / → switches columns.",
+    "sort.board": "Select prints to move together.",
     "sort.scroll": "Swipe a title to scroll. Drag ⠿ to move a card.",
     "sort.blocked": "Not allowed",
     "sort.placed": "Moved",
@@ -28,10 +28,12 @@
     "sort.accepted": "Accepted",
     "sort.rejected": "Rejected",
     "sort.local": "Files stay on this device.",
-    "sort.single": "Drag between columns or switch with Ctrl + ← / →.",
+    "sort.single": "Drag between columns.",
     "sort.locked": "Both areas are closed. Try dropping the stamp.",
     "sort.tray": "Tray",
-    "sort.keys": "Space · ↑ ↓ · Enter"
+    "sort.keys": "Space · ↑ ↓ · Enter",
+    "sort.columns": "Ctrl + ← / → switches columns.",
+    "sort.treeTouch": "Drag a branch sideways to change its depth."
   },
   "zh-CN": {
     "sort.art0": "轨道",
@@ -42,7 +44,7 @@
     "sort.art5": "新叶",
     "sort.library": "图库",
     "sort.edition": "选集",
-    "sort.board": "勾选多张作品一起拖动。按 Ctrl + ← / → 切换列。",
+    "sort.board": "勾选多张作品一起拖动。",
     "sort.scroll": "上下滑动标题可滚动列表，拖动 ⠿ 可移动卡片。",
     "sort.blocked": "禁止投放",
     "sort.placed": "已移动",
@@ -62,10 +64,12 @@
     "sort.accepted": "已接收",
     "sort.rejected": "已拒绝",
     "sort.local": "文件仅留在本机。",
-    "sort.single": "跨列拖动，或按 Ctrl + ← / → 切换列。",
+    "sort.single": "跨列拖动卡片。",
     "sort.locked": "两个区域均已关闭，试试松手后印章会回到哪里。",
     "sort.tray": "托盘",
-    "sort.keys": "空格 · ↑ ↓ · 回车"
+    "sort.keys": "空格 · ↑ ↓ · 回车",
+    "sort.columns": "按 Ctrl + ← / → 切换列。",
+    "sort.treeTouch": "拖动整个分支，左右移动调整层级。"
   },
   "zh-TW": {
     "sort.art0": "軌道",
@@ -76,7 +80,7 @@
     "sort.art5": "新葉",
     "sort.library": "圖庫",
     "sort.edition": "選集",
-    "sort.board": "勾選多張作品一起拖曳。按 Ctrl + ← / → 切換欄位。",
+    "sort.board": "勾選多張作品一起拖曳。",
     "sort.scroll": "上下滑動標題可捲動清單，拖曳 ⠿ 可移動卡片。",
     "sort.blocked": "禁止放置",
     "sort.placed": "已移動",
@@ -96,10 +100,12 @@
     "sort.accepted": "已接收",
     "sort.rejected": "已拒絕",
     "sort.local": "檔案僅留在本機。",
-    "sort.single": "跨欄拖曳，或按 Ctrl + ← / → 切換欄位。",
+    "sort.single": "跨欄拖曳卡片。",
     "sort.locked": "兩個區域皆已關閉，試試放開後印章會回到哪裡。",
     "sort.tray": "托盤",
-    "sort.keys": "空白鍵 · ↑ ↓ · Enter"
+    "sort.keys": "空白鍵 · ↑ ↓ · Enter",
+    "sort.columns": "按 Ctrl + ← / → 切換欄位。",
+    "sort.treeTouch": "拖曳整個分支，左右移動調整層級。"
   },
   "ja": {
     "sort.art0": "軌道",
@@ -110,7 +116,7 @@
     "sort.art5": "新葉",
     "sort.library": "作品集",
     "sort.edition": "選集",
-    "sort.board": "複数の作品を選んで一緒に移動。Ctrl + ← / → で列を切り替えます。",
+    "sort.board": "複数の作品を選んで一緒に移動。",
     "sort.scroll": "タイトルをスワイプしてスクロールし、⠿ をドラッグしてカードを移動します。",
     "sort.blocked": "配置不可",
     "sort.placed": "移動しました",
@@ -130,10 +136,12 @@
     "sort.accepted": "受け付けた数",
     "sort.rejected": "拒否した数",
     "sort.local": "ファイルは端末内に残ります。",
-    "sort.single": "列間でドラッグするか、Ctrl + ← / → で列を切り替えます。",
+    "sort.single": "列をまたいでドラッグします。",
     "sort.locked": "両方のエリアが閉じています。スタンプを離してみてください。",
     "sort.tray": "トレイ",
-    "sort.keys": "スペース · ↑ ↓ · Enter"
+    "sort.keys": "スペース · ↑ ↓ · Enter",
+    "sort.columns": "Ctrl + ← / → で列を切り替えます。",
+    "sort.treeTouch": "枝ごとドラッグし、左右に動かして階層を変更します。"
   },
   "ko": {
     "sort.art0": "궤도",
@@ -144,7 +152,7 @@
     "sort.art5": "새잎",
     "sort.library": "보관함",
     "sort.edition": "선집",
-    "sort.board": "여러 작품을 선택해 함께 옮기세요. Ctrl + ← / → 로 열을 전환합니다.",
+    "sort.board": "여러 작품을 선택해 함께 옮기세요.",
     "sort.scroll": "제목을 쓸어 스크롤하고 ⠿을 끌어 카드를 옮기세요.",
     "sort.blocked": "놓을 수 없음",
     "sort.placed": "이동 완료",
@@ -164,10 +172,12 @@
     "sort.accepted": "허용",
     "sort.rejected": "거부",
     "sort.local": "파일은 이 기기에만 남습니다.",
-    "sort.single": "열 사이로 끌거나 Ctrl + ← / → 로 열을 바꾸세요.",
+    "sort.single": "열 사이로 카드를 끌어 옮기세요.",
     "sort.locked": "두 영역이 모두 닫혔습니다. 도장을 놓아 보세요.",
     "sort.tray": "받침대",
-    "sort.keys": "스페이스 · ↑ ↓ · Enter"
+    "sort.keys": "스페이스 · ↑ ↓ · Enter",
+    "sort.columns": "Ctrl + ← / → 로 열을 전환합니다.",
+    "sort.treeTouch": "가지를 좌우로 끌어 깊이를 조절하세요."
   },
   "de": {
     "sort.art0": "Orbit",
@@ -178,7 +188,7 @@
     "sort.art5": "Blatt",
     "sort.library": "Archiv",
     "sort.edition": "Edition",
-    "sort.board": "Mehrere Drucke zusammen verschieben. Strg + ← / → wechselt die Spalte.",
+    "sort.board": "Mehrere Drucke zusammen verschieben.",
     "sort.scroll": "Zum Scrollen über den Titel wischen. Zum Verschieben der Karte an ⠿ ziehen.",
     "sort.blocked": "Gesperrt",
     "sort.placed": "Verschoben",
@@ -198,10 +208,12 @@
     "sort.accepted": "Angenommen",
     "sort.rejected": "Abgelehnt",
     "sort.local": "Dateien bleiben auf diesem Gerät.",
-    "sort.single": "Zwischen Spalten ziehen oder mit Strg + ← / → wechseln.",
+    "sort.single": "Karten zwischen Spalten ziehen.",
     "sort.locked": "Beide Bereiche sind gesperrt. Den Stempel versuchsweise ablegen.",
     "sort.tray": "Ablage",
-    "sort.keys": "Leertaste · ↑ ↓ · Eingabe"
+    "sort.keys": "Leertaste · ↑ ↓ · Eingabe",
+    "sort.columns": "Strg + ← / → wechselt die Spalte.",
+    "sort.treeTouch": "Zweig seitlich ziehen, um die Ebene zu ändern."
   },
   "fr": {
     "sort.art0": "Orbite",
@@ -212,7 +224,7 @@
     "sort.art5": "Feuille",
     "sort.library": "Archives",
     "sort.edition": "Édition",
-    "sort.board": "Sélectionnez plusieurs tirages. Ctrl + ← / → change de colonne.",
+    "sort.board": "Sélectionnez plusieurs tirages.",
     "sort.scroll": "Balayez le titre pour faire défiler la liste. Faites glisser ⠿ pour déplacer la carte.",
     "sort.blocked": "Dépôt interdit",
     "sort.placed": "Déplacé",
@@ -232,10 +244,12 @@
     "sort.accepted": "Acceptés",
     "sort.rejected": "Refusés",
     "sort.local": "Les fichiers restent sur cet appareil.",
-    "sort.single": "Glissez entre les colonnes ou utilisez Ctrl + ← / →.",
+    "sort.single": "Glissez les cartes entre les colonnes.",
     "sort.locked": "Les deux zones sont fermées. Essayez de déposer le tampon.",
     "sort.tray": "Plateau",
-    "sort.keys": "Espace · ↑ ↓ · Entrée"
+    "sort.keys": "Espace · ↑ ↓ · Entrée",
+    "sort.columns": "Ctrl + ← / → change de colonne.",
+    "sort.treeTouch": "Faites glisser une branche horizontalement pour changer de niveau."
   },
   "es": {
     "sort.art0": "Órbita",
@@ -246,7 +260,7 @@
     "sort.art5": "Hoja",
     "sort.library": "Archivo",
     "sort.edition": "Edición",
-    "sort.board": "Selecciona varias láminas para moverlas juntas. Ctrl + ← / → cambia de columna.",
+    "sort.board": "Selecciona varias láminas para moverlas juntas.",
     "sort.scroll": "Desliza el dedo sobre el título para recorrer la lista. Arrastra ⠿ para mover la tarjeta.",
     "sort.blocked": "No permitido",
     "sort.placed": "Movido",
@@ -266,10 +280,12 @@
     "sort.accepted": "Aceptados",
     "sort.rejected": "Rechazados",
     "sort.local": "Los archivos se quedan en este dispositivo.",
-    "sort.single": "Arrastra entre columnas o usa Ctrl + ← / →.",
+    "sort.single": "Arrastra las tarjetas entre columnas.",
     "sort.locked": "Las dos zonas están cerradas. Prueba a soltar el sello.",
     "sort.tray": "Bandeja",
-    "sort.keys": "Espacio · ↑ ↓ · Intro"
+    "sort.keys": "Espacio · ↑ ↓ · Intro",
+    "sort.columns": "Ctrl + ← / → cambia de columna.",
+    "sort.treeTouch": "Arrastra una rama hacia los lados para cambiar de nivel."
   },
   "pt-BR": {
     "sort.art0": "Órbita",
@@ -280,7 +296,7 @@
     "sort.art5": "Folha",
     "sort.library": "Acervo",
     "sort.edition": "Edição",
-    "sort.board": "Selecione várias gravuras para movê-las juntas. Ctrl + ← / → alterna as colunas.",
+    "sort.board": "Selecione várias gravuras para movê-las juntas.",
     "sort.scroll": "Deslize sobre o título para rolar a lista. Arraste ⠿ para mover o cartão.",
     "sort.blocked": "Não permitido",
     "sort.placed": "Movido",
@@ -300,10 +316,12 @@
     "sort.accepted": "Aceitos",
     "sort.rejected": "Recusados",
     "sort.local": "Os arquivos ficam neste dispositivo.",
-    "sort.single": "Arraste entre colunas ou use Ctrl + ← / →.",
+    "sort.single": "Arraste os cartões entre as colunas.",
     "sort.locked": "As duas áreas estão fechadas. Tente soltar o carimbo.",
     "sort.tray": "Bandeja",
-    "sort.keys": "Espaço · ↑ ↓ · Enter"
+    "sort.keys": "Espaço · ↑ ↓ · Enter",
+    "sort.columns": "Ctrl + ← / → alterna as colunas.",
+    "sort.treeTouch": "Arraste um ramo para os lados para mudar o nível."
   },
   "ru": {
     "sort.art0": "Орбита",
@@ -314,7 +332,7 @@
     "sort.art5": "Лист",
     "sort.library": "Архив",
     "sort.edition": "Серия",
-    "sort.board": "Выберите несколько работ и переместите их вместе. Ctrl + ← / → меняет столбец.",
+    "sort.board": "Выберите несколько работ и переместите их вместе.",
     "sort.scroll": "Проведите по названию, чтобы прокрутить список. Тяните за ⠿, чтобы переместить карточку.",
     "sort.blocked": "Запрещено",
     "sort.placed": "Перемещено",
@@ -334,9 +352,11 @@
     "sort.accepted": "Принято",
     "sort.rejected": "Отклонено",
     "sort.local": "Файлы остаются на этом устройстве.",
-    "sort.single": "Перетаскивайте между столбцами или нажимайте Ctrl + ← / →.",
+    "sort.single": "Перетаскивайте карточки между столбцами.",
     "sort.locked": "Обе области закрыты. Попробуйте отпустить штамп.",
     "sort.tray": "Лоток",
-    "sort.keys": "Пробел · ↑ ↓ · Ввод"
+    "sort.keys": "Пробел · ↑ ↓ · Ввод",
+    "sort.columns": "Ctrl + ← / → меняет столбец.",
+    "sort.treeTouch": "Тяните ветку влево или вправо, чтобы изменить уровень."
   }
 }

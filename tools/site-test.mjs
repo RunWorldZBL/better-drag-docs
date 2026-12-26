@@ -24,8 +24,8 @@ after(async () => {
   await server?.close()
   assert.deepEqual(errors, [])
 })
-async function visit(t, path = '/', width = 1440, height = 920) {
-  const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 700 })
+async function visit(t, path = '/', width = 1440, height = 920, hasTouch = width < 700) {
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch })
   t.after(() => page.close())
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (response) => {
@@ -842,6 +842,131 @@ test('homepage previews respect explicit reduced motion and match playground def
   assert.ok(Math.abs((await circle.boundingBox()).x - release.x) < 0.2)
 })
 
+test('resize keeps the edited shape and shares the angle from either control', async (t) => {
+  const page = await visit(t, route('en/lab/resize/'))
+  const preview = page.locator('.bdx-angle')
+  const panel = page.locator('.param-angle input[type=range]')
+  const shape = page.locator('.bdx-art')
+  const size = () => shape.evaluate((el) => [el.offsetWidth, el.offsetHeight])
+  const original = await size()
+  await preview.fill('60')
+  await preview.fill('0')
+  assert.deepEqual(await size(), original)
+  // Pick a shape that fits at both angles, including the touch targets.
+  for (let i = 0; i < 3; i++) await page.locator('[data-edge=e]').press('Shift+ArrowLeft')
+  const edited = await size()
+  assert.notDeepEqual(edited, original)
+  await preview.fill('65')
+  await preview.press('ArrowRight')
+  assert.equal(await preview.inputValue(), '70')
+  assert.ok(await preview.evaluate((el) => el === document.activeElement))
+  assert.equal(await panel.inputValue(), '70')
+  await page.locator('.param-aspectRatio button').click()
+  assert.equal(await preview.inputValue(), '70')
+  assert.deepEqual(await size(), edited)
+  assert.match(await page.locator('.sample-preview pre').first().textContent(), /angle.*70/)
+  await page.locator('[data-action=share]').click()
+  assert.match(await page.locator('.share-url').innerText(), /angle=70/)
+  await page.keyboard.press('Escape')
+  await panel.press('ArrowLeft')
+  assert.equal(await preview.inputValue(), '65')
+  assert.deepEqual(await size(), edited)
+  await page.reload()
+  assert.equal(await preview.inputValue(), '65')
+  await page.locator('[data-action=reset-demo]').click()
+  assert.equal(await preview.inputValue(), '0')
+})
+
+test('ring progress stays editable from both controls when its step changes', async (t) => {
+  const page = await visit(t, route('en/lab/ring/'))
+  const ring = page.locator('.tool-ring')
+  const panel = page.locator('.param-progress input[type=range]')
+  await ring.press('ArrowRight')
+  assert.equal(await panel.inputValue(), '66')
+  assert.ok(await ring.evaluate((el) => el === document.activeElement))
+  await page.locator('.param-step input[type=range]').fill('5')
+  assert.equal(await ring.getAttribute('aria-valuenow'), '66')
+  await ring.press('ArrowRight')
+  assert.match(page.url(), /progress=70/)
+  await panel.press('ArrowLeft')
+  assert.equal(await ring.getAttribute('aria-valuenow'), '69')
+})
+
+test('photo rulers, preview and settings agree without losing the light position', async (t) => {
+  const page = await visit(t, route('en/lab/photo/'))
+  const view = page.locator('.bd-studio-view')
+  const focus = page.locator('.bd-studio-focus')
+  const position = () => focus.evaluate((el) => [el.style.left, el.style.top])
+  const start = await position()
+  await view.press('Shift+ArrowRight')
+  const moved = await position()
+  assert.notDeepEqual(moved, start)
+  for (const [key, value] of [
+    ['exposure', '0.1'],
+    ['warmth', '13'],
+  ]) {
+    const ruler = page.locator('.bd-studio-ruler').nth(key === 'exposure' ? 0 : 1)
+    await ruler.press('ArrowRight')
+    assert.equal(await page.locator(`.param-${key} input[type=range]`).inputValue(), value)
+    assert.ok(await ruler.evaluate((el) => el === document.activeElement))
+  }
+  await page.locator('.param-radius input[type=range]').fill('50')
+  await page.locator('.param-exposure input[type=range]').fill('1.2')
+  await page.locator('.bd-studio-view[aria-busy=false]').waitFor({ timeout: 2000 })
+  assert.equal(await page.locator('.bd-studio-ruler').first().getAttribute('aria-valuenow'), '1.2')
+  assert.deepEqual(await position(), moved)
+  assert.match(page.url(), /exposure=1.2&warmth=13&radius=50/)
+  await page.locator('[data-action=reset-demo]').click()
+  assert.deepEqual(await position(), start)
+  assert.equal(new URL(page.url()).search, '')
+})
+
+test('multi restores both tiles after fitting the smaller phone settings preview', async (t) => {
+  for (const [width, height] of [
+    [568, 320],
+    [390, 844],
+    [844, 390],
+  ]) {
+    const page = await visit(t, route('en/lab/multi/?secondPointer=takeover'), width, height)
+    const buttons = page.locator('.tool-actions').first().locator('button')
+    for (let i = 0; i < 8; i++) await buttons.nth(1).press('Enter')
+    for (let i = 0; i < 3; i++) await buttons.last().press('Enter')
+    const other = page.locator('.tool-card').last()
+    await other.press('Shift+ArrowRight')
+    await other.press('Shift+ArrowDown')
+    await other.press('Shift+ArrowDown')
+    const measure = async () => {
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      )
+      const area = await page.locator('.tool-pair').boundingBox()
+      const boxes = []
+      for (const card of await page.locator('.tool-card').all()) {
+        const box = await card.boundingBox()
+        const x = box.x - area.x
+        const y = box.y - area.y
+        assert.ok(x >= -0.5 && y >= -0.5)
+        assert.ok(x + box.width <= area.width + 0.5 && y + box.height <= area.height + 0.5)
+        boxes.push([x, y, box.width, box.height])
+      }
+      return boxes
+    }
+    const original = await measure()
+    await page.locator('[data-action=adjust]').click()
+    const fitted = await measure()
+    assert.ok(fitted[0][2] < original[0][2])
+    await page.locator('.mobile-adjust .done').click()
+    await page.locator('.lab-stage .tool-pair').waitFor({ timeout: 1500 })
+    const restored = await measure()
+    for (const [index, box] of original.entries()) {
+      assert.ok(
+        box.every((v, i) => Math.abs(v - restored[index][i]) < 0.1),
+        `${width}×${height}`,
+      )
+    }
+  }
+})
+
 test('the default playground keeps keyboard focus through consecutive changes', async (t) => {
   const page = await visit(t, route('en/lab/'))
   const range = page.locator('.param-sensitivity input[type=range]').first()
@@ -1008,4 +1133,124 @@ test('the copied async guide restores the original preview on Escape', async (t)
     window.binding.destroy()
     window.queue.destroy()
   })
+})
+
+test('phone parameters scroll independently while the live preview and Done stay available', async (t) => {
+  for (const [width, height, id] of [
+    [320, 568, 'group'],
+    [568, 320, 'resize'],
+    [480, 320, 'free'],
+    [390, 844, 'free'],
+    [844, 390, 'transform'],
+  ]) {
+    const page = await visit(t, route(`zh-CN/lab/${id}/`), width, height, true)
+    const trigger = page.locator('[data-action=adjust]')
+    await trigger.tap()
+    const panel = page.getByRole('dialog')
+    const preview = panel.locator('.runtime')
+    const params = panel.locator('.parameters')
+    const first = panel.locator('.param button,.param input').first()
+    await first.waitFor()
+    const frame = await preview.boundingBox()
+    const done = panel.locator('.done')
+    const visible = async (control) =>
+      control.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        return (
+          r.top >= 0 &&
+          r.bottom <= innerHeight &&
+          el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+        )
+      })
+    assert.ok(await visible(first), `${id}: first setting must be reachable on open`)
+    assert.ok(await visible(done), `${id}: Done must be visible on open`)
+    if (width > height) assert.ok(frame.x + frame.width <= (await params.boundingBox()).x)
+    else assert.ok(frame.y + frame.height <= (await params.boundingBox()).y + 1)
+    if (id === 'free') {
+      const advanced = params.locator('summary')
+      await advanced.tap()
+      const last = params.locator('.param button').last()
+      await last.scrollIntoViewIfNeeded()
+      assert.ok(await visible(last))
+      assert.deepEqual(await preview.boundingBox(), frame)
+    }
+    await first.tap()
+    assert.ok(await visible(done))
+    await done.tap()
+    await panel.waitFor({ state: 'hidden' })
+    assert.equal(await page.locator('[data-runtime]').count(), 1)
+  }
+})
+
+test('touch examples explain gestures first and retain keyboard help on focus', async (t) => {
+  for (const [id, query, expected] of [
+    ['group', '', '点选'],
+    ['split', '', '拖动'],
+    ['recognizers', '?mode=sequence', '长按'],
+    ['orbit', '', '拖动'],
+  ]) {
+    const page = await visit(t, route(`zh-CN/lab/${id}/${query}`), 390, 844)
+    const demo = page.locator('.lab-stage .runtime')
+    await demo.locator('button,[tabindex="0"]').first().waitFor()
+    assert.match(await demo.innerText(), new RegExp(expected))
+    assert.doesNotMatch(await demo.innerText(), /Shift|方向键|空格/)
+    if (id === 'group') {
+      await page.keyboard.press('Tab')
+      await demo.locator('.bdx-piece').first().focus()
+      assert.match(await demo.innerText(), /Shift/)
+    }
+  }
+})
+
+test('short phone previews keep readouts clear of the handles and preserve adjusted groups', async (t) => {
+  for (const id of ['group', 'resize']) {
+    const page = await visit(t, route(`zh-CN/lab/${id}/`), 568, 320)
+    const items = page.locator('.bdx-knob,.bdx-piece')
+    const piece = items.first()
+    if (id === 'group') {
+      await page.locator('[data-tool=clockwise]').tap()
+      assert.match(await piece.getAttribute('style'), /rotate\(15deg\)/)
+    }
+    await page.locator('[data-action=adjust]').tap()
+    await page.locator('dialog[open] .bdx-stage').waitFor()
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    )
+    const label = await page.locator('.bdx-readout').boundingBox()
+    const blocked = await items.evaluateAll(
+      (items, label) =>
+        items.some((el) => {
+          const r = el.getBoundingClientRect()
+          return (
+            r.right > label.x &&
+            r.left < label.x + label.width &&
+            r.top < label.y + label.height &&
+            r.bottom > label.y
+          )
+        }),
+      label,
+    )
+    assert.equal(blocked, false, id)
+    if (id === 'group') {
+      await page.locator('dialog .param-snap button').tap()
+      await page.locator('dialog .done').tap()
+      assert.match(await piece.getAttribute('style'), /rotate\(15deg\)/)
+    }
+  }
+})
+
+test('a small group can still be enlarged in the shorter parameter preview', async (t) => {
+  const page = await visit(t, route('en/lab/group/'), 568, 320)
+  const minus = page.locator('[data-tool=zoomOut]')
+  for (let i = 0; i < 10; i++) await minus.tap()
+  await page.locator('[data-action=adjust]').tap()
+  const first = page.locator('dialog .bdx-piece').first()
+  const plus = page.locator('dialog [data-tool=zoomIn]')
+  await plus.waitFor()
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  )
+  const before = await first.boundingBox()
+  await plus.tap()
+  assert.ok((await first.boundingBox()).width > before.width)
 })

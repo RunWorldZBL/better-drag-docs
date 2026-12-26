@@ -1,25 +1,29 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useSite } from '../app/context.tsx'
 import { Icon } from './Icon.tsx'
 
 export function Dialog({
   title,
   close,
+  closeLabel,
   children,
   kind = 'modal',
 }: {
   title: string
   close: () => void
+  closeLabel?: string
   children: ReactNode
   kind?: string
 }) {
   const el = useRef<HTMLDialogElement>(null)
   const { t } = useSite()
   const id = useId()
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = el.current
     if (!dialog) return
     const prior = document.activeElement
+    const search = dialog.querySelector<HTMLInputElement>(':scope.search input[type=search]')
+    if (search) search.autofocus = true
     dialog.showModal()
     // Drawer links run from section to page to heading. Prefer the most specific match.
     const current = Array.from(
@@ -64,11 +68,11 @@ export function Dialog({
         <h2 id={id}>{title}</h2>
         <button
           type="button"
-          className="icon-button"
+          className={closeLabel ? 'button primary small done' : 'icon-button'}
           onClick={close}
-          aria-label={t('common.close')}
+          aria-label={closeLabel ?? t('common.close')}
         >
-          <Icon name="close-line" />
+          {closeLabel ?? <Icon name="close-line" />}
         </button>
       </div>
       <div className="dialog-body">{children}</div>

@@ -1,4 +1,5 @@
 .bd-transform {
+  position: relative;
   --bdx-ink: var(--ink, #161820);
   --bdx-paper: var(--panel, #fff);
   --bdx-line: var(--line, #dededb);
@@ -73,6 +74,17 @@
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
+}
+.bd-transform .bdx-touch {
+  display: none;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .bd-transform:not(:has(:focus-visible)) :is(.bdx-keys, .bdx-kbd) {
+    display: none;
+  }
+  .bd-transform:not(:has(:focus-visible)) .bdx-touch {
+    display: block;
+  }
 }
 .bd-transform .bdx-tool {
   appearance: none;

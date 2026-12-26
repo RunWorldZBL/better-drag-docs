@@ -76,6 +76,11 @@ try {
     }
     for (const setting of ['', query.toString()]) {
       await mount(id, setting)
+      if (id === 'recognizers') {
+        // Check the shortcut at its real size after switching from touch to keyboard.
+        await page.keyboard.press('Tab')
+        assert.ok(await page.locator('.bdx-kbd').isVisible())
+      }
       const metrics = await page.evaluate(() => {
         const frame = document.querySelector('main').firstElementChild
         const controls = [...frame.querySelectorAll('button, input:not([hidden]), [tabindex="0"]')]
