@@ -140,11 +140,13 @@ test('translated guidance keeps the identifiers needed to configure related opti
 })
 
 test('each upgrade note identifies interruption callbacks and incomplete recordings', () => {
+  const file = new URL('../src/content/versions.json', import.meta.url)
+  const changes = JSON.parse(readFileSync(file, 'utf8'))
+  assert.deepEqual(Object.keys(changes).sort(), Object.keys(languages.locales).sort())
   for (const locale of Object.keys(languages.locales)) {
-    const file = new URL(`../src/locales/${locale}.json`, import.meta.url)
-    const words = JSON.parse(readFileSync(file, 'utf8'))
+    const words = changes[locale]
     for (const term of ['attach', 'idle', 'record()', 'release', 'onCancel', 'truncated']) {
-      assert.ok(words['versions.upgradeFromDev1'].includes(term), `${locale} omits ${term}`)
+      assert.ok(words.upgradeFromDev1.includes(term), `${locale} omits ${term}`)
     }
   }
 })
