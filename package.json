@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "node tools/prepare-examples.mjs && vite --host 127.0.0.1",
     "preview": "vite preview --host 127.0.0.1",
+    "preview:pair": "node tools/preview-pair.mjs",
     "test:fonts": "node tools/test-fonts.mjs",
     "doctor": "node tools/doctor.mjs",
     "reference": "node tools/reference.mjs",
@@ -20,7 +21,7 @@
     "package:site": "node tools/package-site.mjs",
     "lint": "biome check --diagnostic-level=error src tools tests vite.config.ts package.json tsconfig.json biome.json",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.ts tools/test-archive.mjs tools/test-native-types.mjs && node tools/reference.mjs --check && node tools/check-guide.mjs && node tools/check-reference.mjs && node tools/test-reference-shared.mjs",
+    "test": "node --test tests/*.test.ts tools/test-archive.mjs tools/test-native-types.mjs tools/test-preview-pair.mjs && node tools/reference.mjs --check && node tools/check-guide.mjs && node tools/check-reference.mjs && node tools/test-reference-shared.mjs",
     "build": "node tools/prepare-examples.mjs && node tools/build.mjs",
     "test:probe": "vite build tests/browser --outDir ../../.artifacts/browser --emptyOutDir && node tools/browser.mjs",
     "test:browser": "node --test tools/site-test.mjs && node tools/test-motion-demos.mjs && node tools/test-sort-demos.mjs && node tools/test-transform-demos.mjs && node tools/test-studio-demos.mjs && node tools/test-demo-access.mjs && node tools/test-reference-browser.mjs && node tools/test-trace.mjs",
