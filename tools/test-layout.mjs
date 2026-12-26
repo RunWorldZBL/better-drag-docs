@@ -54,7 +54,7 @@ async function layout(page, label, shot = false) {
   })
   scenarios.add(label)
   const result = await page.evaluate(() => {
-    const width = document.documentElement.clientWidth
+    const width = Math.min(document.body.clientWidth, document.documentElement.clientWidth)
     const overflow = document.documentElement.scrollWidth - width
     const errors = []
     if (overflow > 1) {
