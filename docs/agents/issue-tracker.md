@@ -4,6 +4,13 @@
 
 **PRs as a request surface: no.** 外部 PR 默认不进入需求队列。
 
+## 从需求到验收
+
+1. 查[本仓主规格](https://github.com/RunWorldZBL/better-drag-docs/issues/1)和[需求索引](../project/traceability.md)。先查开放及已关闭的关联票，避免重复。若需新票，按授权写清目标与不做的事、可观察结果、前置依赖和唯一实施者，再开始改代码。
+2. 把任务加入[两仓看板](https://github.com/users/RunWorldZBL/projects/4/views/2)，挂到适用的父票，跨仓写完整 URL。任务待处理用 Todo，接手后用 In Progress。分诊标签说明任务性质，不代替验收。
+3. 在分支和 PR 说明中关联本仓票号。逐项对照原决定，列出失败和通过证据、平台、提交、未验证项与回退方法。合并前查自动检查和独立评审。只对合并后即满足全部条件的票使用自动关闭。
+4. 验收证据回填原票，核验关闭与 Done 一致。未达标项保留开放，写明具体缺口。新增决定在索引中补链接与检查，历史基线保留原版本。
+
 ## 接单
 
 1. 用 `gh issue list --state open --json number,title,labels,assignees` 查找已有任务。用 `gh issue view N --comments` 读正文和讨论，`gh pr list --state open` 查在途变更。

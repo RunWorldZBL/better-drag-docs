@@ -2,7 +2,7 @@
 
 # Better Drag 官网
 
-[English](README.md) · [拖拽库](https://github.com/RunWorldZBL/better-drag) · [站点架构](docs/architecture.md) · [验收记录](docs/verification.md) · [MIT 许可](LICENSE)
+[English](README.md) · [拖拽库](https://github.com/RunWorldZBL/better-drag) · [站点架构](docs/architecture.md) · [验收记录](docs/verification.md) · [MIT 许可](LICENSE) · [需求验收](docs/project/traceability.md)
 
 先拖动，再调手感，最后把可以运行的代码带回自己的 IDE。本站独立维护文档、交互示例和安装包。官网用 React、图标字体和自建组件实现界面，拖拽库保持无样式。
 

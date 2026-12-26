@@ -97,3 +97,41 @@ test('relative links in project Markdown resolve on disk', () => {
     }
   }
 })
+
+test('each decision maps to one acceptance issue, an implementation and a verification source', () => {
+  const rows = read('docs/project/traceability.md')
+    .split('\n')
+    .filter((line) => line.startsWith('| [Q'))
+  const expected = [28, 35, 36, 37, 38, 39, 40, 42, 43]
+  assert.equal(rows.length, expected.length)
+  const tickets = new Set<string>()
+  for (const [index, row] of rows.entries()) {
+    const q = expected[index]
+    const [decision, ticket, source, evidence] = row
+      .split('|')
+      .slice(1)
+      .map((s) => s.trim())
+    assert.ok(q && decision && ticket && source && evidence, row)
+    assert.ok(
+      decision.startsWith(`[Q${q}](https://github.com/RunWorldZBL/better-drag/blob/`),
+      decision,
+    )
+    assert.match(decision, /\/blob\/[a-f0-9]{40}\/docs\/project\/decisions\.md#L\d+\)$/)
+    const repo = [28, 35, 36, 37, 38, 39, 40, 42, 43].includes(q)
+      ? 'better-drag-docs'
+      : 'better-drag'
+    const url = ticket.match(
+      /\]\((https:\/\/github\.com\/RunWorldZBL\/better-drag(?:-docs)?\/issues\/[1-9]\d*)\)$/,
+    )?.[1]
+    assert.ok(url?.includes(`/${repo}/issues/`), ticket)
+    assert.ok(url && !tickets.has(url), `Reused issue for Q${q}`)
+    tickets.add(url)
+    for (const ref of [source, evidence]) {
+      assert.match(
+        ref,
+        /\]\(https:\/\/github\.com\/RunWorldZBL\/better-drag(?:-docs)?\/blob\/[a-f0-9]{40}\/[^)]+#L[1-9]\d*\)/,
+      )
+    }
+    assert.notEqual(source, evidence, `Missing independent evidence for Q${q}`)
+  }
+})

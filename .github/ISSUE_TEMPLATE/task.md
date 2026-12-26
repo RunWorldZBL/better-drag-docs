@@ -4,6 +4,10 @@ about: Define an observable result and its verification
 labels: needs-triage
 ---
 
+## Decision and ownership
+
+Link the product decision, parent issue, assignee and any blockers. Mark retrospective entries with the original revision and the audit date.
+
 ## User outcome
 
 ## Current behavior and evidence

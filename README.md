@@ -2,7 +2,7 @@
 
 # Better Drag Docs
 
-[简体中文](README.zh-CN.md) · [Library](https://github.com/RunWorldZBL/better-drag) · [Architecture](docs/architecture.md) · [Verification](docs/verification.md) · [MIT](LICENSE)
+[简体中文](README.zh-CN.md) · [Library](https://github.com/RunWorldZBL/better-drag) · [Architecture](docs/architecture.md) · [Verification](docs/verification.md) · [MIT](LICENSE) · [Acceptance tracker](docs/project/traceability.md)
 
 Try a gesture, change its behavior and take the working code into your own editor. This is the independent documentation site for Better Drag. Its React UI uses a local icon font and its own components. The library stays headless.
 

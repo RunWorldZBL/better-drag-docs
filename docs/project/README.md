@@ -4,6 +4,7 @@
 
 | 想做什么 | 入口 |
 | --- | --- |
+| 按需求查实现、工单和验收结果 | [需求索引](traceability.md) · [本仓主规格](https://github.com/RunWorldZBL/better-drag-docs/issues/1) · [统一看板](https://github.com/users/RunWorldZBL/projects/4/views/2) |
 | 运行开发站和多版本静态站 | [中文说明](../../README.zh-CN.md)、[环境](../environment.md) |
 | 理解产品定位、Pure Admin 取舍和历次纠正 | [需求](requirements.md)、[库仓 Q1–Q43](https://github.com/RunWorldZBL/better-drag/blob/main/docs/project/decisions.md)、[调研](https://github.com/RunWorldZBL/better-drag/blob/main/docs/project/research.md) |
 | 设计页面或新增示例 | [视觉规范](../ui-spec.md)、[站点架构](../architecture.md)、[词汇表](../../GLOSSARY.md)、[决策](../adr/) |
