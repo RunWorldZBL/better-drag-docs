@@ -363,10 +363,23 @@ function independent(
       rotation = 0
     let lastScale = 1,
       lastRotation = 0
-    function transform(nextScale: number, degrees: number) {
+    let lastPosition = origin
+    function draw() {
+      tile.style.transform = `scale(${scale}) rotate(${rotation}deg)`
+    }
+    function transform(nextScale: number, degrees: number, restore?: Point) {
       scale = clamp(nextScale, 2, 0.55)
       rotation = degrees
-      tile.style.transform = `scale(${scale}) rotate(${rotation}deg)`
+      draw()
+      // CSS transforms change the visual bounds without notifying ResizeObserver.
+      const rect = tile.getBoundingClientRect()
+      const fit = Math.min(frame.clientWidth / rect.width, frame.clientHeight / rect.height)
+      if (fit < 1) {
+        scale *= fit
+        draw()
+      }
+      controller.refresh()
+      if (restore) controller.moveTo(restore)
       status.value = `${label}  ${t('tools.size')} ${scale.toFixed(2)}×  ${Math.round(rotation)}°`
       emit('transform', { component: label, scale, rotation })
     }
@@ -374,7 +387,7 @@ function independent(
       recognizers: ['transform'],
       onGesture: (e) => {
         if (e.name !== 'transform') return
-        if (e.phase === 'cancel') transform(lastScale, lastRotation)
+        if (e.phase === 'cancel') transform(lastScale, lastRotation, lastPosition)
         else transform(lastScale * e.scale, lastRotation + e.rotation)
       },
     })
@@ -396,12 +409,13 @@ function independent(
       }
     }
     clean.push(() => g.destroy())
-    handle(
+    const controller = handle(
       drag(tile, {
         bounds: 'parent',
         sensitivity: Number(settings.sensitivity),
         secondPointer: settings.secondPointer as 'ignore' | 'takeover' | 'cancel',
-        onTakeover(contacts) {
+        onTakeover(contacts, position) {
+          lastPosition = position
           lastScale = scale
           lastRotation = rotation
           for (const input of contacts)
