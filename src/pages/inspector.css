@@ -2,6 +2,9 @@
   padding: clamp(32px, 4.5vw, 80px) var(--inset) 72px;
   background: var(--panel);
 }
+.inspect-heading h1 {
+  overflow-wrap: anywhere;
+}
 .inspect-heading p {
   margin-top: 14px;
   color: var(--muted);
