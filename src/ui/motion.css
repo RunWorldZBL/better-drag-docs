@@ -1,0 +1,319 @@
+/* Keep navigation stationary while the outgoing and incoming page share the viewport. */
+:root {
+  --ease-arrive: cubic-bezier(0.2, 0.82, 0.18, 1);
+  --ease-travel: cubic-bezier(0.28, 0.76, 0.16, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 0.8, 0.4);
+}
+:root[data-page-motion] {
+  view-transition-name: none;
+}
+.main-header nav a {
+  position: relative;
+}
+.nav-mark {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+:root::view-transition {
+  pointer-events: none;
+}
+/* The new page stays fully painted. Only the old snapshot has a moving edge. */
+:root[data-page-motion]::view-transition-group(root) {
+  animation: none;
+  clip-path: inset(var(--top) 0 0);
+}
+:root[data-page-motion]::view-transition-old(root) {
+  mix-blend-mode: normal;
+  mask-image: linear-gradient(151deg, transparent 47.5%, #000 52.5%);
+  mask-size: 225% 225%;
+  mask-repeat: no-repeat;
+  animation: page-reveal 360ms cubic-bezier(0.25, 0.34, 0.32, 1) both;
+}
+:root[data-page-motion] :is(.hero-copy, .reading-pane, .examples-page, .lab-main, .report-lead) {
+  animation: page-settle 350ms cubic-bezier(0.2, 0.62, 0.24, 1) both;
+}
+@keyframes page-reveal {
+  from {
+    mask-position: 100% 100%;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+@keyframes page-settle {
+  from {
+    translate: 0 14px;
+  }
+}
+
+/* Dialog geometry lives in controls.css. Exits never hold the focus or scroll lock. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-reduce="false"] {
+    .dialog {
+      --enter: translateY(16px) scale(0.975);
+      --exit: translateY(8px) scale(0.985);
+      --arrival: 285ms;
+      --departure: 165ms;
+      opacity: 0;
+      transform: var(--exit);
+      transition:
+        opacity var(--departure) cubic-bezier(0.74, 0, 0.94, 0.46),
+        transform var(--departure) var(--ease-leave),
+        display var(--departure) allow-discrete,
+        overlay var(--departure) allow-discrete;
+    }
+    .dialog[open] {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 155ms var(--ease-arrive),
+        transform var(--arrival) var(--ease-arrive);
+    }
+    .dialog:not([open]),
+    .dialog:not([open])::backdrop {
+      pointer-events: none;
+    }
+    .dialog::backdrop {
+      opacity: 0;
+      transition:
+        opacity 165ms ease-in,
+        display 165ms allow-discrete,
+        overlay 165ms allow-discrete;
+    }
+    .dialog[open]::backdrop {
+      opacity: 1;
+      transition: opacity 240ms ease-out;
+    }
+    .dialog.drawer {
+      --arrival: 430ms;
+      --departure: 215ms;
+      --enter: translateX(102%);
+      --exit: translateX(102%);
+    }
+    .drawer[open] .dialog-body {
+      animation: drawer-content 420ms var(--ease-arrive);
+    }
+    .dialog.search {
+      --enter: translateY(-16px) scale(0.985);
+      --exit: translateY(-8px) scale(0.99);
+    }
+    .dialog.mobile-adjust {
+      /* Keep the real preview's pointer coordinates fixed as controls appear. */
+      --enter: none;
+    }
+    .mobile-adjust[open] .adjust-settings {
+      animation: panel-arrive 360ms var(--ease-arrive);
+    }
+    .language-list {
+      animation: menu-arrive 225ms var(--ease-arrive);
+    }
+    @starting-style {
+      .dialog[open] {
+        opacity: 0;
+        transform: var(--enter);
+      }
+      .dialog[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}
+@keyframes panel-arrive {
+  from {
+    translate: 0 10px;
+  }
+}
+@keyframes drawer-content {
+  from {
+    opacity: 0.36;
+  }
+}
+@keyframes menu-arrive {
+  from {
+    opacity: 0;
+    /* Reveal the sticky menu without moving its links over the reading position. */
+    clip-path: inset(0 0 12% round 15px);
+  }
+  to {
+    clip-path: inset(0 round 15px);
+  }
+}
+
+/* The interactive shapes never change their hit geometry during the introduction. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-reduce="false"] {
+    [data-intro] .hero-copy > * {
+      animation: hero-rise 420ms var(--ease-arrive) backwards;
+    }
+    .hero-copy h1 {
+      animation-delay: 40ms;
+    }
+    .hero-copy p {
+      animation-delay: 85ms;
+    }
+    .hero-actions {
+      animation-delay: 125ms;
+    }
+    [data-intro] .hero-links {
+      animation: draw-path 600ms var(--ease-travel) backwards;
+    }
+    [data-intro] .hero-cursor {
+      animation: drag-hint 400ms 120ms var(--ease-arrive) backwards;
+    }
+    .lab-detail > :is(.sample-preview, .trace-head, .changed, .quiet),
+    .lab-detail > .setting-list > .quiet,
+    .reading-pane details[open] > :not(summary),
+    .parameters details[open] > :not(summary) {
+      animation: panel-arrive 270ms var(--ease-arrive);
+    }
+    .lab-tabs button,
+    .main-header nav a,
+    .doc-turn a,
+    .search-results a,
+    .language-list a,
+    .link-list :is(a, button),
+    .doc-links a,
+    .toc-links a,
+    .version-list a,
+    .toggle i {
+      transition:
+        background-color 160ms,
+        color 160ms,
+        border-color 180ms;
+    }
+    .button,
+    .icon-button,
+    .choices button,
+    .filters button,
+    .swatches button,
+    .search-trigger {
+      transition:
+        scale 220ms var(--ease-arrive),
+        translate 220ms var(--ease-arrive),
+        color 150ms,
+        background-color 150ms,
+        border-color 150ms,
+        box-shadow 180ms;
+    }
+    :is(
+      .button,
+      .icon-button,
+      .choices button,
+      .filters button,
+      .search-trigger,
+      .swatches button
+    ):active {
+      scale: 0.96;
+      transition-duration: 75ms;
+    }
+    :is(.button, .icon-button) .ri-check-line,
+    .icon-button[aria-pressed="true"] .ri-bookmark-fill,
+    .swatches i {
+      animation: confirm-action 330ms var(--ease-arrive);
+    }
+    .lab-tabs button[aria-pressed="true"] {
+      animation: select-tab 240ms var(--ease-arrive);
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root[data-reduce="false"] {
+    .example-grid > a,
+    .mini-demo {
+      transition:
+        border-color 200ms,
+        box-shadow 250ms,
+        translate 320ms var(--ease-arrive);
+    }
+    .example-grid > a:hover,
+    .hero-actions .button:hover {
+      translate: 0 -3px;
+      box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--accent) 42%, transparent);
+    }
+    .mini-demo:has(.mini-link:hover) {
+      border-color: var(--accent);
+    }
+    .brand-square,
+    .hero-shape.grip .grip-dots,
+    :is(
+        .hero-more,
+        .footer-top,
+        .version-note,
+        .mini-link,
+        .example-info,
+        .text-link,
+        .hero-actions
+      )
+      i,
+    .hero-readout button i,
+    .dialog-title .icon-button i {
+      transition:
+        translate 280ms var(--ease-arrive),
+        rotate 360ms var(--ease-arrive),
+        scale 230ms;
+    }
+    a:hover > .brand .brand-square {
+      rotate: 0deg;
+    }
+    .hero-shape.grip:hover .grip-dots {
+      scale: 1.08;
+    }
+    .hero-readout button:hover i {
+      rotate: -65deg;
+    }
+    .dialog-title .icon-button:hover i {
+      rotate: 90deg;
+    }
+    .mini-link:hover i,
+    .example-grid a:hover .example-info i {
+      translate: 2px -2px;
+    }
+    .hero-actions .primary:hover i,
+    .text-link:hover i,
+    .version-note:hover i {
+      translate: 3px 0;
+    }
+    .hero-more:hover i {
+      translate: 0 3px;
+    }
+    .footer-top:hover i {
+      translate: 0 -3px;
+    }
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes draw-path {
+  from {
+    clip-path: circle(0 at 52% 47%);
+  }
+  to {
+    clip-path: circle(78% at 52% 47%);
+  }
+}
+@keyframes drag-hint {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@keyframes confirm-action {
+  0% {
+    scale: 0.65;
+  }
+  58% {
+    scale: 1.16;
+  }
+}
+@keyframes select-tab {
+  from {
+    border-bottom-color: transparent;
+  }
+}

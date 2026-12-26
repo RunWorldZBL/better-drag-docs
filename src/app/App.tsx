@@ -1,17 +1,9 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Dialog } from '../ui/controls.tsx'
 
 import { Brand, Icon } from '../ui/Icon.tsx'
 import { LanguageFlags } from '../ui/LanguageFlags.tsx'
+import { PreferencesPanel } from '../ui/Preferences.tsx'
 import Search from '../ui/Search.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
 import {
@@ -26,6 +18,7 @@ import {
   useSite,
 } from './context.tsx'
 import { dictionary } from './locales.ts'
+import { stopPageMotion } from './motion.ts'
 import { useNavigation } from './navigation.ts'
 import {
   applyPreferences,
@@ -36,10 +29,8 @@ import {
 } from './preferences.ts'
 import { Content } from './views.tsx'
 import '../ui/controls.css'
+import '../ui/motion.css'
 
-const PreferencesPanel = lazy(() =>
-  import('../ui/Preferences.tsx').then((m) => ({ default: m.PreferencesPanel })),
-)
 function useMedia(query: string) {
   const [matched, setMatched] = useState(
     () => typeof window !== 'undefined' && window.matchMedia(query).matches,
@@ -160,6 +151,7 @@ function Header({ languageOpen, open }: HeaderProps) {
         {nav.map((page) => (
           <a key={page} href={link(page)} aria-current={route.page === page ? 'page' : undefined}>
             {t(`nav.${page}`)}
+            {route.page === page ? <span className="nav-mark" aria-hidden="true" /> : null}
           </a>
         ))}
       </nav>
@@ -245,7 +237,7 @@ function Menu({ open }: { open: (p: Panel) => void }) {
   )
 }
 function Footer() {
-  const { link, t } = useSite()
+  const { link, t, reduced } = useSite()
   return (
     <footer className="page-footer">
       <div className="footer-intro">
@@ -279,8 +271,8 @@ function Footer() {
           type="button"
           className="footer-top"
           onClick={() => {
-            window.scrollTo(0, 0)
-            document.querySelector<HTMLElement>('.home-link')?.focus()
+            window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })
+            document.querySelector<HTMLElement>('.home-link')?.focus({ preventScroll: true })
           }}
           aria-label={t('footer.up')}
         >
@@ -335,6 +327,10 @@ export function App({ initialRoute }: { initialRoute: Route }) {
   }, [recent])
   const prefersDark = useMedia('(prefers-color-scheme: dark)')
   const reduced = useMedia('(prefers-reduced-motion: reduce)') || prefs.reduce
+  useLayoutEffect(() => {
+    if (reduced) stopPageMotion()
+    return stopPageMotion
+  }, [reduced])
   const dark = prefs.theme === 'dark' || (prefs.theme === 'system' && prefersDark)
   const t = useMemo(() => dictionary(route.locale), [route.locale])
   const updatePrefs = useCallback(
@@ -398,7 +394,7 @@ export function App({ initialRoute }: { initialRoute: Route }) {
         {t('nav.skip')}
       </a>
       <Header open={setPanel} languageOpen={panel === 'language'} />
-      <main id="content" tabIndex={-1}>
+      <main id="content" tabIndex={-1} data-intro={route === initialRoute ? '' : undefined}>
         <Content />
       </main>
       <Footer />
@@ -412,9 +408,7 @@ export function App({ initialRoute }: { initialRoute: Route }) {
           {panel === 'versions' ? (
             <VersionLinks />
           ) : panel === 'settings' ? (
-            <Suspense fallback={<p>{t('common.loading')}</p>}>
-              <PreferencesPanel />
-            </Suspense>
+            <PreferencesPanel />
           ) : panel === 'search' ? (
             <Search />
           ) : (

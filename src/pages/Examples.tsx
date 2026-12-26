@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSite } from '../app/context.tsx'
 import { catalog, type DemoId, decode, type Group, ids } from '../examples/catalog.ts'
 import { Runtime } from '../examples/Runtime.tsx'
@@ -41,9 +41,12 @@ function Thumbnail({ id }: { id: DemoId }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const options = useMemo(() => decode(id, ''), [id])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const host = ref.current
     if (!host) return
+    // Populate visible cards before paint. The observer handles subsequent scrolling.
+    const rect = host.getBoundingClientRect()
+    if (rect.bottom > 0 && rect.top < window.innerHeight) setVisible(true)
     const observer = new IntersectionObserver(
       (entries) => setVisible(!!entries[0]?.isIntersecting),
       { rootMargin: '120px 0px' },
