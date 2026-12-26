@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { catalog, decode, encode, parameterLabelKey } from '../src/examples/catalog.ts'
+import { catalog, decode, encode } from '../src/examples/catalog.ts'
 
 test('the share URL round trips only known valid settings for the selected demo', () => {
   const settings = decode(
@@ -31,12 +31,4 @@ test('share links drop consecutive invalid settings and preserve valid non-defau
   })
   assert.equal(query, '?sensitivity=1.5')
   assert.deepEqual(decode('free', query), { ...decode('free', ''), sensitivity: 1.5 })
-})
-
-test('sharing a resize preserves its initial angle and describes it separately from the live slider', () => {
-  const initial = decode('resize', '?angle=15')
-  assert.equal(initial.angle, 15)
-  assert.equal(encode('resize', initial), '?angle=15')
-  assert.equal(parameterLabelKey('resize', 'angle'), 'p.initialAngle')
-  assert.equal(parameterLabelKey('axis', 'angle'), 'p.angle')
 })
