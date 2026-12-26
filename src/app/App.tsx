@@ -14,6 +14,7 @@ import {
   type Route,
   release,
   SiteContext,
+  usePrerenderedView,
   useSite,
 } from './context.tsx'
 import { dictionary } from './locales.ts'
@@ -21,6 +22,8 @@ import { stopPageMotion } from './motion.ts'
 import { useNavigation } from './navigation.ts'
 import {
   applyPreferences,
+  initial,
+  isDark,
   type Preferences,
   parsePreferences,
   readSetting,
@@ -319,10 +322,22 @@ function storedList(key: string) {
   }
   return []
 }
-export function App({ initialRoute }: { initialRoute: Route }) {
+export function App({
+  initialRoute,
+  htmlLocale = initialRoute.locale,
+}: {
+  initialRoute: Route
+  htmlLocale?: Locale
+}) {
+  const prerendered = usePrerenderedView()
   const [panel, setPanel] = useState<Panel | null>(null)
   const closePanels = useCallback(() => setPanel(null), [])
-  const { route, navigate } = useNavigation(initialRoute, closePanels)
+  const { route: current, navigate } = useNavigation(initialRoute, closePanels)
+  // Match the static document once, then localize and personalize it in place.
+  const route = useMemo(
+    () => (prerendered ? { ...current, locale: htmlLocale, query: '', hash: '' } : current),
+    [current, htmlLocale, prerendered],
+  )
   const [prefs, setPrefs] = useState(() => parsePreferences(readSetting('preferences')))
   const [saved, setSaved] = useState<string[]>(() => storedList('saved'))
   const [recent, setRecent] = useState<string[]>(() => storedList('recent'))
@@ -350,7 +365,7 @@ export function App({ initialRoute }: { initialRoute: Route }) {
     if (reduced) stopPageMotion()
     return stopPageMotion
   }, [reduced])
-  const dark = prefs.theme === 'dark' || (prefs.theme === 'system' && prefersDark)
+  const dark = isDark(prefs.theme, prefersDark)
   const t = useMemo(() => dictionary(route.locale), [route.locale])
   const updatePrefs = useCallback(
     (patch: Partial<Preferences>) => setPrefs((prev) => ({ ...prev, ...patch })),
@@ -366,13 +381,14 @@ export function App({ initialRoute }: { initialRoute: Route }) {
     saveSetting('preferences', JSON.stringify(prefs))
   }, [prefs, dark])
   useLayoutEffect(() => {
+    if (prerendered) return
     document.documentElement.lang = route.locale
     document.documentElement.dataset.ready = route.page
     saveSetting('locale', route.locale)
     const heading = document.querySelector('main h1')?.textContent
     document.title =
       heading && heading !== 'Better Drag' ? `${heading} · Better Drag` : 'Better Drag'
-  }, [route])
+  }, [prerendered, route])
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if (e.isComposing || e.keyCode === 229) return
@@ -394,14 +410,14 @@ export function App({ initialRoute }: { initialRoute: Route }) {
         route,
         link,
         t,
-        saved,
+        saved: prerendered ? [] : saved,
         recent,
         savePages,
         toggleSaved,
         clearRecent,
-        prefs,
+        prefs: prerendered ? initial : prefs,
         updatePrefs,
-        reduced,
+        reduced: !prerendered && reduced,
         dark,
         navigate,
         currentVersion: release.version,
@@ -413,7 +429,7 @@ export function App({ initialRoute }: { initialRoute: Route }) {
         {t('nav.skip')}
       </a>
       <Header open={setPanel} languageOpen={panel === 'language'} />
-      <main id="content" tabIndex={-1} data-intro={route === initialRoute ? '' : undefined}>
+      <main id="content" tabIndex={-1} data-intro={current === initialRoute ? '' : undefined}>
         <Content />
       </main>
       <Footer />

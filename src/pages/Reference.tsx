@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSite } from '../app/context.tsx'
+import { usePrerenderedView, useSite } from '../app/context.tsx'
 import {
   describe,
   groupOf,
@@ -15,6 +15,7 @@ import { optionExample } from '../examples/option-map.ts'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { PageTitle, Reading } from '../ui/Reading.tsx'
+import { useInitialInput } from '../ui/useInitialInput.ts'
 
 export const hasSymbol = (id: string) => symbolMap.has(id)
 function Signature({ text, current }: { text: string; current: string }) {
@@ -37,6 +38,7 @@ function Signature({ text, current }: { text: string; current: string }) {
 function SideNav({ active }: { active: string }) {
   const { route, t, link } = useSite()
   const [search, set] = useState('')
+  const field = useInitialInput((el) => set(el.value))
   const current = symbolMap.get(active)
   const matches = (s: SymbolRecord) =>
     [
@@ -52,6 +54,7 @@ function SideNav({ active }: { active: string }) {
         {t('ref.title')}
       </a>
       <input
+        ref={field}
         type="search"
         aria-label={t('ref.search')}
         placeholder={t('ref.search')}
@@ -122,6 +125,7 @@ function Overview() {
 }
 function MemberExample({ source, label }: { source: string; label: string }) {
   const { t } = useSite()
+  const prerendered = usePrerenderedView()
   const [open, setOpen] = useState(false)
   return (
     <details className="member-code" onToggle={(event) => setOpen(event.currentTarget.open)}>
@@ -129,7 +133,7 @@ function MemberExample({ source, label }: { source: string; label: string }) {
         {t('ref.example')}
         <Icon name="arrow-down-s-line" />
       </summary>
-      {open || import.meta.env.SSR ? <Code source={source} title={label} /> : null}
+      {open || prerendered ? <Code source={source} title={label} /> : null}
     </details>
   )
 }

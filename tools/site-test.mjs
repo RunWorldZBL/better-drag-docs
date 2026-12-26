@@ -214,6 +214,19 @@ test('the site motion preference disables page, language and drawer movement', a
   assert.equal(await page.locator('html').getAttribute('data-page-motion'), null)
 })
 
+test('the search field keeps its dimensions while the dialog closes', async (t) => {
+  const page = await visit(t)
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' })
+  await page.keyboard.press('Control+k')
+  const input = page.locator('dialog.search input[type=search]')
+  await input.waitFor()
+  const geometry = (el) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]
+  const before = await input.evaluate(geometry)
+  await page.locator('dialog.search .dialog-title button').click()
+  assert.deepEqual(await input.evaluate(geometry), before)
+  await input.waitFor({ state: 'detached', timeout: 1000 })
+})
+
 test('drawers slide both ways while dismissing releases scrolling and focus immediately', async (t) => {
   const page = await visit(t)
   await page.emulateMedia({ reducedMotion: 'no-preference' })

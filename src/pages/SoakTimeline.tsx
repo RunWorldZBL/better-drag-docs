@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import report from '../../vendor/soak.json'
 import { useSite } from '../app/context.tsx'
+import { useInitialInput } from '../ui/useInitialInput.ts'
 import './soak.css'
 
 const series = ['library', 'control'] as const
@@ -26,6 +27,7 @@ const points = series.map((key) => values.map((v) => `${v.x},${y(v[key])}`).join
 export function SoakTimeline() {
   const { route, t } = useSite()
   const [index, setIndex] = useState(last)
+  const slider = useInitialInput((field) => setIndex(field.valueAsNumber))
   const active = values[index]
   if (!active) return null
   const format = (n: number) => n.toLocaleString(route.locale, { maximumFractionDigits: 1 })
@@ -79,6 +81,7 @@ export function SoakTimeline() {
         ))}
       </div>
       <input
+        ref={slider}
         type="range"
         min={0}
         max={last}

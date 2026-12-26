@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { useSite } from '../app/context.tsx'
 import { Icon } from './Icon.tsx'
+import { useInitialInput } from './useInitialInput.ts'
 
 export function Dialog({
   title,
@@ -204,6 +205,11 @@ export function Slider({
 }) {
   const id = useId()
   const [draft, setDraft] = useState<string>()
+  const number = useInitialInput((field) => {
+    if (field === document.activeElement) setDraft(field.value)
+    else accept(field.value)
+  })
+  const range = useInitialInput((field) => onChange(field.valueAsNumber))
   function accept(next: string) {
     const n = Number(next)
     setDraft(undefined)
@@ -217,6 +223,7 @@ export function Slider({
         <label htmlFor={id}>{label}</label>
         <span className="range-value">
           <input
+            ref={number}
             type="number"
             value={draft ?? value}
             min={min}
@@ -238,6 +245,7 @@ export function Slider({
         </span>
       </div>
       <input
+        ref={range}
         id={id}
         type="range"
         min={min}

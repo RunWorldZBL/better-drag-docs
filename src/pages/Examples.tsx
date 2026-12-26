@@ -4,6 +4,7 @@ import { catalog, type DemoId, decode, type Group, ids } from '../examples/catal
 import { groups } from '../examples/ExampleNav.tsx'
 import { Runtime } from '../examples/Runtime.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { useInitialInput } from '../ui/useInitialInput.ts'
 import './examples.css'
 
 function Thumbnail({ id }: { id: DemoId }) {
@@ -34,6 +35,9 @@ export function ExamplesPage() {
   const params = new URLSearchParams(route.query)
   const filter = params.get('filter') ?? ''
   const query = params.get('q') ?? ''
+  const search = useInitialInput((field) =>
+    update(new URLSearchParams(location.search).get('filter') ?? '', field.value),
+  )
   function update(next: string, q: string) {
     const values = new URLSearchParams()
     if (next) values.set('filter', next)
@@ -58,6 +62,7 @@ export function ExamplesPage() {
         <label className="search-box">
           <Icon name="search-line" />
           <input
+            ref={search}
             type="search"
             value={query}
             maxLength={90}

@@ -2,8 +2,13 @@
   width: min(660px, calc(100% - 26px));
   max-height: 90dvh;
   overflow: hidden;
+  /* The closing transition keeps display:flex after the open attribute is gone. */
+  flex-direction: column;
+  min-height: 0;
 }
-.dialog.search[open],
+.dialog.search[open] {
+  display: flex;
+}
 .search .dialog-body,
 .search-view {
   display: flex;

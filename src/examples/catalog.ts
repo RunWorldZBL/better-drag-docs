@@ -1,3 +1,5 @@
+import { linkedNumber } from './linkedNumber.ts'
+
 export type Value = number | string | boolean
 export type Settings = Record<string, Value>
 export type Range = { value: number; min: number; max: number; step: number; unit: string }
@@ -187,13 +189,10 @@ export function decode(id: string, query: string): Settings {
   for (const [key, control] of Object.entries(getDemo(id).options)) {
     const raw = params.get(key)
     let value = control.value
-    if (raw !== null && raw.length > 0 && raw.length < 64) {
-      if (isRange(control)) {
-        const n = Number(raw)
-        const ticks = (n - control.min) / control.step
-        if (n >= control.min && n <= control.max && Math.abs(ticks - Math.round(ticks)) < 1e-6)
-          value = n
-      } else if ('choices' in control) {
+    if (isRange(control)) {
+      value = linkedNumber(raw, control.min, control.max, control.step) ?? control.value
+    } else if (raw !== null && raw.length > 0 && raw.length < 64) {
+      if ('choices' in control) {
         if (control.choices.includes(raw)) value = raw
       } else if (['true', 'false'].includes(raw)) value = raw === 'true'
     }

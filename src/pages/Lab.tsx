@@ -113,8 +113,11 @@ export function Lab() {
   const changes = Object.entries(settings).filter(
     ([key, value]) => demo.options[key]?.value !== value,
   )
-  const change = (key: string, value: Value) =>
-    navigate(link('lab', id, encode(id, { ...settings, [key]: value })), true)
+  const change = (key: string, value: Value) => {
+    // Early edits can arrive before the client has applied the linked settings.
+    const current = route.query === location.search ? settings : decode(id, location.search)
+    navigate(link('lab', id, encode(id, { ...current, [key]: value })), true)
+  }
   const restore = () => {
     clear()
     bump((v) => v + 1)
