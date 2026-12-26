@@ -1845,7 +1845,10 @@ for (const supported of [true, false]) {
     assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden')
     await page.keyboard.press('Enter')
     await page.waitForURL('**/lab/free/', { timeout: 1500 })
-    await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 1500 })
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, {
+      timeout: 1500,
+    })
+    assert.equal(await page.locator('dialog[open]').count(), 0)
     assert.equal(await page.evaluate(() => document.body.style.overflow), '')
   })
 }
