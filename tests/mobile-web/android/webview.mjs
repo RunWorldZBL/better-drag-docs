@@ -60,10 +60,17 @@ async function inspect(port, resources) {
         returnByValue: true,
       })
     ).result.value
-  return { read, view, navigate: (url) => send('Page.navigate', { url }) }
+  async function platformFonts(selector) {
+    await send('DOM.enable')
+    await send('CSS.enable')
+    const { root } = await send('DOM.getDocument', { depth: 0 })
+    const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector })
+    return (await send('CSS.getPlatformFontsForNode', { nodeId })).fonts
+  }
+  return { read, view, platformFonts, navigate: (url) => send('Page.navigate', { url }) }
 }
 
-export async function open(test) {
+export async function open(test, { screenshots = work } = {}) {
   assert.match(serial ?? '', /^emulator-\d+$/, 'Pass a dedicated BetterDrag emulator')
   assert.match(adb('emu', 'avd', 'name').toString(), /^BetterDrag[_-]/)
   assert.equal(shell('getprop', 'sys.boot_completed'), '1')
@@ -102,7 +109,7 @@ export async function open(test) {
     .trim()
   assert.match(debug, /^\d+$/)
   resources.defer(() => adb('forward', '--remove', `tcp:${debug}`))
-  const { read, view, navigate } = await inspect(debug, resources)
+  const { read, view, navigate, platformFonts } = await inspect(debug, resources)
   console.log(
     'Touch capability',
     await read(() => ({
@@ -110,9 +117,9 @@ export async function open(test) {
       coarse: matchMedia('(any-pointer: coarse)').matches,
     })),
   )
-  const base = `http://127.0.0.1:${port}/v/${release.version}/en/lab/`
-  async function visit(path, selector, query = '') {
-    const url = `${base}${path}/${query}`
+  const base = `http://127.0.0.1:${port}/v/${release.version}/`
+  async function visit(path, selector, query = '', locale = 'en') {
+    const url = `${base}${locale}/lab/${path}/${query}`
     await navigate(url)
     for (let i = 0; i < 100; i++) {
       await wait(100)
@@ -187,7 +194,10 @@ export async function open(test) {
     }
     await wait(400)
   }
-  const screenshot = (name) =>
-    writeFileSync(`${work}/${name}.png`, adb('exec-out', 'screencap', '-p'))
-  await test({ visit, read, swipe, tap, pinch, center, screenshot })
+  function screenshot(name) {
+    const png = adb('exec-out', 'screencap', '-p')
+    writeFileSync(`${screenshots}/${name}.png`, png)
+    return png
+  }
+  await test({ visit, read, swipe, tap, pinch, center, screenshot, platformFonts, physical })
 }

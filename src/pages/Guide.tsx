@@ -1,12 +1,12 @@
 import { release, useSite } from '../app/context.tsx'
 import { articles, guideLinks, snippet, tarball, topic, topics } from '../app/data.ts'
-import api from '../generated/api.json'
+import entries from '../generated/links.json'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { PageTitle, Reading } from '../ui/Reading.tsx'
 
 export const hasTopic = (id: string) => topic(id) === id
-const symbols = new Set(api.map((item) => item.name))
+const symbols: Record<string, string[]> = entries
 const topicsForLinks: Record<string, string[]> = {
   start: ['DragControls'],
   react: ['DragBinding', 'DraggableProps'],
@@ -31,10 +31,8 @@ function Text({ value }: { value: string }) {
             .replace(/\([^)]*\)$/, '')
             .split('.')
             .at(-1) ?? piece
-        const type = targets.find((target) =>
-          api.find((item) => item.name === target)?.members.some((member) => member.name === name),
-        )
-        const url = symbols.has(name)
+        const type = targets.find((target) => symbols[target]?.includes(name))
+        const url = Object.hasOwn(symbols, name)
           ? link('api', name)
           : type
             ? `${link('api', type)}#${type}.${name}`
@@ -74,7 +72,11 @@ export function GuidePage() {
     <nav className="toc-links">
       <strong>{t('common.toc')}</strong>
       {article.sections.map((s) => (
-        <a key={s.id} href={`#${s.id}`}>
+        <a
+          key={s.id}
+          href={`#${s.id}`}
+          aria-current={route.hash === `#${s.id}` ? 'location' : undefined}
+        >
           {s.title}
         </a>
       ))}

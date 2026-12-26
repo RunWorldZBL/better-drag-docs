@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
+import { regions } from './font-text.mjs'
+
 const output = process.argv[2] ?? 'dist'
 
 const read = (file) => readFileSync(file, 'utf8')
@@ -78,12 +80,29 @@ const outputFiles = new Set(
     .filter((f) => f.isFile())
     .map((file) => `/${relative(output, join(file.parentPath, file.name)).split(sep).join('/')}`),
 )
+// Device fonts cannot be assumed, including locale-sensitive spaces and math.
+const coverage = json('vendor/fonts/coverage.json')
+const alphabets = new Map(
+  locales.map((locale) => {
+    const keys = ['sans', 'display', 'mono', 'math', 'indices', 'cyrillic', regions[locale]]
+    return [locale, new Set(keys.map((key) => coverage[key + '.woff2'] ?? '').join(''))]
+  }),
+)
 const anchors = new Map()
 let links = 0
 const targets = new Map()
 for (const path of outputFiles) {
   if (!path.endsWith('/index.html')) continue
   const source = read(`${output}${path}`)
+  if (path.startsWith(`/v/${pin.version}/`)) {
+    const alphabet = alphabets.get(source.match(/<html lang="([^"]+)"/)?.[1])
+    const text = source.split('<body>')[1].replace(/<[^>]+>/g, '')
+    const missing = [...new Set(text)].filter((c) => c.codePointAt(0) >= 32 && !alphabet.has(c))
+    assert.ok(
+      !missing.length,
+      `${path}: missing glyphs ${missing.map((c) => 'U+' + c.codePointAt(0).toString(16)).join(' ')}`,
+    )
+  }
   const ids = Array.from(source.matchAll(/\sid="([^"]+)"/g), (m) => m[1])
   const unique = new Set(ids)
   assert.equal(unique.size, ids.length, `Repeated HTML id on ${path}`)

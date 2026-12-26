@@ -21,10 +21,19 @@ serial=emulator-5586
 adb -s "$serial" emu avd name
 adb -s "$serial" shell getprop sys.boot_completed  # 等到输出 1
 node tests/mobile-web/android/run.mjs "$serial" dist
+node tests/mobile-web/android/visual.mjs "$serial" dist
 adb -s "$serial" emu kill
 ```
 
 最后一个参数是站点根目录，默认 `dist`。并行构建时请传入独立副本。脚本核对 `versions.json` 首条记录和该版 `release.json`。仅在专用模拟器上安装测试包 `org.betterdrag.mobileweb`，遇到同名包会停止。Vite 预览只监听回环地址，ADB 为该实例分配临时端口。正常退出或断言失败时会关闭调试连接、移除端口转发、卸载测试包和关闭预览服务。截图、测试 APK 和编译中间文件保存在被忽略的 `.local/mobile-web-android/`，重跑会覆盖同名截图。
+
+## 中英文显示回归
+
+[显示测试](visual.mjs)可单独运行。它在英文和简体中文页面检查标题、触摸提示、角度读数、看板提示和首张卡片的文字及位置。通过 WebView 调试协议的 `CSS.getPlatformFontsForNode` 记录这些元素实际使用的字体，若出现系统字体则失败。五个工具按钮和六张卡片的手柄必须显示 SVG，不使用字符充当图标。依次点左旋、还原、右旋、还原，读数应为 −15°、0°、15°、0°。
+
+每轮在 `.local/mobile-web-android/visual-*/` 保存四张截图。冷启动时 WebView 可能先报告字体就绪，屏幕仍为空白。测试会检查截图中每个图标区域的像素对比，等图标画出再点击。人工核对文字无缺字或截断、旋转方向正确、每个把手都有两列三行圆点。截图不做跨系统逐像素比较。
+
+2026-12-27 在 Android 14、系统 WebView 113.0.5672.136 上复测 `1.0.0-dev.1`（库提交 `b0c2d2e`）。英文标题使用 BD Display，英文提示和卡片使用 BD Sans，简体汉字使用 BD SC，两种语言的角度读数均使用 BD Mono。十处抽检文字均由 Web 字体渲染。中英文工具按钮、六点手柄、角度变化及原有触摸回归均通过。
 
 ## 证据与边界
 

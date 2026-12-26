@@ -1,49 +1,22 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSite } from '../app/context.tsx'
 import { catalog, type DemoId, decode, type Group, ids } from '../examples/catalog.ts'
+import { groups } from '../examples/ExampleNav.tsx'
 import { Runtime } from '../examples/Runtime.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { useInitialInput } from '../ui/useInitialInput.ts'
 import './examples.css'
-export const groups = Array.from(new Set(ids.map((id) => catalog[id].group)))
-export function ExampleNav({ active }: { active: DemoId }) {
-  const { link, t, route } = useSite()
-  const nav = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const el = nav.current?.querySelector<HTMLElement>(`[data-demo-id="${active}"]`)
-    const parent = nav.current?.parentElement
-    if (el && parent && parent.scrollHeight > parent.clientHeight)
-      parent.scrollTop = Math.max(0, el.offsetTop - parent.clientHeight * 0.4)
-  }, [active])
-  return (
-    <nav className="doc-links" ref={nav}>
-      {groups.map((group) => (
-        <div key={group}>
-          <strong>{t(`group.${group}`)}</strong>
-          {ids
-            .filter((id) => catalog[id].group === group)
-            .map((id) => (
-              <a
-                key={id}
-                data-demo-id={id}
-                aria-current={active === id ? 'page' : undefined}
-                href={link('lab', id, active === id ? route.query : '')}
-              >
-                <Icon name={catalog[id].icon} />
-                {t(`demo.${id}`)}
-              </a>
-            ))}
-        </div>
-      ))}
-    </nav>
-  )
-}
+
 function Thumbnail({ id }: { id: DemoId }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const options = useMemo(() => decode(id, ''), [id])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const host = ref.current
     if (!host) return
+    // Populate visible cards before paint. The observer handles subsequent scrolling.
+    const rect = host.getBoundingClientRect()
+    if (rect.bottom > 0 && rect.top < window.innerHeight) setVisible(true)
     const observer = new IntersectionObserver(
       (entries) => setVisible(!!entries[0]?.isIntersecting),
       { rootMargin: '120px 0px' },
@@ -62,6 +35,9 @@ export function ExamplesPage() {
   const params = new URLSearchParams(route.query)
   const filter = params.get('filter') ?? ''
   const query = params.get('q') ?? ''
+  const search = useInitialInput((field) =>
+    update(new URLSearchParams(location.search).get('filter') ?? '', field.value),
+  )
   function update(next: string, q: string) {
     const values = new URLSearchParams()
     if (next) values.set('filter', next)
@@ -86,6 +62,7 @@ export function ExamplesPage() {
         <label className="search-box">
           <Icon name="search-line" />
           <input
+            ref={search}
             type="search"
             value={query}
             maxLength={90}

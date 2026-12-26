@@ -22,6 +22,101 @@ async function iconCheck(page) {
   assert.ok(await page.evaluate(() => document.fonts.check('18px remixicon')))
 }
 
+async function firstPaint(create, origin) {
+  for (const [system, saved, expected, path] of [
+    ['dark', null, 'dark', ''],
+    ['light', 'dark', 'dark', 'examples/'],
+    ['dark', 'light', 'light', 'api/DragOptions/'],
+    ['dark', 'system', 'dark', 'lab/free/'],
+    ['light', 'dark', 'dark', 'lab/free/?sensitivity=2.5&threshold=12'],
+    ['dark', 'system', 'dark', 'examples/?filter=basics&q=photo'],
+  ]) {
+    const page = await create({ colorScheme: system, reducedMotion: 'no-preference' })
+    if (!path) await page.addInitScript(() => localStorage.setItem('better-drag.locale', 'zh-CN'))
+    if (saved)
+      await page.addInitScript((theme) => {
+        localStorage.setItem('better-drag.preferences', JSON.stringify({ theme }))
+      }, saved)
+    const { promise, resolve } = Promise.withResolvers()
+    await page.route('**/*.js', async (route) => {
+      await promise
+      await route.continue()
+    })
+    const palette = () =>
+      page.evaluate(() => {
+        const color = (el) => getComputedStyle(el).backgroundColor
+        return [
+          getComputedStyle(document.documentElement).colorScheme,
+          color(document.documentElement),
+          ...Array.from(
+            document.querySelectorAll(
+              '.api-nav input, .search-box, .range-value, input[type=range]',
+            ),
+            color,
+          ),
+        ]
+      })
+    let initial
+    let field
+    let title
+    try {
+      const url = path ? new URL(`v/${pin.version}/en/${path}`, origin).href : origin
+      await page.goto(url, { waitUntil: 'commit' })
+      await page.waitForSelector('main h1')
+      initial = await palette()
+      if (!path) title = await page.locator('.hero h1').elementHandle()
+      if (path) {
+        field = await page.locator('main input:not([type=range])').first().elementHandle()
+        await field.focus()
+        if (path.includes('q=photo')) {
+          assert.equal(await field.inputValue(), 'photo')
+          await field.fill('')
+        }
+        if (path.includes('sensitivity=')) {
+          assert.equal(
+            await page.locator('.param-sensitivity input[type=number]').inputValue(),
+            '2.5',
+          )
+          assert.equal(await page.locator('.param-threshold input[type=range]').inputValue(), '12')
+          await field.fill('1')
+        }
+        if (path === 'examples/') await field.fill('drag')
+      }
+    } finally {
+      resolve()
+    }
+    await page.waitForSelector('html[data-ready]')
+    assert.equal(initial[0], expected, `first paint with ${system} OS and ${saved} preference`)
+    assert.deepEqual(await palette(), initial, `stable controls while starting ${path}`)
+    if (title) {
+      await page.waitForSelector('html[lang=zh-CN]')
+      assert.ok(
+        await title.evaluate((el) => el.isConnected),
+        'the saved locale must not restart the title animation',
+      )
+    }
+    if (field) {
+      assert.ok(await field.evaluate((el) => el.isConnected && document.activeElement === el), path)
+      if (path === 'examples/') {
+        await page.waitForURL(/q=drag/)
+        assert.equal(await field.inputValue(), 'drag')
+      }
+      if (path.includes('q=photo')) {
+        await page.waitForFunction(() => !new URLSearchParams(location.search).has('q'))
+        assert.equal(new URL(page.url()).searchParams.get('filter'), 'basics')
+        assert.equal(await field.inputValue(), '')
+      }
+      if (path.includes('sensitivity=')) {
+        assert.equal(await field.inputValue(), '1')
+        await field.press('Enter')
+        await page.waitForFunction(() => !new URLSearchParams(location.search).has('sensitivity'))
+        assert.equal(new URL(page.url()).searchParams.get('threshold'), '12')
+      }
+    }
+    await page.close()
+  }
+}
+
 if (pin.version === '1.0.0-dev.2') {
   assert.deepEqual(
     versions.map((entry) => entry.version),
@@ -47,8 +142,9 @@ async function checkExampleDownload(page, target) {
 }
 
 async function walk(engine) {
-  const { create, visit, close, version } = await startBrowser(engine)
+  const { create, visit, close, version, origin } = await startBrowser(engine)
   try {
+    await firstPaint(create, origin)
     const page = await create({ reducedMotion: 'reduce' })
     await visit(page, '/')
     const grip = page.locator('[data-shape=grip]')

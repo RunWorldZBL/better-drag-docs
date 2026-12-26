@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { parseRoute, type Route, release } from './context.tsx'
+import { changePage, motionReduced, revealContent } from './motion.ts'
 import { loadRoute } from './views.tsx'
 
 type Offset = { top: number; id: string }
 function nearTop(): Offset | undefined {
   const top = (document.querySelector('.main-header')?.clientHeight ?? 0) + 44
   const article = document.querySelectorAll<HTMLElement>(
-    '.reading-pane [id], .report-main section[id]',
+    '.reading-pane [id], .report-main section[id], .home-demos[id]',
   )
   let last: Offset | undefined
   for (const node of article) {
@@ -16,14 +17,14 @@ function nearTop(): Offset | undefined {
   }
   return last
 }
-function focus(id: string, scroll = true) {
+function focus(id: string, scroll: ScrollBehavior | false = 'instant') {
   const target = document.getElementById(id)
   if (!target) return
   if (!target.hasAttribute('tabindex') && target.tabIndex < 0) {
     target.setAttribute('tabindex', '-1')
     target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true })
   }
-  if (scroll) target.scrollIntoView()
+  if (scroll) target.scrollIntoView({ behavior: scroll })
   target.focus({ preventScroll: true })
 }
 
@@ -38,6 +39,7 @@ type Navigation = {
 export function useNavigation(initial: Route, close: () => void) {
   const [state, setState] = useState<Navigation>({ route: initial })
   const route = state.route
+  const previous = useRef(route)
   const sequence = useRef(0)
   const navigate = useCallback(
     (target: string, replace = false) => {
@@ -66,7 +68,9 @@ export function useNavigation(initial: Route, close: () => void) {
       if (same && next.locale === route.locale) commit()
       else
         void loadRoute(next)
-          .then(commit)
+          .then(() => {
+            if (ticket === sequence.current) changePage(route.page, next.page, commit)
+          })
           .catch(() => {
             if (ticket === sequence.current) location.assign(url.href)
           })
@@ -74,7 +78,9 @@ export function useNavigation(initial: Route, close: () => void) {
     [close, route.page, route.id, route.locale],
   )
   useLayoutEffect(() => {
-    const raf = requestAnimationFrame(() => {
+    const from = previous.current
+    previous.current = route
+    function position() {
       if (route.hash && !document.getElementById(route.hash.slice(1))) {
         focus('missing-section')
         return
@@ -101,11 +107,25 @@ export function useNavigation(initial: Route, close: () => void) {
         }
       }
       if (typeof state.y === 'number') window.scrollTo(0, state.y)
-      else if (route.hash) focus(route.hash.slice(1))
-      else if (state.focusPage) {
+      else if (route.hash) {
+        const jump = route.page === 'home' && state.focusPage === false && !motionReduced()
+        focus(route.hash.slice(1), jump ? 'smooth' : 'instant')
+      } else if (state.focusPage) {
         window.scrollTo(0, 0)
         focus('content', false)
       }
+    }
+    // A nested panel may still own focus. Let React close it or mount the
+    // missing-anchor notice before focusing the destination.
+    const missingAnchor = route.hash && !document.getElementById(route.hash.slice(1))
+    if (!missingAnchor && !document.querySelector('dialog[open]')) {
+      position()
+      revealContent(from, route)
+      return
+    }
+    const raf = requestAnimationFrame(() => {
+      position()
+      revealContent(from, route)
     })
     return () => cancelAnimationFrame(raf)
   }, [route, state])
@@ -120,8 +140,11 @@ export function useNavigation(initial: Route, close: () => void) {
       void loadRoute(next)
         .then(() => {
           if (ticket !== sequence.current) return
-          close()
-          setState({ route: next, restore: true, y, returnTo })
+          changePage(route.page, next.page, () => {
+            if (ticket !== sequence.current) return
+            close()
+            setState({ route: next, restore: true, y, returnTo })
+          })
         })
         .catch(() => {
           if (ticket === sequence.current) location.reload()
@@ -150,6 +173,6 @@ export function useNavigation(initial: Route, close: () => void) {
       window.removeEventListener('popstate', pop)
       document.removeEventListener('click', follow)
     }
-  }, [close, navigate])
+  }, [close, navigate, route.page])
   return { route, navigate }
 }

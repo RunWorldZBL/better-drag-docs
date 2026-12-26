@@ -61,6 +61,35 @@ export function configuration(settings: Settings): WebDragOptions {
   }
 }
 
+// Keep bounds: 'parent' in both the live and downloadable examples. Size that
+// parent in whole steps on either side of the origin, including after rotation.
+export function fitGrid(handle: HTMLElement, grid: number) {
+  const track = handle.parentElement
+  const stage = track?.parentElement
+  if (!track || !stage) return
+  stage.style.setProperty('--grid', `${grid}px`)
+  const fit = (span: number, size: number) => {
+    const space = Math.max(0, span - size)
+    const steps = Math.floor(space / (2 * grid))
+    // A short preview can still demonstrate the spring back to its only stop.
+    return size + (steps ? steps * 2 * grid : Math.min(space, grid - 2))
+  }
+  const observer = new ResizeObserver(([entry]) => {
+    if (!entry) return
+    const width = fit(entry.contentRect.width, handle.offsetWidth)
+    const height = fit(entry.contentRect.height, handle.offsetHeight)
+    track.style.maxWidth = `${width}px`
+    track.style.maxHeight = `${height}px`
+  })
+  observer.observe(stage)
+  return () => {
+    observer.disconnect()
+    track.style.maxWidth = ''
+    track.style.maxHeight = ''
+    stage.style.removeProperty('--grid')
+  }
+}
+
 export function mount(root: HTMLElement, id: string, options: Settings, tools: Tools) {
   const stage = document.createElement('div')
   stage.className = 'bd-motion'
@@ -73,14 +102,17 @@ export function mount(root: HTMLElement, id: string, options: Settings, tools: T
   for (let i = 0; i < 6; i++) handle.append(document.createElement('i'))
   const ghost = document.createElement('div')
   ghost.className = 'motion-ghost'
+  const track = document.createElement('div')
+  track.className = 'motion-track'
+  track.append(ghost, handle)
   const label = document.createElement('output')
   label.setAttribute('aria-live', 'off')
   label.className = 'motion-xy'
-  stage.append(ghost, handle, label)
+  stage.append(track, label)
   root.replaceChildren(stage)
   let settings = options
+  let releaseGrid = options.snap ? fitGrid(handle, Number(options.grid)) : undefined
   function style() {
-    stage.style.setProperty('--grid', `${Number(settings.grid)}px`)
     stage.dataset.mode = String(settings.mode ?? 'auto')
     stage.dataset.snap = String(settings.snap)
   }
@@ -92,6 +124,9 @@ export function mount(root: HTMLElement, id: string, options: Settings, tools: T
   function render(x: number, y: number) {
     if (settings.mode === 'controlled') handle.style.transform = `translate(${x}px,${y}px)`
     if (settings.mode === 'events') ghost.style.translate = `${x}px ${y}px`
+    // Keep the readout away from the moving handle without measuring layout per frame.
+    if (y > 3) label.toggleAttribute('data-top', true)
+    else if (y <= 0) label.removeAttribute('data-top')
     label.value = `X ${Math.round(x)}   Y ${Math.round(y)}`
   }
   const off = binding.on('*', (e) => {
@@ -109,6 +144,7 @@ export function mount(root: HTMLElement, id: string, options: Settings, tools: T
   function cleanup() {
     off()
     binding.destroy()
+    releaseGrid?.()
     stage.remove()
   }
   return Object.assign(cleanup, {
@@ -116,6 +152,10 @@ export function mount(root: HTMLElement, id: string, options: Settings, tools: T
       binding.reset()
     },
     update(next: Settings) {
+      if (next.snap !== settings.snap || next.grid !== settings.grid) {
+        releaseGrid?.()
+        releaseGrid = next.snap ? fitGrid(handle, Number(next.grid)) : undefined
+      }
       if (next.mode !== settings.mode) {
         handle.style.transform = ''
         ghost.style.translate = ''

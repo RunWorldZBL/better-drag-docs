@@ -257,6 +257,7 @@
   "dev.contact": "Añade un segundo receptor de eventos para examinar un puntero compartido.",
   "dev.match": "La posición final coincide.",
   "dev.mismatch": "La posición final es distinta.",
+  "dev.mirrorLocked": "Borra la grabación antes de cambiar los controladores que se observan.",
   "dev.mirror": "Observar un segundo controlador",
   "dev.playing": "Reproduciendo",
   "perf.title": "Rendimiento y compatibilidad",

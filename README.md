@@ -17,6 +17,8 @@ Use Node.js 24.21.0 and pnpm 10.33.1. The locked dependency is a local archive o
 
 Open the loopback URL printed by Vite. For the complete static site, including archived versions, use `./tools/dev build` and `./tools/dev preview`. Hosting assumes the root of a domain. A loopback QR code points at the scanning device. To share across devices, use a private origin that both can reach.
 
+To serve the same verified snapshot on a computer and phone, build the site and run `./tools/dev preview:pair --lan <local-private-IPv4> --port 4173` on a trusted network. Both listeners switch together after a successful build. See [preview and font checks](docs/environment.md).
+
 ## A five-minute tour
 
 1. Drag any of the three shapes or focus one and press the arrow keys. Choose **Open playground**.

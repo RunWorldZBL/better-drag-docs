@@ -1,112 +1,11 @@
-import { sortable, transfer } from 'better-drag/dnd'
-import { use, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { type Locale, release, type Translate, useSite } from '../app/context.tsx'
-import { findEntries, type SearchItem } from '../app/search-query.ts'
+import { findEntries, itemKey, type SearchItem } from '../app/search-query.ts'
 import { Icon } from './Icon.tsx'
 import './search.css'
 
-function itemKey(item: SearchItem) {
-  return `${item.page}/${item.id}`
-}
-function Results({
-  index,
-  keys,
-  saved = false,
-}: {
-  index: SearchItem[]
-  keys: string[]
-  saved?: boolean
-}) {
-  const { link, t, savePages, toggleSaved, clearRecent } = useSite()
-  const list = useRef<HTMLOListElement>(null)
-  const items = keys
-    .map((key) => index.find((item) => itemKey(item) === key && !item.anchor))
-    .filter((item): item is SearchItem => !!item)
-  const reorder = (indices: readonly number[], index: number) => {
-    const visible = items.map(itemKey)
-    const moved = transfer(visible, indices, visible, index).target
-    const known = new Set(visible)
-    let cursor = 0
-    savePages(keys.map((key) => (known.has(key) ? (moved[cursor++] ?? key) : key)))
-  }
-  const state = useRef(reorder)
-  useEffect(() => {
-    state.current = reorder
-  })
-  useEffect(() => {
-    const el = list.current
-    if (!saved || !el) return
-    const sort = sortable(el, {
-      handle: '.drag-saved',
-      mode: 'controlled',
-      onDrop: (drop) => {
-        state.current(drop.indices, drop.index)
-      },
-    })
-    return () => sort.destroy()
-  }, [saved])
-  return (
-    <section className="quick-list">
-      <div>
-        <h3>{t(saved ? 'settings.saved' : 'settings.recent')}</h3>
-        {!saved && items.length ? (
-          <button type="button" onClick={clearRecent}>
-            {t('settings.erase')}
-          </button>
-        ) : null}
-      </div>
-      <ol ref={list} data-saved={saved ? 'true' : undefined}>
-        {items.map((item, i) => (
-          <li key={itemKey(item)} data-page={itemKey(item)}>
-            {saved ? (
-              <button
-                type="button"
-                className="drag-saved"
-                aria-label={`${t('tools.move')} ${item.label}`}
-              >
-                <Icon name="draggable" />
-              </button>
-            ) : (
-              <Icon name="history-line" />
-            )}
-            <a href={link(item.page, item.id)}>
-              <span>{item.label}</span>
-              <small>{t(`nav.${item.page}`)}</small>
-            </a>
-            {saved ? (
-              <div className="reorder">
-                <button
-                  type="button"
-                  aria-label={t('settings.moveUp')}
-                  disabled={!i}
-                  onClick={() => reorder([i], i - 1)}
-                >
-                  <Icon name="arrow-up-line" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('settings.moveDown')}
-                  disabled={i === items.length - 1}
-                  onClick={() => reorder([i], i + 2)}
-                >
-                  <Icon name="arrow-down-line" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('common.remove')}
-                  onClick={() => toggleSaved(itemKey(item))}
-                >
-                  <Icon name="close-line" />
-                </button>
-              </div>
-            ) : null}
-          </li>
-        ))}
-      </ol>
-      {saved && !items.length ? <p className="quiet">{t('search.noSaved')}</p> : null}
-    </section>
-  )
-}
+const SearchQuickList = lazy(() => import('./SearchQuickList.tsx'))
+
 const indexes = new Map<Locale, Promise<SearchItem[] | null>>()
 async function fetchIndex(locale: Locale, t: Translate) {
   if (import.meta.env.DEV) {
@@ -123,45 +22,43 @@ export default function Search() {
   const {
     route: { locale },
     t,
+    link,
+    navigate,
+    saved,
+    recent,
   } = useSite()
-  const [, retry] = useState(0)
-  let resource = indexes.get(locale)
-  if (!resource) {
-    resource = fetchIndex(locale, t).catch(() => null)
-    indexes.set(locale, resource)
-  }
-  const index = use(resource)
-  if (!index)
-    return (
-      <div className="search-view">
-        <p role="alert">{t('search.offline')}</p>
-        <button
-          type="button"
-          className="button"
-          onClick={() => {
-            indexes.delete(locale)
-            retry((i) => i + 1)
-          }}
-        >
-          {t('common.retry')}
-        </button>
-      </div>
-    )
-  return <SearchResults index={index} />
-}
-function SearchResults({ index }: { index: SearchItem[] }) {
-  const { t, link, navigate, saved, recent } = useSite()
+  const [index, setItems] = useState<SearchItem[] | null>()
+  useEffect(() => {
+    if (index !== undefined) return
+    let current = true
+    let resource = indexes.get(locale)
+    if (!resource) {
+      resource = fetchIndex(locale, t).catch(() => null)
+      indexes.set(locale, resource)
+    }
+    void resource.then((items) => {
+      if (current) setItems(items)
+    })
+    return () => {
+      current = false
+    }
+  }, [locale, t, index])
   const [query, setQuery] = useState('')
-  const [selected, setIndex] = useState(0)
+  const [submitted, setSubmitted] = useState(false)
+  const [selected, setSelected] = useState(0)
   const [count, setCount] = useState(48)
   const search = useRef<HTMLInputElement>(null)
-  const results = useMemo(() => findEntries(index, query), [index, query])
+  const results = useMemo(() => (index ? findEntries(index, query) : []), [index, query])
   const active = results[selected]
   const url = (item: SearchItem) =>
     link(item.page, item.id) + (item.anchor ? `#${item.anchor}` : '')
+  const target = active && url(active)
   useEffect(() => {
-    search.current?.focus()
-  }, [])
+    // A fast Enter can arrive before the first index download finishes.
+    if (!submitted || index === undefined) return
+    setSubmitted(false)
+    if (target) navigate(target)
+  }, [submitted, index, target, navigate])
   useEffect(() => {
     if (query) document.getElementById(`hit-${selected}`)?.scrollIntoView({ block: 'nearest' })
   }, [query, selected])
@@ -177,9 +74,11 @@ function SearchResults({ index }: { index: SearchItem[] }) {
           placeholder={t('search.hint')}
           aria-label={t('nav.search')}
           aria-describedby="search-help"
+          onBlur={() => setSubmitted(false)}
           onChange={(e) => {
+            setSubmitted(false)
             setQuery(e.currentTarget.value)
-            setIndex(0)
+            setSelected(0)
             setCount(48)
           }}
           onKeyDown={(e) => {
@@ -187,18 +86,19 @@ function SearchResults({ index }: { index: SearchItem[] }) {
             if (e.key === 'Escape' && query) {
               e.preventDefault()
               e.stopPropagation()
+              setSubmitted(false)
               setQuery('')
               return
             }
-            if (e.key === 'Enter' && active) {
+            if (e.key === 'Enter' && query.trim()) {
               e.preventDefault()
-              navigate(url(active))
+              setSubmitted(true)
               return
             }
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
               e.preventDefault()
               const n = Math.min(count, results.length)
-              if (n) setIndex((index) => (index + (e.key === 'ArrowDown' ? 1 : -1) + n) % n)
+              if (n) setSelected((index) => (index + (e.key === 'ArrowDown' ? 1 : -1) + n) % n)
             }
           }}
           value={query}
@@ -208,7 +108,24 @@ function SearchResults({ index }: { index: SearchItem[] }) {
         {t('search.instructions')}
       </p>
       <div className="search-scroll">
-        {query.trim() ? (
+        {index === undefined ? (
+          <p role="status">{t('common.loading')}</p>
+        ) : index === null ? (
+          <>
+            <p role="alert">{t('search.offline')}</p>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                search.current?.focus()
+                indexes.delete(locale)
+                setItems(undefined)
+              }}
+            >
+              {t('common.retry')}
+            </button>
+          </>
+        ) : query.trim() ? (
           <>
             <ol className="search-results" aria-label={t('search.results')}>
               {results.slice(0, count).map((item, i) => (
@@ -248,16 +165,23 @@ function SearchResults({ index }: { index: SearchItem[] }) {
             ) : null}
           </>
         ) : (
-          <>
-            <Results index={index} keys={saved} saved />
-            {recent.length ? <Results index={index} keys={recent} /> : null}
-          </>
+          <Suspense fallback={<p role="status">{t('common.loading')}</p>}>
+            <SearchQuickList index={index} keys={saved} saved />
+            {recent.length ? <SearchQuickList index={index} keys={recent} /> : null}
+          </Suspense>
         )}
       </div>
       <div className="search-keys">
-        <kbd>↑ ↓</kbd>
+        <kbd>
+          <Icon name="arrow-up-line" />
+          <Icon name="arrow-down-line" />
+          <span className="sr">{t('tools.keyboard')}</span>
+        </kbd>
         {t('search.navigate')}
-        <kbd>↵</kbd>
+        <kbd>
+          <Icon name="corner-down-left-line" />
+          <span className="sr">Enter</span>
+        </kbd>
         {t('search.open')}
         <kbd>Esc</kbd>
         {t('search.dismiss')}

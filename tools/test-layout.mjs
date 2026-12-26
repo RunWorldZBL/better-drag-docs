@@ -129,20 +129,21 @@ try {
         await page.keyboard.press('Escape')
       }
       if (!path) {
-        for (const [selector, dialog] of [
+        for (const [selector, panel] of [
           ['[data-action=language]', 'language'],
           ['.search-trigger', 'search'],
           ['[data-pref]', 'preferences'],
         ]) {
           await page.locator(selector).click()
-          await page.locator('dialog[open]').waitFor()
-          if (dialog === 'search') await page.locator('dialog input[type=search]').waitFor()
-          if (dialog === 'preferences')
+          const popup = page.locator(panel === 'language' ? '.language-list' : 'dialog[open]')
+          await popup.waitFor()
+          if (panel === 'search') await page.locator('dialog input[type=search]').waitFor()
+          if (panel === 'preferences')
             await page.locator('dialog input[type=range]').first().waitFor()
-          await layout(page, `${label}-${dialog}`, true)
-          await audit(page, `${label}-${dialog}`)
+          await layout(page, `${label}-${panel}`, true)
+          await audit(page, `${label}-${panel}`)
           await page.keyboard.press('Escape')
-          await page.locator('dialog').waitFor({ state: 'hidden' })
+          await popup.waitFor({ state: 'hidden' })
         }
       }
     }

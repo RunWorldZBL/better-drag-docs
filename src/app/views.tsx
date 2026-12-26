@@ -28,10 +28,15 @@ async function loadContent(route: Route) {
   switch (route.page) {
     case 'guide':
       return (await import('./data.ts')).loadArticle(route.locale)
+    case 'examples':
+      return (await import('../examples/Runtime.tsx')).loadRuntime()
     case 'lab':
-      return (await import('../export/sources.ts')).loadSource(route.id)
+      return Promise.all([
+        import('../examples/Runtime.tsx').then(({ loadRuntime }) => loadRuntime(route.id)),
+        import('../export/sources.ts').then(({ loadSource }) => loadSource(route.id)),
+      ])
     case 'api':
-      return (await import('./reference.ts')).loadReference(route.locale)
+      return (await import('./reference.ts')).loadReference(route.locale, route.id)
   }
 }
 export async function loadRoute(route: Route) {

@@ -218,6 +218,65 @@ test('second touch cancels, continues or hands off to a transform, with equivale
   }
 })
 
+test('each tile stays in bounds during takeover and follows the next touch without a jump', async (t) => {
+  const { page, mount } = await setup(t, 'tools')
+  await page.setViewportSize({ width: 320, height: 568 })
+  await mount('multi', '?secondPointer=takeover')
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type, ...points) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map(([x, y], id) => ({ id, x, y })),
+    })
+  const frame = page.locator('.tool-pair')
+  const cards = page.locator('.tool-card')
+  const inside = async (tile) => {
+    const area = await frame.boundingBox()
+    const box = await tile.boundingBox()
+    assert.ok(box.x >= area.x - 0.1 && box.y >= area.y - 0.1)
+    assert.ok(box.x + box.width <= area.x + area.width + 0.1)
+    assert.ok(box.y + box.height <= area.y + area.height + 0.1)
+  }
+  for (const [index, sign] of [
+    [0, 1],
+    [1, -1],
+  ]) {
+    const tile = cards.nth(index)
+    const start = await tile.boundingBox()
+    await touch('touchStart', [start.x + 40, start.y + 40])
+    await touch('touchMove', [start.x + 40 - sign * 75, start.y + 40 - sign * 125])
+    await touch('touchEnd')
+    const corner = await tile.boundingBox()
+    const x = corner.x + corner.width / 2,
+      y = corner.y + corner.height / 2
+    await touch('touchStart', [x - 20, y], [x + 20, y])
+    await touch('touchMove', [x - 40, y], [x + 40, y])
+    await touch('touchEnd')
+    const grown = await tile.boundingBox()
+    assert.ok(Math.abs(grown.width - 2 * start.width) < 0.1)
+    await inside(tile)
+    await touch('touchStart', [x, y])
+    await touch('touchMove', [x + sign * 8, y + sign * 8])
+    await touch('touchEnd')
+    const dragged = await tile.boundingBox()
+    assert.ok(Math.abs(dragged.x - grown.x - sign * 8) < 0.1)
+    assert.ok(Math.abs(dragged.y - grown.y - sign * 8) < 0.1)
+  }
+  for (const index of [0, 1]) {
+    const rotate = page.locator('.tool-actions').nth(index).locator('button').last()
+    for (let i = 0; i < 3; i++) await rotate.press('Enter')
+    await inside(cards.nth(index))
+  }
+  for (const width of [700, 320]) {
+    await page.setViewportSize({ width, height: 568 })
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
+    await inside(cards.first())
+    await inside(cards.last())
+  }
+})
+
 for (const input of ['pinch', 'buttons']) {
   test(`multi keeps an edge card in bounds after ${input} without jumping on the next press`, async (t) => {
     const { page, mount } = await setup(t, 'tools')

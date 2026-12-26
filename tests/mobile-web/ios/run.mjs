@@ -2,12 +2,19 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
-import { copyFileSync, globSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, resolve } from 'node:path'
 import { preview } from 'vite'
 
-const work = resolve('.local/mobile-web-ios')
-const site = join(work, 'site')
+const output = resolve('.local/mobile-web-ios')
+const site = resolve(process.argv[2] ?? join(output, 'site'))
 const release = JSON.parse(readFileSync('vendor/artifact.json'))
 const base = `v/${release.version}/`
 assert.deepEqual(JSON.parse(readFileSync(join(site, base, 'release.json'))), release)
@@ -18,6 +25,8 @@ console.log('Testing', base, release.revision, release.sha256)
 
 const simctl = (...args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8' }).trim()
 const source = import.meta.dirname
+mkdirSync(output, { recursive: true })
+const work = mkdtempSync(join(output, 'run-'))
 const result = join(work, `smoke-${Date.now()}.xcresult`)
 const server = await preview({
   configFile: false,
@@ -31,7 +40,7 @@ const stop = () => child?.kill('SIGINT')
 process.once('SIGINT', stop)
 process.once('SIGTERM', stop)
 try {
-  const url = new URL(`${base}en/lab/`, server.resolvedUrls.local[0])
+  const url = new URL(base, server.resolvedUrls.local[0])
   const host = readFileSync(join(source, 'Host.swift'), 'utf8')
   writeFileSync(join(work, 'Host.swift'), `${host}\nlet playground = ${JSON.stringify(url.href)}\n`)
   copyFileSync(join(source, 'Smoke.swift'), join(work, 'Smoke.swift'))
@@ -77,7 +86,8 @@ try {
   const summary = JSON.parse(
     execFileSync('xcrun', ['xcresulttool', 'get', 'test-results', 'summary', '--path', result]),
   )
-  assert.equal(summary.passedTests, 5)
+  assert.equal(summary.passedTests, 8)
+  assert.equal(summary.skippedTests, 0)
   console.log(`${summary.passedTests} WKWebView tests passed`)
 } finally {
   await server.close()

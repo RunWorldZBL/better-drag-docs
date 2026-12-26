@@ -47,7 +47,10 @@ try {
       { id, options, dict: labels[lang] },
     )
   const read = () => page.evaluate(() => window.events)
+  const settled = () =>
+    page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
   const drag = async (from, to, relative = 0.7) => {
+    await settled()
     const a = await from.boundingBox(),
       b = await to.boundingBox()
     assert(a && b)
@@ -55,6 +58,7 @@ try {
     await page.mouse.down()
     await page.mouse.move(b.x + b.width * 0.65, b.y + b.height * relative, { steps: 10 })
     await page.mouse.up()
+    await settled()
   }
   await mount('board')
   const cols = page.locator('.bd-sort-column')
@@ -80,7 +84,7 @@ try {
   const library = page.getByRole('group', { name: 'Library' })
   assert.ok(await page.getByText(/Swipe.*scroll/).isVisible(), 'explain how to scroll and drag')
   const cdp = await page.context().newCDPSession(page)
-  const swipe = async (from, to) => {
+  const swipe = async (from, to, beforeRelease) => {
     const a = await from.boundingBox()
     const b = await to.boundingBox()
     assert(a && b)
@@ -96,6 +100,7 @@ try {
         },
       ])
     }
+    await beforeRelease?.()
     await touch('touchEnd', [])
   }
   const touchActions = (row) =>
@@ -112,8 +117,10 @@ try {
   await mount('board')
   await drag(right.first(), left.first())
   await drag(right.first(), left.first())
-  const handle = left.nth(1).getByText('⠿')
+  const handle = left.nth(1).locator('.bd-sort-board-grip')
   assert.ok(await handle.isVisible(), 'overflowing cards need a visible drag handle')
+  assert.doesNotMatch(await page.locator('main').innerText(), /⠿/, 'no Braille font required')
+  assert.ok(await handle.locator('svg[aria-hidden="true"]').isVisible())
   const area = await handle.boundingBox()
   assert.ok(area && area.width >= 44 && area.height >= 44)
   // The parameters dialog on a 320px phone leaves the example about 244px.
@@ -136,7 +143,15 @@ try {
   assert.deepEqual(await touchActions(left.first()), ['auto', 'none'])
   await swipe(left.first().locator('.bd-sort-title'), right.first())
   assert.equal(await right.count(), 2, 'touching card text must leave the list intact')
-  await swipe(handle, right.first())
+  await swipe(handle, right.first(), async () => {
+    const floating = page.locator('[data-bd-preview]')
+    assert.ok(
+      await floating.locator('.bd-sort-board-grip svg').isVisible(),
+      'a lifted card keeps its grip',
+    )
+    assert.equal(await floating.locator('input').count(), 1)
+    assert.equal((await floating.boundingBox()).width, (await left.nth(1).boundingBox()).width)
+  })
   assert.equal(await right.count(), 3, 'the grip still starts a transfer')
   assert.equal(await page.locator('.bd-sort-moving').count(), 0, 'copies clear transient styles')
   await drag(left.first(), right.first())
@@ -151,11 +166,67 @@ try {
   const first = await tiles.first().textContent()
   await drag(tiles.first(), tiles.nth(2))
   assert.equal(await tiles.nth(2).textContent(), first)
+  await mount('grid')
+  await page.setViewportSize({ width: 390, height: 844 })
+  const origin = await tiles.first().boundingBox()
+  await swipe(tiles.first(), tiles.nth(2), async () => {
+    assert.ok(
+      await page.locator('main').evaluate((el) => el.getAnimations({ subtree: true }).length > 0),
+      'neighbours ease into the gap',
+    )
+    await settled()
+    const neighbour = await tiles.nth(1).boundingBox()
+    assert.ok(
+      Math.hypot(origin.x - neighbour.x, origin.y - neighbour.y) < 2,
+      'a neighbouring tile takes the lifted tile’s place before release',
+    )
+  })
+  assert.equal(await tiles.nth(2).textContent(), first)
+  await settled()
+  const reordered = await tiles.allTextContents()
+  await swipe(tiles.first(), page.locator('.bd-sort-foot'))
+  assert.equal((await read()).at(-1).type, 'cancel')
+  assert.ok(
+    await tiles.first().evaluate((el) => el.getAnimations().length > 0),
+    'rejected tile returns smoothly',
+  )
+  await settled()
+  assert.deepEqual(await tiles.allTextContents(), reordered)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const animations = () => page.evaluate(() => document.getAnimations().length)
+  await swipe(tiles.first(), tiles.last(), async () => {
+    assert.equal(await animations(), 0, 'reduced motion still gives immediate visual feedback')
+    assert.ok(Math.abs((await tiles.nth(1).boundingBox()).x - origin.x) < 2)
+  })
+  assert.equal(await animations(), 0)
+  assert.equal(await tiles.last().textContent(), reordered[0])
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const verifyShift = async (from, to, next, expected) => {
+    const before = await expected.boundingBox()
+    await swipe(from, to, async () => {
+      await page.waitForFunction(
+        ([row, y]) => Math.abs(row.getBoundingClientRect().top - y) < 1,
+        [await next.elementHandle(), before.y],
+        { timeout: 900 },
+      )
+    })
+  }
+  await mount('board')
+  assert.ok(
+    await page.locator('.bd-sort-keys').isHidden(),
+    'phone instructions omit keyboard shortcuts',
+  )
+  assert.doesNotMatch(await page.locator('.bd-sort-foot').innerText(), /Ctrl/)
+  await verifyShift(left.first(), right.first(), left.nth(1), left.first())
+  assert.equal(await left.count(), 3)
   await mount('tree')
   const branches = page.locator('.bd-sort-branch')
+  await verifyShift(branches.first(), branches.last(), branches.nth(3), branches.first())
+  await mount('tree')
   const original = await branches.first().textContent()
   await branches.first().focus()
   await page.keyboard.press('Space')
+  assert.ok(await page.locator('.bd-sort-keys').isVisible(), 'keyboard use reveals shortcuts')
   await page.keyboard.press('End')
   await page.keyboard.press('Space')
   assert.equal(await branches.nth(3).textContent(), original)
@@ -171,6 +242,22 @@ try {
   await mount('virtual')
   const viewport = page.locator('.bd-sort-window')
   const visible = page.locator('.bd-sort-row')
+  await verifyShift(
+    visible.first().locator('.bd-sort-grip'),
+    visible.nth(3),
+    visible.nth(1),
+    visible.first(),
+  )
+  assert.equal(await page.locator('[data-index="3"]').getAttribute('data-code'), '1')
+  await mount('virtual')
+  await swipe(visible.first().locator('.bd-sort-grip'), visible.nth(5), async () => {
+    await page.waitForFunction((el) => el.scrollTop > 96, await viewport.elementHandle())
+  })
+  assert.ok(
+    Number(await page.locator('[data-code="1"]').getAttribute('data-index')) > 5,
+    'release after scrolling uses an absolute index',
+  )
+  await mount('virtual')
   assert.ok((await visible.count()) < 20)
   await visible.first().locator('.bd-sort-grip').focus()
   await page.keyboard.press('Space')
@@ -187,6 +274,12 @@ try {
   const stamp = page.locator('.bd-sort-stamp')
   const zones = page.locator('.bd-sort-target')
   await drag(stamp, zones.last())
+  assert.equal((await read()).at(-1).type, 'cancel')
+  await swipe(stamp, zones.last())
+  assert.ok(
+    await stamp.evaluate((el) => el.getAnimations().length > 0),
+    'a rejected stamp glides home',
+  )
   assert.equal((await read()).at(-1).type, 'cancel')
   await drag(stamp, zones.first())
   assert.equal(await zones.first().locator('.bd-sort-stamp').count(), 1)

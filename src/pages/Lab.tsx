@@ -1,31 +1,21 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSite } from '../app/context.tsx'
 import { catalog, decode, encode, isDemo, type Settings, type Value } from '../examples/catalog.ts'
+import { ExampleNav } from '../examples/ExampleNav.tsx'
 import { hint } from '../examples/hint.ts'
 import { Runtime } from '../examples/Runtime.tsx'
 import { Dialog } from '../ui/controls.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { OptionGuide } from '../ui/OptionGuide.tsx'
 import { Parameters } from '../ui/Parameters.tsx'
+import Samples from '../ui/Samples.tsx'
 import { Share } from '../ui/Share.tsx'
 import { Chart, Log, type TraceRow } from '../ui/Trace.tsx'
-import { ExampleNav } from './Examples.tsx'
+import './examples.css'
 import './adjust.css'
 
 export const hasDemo = (id: string) => isDemo(id)
-const Samples = import.meta.env.SSR
-  ? (await import('../ui/Samples.tsx')).default
-  : lazy(() => import('../ui/Samples.tsx'))
 const tabs = ['code', 'options', 'trace', 'chart', 'compare'] as const
 type Tab = (typeof tabs)[number]
 
@@ -97,10 +87,7 @@ export function Lab() {
     start.current = 0
     setRows([])
   }, [])
-  useEffect(() => {
-    if (route) setMenu(false)
-  }, [route])
-  useEffect(() => {
+  useLayoutEffect(() => {
     setShare(false)
     setPhone(false)
     if (id) clear()
@@ -126,8 +113,11 @@ export function Lab() {
   const changes = Object.entries(settings).filter(
     ([key, value]) => demo.options[key]?.value !== value,
   )
-  const change = (key: string, value: Value) =>
-    navigate(link('lab', id, encode(id, { ...settings, [key]: value })), true)
+  const change = (key: string, value: Value) => {
+    // Early edits can arrive before the client has applied the linked settings.
+    const current = route.query === location.search ? settings : decode(id, location.search)
+    navigate(link('lab', id, encode(id, { ...current, [key]: value })), true)
+  }
   const restore = () => {
     clear()
     bump((v) => v + 1)
@@ -263,11 +253,7 @@ export function Lab() {
           ))}
         </div>
         <div className="lab-detail">
-          {tab === 'code' ? (
-            <Suspense fallback={<p>{t('common.loading')}</p>}>
-              <Samples id={id} settings={settings} />
-            </Suspense>
-          ) : null}
+          {tab === 'code' ? <Samples id={id} settings={settings} /> : null}
           {tab === 'options' ? <OptionGuide id={id} settings={settings} /> : null}
           {tab === 'trace' ? (
             <>
