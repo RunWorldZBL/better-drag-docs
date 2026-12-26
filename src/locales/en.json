@@ -253,6 +253,7 @@
   "dev.contact": "Add a second listener to inspect a shared pointer.",
   "dev.match": "Final position matches.",
   "dev.mismatch": "Final position differs.",
+  "dev.mirrorLocked": "Clear the recording before changing which controllers are observed.",
   "dev.mirror": "Observe a second controller",
   "dev.playing": "Replaying",
   "perf.title": "Performance and compatibility",

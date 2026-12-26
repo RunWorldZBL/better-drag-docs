@@ -253,6 +253,7 @@
   "dev.contact": "Füge einen zweiten Listener hinzu, um einen gemeinsam genutzten Zeiger zu untersuchen.",
   "dev.match": "Die Endposition stimmt überein.",
   "dev.mismatch": "Die Endposition weicht ab.",
+  "dev.mirrorLocked": "Lösche die Aufnahme, bevor du die Auswahl der beobachteten Controller änderst.",
   "dev.mirror": "Zweiten Controller beobachten",
   "dev.playing": "Wiedergabe läuft",
   "perf.title": "Leistung und Kompatibilität",

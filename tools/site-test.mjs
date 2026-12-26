@@ -427,6 +427,82 @@ test('the searchable gallery reaches a real example on a phone', async (t) => {
   await shot(page, 'lab-mobile')
 })
 
+test('search shortcuts accept typing from the first keystroke', async (t) => {
+  const page = await visit(t, route('zh-CN/'))
+  for (const shortcut of ['Meta+k', 'Control+k']) {
+    await page.keyboard.press(shortcut)
+    await page.keyboard.type('drag')
+    const field = page.locator('dialog input[type=search]')
+    assert.equal(await field.inputValue({ timeout: 2000 }), 'drag', shortcut)
+    await page.locator('[data-result]').first().waitFor({ timeout: 3000 })
+    assert.ok(await field.evaluate((el) => el.matches(':focus')))
+    await page.keyboard.press('Escape')
+    assert.equal(await field.inputValue(), '')
+    await page.keyboard.press('Escape')
+    await page.locator('dialog').waitFor({ state: 'hidden', timeout: 1500 })
+  }
+})
+
+test('search keeps a visible focus ring on a fresh mobile page and restores its trigger', async (t) => {
+  const page = await visit(t, route('en/guide/start/'), 390, 750)
+  const trigger = page.locator('.search-trigger')
+  await trigger.tap()
+  const input = page.locator('dialog input[type=search]')
+  assert.ok(await input.evaluate((el) => el.matches(':focus')))
+  assert.ok(
+    await input.evaluate((el) => getComputedStyle(el.parentElement).outlineStyle !== 'none'),
+  )
+  await page.keyboard.insertText('拖动')
+  assert.equal(await input.inputValue(), '拖动')
+  await page.keyboard.press('Escape')
+  assert.equal(await input.inputValue(), '')
+  await page.keyboard.press('Escape')
+  await page.locator('dialog').waitFor({ state: 'hidden' })
+  assert.ok(await trigger.evaluate((el) => el.matches(':focus')))
+})
+
+test('search shortcut moves focus from a panel or result back into the query', async (t) => {
+  const page = await visit(t, route('en/guide/start/'))
+  const trigger = page.locator('[data-pref]')
+  await trigger.click()
+  await page.keyboard.press('Meta+k')
+  const input = page.locator('dialog input[type=search]')
+  assert.ok(await input.evaluate((el) => el.matches(':focus')))
+  await page.keyboard.type('drag')
+  await page.locator('[data-result]').first().focus({ timeout: 3000 })
+  await page.keyboard.press('Control+k')
+  assert.ok(await input.evaluate((el) => el.matches(':focus')))
+  assert.equal(await input.inputValue(), 'drag')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await page.locator('dialog').waitFor({ state: 'hidden' })
+  assert.ok(await trigger.evaluate((el) => el.matches(':focus')))
+})
+
+test('search navigation closes both dialogs and releases page scrolling', async (t) => {
+  const page = await visit(t, route('en/lab/free/'), 390, 750)
+  for (const [query, destination] of [
+    ['Direction lock', 'lab/axis/'],
+    ['DragOptions.axis', 'api/DragOptions/#DragOptions.axis'],
+  ]) {
+    await page.locator('[data-action=share]').click()
+    await page.keyboard.press('Control+k')
+    assert.equal(await page.locator('dialog[open]').count(), 2)
+    await page.keyboard.insertText(query)
+    await page.keyboard.press('Enter')
+    await page.waitForURL(`**/${destination}`, { timeout: 3000 })
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, {
+      timeout: 1500,
+    })
+    assert.equal(await page.locator('dialog[open]').count(), 0)
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.body).overflowY), 'hidden')
+  }
+  await page.locator('[id="DragOptions.axis"]:focus').waitFor({ timeout: 1500 })
+  await page.goBack()
+  await page.waitForURL('**/lab/axis/')
+  await page.locator('main:focus').waitFor({ timeout: 1500 })
+})
+
 test('localized search covers pinyin, option anchors, recent pages and draggable favorites', async (t) => {
   const page = await visit(t, route('zh-CN/guide/start/'))
   await page.waitForSelector('.reading-pane')
@@ -507,6 +583,50 @@ test('DevTools records, replays and exports only requested input and identifies 
   await shot(page, 'tools')
   await page.locator('[data-inspect=clear]').click()
   assert.equal(await page.locator('[data-inspect=play]').isDisabled(), true)
+})
+
+test('DevTools keeps the recording when reduced motion changes', async (t) => {
+  const page = await visit(t, route('zh-CN/inspector/'), 1300, 800)
+  const mirror = page.getByRole('button', { name: '观察第二个控制器' })
+  assert.ok(await mirror.isEnabled())
+  await page.locator('[data-inspect=record]').click()
+  assert.ok(await mirror.isDisabled())
+  assert.match(await page.locator('.inspector-grid aside').innerText(), /清除录制/)
+  const grip = page.locator('[data-inspect=grip]')
+  const start = await grip.boundingBox()
+  await page.mouse.move(start.x + 24, start.y + 24)
+  await page.mouse.down()
+  await page.mouse.move(start.x + 98, start.y + 70, { steps: 8 })
+  await page.mouse.up()
+  await page.locator('[data-inspect=stop]').click()
+  const play = page.locator('[data-inspect=play]')
+  const save = page.locator('[data-inspect=export]')
+  assert.ok((await play.isEnabled()) && (await save.isEnabled()))
+  const exportTrace = async () => {
+    const pending = page.waitForEvent('download')
+    await save.click()
+    return readFileSync(await (await pending).path(), 'utf8')
+  }
+  const trace = await exportTrace()
+  const finish = await grip.boundingBox()
+  await page.locator('[data-pref]').click()
+  await page.getByRole('button', { name: '减少动画' }).click()
+  await page.keyboard.press('Escape')
+  assert.ok(await play.isEnabled())
+  assert.ok(await save.isEnabled())
+  assert.deepEqual(await grip.boundingBox(), finish)
+  assert.equal(await exportTrace(), trace)
+  assert.ok(await mirror.isDisabled())
+  await play.evaluate((button) => {
+    button.click()
+    return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  })
+  assert.deepEqual(await grip.boundingBox(), finish, 'reduced motion jumps to the end')
+  await page.getByText('最终位置一致。', { exact: true }).waitFor({ timeout: 3000 })
+  assert.ok(await mirror.isDisabled())
+  await page.locator('[data-inspect=clear]').click()
+  await mirror.click({ timeout: 1200 })
+  assert.equal(await mirror.getAttribute('aria-pressed'), 'true')
 })
 
 test('performance explains simulation and links to verifiable package details at two widths', async (t) => {
@@ -721,6 +841,53 @@ test('an anchor survives forward navigation and a missing field has a working re
   await page.locator('[data-missing-anchor] a').click({ timeout: 1600 })
   assert.equal(new URL(page.url()).hash, '')
   await page.locator('[id="DragOptions.axis"]').waitFor()
+})
+
+test('a saved row follows touch inside the search dialog and neighbours make room', async (t) => {
+  const page = await visit(t, route('zh-CN/guide/start/'), 390, 844)
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'better-drag.saved',
+      JSON.stringify(['lab/axis', 'lab/free', 'lab/board']),
+    ),
+  )
+  await page.reload()
+  await page.waitForSelector('html[data-ready]')
+  await page.keyboard.press('Meta+k')
+  const rows = page.locator('dialog [data-saved] li')
+  await rows.first().waitFor({ timeout: 3900 })
+  await page.evaluate(() => document.fonts.ready)
+  const active = rows.first()
+  const grip = await active.locator('.drag-saved').boundingBox()
+  const start = await active.boundingBox()
+  const next = await rows.nth(1).boundingBox()
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type, ...touchPoints) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+  const x = grip.x + 14,
+    y = grip.y + 18
+  await touch('touchStart', { x, y })
+  await touch('touchMove', { x, y: y + 12 })
+  await touch('touchMove', { x, y: y + next.y - start.y })
+  assert.ok(
+    Math.abs((await active.boundingBox()).y - next.y) < 1,
+    'the entire saved row follows the grip in the modal',
+  )
+  await page.waitForFunction(
+    ([el, y]) => Math.abs(el.getBoundingClientRect().top - y) < 1,
+    [await rows.nth(1).elementHandle(), start.y],
+    { timeout: 1000 },
+  )
+  await touch('touchEnd')
+  await page.waitForFunction(
+    () => document.querySelector('[data-saved] li')?.dataset.page === 'lab/free',
+    null,
+    { timeout: 1200 },
+  )
+  assert.deepEqual(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('better-drag.saved'))),
+    ['lab/free', 'lab/axis', 'lab/board'],
+  )
 })
 
 test('saved entries from a different version do not change the visible reorder indexes', async (t) => {
@@ -1239,6 +1406,24 @@ test('short phone previews keep readouts clear of the handles and preserve adjus
   }
 })
 
+test('changing orientation or searching from the parameter panel leaves a visible focus target', async (t) => {
+  const page = await visit(t, route('en/lab/free/'), 320, 568)
+  const open = page.locator('[data-action=adjust]')
+  await open.tap()
+  await page.setViewportSize({ width: 932, height: 430 })
+  await page.keyboard.press('Escape')
+  await page.locator('dialog[open]').waitFor({ state: 'hidden' })
+  await page.locator('.lab-options :focus').waitFor({ timeout: 1500 })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await open.tap()
+  await page.keyboard.press('Meta+k')
+  await page.keyboard.insertText('Direction lock')
+  await page.keyboard.press('Enter')
+  await page.waitForURL('**/lab/axis/')
+  await page.locator('main:focus').waitFor({ timeout: 1500 })
+  assert.equal(await page.locator('dialog[open]').count(), 0)
+})
+
 test('a small group can still be enlarged in the shorter parameter preview', async (t) => {
   const page = await visit(t, route('en/lab/group/'), 568, 320)
   const minus = page.locator('[data-tool=zoomOut]')
@@ -1253,4 +1438,50 @@ test('a small group can still be enlarged in the shorter parameter preview', asy
   const before = await first.boundingBox()
   await plus.tap()
   assert.ok((await first.boundingBox()).width > before.width)
+})
+
+test('phone search keeps its input visible and saved actions large enough to tap', async (t) => {
+  const page = await visit(t, route('zh-CN/guide/start/'), 320, 568)
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'better-drag.saved',
+      JSON.stringify(['api/DragOptions', 'lab/transform', 'lab/board', 'lab/free']),
+    )
+  })
+  await page.reload()
+  await page.locator('.search-trigger').tap()
+  const dialog = page.locator('dialog[open]')
+  const saved = dialog.locator('[data-saved=true] li')
+  await saved.first().waitFor()
+  const buttons = await saved
+    .first()
+    .locator('button')
+    .evaluateAll((nodes) => nodes.map((node) => [node.offsetWidth, node.offsetHeight]))
+  assert.ok(buttons.length === 4 && buttons.every(([w, h]) => w >= 44 && h >= 44))
+  await page.setViewportSize({ width: 568, height: 320 })
+  const input = dialog.locator('input[type=search]')
+  await input.fill('drag')
+  await dialog.locator('[data-result]').first().waitFor()
+  for (let i = 0; i < 6; i++) await input.press('ArrowDown')
+  assert.ok(
+    await input.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return document.elementFromPoint(r.x + 10, r.y + r.height / 2) === el
+    }),
+  )
+  assert.ok(await dialog.evaluate((el) => el.clientHeight >= el.scrollHeight - 1))
+})
+
+test('tapping the backdrop dismisses settings in a WebView without requestClose', async (t) => {
+  const page = await visit(t, route('en/lab/free/'), 390, 844)
+  await page.evaluate(() => {
+    HTMLDialogElement.prototype.requestClose = undefined
+  })
+  const button = page.locator('[data-action=adjust]')
+  await button.tap()
+  const modal = page.locator('dialog[open]')
+  await modal.waitFor()
+  await page.touchscreen.tap(20, 6)
+  await modal.waitFor({ state: 'hidden', timeout: 800 })
+  assert.ok(await button.evaluate((el) => el.matches(':focus')))
 })
