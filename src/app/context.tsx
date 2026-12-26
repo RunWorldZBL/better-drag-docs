@@ -19,7 +19,14 @@ export const pages = [
   'versions',
 ] as const
 export type Page = (typeof pages)[number]
-export const interactivePages = new Set<Page>(['home', 'examples', 'api', 'lab', 'performance'])
+export const interactivePages = new Set<Page>([
+  'home',
+  'examples',
+  'api',
+  'lab',
+  'performance',
+  'versions',
+])
 
 // The server and the first client render must agree before applying URL or
 // device-specific content. This stays false on later client-side navigations.

@@ -3,6 +3,7 @@ import { Dialog } from '../ui/controls.tsx'
 
 import { Brand, Icon } from '../ui/Icon.tsx'
 import { LanguageFlags } from '../ui/LanguageFlags.tsx'
+import { PreferencesPreview } from '../ui/PreferencesPreview.tsx'
 import Search, { prepareSearch } from '../ui/Search.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
 import {
@@ -234,7 +235,7 @@ function PreferencesContent() {
         {t('common.retry')}
       </button>
     )
-  return <p role="status">{t('common.loading')}</p>
+  return <PreferencesPreview />
 }
 
 function Menu({ open }: { open: (p: Panel) => void }) {
@@ -262,10 +263,10 @@ function Menu({ open }: { open: (p: Panel) => void }) {
     </div>
   )
 }
-function Footer() {
+function Footer({ pending }: { pending: boolean }) {
   const { link, t, reduced } = useSite()
   return (
-    <footer className="page-footer">
+    <footer className="page-footer" inert={pending}>
       <div className="footer-intro">
         <a href={link('home')}>
           <Brand />
@@ -336,7 +337,7 @@ export function App({
   const prerendered = usePrerenderedView()
   const [panel, setPanel] = useState<Panel | null>(null)
   const closePanels = useCallback(() => setPanel(null), [])
-  const { route: current, navigate } = useNavigation(initialRoute, closePanels)
+  const { route: current, navigate, preview } = useNavigation(initialRoute, closePanels)
   // Match the static document once, then localize and personalize it in place.
   const route = useMemo(
     () => (prerendered ? { ...current, locale: htmlLocale, query: '', hash: '' } : current),
@@ -433,10 +434,17 @@ export function App({
         {t('nav.skip')}
       </a>
       <Header open={setPanel} languageOpen={panel === 'language'} />
-      <main id="content" tabIndex={-1} data-intro={current === initialRoute ? '' : undefined}>
+      <main
+        id="content"
+        tabIndex={-1}
+        aria-busy={preview ? true : undefined}
+        inert={!!preview}
+        data-intro={current === initialRoute ? '' : undefined}
+      >
         <Content />
       </main>
-      <Footer />
+      <Footer pending={!!preview} />
+      {preview}
       {panel && panel !== 'language' ? (
         <Dialog
           key={panel}

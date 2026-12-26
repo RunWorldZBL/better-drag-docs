@@ -1,7 +1,7 @@
 import { drag } from 'better-drag'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { release, useSite } from '../app/context.tsx'
-import { readSetting, saveSetting } from '../app/preferences.ts'
+import { saveSetting, sideWidth } from '../app/preferences.ts'
 import { Dialog } from './controls.tsx'
 import { Icon } from './Icon.tsx'
 import './reading.css'
@@ -25,7 +25,7 @@ export function Reading({
     const el = bar.current
     const host = shell.current
     if (!el || !host) return
-    const initial = Math.max(212, Math.min(390, Number(readSetting('side-width')) || 262))
+    const initial = sideWidth()
     const change = ({ x }: { x: number }) => {
       host.style.setProperty('--side-width', `${x}px`)
       el.setAttribute('aria-valuenow', String(Math.round(x)))
@@ -37,7 +37,10 @@ export function Reading({
       position: { x: initial, y: 0 },
       bounds: { left: 212, top: 0, right: 390, bottom: 0 },
       onChange: change,
-      onSettled: (e) => saveSetting('side-width', String(e.x)),
+      onSettled: (e) => {
+        saveSetting('side-width', String(e.x))
+        document.documentElement.style.setProperty('--side-width', `${e.x}px`)
+      },
     })
     return () => handle.destroy()
   }, [])

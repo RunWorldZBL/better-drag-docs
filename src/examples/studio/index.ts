@@ -329,11 +329,14 @@ function slider(element: HTMLElement, label: string, min: number, max: number) {
 function photo(scene: Scene, tools: Tools) {
   const { host, view, canvas, ctx, events, emit, t, param, bind } = scene
   const base = make('canvas', 'base')
+  // Keep the last image and the live focus control available while the next bitmap decodes.
+  const pending = make('span', 'pending')
+  pending.setAttribute('aria-hidden', 'true')
   const focus = make('span', 'focus')
   focus.setAttribute('aria-hidden', 'true')
   view.setAttribute('role', 'group')
   view.setAttribute('aria-label', t('focus'))
-  view.append(focus)
+  view.append(pending, focus)
   const compare = make('button', 'compare', t('original'))
   compare.setAttribute('aria-pressed', 'false')
   view.append(compare)
@@ -389,16 +392,20 @@ function photo(scene: Scene, tools: Tools) {
       apply: (layer, job) => {
         ctx.drawImage(layer, 0, 0)
         layer.width = 0
-        view.setAttribute('aria-busy', 'false')
+        busy(false)
         emit('preview', { ...state, revision: job.revision })
       },
     },
   )
+  function busy(value: boolean) {
+    view.setAttribute('aria-busy', String(value))
+    pending.classList.toggle('skeleton', value)
+  }
   function render() {
     focus.style.left = `${state.x * 100}%`
     focus.style.top = `${state.y * 100}%`
     focus.hidden = original
-    view.setAttribute('aria-busy', String(!original))
+    busy(!original)
     if (original) {
       queue.cancel()
       ctx.drawImage(base, 0, 0)

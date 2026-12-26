@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  createElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { parseRoute, type Route, release } from './context.tsx'
 import { changePage, motionReduced, revealContent } from './motion.ts'
 import { loadRoute } from './views.tsx'
@@ -41,6 +49,41 @@ export function useNavigation(initial: Route, close: () => void) {
   const route = state.route
   const previous = useRef(route)
   const sequence = useRef(0)
+  const [preview, setPreview] = useState<ReactNode>(null)
+  const prepare = useCallback(
+    async (next: Route, ticket: number) => {
+      if (next.page === route.page && next.id === route.id) {
+        // A locale or history change can supersede a slow page request.
+        setPreview(null)
+        return loadRoute(next)
+      }
+      const sourceDialogs = document.querySelectorAll<HTMLDialogElement>('dialog[open]')
+      // Cached pages keep the normal transition. Only load placeholder layouts
+      // when the destination is still unavailable after a short grace period.
+      let waiting = true
+      const timer = window.setTimeout(() => {
+        if (ticket !== sequence.current) return
+        void import('../ui/RoutePreview.tsx')
+          .then(({ RoutePreview }) => {
+            if (!waiting || ticket !== sequence.current) return
+            for (const dialog of sourceDialogs) {
+              if (dialog.open) dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+            }
+            setPreview(createElement(RoutePreview, { destination: next }))
+          })
+          .catch(() => {
+            /* Keep the last usable page if the preview itself is offline. */
+          })
+      }, 140)
+      try {
+        await loadRoute(next)
+      } finally {
+        waiting = false
+        clearTimeout(timer)
+      }
+    },
+    [route.page, route.id],
+  )
   const navigate = useCallback(
     (target: string, replace = false) => {
       const url = new URL(target, location.href)
@@ -48,6 +91,10 @@ export function useNavigation(initial: Route, close: () => void) {
       const same = next.page === route.page && next.id === route.id
       const translate = same && next.locale !== route.locale
       const ticket = ++sequence.current
+      const returnTo =
+        document.activeElement instanceof HTMLAnchorElement
+          ? document.activeElement.getAttribute('href')
+          : null
       const commit = () => {
         if (ticket !== sequence.current) return
         const offset = translate ? nearTop() : undefined
@@ -55,27 +102,24 @@ export function useNavigation(initial: Route, close: () => void) {
         const y = window.scrollY
         if (replace) history.replaceState({ y }, '', url)
         else if (url.href !== location.href) {
-          const returnTo =
-            document.activeElement instanceof HTMLAnchorElement
-              ? document.activeElement.getAttribute('href')
-              : null
           history.replaceState({ y, returnTo }, '', location.href)
           history.pushState(next.hash ? {} : { y: same ? y : 0 }, '', url)
         }
         close()
+        setPreview(null)
         setState({ route: next, offset, y: translate ? y : undefined, focusPage: !same })
       }
       if (same && next.locale === route.locale) commit()
       else
-        void loadRoute(next)
+        void prepare(next, ticket)
           .then(() => {
-            if (ticket === sequence.current) changePage(route.page, next.page, commit)
+            if (ticket === sequence.current) changePage(route, next, commit)
           })
           .catch(() => {
             if (ticket === sequence.current) location.assign(url.href)
           })
     },
-    [close, route.page, route.id, route.locale],
+    [close, prepare, route],
   )
   useLayoutEffect(() => {
     const from = previous.current
@@ -137,12 +181,13 @@ export function useNavigation(initial: Route, close: () => void) {
       const next = parseRoute(new URL(location.href))
       const y = next.hash ? undefined : history.state?.y
       const returnTo = history.state?.returnTo
-      void loadRoute(next)
+      void prepare(next, ticket)
         .then(() => {
           if (ticket !== sequence.current) return
-          changePage(route.page, next.page, () => {
+          changePage(route, next, () => {
             if (ticket !== sequence.current) return
             close()
+            setPreview(null)
             setState({ route: next, restore: true, y, returnTo })
           })
         })
@@ -173,6 +218,6 @@ export function useNavigation(initial: Route, close: () => void) {
       window.removeEventListener('popstate', pop)
       document.removeEventListener('click', follow)
     }
-  }, [close, navigate, route.page])
-  return { route, navigate }
+  }, [close, navigate, prepare, route])
+  return { route, navigate, preview }
 }

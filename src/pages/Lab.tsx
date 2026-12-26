@@ -12,6 +12,7 @@ import { Parameters } from '../ui/Parameters.tsx'
 import Samples from '../ui/Samples.tsx'
 import { Share } from '../ui/Share.tsx'
 import { Chart, Log, type TraceRow } from '../ui/Trace.tsx'
+import { LabSkeleton } from './LabSkeleton.tsx'
 import './examples.css'
 import './adjust.css'
 
@@ -25,6 +26,7 @@ function useLiveSurface(adjusting: boolean) {
   const preview = useRef<HTMLElement>(null)
   const [host, setHost] = useState<HTMLDivElement | null>(null)
   useLayoutEffect(() => {
+    delete document.documentElement.dataset.labLayout
     const el = document.createElement('div')
     stage.current?.append(el)
     setHost(el)
@@ -136,6 +138,9 @@ export function Lab() {
     </>
   )
   const summary = hint(id, settings, t, reduced)
+  const motion = demo.module === 'motion'
+  const defaultHint = motion ? t(`hint.${id}`) : undefined
+  const stillHint = motion && !host ? hint(id, settings, t, true) : undefined
   const currentUrl =
     typeof location === 'undefined'
       ? ''
@@ -203,8 +208,16 @@ export function Lab() {
           </div>
         </div>
         <h1>{t(`demo.${id}`)}</h1>
-        <p className="lab-intro">{summary}</p>
-        <div className="lab-stage" ref={stage} />
+        <div
+          className="lab-intro"
+          data-reserve={motion && !reduced && summary !== defaultHint ? defaultHint : undefined}
+        >
+          <p>{summary}</p>
+          {stillHint && <p className="lab-reduced-hint">{stillHint}</p>}
+        </div>
+        <div className={host ? 'lab-stage load-in' : 'lab-stage'} ref={stage} aria-busy={!host}>
+          {!host && <LabSkeleton id={id} />}
+        </div>
         {host
           ? createPortal(
               <Runtime
@@ -248,7 +261,9 @@ export function Lab() {
               onClick={() => setTab(key)}
             >
               {t(`lab.${key}`)}
-              {key === 'compare' && changes.length ? ` (${changes.length})` : ''}
+              {key === 'compare' && (
+                <span className="change-count">{changes.length ? ` (${changes.length})` : ''}</span>
+              )}
             </button>
           ))}
         </div>
