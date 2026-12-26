@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useSyncExternalStore } from 'react'
 import languages from '../../config/locales.json'
 import release from '../../vendor/artifact.json'
 import english from '../locales/en.json'
@@ -19,6 +19,18 @@ export const pages = [
   'versions',
 ] as const
 export type Page = (typeof pages)[number]
+export const interactivePages = new Set<Page>(['home', 'examples', 'api', 'lab', 'performance'])
+
+// The server and the first client render must agree before applying URL or
+// device-specific content. This stays false on later client-side navigations.
+const subscribe = () => () => {}
+export function usePrerenderedView() {
+  return useSyncExternalStore(
+    subscribe,
+    () => false,
+    () => true,
+  )
+}
 export type Route = {
   locale: Locale
   page: Page

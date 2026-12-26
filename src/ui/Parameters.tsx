@@ -36,7 +36,11 @@ export function Parameters({
     const label = t(`p.${key}`)
     const patch = (next: Value) => change(key, next)
     return (
-      <div key={key} className={`param param-${key}`}>
+      <div
+        key={key}
+        className={`param param-${key}`}
+        data-range-key={isRange(control) ? key : undefined}
+      >
         {isRange(control) ? (
           <Slider {...control} label={label} value={Number(value)} onChange={patch} />
         ) : 'choices' in control ? (
