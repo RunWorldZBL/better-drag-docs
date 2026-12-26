@@ -6,27 +6,62 @@ import { Runtime } from '../examples/Runtime.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { useInitialInput } from '../ui/useInitialInput.ts'
 import './examples.css'
+import './thumbnails.css'
+
+const pieces: Partial<Record<DemoId, number>> = {
+  nested: 4,
+  multi: 2,
+  preview: 3,
+  path: 5,
+  group: 4,
+  split: 2,
+  board: 6,
+  grid: 6,
+  tree: 6,
+  virtual: 6,
+  drop: 3,
+  photo: 3,
+  timeline: 3,
+  orbit: 2,
+}
+
+function Placeholder({ id }: { id: DemoId }) {
+  return (
+    <div className="thumbnail" data-shape={id} aria-hidden="true">
+      {[1, 2, 3, 4, 5, 6].slice(0, pieces[id] ?? 1).map((slot) => (
+        <span className="skeleton" key={slot} />
+      ))}
+    </div>
+  )
+}
 
 function Thumbnail({ id }: { id: DemoId }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
+  const [phase, setPhase] = useState<'waiting' | 'visible' | 'hidden'>('waiting')
+  const visible = phase === 'visible'
   const options = useMemo(() => decode(id, ''), [id])
   useLayoutEffect(() => {
     const host = ref.current
     if (!host) return
     // Populate visible cards before paint. The observer handles subsequent scrolling.
     const rect = host.getBoundingClientRect()
-    if (rect.bottom > 0 && rect.top < window.innerHeight) setVisible(true)
+    if (rect.bottom > 0 && rect.top < window.innerHeight) setPhase('visible')
     const observer = new IntersectionObserver(
-      (entries) => setVisible(!!entries[0]?.isIntersecting),
+      ([entry]) => {
+        if (entry?.isIntersecting) setPhase('visible')
+        else setPhase((current) => (current === 'visible' ? 'hidden' : current))
+      },
       { rootMargin: '120px 0px' },
     )
     observer.observe(host)
     return () => observer.disconnect()
   }, [])
   return (
-    <div ref={ref} className="example-art" inert aria-hidden="true">
-      <div>{visible ? <Runtime id={id} settings={options} /> : null}</div>
+    <div ref={ref} className="example-art" aria-busy={!visible} inert aria-hidden="true">
+      {/* Keep the fade on the persistent frame so scrolling back never replays it. */}
+      <div className={phase === 'waiting' ? undefined : 'load-in'}>
+        {visible ? <Runtime id={id} settings={options} /> : <Placeholder id={id} />}
+      </div>
     </div>
   )
 }

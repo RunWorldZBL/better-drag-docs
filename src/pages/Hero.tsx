@@ -1,5 +1,5 @@
 import { type DragController, drag } from 'better-drag'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSite } from '../app/context.tsx'
 import { Grip, Icon } from '../ui/Icon.tsx'
 
@@ -23,6 +23,7 @@ function pattern(node: HTMLCanvasElement) {
 }
 export function HeroArt() {
   const { t, link } = useSite()
+  const [painted, setPainted] = useState(false)
   const scene = useRef<HTMLDivElement>(null)
   const output = useRef<HTMLOutputElement>(null)
   const reset = useRef<HTMLButtonElement>(null)
@@ -34,6 +35,7 @@ export function HeroArt() {
     const flower = root.querySelector<HTMLCanvasElement>('.flower canvas')
     if (!canvas || !flower) return
     pattern(flower)
+    setPainted(true)
     const context = canvas.getContext('2d')
     if (!context) return
     const nodes = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-shape]'))
@@ -171,8 +173,10 @@ export function HeroArt() {
             aria-describedby="drag-help"
             className="hero-shape flower"
             data-shape="flower"
+            aria-busy={!painted}
           >
-            <canvas inert />
+            <canvas inert className={painted ? 'load-in' : undefined} />
+            {!painted && <span className="skeleton" aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -182,7 +186,7 @@ export function HeroArt() {
       </a>
       <div className="hero-readout">
         <output ref={output} aria-live="off">
-          X 0 Y 0
+          {'X 0  Y 0'}
         </output>
         <button
           type="button"

@@ -576,6 +576,12 @@ function preview(
   }
   async function request(key: string, output: HTMLElement, value: number, version: number) {
     output.setAttribute('aria-busy', 'true')
+    // Keep the previous result legible. paint() replaces this layer with the new value.
+    if (!output.querySelector('.tool-pending')) {
+      const pending = node('span', 'pending', output)
+      pending.classList.add('skeleton')
+      pending.setAttribute('aria-hidden', 'true')
+    }
     emit('request', detail(key, value))
     const result = await tasks.schedule(value, key)
     if (result.status !== 'applied' || revision !== version) return

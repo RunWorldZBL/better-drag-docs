@@ -104,6 +104,10 @@
 }
 .example-art > div {
   position: absolute;
+  display: grid;
+  grid-template: 100% / 100%;
+  align-items: center;
+  height: 100%;
   width: 154%;
   transform: scale(0.63);
   pointer-events: none;
@@ -571,9 +575,28 @@
   font-size: 0.88rem;
   overflow-wrap: anywhere;
 }
-.setting-list [data-meaning] {
+.setting-list [data-meaning],
+.meaning-space {
   line-height: 1.65;
   max-width: 64ch;
+}
+/* Keep the line estimate as a minimum. Longer text expands the same cell. */
+.meaning-space {
+  container-type: inline-size;
+  display: grid;
+  align-items: start;
+}
+.meaning-space > * {
+  grid-area: 1 / 1;
+}
+.meaning-space span {
+  display: block;
+  height: clamp(0px, calc(var(--remaining) * 100), 1lh);
+}
+.meaning-space .skeleton {
+  width: clamp(12%, var(--remaining), 100%);
+  transform: scaleY(0.55);
+  border-radius: 10px;
 }
 .setting-list h3 {
   font-family: var(--body);
