@@ -176,7 +176,7 @@
   "versions.motionFixes": "将 axis 设为 \"lock\" 后，暂停再继续拖动会保留原先的方向。回弹时轻点，元素会回到边界内。",
   "versions.gestureFixes": "参与缩放和旋转的两根手指发生变化时，阈值从新指对开始计算，整体变换保持连续。Web 交接时调用 cancel(\"\")，接收方也会取消拖动，并保留空字符串作为原因。",
   "versions.checks": "新增测试用模拟输入检查笔压，并核对包内 MIT 许可、CDN 入口路径和浏览器直接导入。",
-  "versions.upgradeFromDev1": "用上方安装包替换 dev.1 并重新安装。录制期间调用 attach 时，会话必须处于 idle 状态，名称也不能在本次录制中用过，否则会抛出异常。解绑后请换用新名称，或重新开始录制。",
+  "versions.upgradeFromDev1": "用上方安装包替换 dev.1 并重新安装。录制中调用 attach 要求会话处于 idle，解绑后也要用本次录制未用过的名称。在 release 中，或在 down、moveTo、reset 打断运动触发的 onCancel 中，开始录制（record()）或向录制中接入会话都会抛错。请等到 settled 或主动调用 cancel()。提前结束时，回放前先检查 truncated。",
   "versions.preview": "开发预览版",
   "versions.other": "查看其他版本",
   "versions.unavailable": "此版本没有该页面。请打开指南或搜索替代内容。",

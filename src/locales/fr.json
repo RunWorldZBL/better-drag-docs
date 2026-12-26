@@ -176,7 +176,7 @@
   "versions.motionFixes": "Avec axis réglé sur \"lock\", le glissement reprend sur le même axe après une pause. Un appui bref pendant le rebond ramène l’élément dans les limites.",
   "versions.gestureFixes": "Quand la paire de doigts change, les seuils de pincement et de rotation repartent de la nouvelle position sans interrompre la transformation globale. Sur le Web, lors d’un transfert, cancel(\"\") annule aussi le glissement du destinataire avec une chaîne vide pour motif.",
   "versions.checks": "De nouveaux tests vérifient la pression du stylet avec des entrées simulées, la licence MIT du paquet, les chemins du CDN et l’import direct dans le navigateur.",
-  "versions.upgradeFromDev1": "Remplacez dev.1 par le paquet ci-dessus et réinstallez-le. Pendant un enregistrement, attach lève une exception si la session n’est pas dans l’état idle ou si le nom a déjà servi dans cet enregistrement. Après la déconnexion, changez de nom ou démarrez un nouvel enregistrement.",
+  "versions.upgradeFromDev1": "Remplacez dev.1 par le paquet ci-dessus et réinstallez-le. Pendant l’enregistrement, attach exige une session idle et un nom inédit pour cet enregistrement, même après déconnexion. Dans release ou dans onCancel si down, moveTo ou reset interrompt le mouvement, record() et la connexion en cours d’enregistrement lèvent une exception. Attendez settled ou appelez directement cancel(). En cas d’arrêt anticipé, vérifiez truncated avant la relecture.",
   "versions.preview": "Version de développement",
   "versions.other": "Consulter une autre version",
   "versions.unavailable": "Cette page n’existe pas dans cette version. Ouvrez le guide ou recherchez une autre page.",

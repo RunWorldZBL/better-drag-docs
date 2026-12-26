@@ -176,7 +176,7 @@
   "versions.motionFixes": "Com axis definido como \"lock\", o arraste mantém o eixo inicial ao ser retomado. Um toque durante o retorno elástico traz o elemento de volta aos limites.",
   "versions.gestureFixes": "Quando o par de dedos muda, os limiares de pinça e rotação passam a usar a nova posição sem interromper a transformação geral. Na transferência na Web, cancel(\"\") também cancela o arraste no destino e mantém uma string vazia como motivo.",
   "versions.checks": "Os novos testes verificam a pressão da caneta com entradas simuladas, a licença MIT do pacote, os caminhos da CDN e a importação direta no navegador.",
-  "versions.upgradeFromDev1": "Substitua a versão dev.1 pelo pacote acima e reinstale. Durante a gravação, attach lança uma exceção se a sessão não estiver no estado idle ou se o nome já tiver sido usado nessa gravação. Após desvincular a sessão, use outro nome ou inicie uma nova gravação.",
+  "versions.upgradeFromDev1": "Substitua a versão dev.1 pelo pacote acima e reinstale. Durante a gravação, attach exige uma sessão em estado idle e um nome ainda não usado na gravação, mesmo após a desconexão. Tanto record() quanto a conexão durante a gravação geram uma exceção em release ou em onCancel quando down, moveTo ou reset interrompe o movimento. Aguarde settled ou chame cancel() diretamente. Se encerrar antes do fim, confira truncated antes de reproduzir.",
   "versions.preview": "Versão de desenvolvimento",
   "versions.other": "Ver outra versão",
   "versions.unavailable": "Esta página não está disponível nesta versão. Abra o guia ou busque uma alternativa.",
