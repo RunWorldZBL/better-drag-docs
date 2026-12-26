@@ -347,6 +347,7 @@
   "demo.orbit": "Órbita 3D",
   "hint.orbit": "Arrastra para girar el modelo. Ajusta el zoom y la inercia al soltarlo.",
   "p.axis": "Eje",
+  "p.initialAngle": "Ángulo inicial",
   "p.angle": "Ángulo",
   "p.switchThreshold": "Distancia para cambiar de eje",
   "p.sensitivity": "Sensibilidad",

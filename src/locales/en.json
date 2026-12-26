@@ -347,6 +347,7 @@
   "demo.orbit": "3D orbit",
   "hint.orbit": "Drag to rotate the model. Adjust the zoom and the inertia after release.",
   "p.axis": "Axis",
+  "p.initialAngle": "Initial angle",
   "p.angle": "Angle",
   "p.switchThreshold": "Axis switch distance",
   "p.sensitivity": "Sensitivity",

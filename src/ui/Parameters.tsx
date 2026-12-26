@@ -4,6 +4,7 @@ import {
   catalog,
   type DemoId,
   isRange,
+  parameterLabelKey,
   type Settings,
   type Value,
 } from '../examples/catalog.ts'
@@ -33,7 +34,7 @@ export function Parameters({
   ])
   const row = ([key, control]: [string, Control]) => {
     const value = options[key] ?? control.value
-    const label = t(`p.${key}`)
+    const label = t(parameterLabelKey(id, key))
     const patch = (next: Value) => change(key, next)
     return (
       <div key={key} className={`param param-${key}`}>

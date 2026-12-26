@@ -347,6 +347,7 @@
   "demo.orbit": "Orbite 3D",
   "hint.orbit": "Faites glisser pour tourner le modèle. Réglez le zoom et l’inertie au relâchement.",
   "p.axis": "Axe",
+  "p.initialAngle": "Angle initial",
   "p.angle": "Angle",
   "p.switchThreshold": "Distance de changement d’axe",
   "p.sensitivity": "Sensibilité",
