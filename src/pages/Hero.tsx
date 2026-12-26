@@ -22,7 +22,7 @@ function pattern(node: HTMLCanvasElement) {
   ctx.fill('evenodd')
 }
 export function HeroArt() {
-  const { t } = useSite()
+  const { t, link } = useSite()
   const scene = useRef<HTMLDivElement>(null)
   const output = useRef<HTMLOutputElement>(null)
   const reset = useRef<HTMLButtonElement>(null)
@@ -176,7 +176,7 @@ export function HeroArt() {
           </button>
         </div>
       </div>
-      <a className="hero-more" href="#examples">
+      <a className="hero-more" href={`${link('home')}#examples`}>
         <Icon name="arrow-down-line" />
         {t('nav.examples')}
       </a>

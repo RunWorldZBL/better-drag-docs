@@ -1,5 +1,5 @@
 import { drag } from 'better-drag'
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { release, useSite } from '../app/context.tsx'
 import { readSetting, saveSetting } from '../app/preferences.ts'
 import { Dialog } from './controls.tsx'
@@ -21,10 +21,6 @@ export function Reading({
   const [menu, setMenu] = useState(false)
   const bar = useRef<HTMLHRElement>(null)
   const shell = useRef<HTMLDivElement>(null)
-  // Close before navigation focuses the destination on the next animation frame.
-  useLayoutEffect(() => {
-    if (route.page) setMenu(false)
-  }, [route])
   useEffect(() => {
     const el = bar.current
     const host = shell.current

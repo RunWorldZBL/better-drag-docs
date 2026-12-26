@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright-core'
+import { PNG } from 'pngjs'
 import { createServer } from 'vite'
 
 const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
@@ -49,6 +50,211 @@ async function shot(page, name) {
     `${name} fits`,
   )
 }
+test('the page never fades through a blank theme surface during navigation', async (t) => {
+  const page = await visit(t, route('en/'), 1180, 760)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // A small stationary contrast target is present on both pages. Even a single
+  // intermediate frame painted in the theme colour would wash it out.
+  await page.addStyleTag({
+    content:
+      'body::after { content: ""; position: fixed; inset: 84px 0 0 auto; width: 12px; background: #264398; z-index: 5; }',
+  })
+  await page.locator('.main-header nav a[href*="/examples/"]').click()
+  await page.waitForFunction(
+    () => {
+      const animations = document
+        .getAnimations()
+        .filter((a) => a.effect?.pseudoElement?.includes('view-transition'))
+      if (!animations.length) return false
+      for (const a of animations) a.pause()
+      return true
+    },
+    null,
+    { timeout: 1500 },
+  )
+  for (const time of [40, 75, 105, 160, 210, 260]) {
+    await page.evaluate((ms) => {
+      for (const a of document.getAnimations()) {
+        if (a.effect?.pseudoElement?.includes('view-transition')) a.currentTime = ms
+      }
+    }, time)
+    const { data } = PNG.sync.read(
+      await page.screenshot({ clip: { x: 1174, y: 100, width: 1, height: 600 } }),
+    )
+    for (let i = 0; i < data.length; i += 4) {
+      assert.ok(Math.abs(data[i] - 38) <= 3, `unexpected surface colour at ${time}ms`)
+    }
+  }
+})
+
+test('the gallery and playground are populated on the first frame of a page change', async (t) => {
+  const page = await visit(t, route('en/'))
+  for (const [destination, link, content] of [
+    ['examples', '.main-header nav a[href*="/examples/"]', '.example-art [data-runtime]'],
+    ['lab', '[data-example-link=free]', '.lab-detail .sample-preview'],
+  ]) {
+    const painted = page.waitForFunction(
+      ([ready, selector]) =>
+        document.documentElement.dataset.ready === ready && {
+          present: !!document.querySelector(selector),
+        },
+      [destination, content],
+      { timeout: 3000 },
+    )
+    await page.locator(link).click()
+    assert.equal((await (await painted).jsonValue()).present, true, destination)
+  }
+})
+
+test('page reveals keep the live destination still and yield to the next input', async (t) => {
+  const page = await visit(t, route('en/'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const motion = () => page.evaluate(() => document.documentElement.dataset.pageMotion)
+  const transitioning = () =>
+    page.waitForFunction(
+      () =>
+        document
+          .getAnimations()
+          .some((a) => a.effect?.pseudoElement === '::view-transition-old(root)'),
+      null,
+      { timeout: 1500 },
+    )
+  await page.locator('.main-header nav a[href*="/examples/"]').click()
+  await page.locator('.example-grid').waitFor()
+  await transitioning()
+  const departure = await page.evaluate(() => {
+    const effect = document
+      .getAnimations()
+      .find((a) => a.effect?.pseudoElement === '::view-transition-old(root)').effect
+    return { frames: effect.getKeyframes(), duration: effect.getTiming().duration }
+  })
+  assert.ok(departure.duration <= 400)
+  assert.ok(departure.frames.every((frame) => !frame.transform && !frame.translate))
+  assert.ok(
+    departure.frames.every((frame) => frame.opacity === undefined || Number(frame.opacity) === 1),
+  )
+  assert.ok(await page.locator('main').evaluate((el) => el.matches(':focus')))
+  await page.keyboard.press('Control+k')
+  await page.locator('dialog input[type=search]:focus').waitFor({ timeout: 1500 })
+  assert.equal(await motion(), undefined)
+  await page.keyboard.press('Escape')
+  await page.goBack()
+  await page.locator('.hero').waitFor()
+  await transitioning()
+  assert.equal(await motion(), 'reveal')
+  assert.equal(
+    await page
+      .locator('.hero')
+      .evaluate((el) =>
+        el.getAnimations({ subtree: true }).some((a) => a.animationName === 'hero-rise'),
+      ),
+    false,
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.locator('html:not([data-page-motion])').waitFor({ timeout: 1000 })
+  await page.locator('.hero .primary').click()
+  await page.locator('.reading-pane').waitFor()
+  assert.equal(await motion(), undefined)
+})
+
+test('another click reaches the visible navigation during a page reveal', async (t) => {
+  for (const width of [1280, 390]) {
+    const page = await visit(t, route('zh-CN/'), width, 750)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.locator('.hero .primary').click()
+    const next = page.locator(
+      width === 390 ? '.mobile-contents button:first-child' : 'header nav a[href*="/examples/"]',
+    )
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .some((a) => a.effect?.pseudoElement === '::view-transition-old(root)'),
+    )
+    const box = await next.boundingBox()
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await page
+      .locator(width === 390 ? 'dialog.drawer[open]' : '.example-grid')
+      .waitFor({ timeout: 1500 })
+  }
+})
+
+test('history restores missing sections and works without browser view transitions', async (t) => {
+  const page = await visit(t, route('en/api/DragOptions/#removed'))
+  await page.locator('#missing-section:focus').waitFor({ timeout: 1500 })
+  await page.evaluate(() =>
+    Object.defineProperty(document, 'startViewTransition', { value: undefined }),
+  )
+  await page.locator('.main-header nav a[href*="/examples/"]').click()
+  await page.locator('.example-grid').waitFor()
+  await page.goBack()
+  await page.locator('#missing-section:focus').waitFor({ timeout: 1500 })
+  await page.keyboard.press('Control+k')
+  await page.locator('dialog input[type=search]:focus').waitFor({ timeout: 1500 })
+})
+
+test('the site motion preference disables page, language and drawer movement', async (t) => {
+  const page = await visit(t)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.locator('[data-pref]').click()
+  await page.getByRole('button', { name: 'Reduce motion' }).click()
+  await page.keyboard.press('Escape')
+  await page.locator('dialog').waitFor({ state: 'detached' })
+  await page.reload()
+  await page.locator('html[data-reduce=true]').waitFor()
+  const staticPanel = (selector) =>
+    page.locator(selector).evaluate((el) => el.getAnimations({ subtree: true }).length === 0)
+  assert.ok(await staticPanel('.hero'))
+  await page.locator('[data-action=language]').click()
+  assert.ok(await staticPanel('.language-list'))
+  await page.locator('[data-pref]').click()
+  assert.ok(await staticPanel('.drawer'))
+  await page.keyboard.press('Escape')
+  await page.locator('.hero .primary').click()
+  await page.locator('.reading-pane').waitFor()
+  assert.equal(await page.locator('html').getAttribute('data-page-motion'), null)
+})
+
+test('drawers slide both ways while dismissing releases scrolling and focus immediately', async (t) => {
+  const page = await visit(t)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const trigger = page.locator('[data-pref]')
+  const drawer = page.locator('dialog.drawer')
+  await trigger.click()
+  const moving = () =>
+    drawer.evaluate((el) =>
+      el
+        .getAnimations()
+        .some((a) => a.transitionProperty === 'transform' && a.playState === 'running'),
+    )
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  assert.ok(await moving())
+  await drawer.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('dialog[open]').count(), 0)
+  assert.equal(await page.evaluate(() => document.body.style.overflow), '')
+  assert.ok(await trigger.evaluate((el) => el.matches(':focus')))
+  assert.ok(await moving())
+  await trigger.click()
+  await page.locator('dialog.drawer[open]').waitFor({ timeout: 1000 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.keyboard.press('Escape')
+  await drawer.waitFor({ state: 'detached', timeout: 1000 })
+  await trigger.click()
+  assert.equal(await moving(), false)
+})
+
+async function examplesInView(page) {
+  await page.waitForFunction(
+    () =>
+      Math.abs(
+        document.getElementById('examples').getBoundingClientRect().top -
+          document.querySelector('.main-header').offsetHeight,
+      ) <= 1,
+    null,
+    { timeout: 1800 },
+  )
+}
+
 test('the homepage fills one viewport and the examples link reveals the next section', async (t) => {
   for (const [width, height] of [
     [1440, 900],
@@ -64,6 +270,7 @@ test('the homepage fills one viewport and the examples link reveals the next sec
     assert.ok(reset.y + reset.height <= height)
     await page.locator('.hero a[href$="#examples"]').click()
     await page.locator('#examples:focus').waitFor({ timeout: 1500 })
+    await examplesInView(page)
     const header = await page.locator('.main-header').boundingBox()
     assert.ok(Math.abs((await examples.boundingBox()).y - header.height) <= 1)
   }
@@ -183,6 +390,7 @@ test('footer links align in two columns and return to the top on desktop and pho
         assert.ok(target.height >= 44 && target.width >= 44)
       }
     await footer.getByRole('button', { name: '回到顶部' }).click()
+    await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 2000 })
     assert.equal(await page.evaluate(() => window.scrollY), 0)
     assert.ok(await page.locator('.home-link').evaluate((el) => el.matches(':focus')))
   }
@@ -204,6 +412,7 @@ test('short screens keep the examples section in place when switching languages'
   await page.locator('.hero-more').click()
   const section = page.locator('#examples')
   await page.locator('#examples:focus').waitFor()
+  await examplesInView(page)
   const before = await section.boundingBox()
   await page.locator('[data-action=language]').click()
   await page.locator('[data-language=ru]').click()
@@ -415,7 +624,6 @@ test('playground changes affect movement, logs and the read-only code and surviv
   await page.locator('[data-action=reset-demo]').click()
   assert.equal(new URL(page.url()).search, '')
 })
-
 test('the searchable gallery reaches a real example on a phone', async (t) => {
   const page = await visit(t, '/', 390, 844)
   await page.getByText('All examples').click()
@@ -842,7 +1050,6 @@ test('an anchor survives forward navigation and a missing field has a working re
   assert.equal(new URL(page.url()).hash, '')
   await page.locator('[id="DragOptions.axis"]').waitFor()
 })
-
 test('a saved row follows touch inside the search dialog and neighbours make room', async (t) => {
   const page = await visit(t, route('zh-CN/guide/start/'), 390, 844)
   await page.evaluate(() =>
@@ -922,7 +1129,6 @@ test('saved entries from a different version do not change the visible reorder i
     ['lab/removed', 'lab/free', 'lab/axis'],
   )
 })
-
 test('short landscape sheets scroll every control into view without the preview covering the buttons', async (t) => {
   for (const id of ['photo', 'board', 'orbit', 'transform', 'free']) {
     const page = await visit(t, route(`en/lab/${id}/`), 844, 390)
@@ -934,7 +1140,6 @@ test('short landscape sheets scroll every control into view without the preview 
     await dialog.waitFor({ state: 'hidden', timeout: 1000 })
   }
 })
-
 test('phone grid previews keep the whole handle in view and settle on a reachable intersection', async (t) => {
   for (const [path, stage, handle] of [
     ['', '[data-mini=snap] .mini-picture', '.mini-piece'],
@@ -1251,10 +1456,10 @@ test('mobile example actions keep settings, close old sheets and offer full-size
   await page.locator('dialog input[type=search]').fill('Direction lock')
   await page.keyboard.press('Enter')
   await page.waitForURL('**/lab/axis/', { timeout: 1500 })
-  await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 1500 })
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 1500 })
+  assert.equal(await page.locator('dialog[open]').count(), 0)
   assert.equal(await page.evaluate(() => document.body.style.overflow), '')
 })
-
 test('hero reports the last direction from the active shape and clears on reset', async (t) => {
   const page = await visit(t)
   const output = page.locator('.hero-readout output')
