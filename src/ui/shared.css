@@ -1,0 +1,115 @@
+.code-sample {
+  border-radius: 14px;
+  background: #1a1c24;
+  color: #edeef6;
+  overflow: clip;
+  max-width: 100%;
+  min-width: 0;
+  font-size: calc(14px * var(--font-scale));
+}
+.reading-pane .code-sample {
+  margin: 1.45em 0;
+}
+.code-sample > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px 5px 20px;
+  color: #c6c9d7;
+  font: 12px var(--mono);
+  border-bottom: 1px solid #ffffff16;
+}
+.code-sample button:hover {
+  background: #ffffff1a;
+  color: white;
+}
+.code-sample button:focus-visible {
+  outline-color: #fff;
+}
+.code-sample pre {
+  padding: 18px 22px 22px;
+  max-width: 100%;
+  overflow: auto;
+  line-height: 1.72;
+  tab-size: 2;
+  scrollbar-width: thin;
+}
+.code-sample pre:focus-visible {
+  outline-offset: -4px;
+  outline-color: #9fabff;
+}
+.code-sample .token-keyword {
+  color: #c5adff;
+}
+.code-sample .token-function {
+  color: #90cbff;
+}
+.code-sample .token-number {
+  color: #ffbc94;
+}
+.code-sample .token-string {
+  color: #c6e597;
+}
+.code-sample .token-comment {
+  color: #a4abba;
+}
+.header-version[hidden] {
+  display: none;
+}
+@media (max-width: 900px) {
+  .code-sample pre {
+    padding-inline: 15px;
+    font-size: 13px;
+  }
+}
+.text-link {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.9em;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.text-link:hover {
+  text-decoration: underline;
+}
+.version-list {
+  display: grid;
+  gap: 4px;
+}
+.version-list > :is(a, .version-slot) {
+  padding: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+.version-list strong {
+  display: block;
+  font: 500 1rem / 1.45 var(--mono);
+}
+.version-list small {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 0.78rem;
+}
+.version-list a:is(:hover, [aria-current]) {
+  background: var(--tint);
+  color: var(--accent);
+}
+.version-list a i {
+  font-size: 20px;
+}
+.version-slot .skeleton {
+  color: transparent;
+  width: fit-content;
+}
+.version-slot > .skeleton {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}

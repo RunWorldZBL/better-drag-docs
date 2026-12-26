@@ -1,0 +1,17 @@
+.preferences[inert] .skeleton {
+  color: transparent;
+}
+.preferences[inert] .button {
+  background: var(--paper);
+}
+.preferences[inert] .range-control > .skeleton {
+  margin-block: 7px;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .preferences[inert] .range-control > div .skeleton {
+    min-height: 54px;
+  }
+  .preferences[inert] .range-control > .skeleton {
+    margin-block: 19px;
+  }
+}

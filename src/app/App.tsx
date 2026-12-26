@@ -3,6 +3,7 @@ import { Dialog } from '../ui/controls.tsx'
 
 import { Brand, Icon } from '../ui/Icon.tsx'
 import { LanguageFlags } from '../ui/LanguageFlags.tsx'
+import { PreferencesPreview } from '../ui/PreferencesPreview.tsx'
 import Search, { prepareSearch } from '../ui/Search.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
 import {
@@ -234,7 +235,7 @@ function PreferencesContent() {
         {t('common.retry')}
       </button>
     )
-  return <p role="status">{t('common.loading')}</p>
+  return <PreferencesPreview />
 }
 
 function Menu({ open }: { open: (p: Panel) => void }) {

@@ -1,3 +1,4 @@
+import '../ui/reading.css'
 import { useEffect, useRef } from 'react'
 import { useSite } from '../app/context.tsx'
 import { Icon } from '../ui/Icon.tsx'

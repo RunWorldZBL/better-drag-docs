@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Locale, release, type Translate, useSite } from '../app/context.tsx'
 import { findEntries, itemKey, type SearchItem } from '../app/search-query.ts'
 import { Icon } from './Icon.tsx'
+import { bar } from './panelSkeleton.tsx'
 import './search.css'
 
 type Lists = typeof import('./SearchQuickList.tsx')
@@ -30,6 +31,60 @@ async function fetchIndex(locale: Locale, t: Translate) {
   if (!Array.isArray(data) || !data.length) throw Error('Invalid index')
   return data as SearchItem[]
 }
+function SearchPreview({ typing }: { typing: boolean }) {
+  const { t, saved, recent } = useSite()
+  function list(keys: string[], pinned: boolean) {
+    return (
+      <section className="quick-list">
+        <div>
+          <h3>{t(pinned ? 'settings.saved' : 'settings.recent')}</h3>
+          {!pinned && bar(56, 21)}
+        </div>
+        <ol>
+          {keys.map((key, i) => (
+            <li key={key}>
+              {pinned ? <span className="reorder">{bar(18, 18)}</span> : bar(18, 18)}
+              {bar(i % 2 ? '32%' : '45%')}
+              <small>{bar(48, 10)}</small>
+              {pinned && (
+                <span className="reorder">
+                  {bar(18, 18)}
+                  {bar(18, 18)}
+                  {bar(18, 18)}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+        {!keys.length && <p className="quiet">{t('search.noSaved')}</p>}
+      </section>
+    )
+  }
+  return (
+    <div inert aria-hidden="true">
+      {typing ? (
+        <ol className="search-results">
+          {[35, 55, 42, 38, 50, 30, 47, 45].map((width, i) => (
+            <li key={width} className="search-hit">
+              {bar(18, 18)}
+              <div>
+                {bar(`${width}%`)}
+                {bar(i % 2 ? '82%' : '68%', 10)}
+              </div>
+              <small>{bar(48, 10)}</small>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <>
+          {list(saved, true)}
+          {!!recent.length && list(recent, false)}
+        </>
+      )}
+    </div>
+  )
+}
+
 export default function Search() {
   const {
     route: { locale },
@@ -68,6 +123,8 @@ export default function Search() {
   // Keep space for each row, the saved heading (and empty hint), and the
   // recent heading with its divider. CSS caps this at the available height.
   const rows = Math.max(1, saved.length) + 1 + (recent.length ? 2 + recent.length : 0)
+  const failed = index === null || (!typing && withLists && quick === null)
+  const loading = !failed && (typing ? !index : withLists && (!index || !SearchQuickList))
   const results = useMemo(() => (index ? findEntries(index, query) : []), [index, query])
   const active = results[selected]
   const url = (item: SearchItem) =>
@@ -127,11 +184,23 @@ export default function Search() {
       <p className="sr" id="search-help">
         {t('search.instructions')}
       </p>
+      {loading && (
+        <p className="sr" role="status">
+          {t('common.loading')}
+        </p>
+      )}
       <div
-        className="search-scroll"
-        style={!typing && withLists ? { height: `calc(var(--search-row) * ${rows})` } : undefined}
+        className={loading ? 'search-scroll' : 'search-scroll load-in'}
+        aria-busy={loading}
+        style={
+          typing
+            ? { height: 'min(480px, 50dvh)' }
+            : withLists
+              ? { height: `calc(var(--search-row) * ${rows})` }
+              : undefined
+        }
       >
-        {index === null || (!typing && withLists && quick === null) ? (
+        {failed ? (
           <>
             <p role="alert">{t('search.offline')}</p>
             <button
@@ -160,13 +229,18 @@ export default function Search() {
             <p className="quiet">{t('search.noSaved')}</p>
           </section>
         ) : !index || (!typing && !SearchQuickList) ? (
-          <p role="status">{t('common.loading')}</p>
+          <SearchPreview typing={typing} />
         ) : typing ? (
           <>
             <ol className="search-results" aria-label={t('search.results')}>
               {results.slice(0, count).map((item, i) => (
                 <li key={url(item)} id={`hit-${i}`}>
-                  <a href={url(item)} data-result={itemKey(item)} data-picked={i === selected}>
+                  <a
+                    className="search-hit"
+                    href={url(item)}
+                    data-result={itemKey(item)}
+                    data-picked={i === selected}
+                  >
                     <Icon
                       name={
                         item.page === 'guide'

@@ -11,17 +11,8 @@ import {
 } from '../app/preferences.ts'
 import { Choices, download, Slider, Toggle } from './controls.tsx'
 import { Icon } from './Icon.tsx'
+import { colors, options } from './preferenceOptions.ts'
 
-const colors = [
-  '#314bde',
-  '#4e3187',
-  '#ad316b',
-  '#d24230',
-  '#b74913',
-  '#008378',
-  '#297641',
-  '#303339',
-]
 const bound = (value: number) => Math.max(0, Math.min(1, value))
 function fromHex(hex: string) {
   const channel = (i: number) => parseInt(hex.slice(i, i + 2), 16) / 255
@@ -174,7 +165,7 @@ export function PreferencesPanel() {
   const [failure, setFailure] = useState(false)
   function choices<K extends 'theme' | 'layout' | 'width' | 'density'>(
     key: K,
-    values: Preferences[K][],
+    values: readonly Preferences[K][],
   ) {
     return (
       <Choices
@@ -187,15 +178,15 @@ export function PreferencesPanel() {
     )
   }
   return (
-    <div className="preferences">
-      {choices('theme', ['system', 'light', 'dark'])}
+    <div className="preferences load-in">
+      {choices('theme', options.theme)}
       <Picker value={prefs.accent} update={(accent) => updatePrefs({ accent })} />
-      {choices('layout', ['top', 'side', 'mixed'])}
-      {choices('width', ['reading', 'wide'])}
-      {choices('density', ['comfortable', 'compact'])}
+      {choices('layout', options.layout)}
+      {choices('width', options.width)}
+      {choices('density', options.density)}
       <Choices
         label={t('settings.text')}
-        values={[90, 100, 110, 120, 130]}
+        values={options.text}
         value={prefs.scale}
         name={(v) => `${v}%`}
         onChange={(scale) => updatePrefs({ scale })}
