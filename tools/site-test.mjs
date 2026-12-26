@@ -57,9 +57,8 @@ test('the page never fades through a blank theme surface during navigation', asy
   // intermediate frame painted in the theme colour would wash it out.
   await page.addStyleTag({
     content:
-      'body::after { content: ""; position: fixed; inset: 84px 0 0 auto; width: 12px; background: #264398; z-index: 5; }',
+      'body::after { content: ""; position: fixed; inset: 84px auto 0 32px; width: 12px; background: #264398; z-index: 5; }',
   })
-  const stripe = await page.evaluate(() => document.documentElement.clientWidth - 6)
   await page.locator('.main-header nav a[href*="/examples/"]').click()
   await page.waitForFunction(
     () => {
@@ -80,7 +79,7 @@ test('the page never fades through a blank theme surface during navigation', asy
       }
     }, time)
     const { data } = PNG.sync.read(
-      await page.screenshot({ clip: { x: stripe, y: 100, width: 1, height: 600 } }),
+      await page.screenshot({ clip: { x: 38, y: 100, width: 1, height: 600 } }),
     )
     for (let i = 0; i < data.length; i += 4) {
       assert.ok(Math.abs(data[i] - 38) <= 3, `unexpected surface colour at ${time}ms`)
@@ -301,9 +300,10 @@ test('the homepage keeps its reset button in place as signed coordinates widen',
   await page.mouse.up()
   assert.match(await page.locator('.hero-readout output').innerText(), /X -\d{3}/)
   assert.equal((await reset.boundingBox()).x, before.x)
+  // Headless Chromium can hide the scrollbar but still reserve its gutter.
   const widths = await page.evaluate(() => ({
     viewport: innerWidth,
-    content: document.documentElement.clientWidth,
+    content: Math.min(document.body.clientWidth, document.documentElement.clientWidth),
     scroll: document.documentElement.scrollWidth,
   }))
   assert.equal(widths.viewport, 320)
@@ -351,7 +351,9 @@ test('long German inspector headings fit the available width on a narrow phone',
   assert.ok(await heading.evaluate((el) => el.scrollWidth <= el.clientWidth))
   assert.ok(
     await page.evaluate(
-      () => document.documentElement.scrollWidth === document.documentElement.clientWidth,
+      () =>
+        document.documentElement.scrollWidth ===
+        Math.min(document.body.clientWidth, document.documentElement.clientWidth),
     ),
   )
 })
@@ -646,7 +648,9 @@ test('a failed preferences request can be retried inside the open drawer', async
 test('the settings drawer changes the page, supports keyboard dismissal and restores saved choices on reload', async (t) => {
   const page = await visit(t)
   await page.getByRole('button', { name: 'Preferences' }).click()
-  await page.getByRole('button', { name: 'Dark', exact: true }).click({ timeout: 1200 })
+  const dark = page.getByRole('button', { name: 'Dark', exact: true })
+  await dark.waitFor({ state: 'visible', timeout: 1200 })
+  await dark.click({ timeout: 4000 })
   await page.getByLabel('Six-digit HEX color').fill('#fe4400')
   await page.getByRole('button', { name: 'High contrast' }).click()
   await page.keyboard.press('Escape')
