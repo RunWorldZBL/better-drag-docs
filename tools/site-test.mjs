@@ -59,6 +59,7 @@ test('the page never fades through a blank theme surface during navigation', asy
     content:
       'body::after { content: ""; position: fixed; inset: 84px 0 0 auto; width: 12px; background: #264398; z-index: 5; }',
   })
+  const stripe = await page.evaluate(() => document.documentElement.clientWidth - 6)
   await page.locator('.main-header nav a[href*="/examples/"]').click()
   await page.waitForFunction(
     () => {
@@ -79,7 +80,7 @@ test('the page never fades through a blank theme surface during navigation', asy
       }
     }, time)
     const { data } = PNG.sync.read(
-      await page.screenshot({ clip: { x: 1174, y: 100, width: 1, height: 600 } }),
+      await page.screenshot({ clip: { x: stripe, y: 100, width: 1, height: 600 } }),
     )
     for (let i = 0; i < data.length; i += 4) {
       assert.ok(Math.abs(data[i] - 38) <= 3, `unexpected surface colour at ${time}ms`)
@@ -300,7 +301,13 @@ test('the homepage keeps its reset button in place as signed coordinates widen',
   await page.mouse.up()
   assert.match(await page.locator('.hero-readout output').innerText(), /X -\d{3}/)
   assert.equal((await reset.boundingBox()).x, before.x)
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+  const widths = await page.evaluate(() => ({
+    viewport: innerWidth,
+    content: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+  }))
+  assert.equal(widths.viewport, 320)
+  assert.equal(widths.scroll, widths.content)
 })
 
 test('language names stay aligned with local flags and a single shared English link', async (t) => {
@@ -1224,10 +1231,14 @@ test('phone grid previews keep the whole handle in view and settle on a reachabl
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
     await touch('touchStart', { x, y })
     await touch('touchMove', { x: x + 56, y: y + 32 })
-    await touch('touchMove', { x: 384, y: y + 170 })
+    // A classic scrollbar consumes part of the viewport. Drag past the
+    // stage, then require the last reachable grid stop, including on Linux.
+    const travel = await tile.evaluate((el) => (el.parentElement.clientWidth - el.offsetWidth) / 2)
+    assert.ok(travel >= 80 && travel % 40 === 0)
+    await touch('touchMove', { x: area.x + area.width + 4, y: y + 170 })
     await page.waitForFunction(
-      ([el, start]) => el.getBoundingClientRect().x > start.x + 80,
-      [await tile.elementHandle(), start],
+      ([el, target]) => Math.abs(el.getBoundingClientRect().x - target) < 0.1,
+      [await tile.elementHandle(), start.x + travel],
       { timeout: 1000 },
     )
     const edge = await tile.boundingBox()
