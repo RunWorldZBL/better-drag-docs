@@ -212,6 +212,7 @@ async function prerender({ template, templateFor, assets }) {
       versions: hashFiles(
         'archives/*.json',
         'src/pages/Versions.tsx',
+        'src/content/versions.json',
         'src/examples/catalog.ts',
         'src/examples/option-map.ts',
       ),

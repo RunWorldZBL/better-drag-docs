@@ -6,7 +6,7 @@
 ## Agent skills
 
 ### Issue tracker
-本仓 GitHub Issues 跟踪规格和任务，见 [issue-tracker](docs/agents/issue-tracker.md)。
+实施前从[需求索引](docs/project/traceability.md)查票，按[工单流程](docs/agents/issue-tracker.md)接单、关联 PR 并回填验收证据。
 
 ### Triage labels
 五个默认分诊标签，见 [triage-labels](docs/agents/triage-labels.md)。

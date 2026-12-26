@@ -1,5 +1,6 @@
 import { release, useSite } from '../app/context.tsx'
 import { tarball } from '../app/data.ts'
+import changes from '../content/versions.json'
 import { optionExample } from '../examples/option-map.ts'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
@@ -7,7 +8,9 @@ import { VersionLinks } from '../ui/VersionLinks.tsx'
 import './reports.css'
 
 export function Versions() {
-  const { t, link } = useSite()
+  const { t, link, route } = useSite()
+  const notes = changes[route.locale]
+  const dev2 = release.version === '1.0.0-dev.2'
   return (
     <article className="report-page versions-page">
       <div className="report-lead">
@@ -50,7 +53,23 @@ export function Versions() {
           </section>
           <section>
             <h2>{t('versions.changes')}</h2>
-            <p>{t('versions.features')}</p>
+            {dev2 && (
+              <>
+                <h3>v{release.version}</h3>
+                <p>{notes.motionFixes}</p>
+                <p>{notes.gestureFixes}</p>
+                <div className="button-row">
+                  {['axis', 'bounce', 'transform', 'nested'].map((id) => (
+                    <a key={id} className="button small" href={link('lab', id)}>
+                      {t(`demo.${id}`)} <Icon name="arrow-right-line" />
+                    </a>
+                  ))}
+                </div>
+                <p>{notes.checks}</p>
+                <h3>v1.0.0-dev.1</h3>
+              </>
+            )}
+            <p>{notes.features}</p>
             <ul>
               {['DraggableOptions.touchHandle', 'PreviewQueue.flush', 'PreviewQueue.whenIdle'].map(
                 (field) => (
@@ -88,7 +107,12 @@ export function Versions() {
           </section>
           <section>
             <h2>{t('versions.migration')}</h2>
-            <p>{t('versions.upgrade')}</p>
+            <p>{dev2 ? notes.upgradeFromDev1 : notes.upgrade}</p>
+            {dev2 && (
+              <a className="text-link" href={link('inspector')}>
+                {t('nav.inspector')} <Icon name="arrow-right-line" />
+              </a>
+            )}
             <a className="text-link" href={link('guide', 'start')}>
               {t('home.start')} <Icon name="arrow-right-line" />
             </a>

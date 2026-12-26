@@ -15,7 +15,9 @@ main [id] {
   --line: color-mix(in srgb, var(--ink) 55%, var(--paper));
   --focus: var(--ink);
 }
-:root[data-reduce="true"] * {
+:root[data-reduce="true"] *,
+:root[data-reduce="true"] *::before,
+:root[data-reduce="true"] *::after {
   transition: none;
   animation: none;
   scroll-behavior: auto;
@@ -379,10 +381,14 @@ main [id] {
   place-self: end;
   box-shadow: 0 0 0 1px var(--panel);
 }
-@media (max-width: 360px) {
+@media (max-width: 440px) {
   .language-list {
-    width: min(224px, 100vw - 80px);
+    position: fixed;
+    inset: calc(var(--top) + 6px) 8px auto;
+    width: auto;
   }
+}
+@media (max-width: 360px) {
   .language-list small {
     display: none;
   }

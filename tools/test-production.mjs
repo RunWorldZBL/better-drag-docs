@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
+import { strFromU8, unzipSync } from 'fflate'
 import jsqr from 'jsqr'
 import { chromium, firefox, webkit } from 'playwright-core'
 import { PNG } from 'pngjs'
@@ -116,6 +117,30 @@ async function firstPaint(create, origin) {
   }
 }
 
+if (pin.version === '1.0.0-dev.2') {
+  assert.deepEqual(
+    versions.map((entry) => entry.version),
+    ['1.0.0-dev.2', '1.0.0-dev.1', '1.0.0-dev.0'],
+  )
+}
+// Walk adjacent versions in both directions, then jump directly between the endpoints.
+const roundTrip = [...versions.slice(1), ...versions.slice(0, -1).reverse()]
+if (versions.length > 2) roundTrip.push(versions.at(-1), current)
+
+async function checkExampleDownload(page, target) {
+  const download = page.waitForEvent('download')
+  await page.locator('[data-download=js]').click()
+  const file = await download
+  const files = unzipSync(readFileSync(await file.path()))
+  const name = `better-drag-${target.version}.tgz`
+  assert.equal(
+    JSON.parse(strFromU8(files['package.json'])).dependencies['better-drag'],
+    `file:./${name}`,
+  )
+  assert.equal(sha(files[name]), target.sha256)
+  assert.match(strFromU8(files['src/main.js']), /axis["']?\s*:\s*['"]y['"]/)
+}
+
 async function searchOpening(create, visit) {
   const page = await create({ reducedMotion: 'no-preference' })
   await page.addInitScript(() => {
@@ -203,7 +228,30 @@ async function walk(engine) {
     for (const pin of versions) {
       await visit(page, 'ja/versions/', pin)
       await page.locator(`[data-version="${current.version}"]`).waitFor()
+      await page.waitForFunction(
+        (count) => document.querySelectorAll('[data-version]').length === count,
+        versions.length,
+      )
       assert.equal(await page.locator('[data-version]').count(), versions.length)
+      const notes = page.locator('.report-main')
+      const migration = await notes.locator('section').last().locator('p').innerText()
+      const links = await notes
+        .locator('a[href*="/lab/"]')
+        .evaluateAll((list) => list.map((a) => a.pathname))
+      const labs = `/v/${pin.version}/ja/lab/`
+      if (pin.version === '1.0.0-dev.0') {
+        assert.doesNotMatch(migration, /touchHandle|whenIdle|attach/)
+        assert.deepEqual(links, [])
+      } else if (pin.version === '1.0.0-dev.1') {
+        assert.match(migration, /dev\.0.*touchHandle.*whenIdle/, 'dev.1 migration')
+        assert.deepEqual(links, [`${labs}board/`, `${labs}preview/`])
+      } else if (pin.version === '1.0.0-dev.2') {
+        assert.match(migration, /dev\.1.*attach.*idle/)
+        for (const id of ['axis', 'bounce', 'transform', 'nested', 'board', 'preview'])
+          assert.ok(links.includes(`${labs}${id}/`), id)
+        for (const term of ['lock', 'cancel("")', 'MIT', 'CDN'])
+          assert.ok((await notes.innerText()).includes(term), term)
+      }
       const download = page.waitForEvent('download')
       await page.locator('[download$=".tgz"]').click()
       const file = await download
@@ -211,13 +259,32 @@ async function walk(engine) {
       assert.equal(sha(readFileSync(await file.path())), pin.sha256)
       await iconCheck(page)
     }
+    if (engine === chromium) {
+      const { locales } = JSON.parse(readFileSync('config/locales.json', 'utf8'))
+      const fields =
+        current.version === '1.0.0-dev.2'
+          ? ['motionFixes', 'gestureFixes', 'checks', 'upgradeFromDev1', 'features']
+          : ['features', 'upgrade']
+      for (const locale of Object.keys(locales)) {
+        await visit(page, `${locale}/versions/`)
+        const words = JSON.parse(readFileSync('src/content/versions.json', 'utf8'))[locale]
+        const text = await page.locator('.report-main').textContent()
+        for (const field of fields) {
+          assert.ok(
+            words[field]?.trim() && text.includes(words[field]),
+            `${locale} versions.${field}`,
+          )
+        }
+      }
+    }
     if (versions.length > 1) {
+      const downloaded = new Set()
       for (const path of [
         'zh-CN/lab/free/?axis=y&inertia=true',
         'ko/api/DragOptions/#DragOptions.axis',
       ]) {
         await visit(page, path)
-        for (const item of [versions[1], current]) {
+        for (const item of roundTrip) {
           await page.locator(path.includes('/api/') ? '.doc-version' : '.header-version').click()
           await page.locator(`dialog [data-version="${item.version}"]`).click()
           await page.waitForURL((url) => url.href.endsWith(`/v/${item.version}/${path}`))
@@ -229,6 +296,10 @@ async function walk(engine) {
             )
             await page.locator('.lab-stage .motion-handle').press('ArrowDown')
             assert.match(await page.locator('.motion-xy').innerText(), /X 0\s+Y 10/)
+            if (!downloaded.has(item.version)) {
+              await checkExampleDownload(page, item)
+              downloaded.add(item.version)
+            }
           } else await page.waitForSelector('[id="DragOptions.axis"]')
         }
       }
@@ -264,7 +335,7 @@ async function walk(engine) {
           assert.equal(new URL(page.url()).searchParams.get('gripOnly'), 'true')
         }
       }
-      for (const pin of [original, second]) {
+      for (const pin of versions) {
         await visit(page, 'en/api/PreviewQueue/#PreviewQueue.flush', pin)
         const signature = await page.locator('[id="PreviewQueue.flush"] .signature').innerText()
         assert.match(signature, pin === original ? /flush\(\)/ : /flush\(key\?: string\)/)
@@ -277,7 +348,7 @@ async function walk(engine) {
     assert.equal(comparison.get('compareKeys'), 'true')
     assert.equal(comparison.get('flushOnRelease'), 'true')
     if (original && current.version !== original.version) {
-      for (const target of [original, current]) {
+      for (const target of roundTrip) {
         await page.locator('.header-version').click()
         await page.locator(`dialog [data-version="${target.version}"]`).click()
         await page.waitForURL((url) => url.pathname === `/v/${target.version}/zh-CN/lab/preview/`)
@@ -320,11 +391,18 @@ async function walk(engine) {
       [320, 130],
       [1280, 130],
     ]) {
+      if (scale === 130 && width === 320) {
+        // Choose the preference at the previous width, while the toolbar
+        // shortcut is visible. Verify persistence after the narrow reload.
+        await page.locator('[data-pref]').click()
+        await page.getByRole('button', { name: '130%', exact: true }).click()
+        await page.keyboard.press('Escape')
+        await page.waitForFunction(
+          () => JSON.parse(localStorage.getItem('better-drag.preferences'))?.scale === 130,
+        )
+      }
       await page.setViewportSize({ width, height: 844 })
       if (scale === 130 && width === 320) {
-        await page.evaluate(() =>
-          localStorage.setItem('better-drag.preferences', JSON.stringify({ scale: 130 })),
-        )
         await page.reload()
         await page.waitForSelector('html[data-ready]')
         await page.evaluate(() => document.fonts.ready)

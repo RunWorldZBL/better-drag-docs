@@ -3032,7 +3032,7 @@
       {
         "name": "truncated",
         "signature": "readonly truncated: boolean",
-        "description": "True if the configured limit was reached. The stored prefix can still be inspected.",
+        "description": "True after losing commands to the limit or ending capture during unfinished input or motion.",
         "optional": false,
         "method": false
       }

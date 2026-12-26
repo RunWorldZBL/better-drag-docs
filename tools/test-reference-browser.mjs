@@ -241,12 +241,25 @@ async function interact(page, client, id, input) {
     assert.equal(await page.locator('.tray').textContent(), 'A', id)
     assert.equal(await page.locator('.list').textContent(), 'B', id)
   } else if (['sort', 'drop', 'cancel', 'stale'].includes(input)) {
-    if (id === 'DraggableOptions.preview') {
+    if (id === 'DraggableOptions' || id === 'DraggableOptions.preview') {
+      const card = page.locator('.list .card').first()
+      await card.evaluate((el) => {
+        el.id = 'card'
+        el.setAttribute('name', 'card')
+        el.innerHTML = '<span id="label" name="label">A</span>'
+      })
       const rect = await page.locator('.card').first().boundingBox()
       await page.mouse.move(rect.x + 8, rect.y + 8)
       await page.mouse.down()
       await page.mouse.move(rect.x + 8, rect.y + 140)
-      assert.equal(await page.locator('body > [inert]').textContent(), 'A', id)
+      const preview = page.locator('body > [inert]')
+      assert.equal(await preview.textContent(), 'A', id)
+      if (id === 'DraggableOptions') {
+        assert.equal(await preview.locator('span').textContent(), 'A', id)
+        assert.equal(await preview.evaluate((el) => el.matches('[id], [name]')), false, id)
+        assert.equal(await preview.locator('[id], [name]').count(), 0, id)
+        assert.equal(await page.locator('#card[name=card] > #label[name=label]').count(), 1, id)
+      }
       await page.mouse.up()
     }
     await page.keyboard.press('Space')

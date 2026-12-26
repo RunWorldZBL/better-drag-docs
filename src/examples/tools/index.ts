@@ -435,7 +435,8 @@ function independent(
         bounds: 'parent',
         sensitivity: Number(settings.sensitivity),
         secondPointer: settings.secondPointer as 'ignore' | 'takeover' | 'cancel',
-        onTakeover(contacts) {
+        onTakeover(contacts, position) {
+          requestedPosition = position
           lastScale = requestedScale
           lastRotation = rotation
           for (const input of contacts)
