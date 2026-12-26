@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { useSite } from '../app/context.tsx'
 import { Icon } from './Icon.tsx'
 import { useInitialInput } from './useInitialInput.ts'
@@ -92,7 +93,9 @@ export function Dialog({
     const finish = () => {
       if (controller.signal.aborted) return
       controller.abort()
-      close()
+      // Retire the inert dialog before a shortcut can reopen the same panel.
+      // A pending close would otherwise let React reuse it and lose the input.
+      flushSync(close)
     }
     // A second click or shortcut may reopen the very same panel.
     const options = { capture: true, signal: controller.signal }
