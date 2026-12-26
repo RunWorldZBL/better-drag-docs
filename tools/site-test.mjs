@@ -24,8 +24,8 @@ after(async () => {
   await server?.close()
   assert.deepEqual(errors, [])
 })
-async function visit(t, path = '/', width = 1440, height = 920) {
-  const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 700 })
+async function visit(t, path = '/', width = 1440, height = 920, hasTouch = width < 700) {
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch })
   t.after(() => page.close())
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (response) => {
@@ -505,6 +505,48 @@ test('saved entries from a different version do not change the visible reorder i
     ['lab/removed', 'lab/free', 'lab/axis'],
   )
 })
+test('landscape touch reaches the first setting and the live preview without scrolling', async (t) => {
+  for (const [id, width, height] of [
+    ['transform', 844, 390],
+    ['resize', 844, 390],
+    ['photo', 844, 390],
+    ['orbit', 844, 390],
+    ['resize', 480, 320],
+  ]) {
+    const page = await visit(t, route(`zh-CN/lab/${id}/`), width, height, true)
+    const adjust = page.locator('[data-action=adjust]')
+    await adjust.tap()
+    const dialog = page.locator('dialog[open]')
+    const control = dialog.locator('.param button,.param input[type=range]').first()
+    await control.waitFor()
+    // A locator click would scroll an off-screen control into view before testing it.
+    const box = await control.boundingBox()
+    const sheet = await dialog.boundingBox()
+    assert.ok(box.y + box.height <= sheet.y + sheet.height, `${id} at ${width}px`)
+    await page.touchscreen.tap(box.x + box.width * 0.75, box.y + box.height / 2)
+    await page.waitForFunction(() => location.search !== '', null, { timeout: 1500 })
+    assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth), id)
+    if (id === 'transform') {
+      const cdp = await page.context().newCDPSession(page)
+      const poster = dialog.locator('.bdx-print')
+      const start = await poster.boundingBox()
+      const x = start.x + start.width / 2
+      const y = start.y + start.height / 2
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: x + 32, y }],
+      })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      assert.ok(Math.abs((await poster.boundingBox()).x - start.x - 32) < 1)
+    }
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    assert.equal(await page.evaluate(() => document.body.style.overflow), '')
+    assert.ok(await adjust.evaluate((el) => document.activeElement === el))
+  }
+})
+
 test('short landscape sheets scroll every control into view without the preview covering the buttons', async (t) => {
   for (const id of ['photo', 'board', 'orbit', 'transform', 'free']) {
     const page = await visit(t, route(`en/lab/${id}/`), 844, 390)
