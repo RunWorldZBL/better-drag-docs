@@ -583,20 +583,20 @@
   },
   "GestureFrame.direction": {
     "text": [
-      "Dominant displacement direction, or null at zero. Flick events use velocity.",
-      "主位移方向，零位移时为 null。甩动事件按速度方向判断。",
-      "主要位移方向，零位移時為 null。甩動事件依速度方向判斷。",
-      "変位の主方向。ゼロなら null。フリックイベントでは速度方向を使います。",
-      "주 변위 방향입니다. 변위가 없으면 null이며 튕기기 이벤트는 속도 방향을 씁니다.",
-      "Hauptrichtung der Verschiebung, bei null Weg null. Bei Flick-Ereignissen zählt die Geschwindigkeit.",
-      "Direction dominante du déplacement, ou null sans déplacement. Un geste vif utilise la vitesse.",
-      "Dirección dominante del desplazamiento, o null si es cero. El impulso usa la velocidad.",
-      "Direção dominante do deslocamento ou null se for zero. O impulso usa a velocidade.",
-      "Основное направление смещения или null при нулевом смещении. Для рывка используется скорость."
+      "Direction follows translation by default. A flick event uses velocity. A wheel event uses delta, even when Ctrl zoom keeps translation at zero. A zero vector gives null.",
+      "方向默认取自 translation。flick 事件按速度判向，wheel 事件按 delta 判向，即使按住 Ctrl 缩放时 translation 为零也如此。用于判向的向量为零时返回 null。",
+      "方向預設取自 translation。flick 事件依速度判斷，wheel 事件依 delta 判斷，即使按住 Ctrl 縮放時 translation 為零也一樣。用來判斷方向的向量為零時傳回 null。",
+      "通常は translation の方向です。flick イベントでは速度、wheel イベントでは delta を使います。Ctrl を押しながらズームして translation がゼロでも、wheel の方向は delta で決まります。判定に使うベクトルがゼロなら null です。",
+      "기본적으로 translation의 방향을 사용합니다. flick 이벤트는 속도를 기준으로 하며, wheel 이벤트는 Ctrl을 누르고 확대하거나 축소해 translation이 0일 때도 delta를 기준으로 합니다. 기준 벡터가 0이면 null입니다.",
+      "Die Richtung ergibt sich normalerweise aus translation. Für flick zählt die Geschwindigkeit, für wheel der Wert von delta, auch wenn translation beim Zoomen mit Ctrl null bleibt. Ist der maßgebliche Vektor ein Nullvektor, lautet das Ergebnis null.",
+      "La direction suit en général translation. Un événement flick utilise la vitesse. Un événement wheel utilise delta, même si translation reste nul pendant un zoom avec Ctrl. Si le vecteur retenu est nul, le résultat est null.",
+      "La dirección se obtiene de translation por defecto. Un evento flick usa la velocidad. Un evento wheel usa delta incluso cuando translation es cero al hacer zoom con Ctrl. Si el vector elegido es cero, el resultado es null.",
+      "Por padrão, a direção segue translation. Um evento flick usa a velocidade. Um evento wheel usa delta mesmo quando translation é zero durante o zoom com Ctrl. Se o vetor usado for nulo, o resultado será null.",
+      "По умолчанию направление определяется по translation. Для события flick используется скорость, а для wheel — delta, даже если при масштабировании с Ctrl значение translation равно нулю. Если выбранный вектор нулевой, результат — null."
     ],
-    "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.direction === 'right')\n  },\n}",
+    "example": "import { createGestures, type GestureFrame } from 'better-drag/gestures/model'\n\nexport const readings: Pick<GestureFrame, 'direction' | 'delta' | 'translation'>[] = []\nconst controller = createGestures({\n  recognizers: ['wheel'],\n  onGesture(frame) {\n    readings.push({ direction: frame.direction, delta: frame.delta, translation: frame.translation })\n  },\n})\ncontroller.input({ type: 'wheel', x: 10, y: 20, time: 0, ctrlKey: true, deltaX: 0, deltaY: -40 })\ncontroller.destroy()",
     "range": "GestureDirection, null",
-    "concise": "frame.direction === 'right'"
+    "concise": "direction: frame.direction"
   },
   "GestureFrame.velocity": {
     "text": [

@@ -94,11 +94,13 @@ test('translated guidance keeps the identifiers needed to configure related opti
     'DragOptions.velocity': ['100', '16'],
     'DragOptions.cancelBehavior': ['restore', 'keep', 'commit', 'cancel()', 'interruptible'],
     'DragOptions.onRelease': ['onSettled'],
+    'GestureFrame.direction': ['wheel', 'delta', 'translation', 'flick', 'null'],
     'GestureRule.threshold': ['pinch', 'rotate', 'transform', 'tap', 'doubleTap', 'longPress'],
     'GestureRule.direction': ['pan', 'swipe', 'edge', 'pinch', 'rotate', 'transform', 'flick'],
     'GestureOptions.mode': ['simultaneous', 'race', 'exclusive', 'sequence'],
     'VirtualList.size': ['count'],
     'ZoneOptions.onDrop': ['false', 'Promise'],
+    'DraggableOptions.preview': ['cloneNode(true)', 'id', 'name', 'inert', 'false'],
     'DraggableOptions.touchHandle': ['handle', 'CSS', 'touch-action', 'null'],
     'DraggableOptions.handle': ['touchHandle'],
     'PreviewQueue.flush': ['key'],
@@ -201,4 +203,15 @@ test('the rejection example actually filters files and keeps both result paths a
   assert.equal(options.accept(new File([], 'portrait.png', { type: 'image/png' })), true)
   assert.equal(options.accept(new File([], 'notes.txt', { type: 'text/plain' })), false)
   assert.ok('onReject' in options && 'onFiles' in options)
+})
+
+test('the direction recipe shows Ctrl-wheel direction even without translation', async () => {
+  const { readings } = await runModule('GestureFrame.direction')
+  assert.deepEqual(readings, [
+    { direction: 'up', delta: { x: 0, y: -40 }, translation: { x: 0, y: 0 } },
+  ])
+})
+
+test('the default drag preview strips identifiers unlike a plain deep clone', () => {
+  assert.equal(notes.get('DraggableOptions.preview')?.default, 'cloneNode(true) − id, name')
 })
