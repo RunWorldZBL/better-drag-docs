@@ -347,6 +347,7 @@
   "demo.orbit": "3D 環繞",
   "hint.orbit": "拖曳以旋轉模型，調整縮放比例及放開後的慣性。",
   "p.axis": "軸向",
+  "p.initialAngle": "初始角度",
   "p.angle": "角度",
   "p.switchThreshold": "換軸距離",
   "p.sensitivity": "靈敏度",

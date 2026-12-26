@@ -347,6 +347,7 @@
   "demo.orbit": "3D 궤도 회전",
   "hint.orbit": "드래그로 모델을 회전하고 배율과 놓은 뒤의 관성을 조절하세요.",
   "p.axis": "축",
+  "p.initialAngle": "초기 각도",
   "p.angle": "각도",
   "p.switchThreshold": "축 전환 거리",
   "p.sensitivity": "감도",

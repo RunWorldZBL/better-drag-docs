@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { type Locale, useSite } from '../app/context.tsx'
-import { type Control, catalog, type DemoId, isRange, type Settings } from '../examples/catalog.ts'
+import {
+  type Control,
+  catalog,
+  type DemoId,
+  isRange,
+  parameterLabelKey,
+  type Settings,
+} from '../examples/catalog.ts'
 import { enabled, helpKey, referencesFor } from '../examples/option-map.ts'
 import { Icon } from './Icon.tsx'
 
@@ -90,7 +97,7 @@ export function OptionGuide({ id, settings }: { id: DemoId; settings: Settings }
         return (
           <div key={key} data-setting={key}>
             <div className="setting-title">
-              <h3>{t(`p.${key}`)}</h3>
+              <h3>{t(parameterLabelKey(id, key))}</h3>
               <code>
                 {String(value)}
                 {unit}

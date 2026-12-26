@@ -172,6 +172,9 @@ const examples = {
 export type DemoId = keyof typeof examples
 export const catalog: Record<DemoId, Example> = examples
 export const ids = Object.keys(catalog) as DemoId[]
+export function parameterLabelKey(id: DemoId, key: string) {
+  return id === 'resize' && key === 'angle' ? 'p.initialAngle' : `p.${key}`
+}
 export function isDemo(id: string): id is DemoId {
   return Object.hasOwn(catalog, id)
 }
