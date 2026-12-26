@@ -176,7 +176,7 @@
   "versions.motionFixes": "With axis set to \"lock\", resuming a drag keeps its original axis. Tapping during a bounce brings the item back inside its bounds.",
   "versions.gestureFixes": "When the active pair of fingers changes, pinch and rotation thresholds restart while the overall transform stays continuous. During a Web handoff, cancel(\"\") now cancels the receiving drag with the same empty reason.",
   "versions.checks": "New tests cover pen pressure with simulated input, the MIT license in the package, CDN entry paths and direct browser imports.",
-  "versions.upgradeFromDev1": "Replace the dev.1 package with the download above and reinstall. During recording, attach now throws unless the session is idle and its name is unused in this recording. Use a fresh name after detaching or start a new recording.",
+  "versions.upgradeFromDev1": "Replace dev.1 with the package above and reinstall. During recording, attach requires an idle session and a fresh name, even after detaching. Both attach during recording and record() throw in release or in onCancel when down, moveTo or reset interrupts motion. Wait for settled or an explicit cancel(). If you stop early, check truncated before replay.",
   "versions.preview": "Development build",
   "versions.other": "View another version",
   "versions.unavailable": "That page is unavailable in this version. Open the guide or search for a replacement.",

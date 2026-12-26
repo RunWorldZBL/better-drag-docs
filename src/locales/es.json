@@ -176,7 +176,7 @@
   "versions.motionFixes": "Con axis en \"lock\", al reanudar el arrastre se conserva el eje inicial. Al tocar el elemento durante el rebote, vuelve a quedar dentro de los límites.",
   "versions.gestureFixes": "Al cambiar el par de dedos, los umbrales de zoom y rotación se miden desde la nueva posición sin interrumpir la transformación global. En una transferencia web, cancel(\"\") también cancela el arrastre en el destino con una cadena vacía como motivo.",
   "versions.checks": "Las nuevas pruebas comprueban la presión del lápiz con entradas simuladas, la licencia MIT del paquete, las rutas de la CDN y la importación directa en el navegador.",
-  "versions.upgradeFromDev1": "Sustituye dev.1 por el paquete que puedes descargar arriba y vuelve a instalarlo. Durante la grabación, attach lanza una excepción si la sesión no está en estado idle o si el nombre ya se usó en esa grabación. Tras desvincular la sesión, usa otro nombre o inicia una grabación nueva.",
+  "versions.upgradeFromDev1": "Sustituye dev.1 por el paquete de arriba y vuelve a instalarlo. Durante la grabación, attach exige una sesión en estado idle y un nombre sin usar en esa grabación, incluso tras desconectarla. Tanto record() como la conexión durante la grabación lanzan una excepción en release o en onCancel si down, moveTo o reset interrumpe el movimiento. Espera a settled o llama directamente a cancel(). Si terminas antes, comprueba truncated antes de reproducir.",
   "versions.preview": "Versión de desarrollo",
   "versions.other": "Ver otra versión",
   "versions.unavailable": "Esta página no está disponible en esta versión. Abre la guía o busca una alternativa.",
