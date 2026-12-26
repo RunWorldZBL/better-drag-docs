@@ -7,6 +7,7 @@ import { basename, join, resolve } from 'node:path'
 import { unzipSync } from 'fflate'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
+import { checkNativeModules } from './native-modules.ts'
 
 const json = async (file) => JSON.parse(await readFile(file, 'utf8'))
 const release = await json('vendor/artifact.json')
@@ -203,11 +204,7 @@ for (const platform of ['android', 'ios']) {
   const modules = new Set(sources(await json(map)).map((path) => resolve(app, path)))
   for (const id of Object.keys(titles))
     assert.ok(modules.has(join(app, 'examples', id, 'App.tsx')), id)
-  assert.ok(modules.has(entry), 'Missing installed native entry')
-  for (const file of modules) {
-    if (file.includes('/better-drag/'))
-      assert.ok(file.startsWith(join(app, 'node_modules/better-drag/')), 'Unexpected library path')
-  }
+  checkNativeModules(app, entry, modules)
   console.log(platform, 'Metro included all nine apps and the installed npm package')
 }
 if (process.argv.includes('--android'))
