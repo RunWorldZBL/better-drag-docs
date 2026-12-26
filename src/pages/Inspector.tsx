@@ -6,7 +6,7 @@ import {
   type Recording,
   replay,
 } from 'better-drag/devtools'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useSite } from '../app/context.tsx'
 import { download, Toggle } from '../ui/controls.tsx'
 import { Grip, Icon } from '../ui/Icon.tsx'
@@ -38,6 +38,7 @@ type State = 'ready' | 'recording' | 'playing' | 'match' | 'mismatch'
 type Controls = { record: () => void; stop: () => void; play: () => void; clear: () => void }
 export function Inspector() {
   const { t, link, reduced } = useSite()
+  const reduceMotion = useEffectEvent(() => reduced)
   const tile = useRef<HTMLButtonElement>(null)
   const line = useRef<HTMLCanvasElement>(null)
   const [view, setView] = useState<Reading>(empty)
@@ -209,11 +210,12 @@ export function Inspector() {
       const render = (now: number) => {
         if (!running || !playing) return
         inspector.frame(now)
+        const instant = reduceMotion()
         while (index < commands.length) {
           const command = commands[index]
           if (
             !command ||
-            (!reduced && now - start < Math.min((stamp(command) ?? origin) - origin, 10000))
+            (!instant && now - start < Math.min((stamp(command) ?? origin) - origin, 10000))
           )
             break
           applyAction(api.session, command)
@@ -249,7 +251,7 @@ export function Inspector() {
       inspector.destroy()
       controls.current = null
     }
-  }, [mirror, reduced])
+  }, [mirror])
   const active = view.active
   const stats = [
     ['common.position', active ? `${round(active.x)} , ${round(active.y)}` : '0 , 0'],
@@ -262,6 +264,7 @@ export function Inspector() {
     ['dev.reason', view.reason || '—'],
   ] as const
   const recording = mode === 'recording'
+  const mirrorLocked = recording || !!trace?.actions.length
   const disabled = recording || mode === 'playing' || !trace?.actions.length
   return (
     <div className="inspector-page">
@@ -353,8 +356,13 @@ export function Inspector() {
               </div>
             ))}
           </dl>
-          <Toggle label={t('dev.mirror')} value={mirror} onChange={setMirror} />
-          <p className="quiet">{t('dev.contact')}</p>
+          <Toggle
+            label={t('dev.mirror')}
+            value={mirror}
+            disabled={mirrorLocked}
+            onChange={setMirror}
+          />
+          <p className="quiet">{t(mirrorLocked ? 'dev.mirrorLocked' : 'dev.contact')}</p>
           <p className="quiet">{t('dev.frameHelp')}</p>
         </aside>
       </div>

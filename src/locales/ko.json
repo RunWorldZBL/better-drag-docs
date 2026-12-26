@@ -257,6 +257,7 @@
   "dev.contact": "두 번째 리스너를 추가하면 공유 포인터의 동작을 확인할 수 있습니다.",
   "dev.match": "최종 위치가 일치합니다.",
   "dev.mismatch": "최종 위치가 다릅니다.",
+  "dev.mirrorLocked": "관찰할 컨트롤러를 변경하려면 먼저 기록을 지우세요.",
   "dev.mirror": "두 번째 컨트롤러 관찰",
   "dev.playing": "재생 중",
   "perf.title": "성능 및 호환성",

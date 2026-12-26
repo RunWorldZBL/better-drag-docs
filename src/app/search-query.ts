@@ -8,6 +8,9 @@ export type SearchItem = {
   content: string
   aliases: string
 }
+export function itemKey(item: SearchItem) {
+  return `${item.page}/${item.id}`
+}
 export const normalize = (value: string) =>
   value
     .normalize('NFKD')

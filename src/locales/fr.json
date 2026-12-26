@@ -257,6 +257,7 @@
   "dev.contact": "Ajoutez un second écouteur pour examiner un pointeur partagé.",
   "dev.match": "La position finale correspond.",
   "dev.mismatch": "La position finale diffère.",
+  "dev.mirrorLocked": "Effacez l’enregistrement avant de modifier la liste des contrôleurs observés.",
   "dev.mirror": "Observer un second contrôleur",
   "dev.playing": "Relecture en cours",
   "perf.title": "Performances et compatibilité",

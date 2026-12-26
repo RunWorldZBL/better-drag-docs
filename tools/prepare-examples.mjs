@@ -5,6 +5,10 @@ import { resolve } from 'node:path'
 import ts from 'typescript'
 import { build } from 'vite'
 import { catalog } from '../src/examples/catalog.ts'
+import { archiveWords, previewWords } from './font-text.mjs'
+import { prepareFonts } from './fonts.mjs'
+
+await prepareFonts()
 
 const output = '.artifacts/examples'
 const read = (path) => readFile(path, 'utf8')
@@ -20,17 +24,14 @@ assert.equal((await json('node_modules/better-drag/package.json')).version, rele
 const { devDependencies } = await json('package.json')
 const { locales } = await json('config/locales.json')
 const ui = {}
+const archiveUI = {}
 const versions = {}
 const licenses = {}
 for (const locale of Object.keys(locales)) {
   const dict = await json(`src/locales/${locale}.json`)
-  ui[locale] = Object.fromEntries(
-    Object.entries(dict).filter(([key]) =>
-      /^(tools\.|demo\.|hint\.|opt\.|p\.(angle|progress|inertia|bounce|snap|bounded)$|lab\.(keyboard|resetAll|unbounded|reduced|stopOnRelease)$|settings\.hue$)/.test(
-        key,
-      ),
-    ),
-  )
+  const entries = Object.entries(dict)
+  ui[locale] = Object.fromEntries(entries.filter(([key]) => previewWords.test(key)))
+  archiveUI[locale] = Object.fromEntries(entries.filter(([key]) => archiveWords.test(key)))
 }
 for (const dep of [
   'react',
@@ -79,9 +80,8 @@ for (const module of new Set(Object.values(catalog).map((d) => d.module))) {
   const js = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText
-  const css = await read(`${root}/style.css`)
   const labels = module === 'motion' || module === 'tools' ? {} : await json(`${root}/labels.json`)
-  await emit(`${module}.source.json`, { ts: source, js, css, labels })
+  await emit(`${module}.source.json`, { ts: source, js, labels })
   await bundle(`${root}/index.ts`, 'BetterDragExample', module)
 }
 const react = `${output}/react-entry.js`
@@ -103,5 +103,6 @@ export function render(container, start) {
 `,
 )
 await bundle(react, 'BetterDragReact', 'react')
-await emit('manifest.json', { ui, versions, licenses, digest })
+await emit('manifest.json', { ui, digest })
+await emit('archive.json', { ui: archiveUI, versions, licenses })
 console.log(`Prepared offline modules and source for ${Object.keys(catalog).length} examples.`)

@@ -1,9 +1,14 @@
+import type { Locale } from '../app/context.tsx'
 import type { DemoId, Settings } from '../examples/catalog.ts'
 import { compactMotion, fields, indent, literal } from './options.ts'
 
 const tile =
   "{ width: 78, height: 78, borderRadius: 22, backgroundColor: '#3858fa', alignItems: 'center', justifyContent: 'center' }"
-const face = '<Text style={{ color: "white", fontSize: 34 }}>✥</Text>'
+const face = `<View style={{ width: 18, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {[0, 1, 2, 3, 4, 5].map(i => (
+            <View key={i} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: 'white' }} />
+          ))}
+        </View>`
 
 function drag(settings: Settings) {
   const { bounds, keyboard, ...options } = compactMotion(settings)
@@ -32,7 +37,7 @@ ${indent(setup)}
       <NativeDragView accessibilityLabel={title} options={options}
         style={${controlled ? `[${tile}, { transform: [{ translateX: point.x }, { translateY: point.y }] }]` : tile}}>
         ${face}
-      </NativeDragView>${events ? '\n      <Text style={{ position: "absolute", bottom: 10 }}>X {Math.round(point.x)}   Y {Math.round(point.y)}</Text>' : ''}
+      </NativeDragView>${events ? '\n      <Text style={{ fontFamily, position: "absolute", bottom: 10 }}>X {Math.round(point.x)}   Y {Math.round(point.y)}</Text>' : ''}
     </View>
   )
 }`
@@ -63,7 +68,7 @@ ${indent(fields(options), 4)}
       <View style={[${tile}, {
         transform: [{ scale: pose.scale }, { rotate: pose.rotation + 'deg' }],
       }]}>
-        <Text style={{ fontSize: 28, color: 'white' }}>{label}</Text>
+        <Text style={{ fontFamily, fontSize: 28, color: 'white' }}>{label}</Text>
       </View>
     </NativeDragView>
   )
@@ -135,13 +140,17 @@ ${indent(fields({ mode: settings.mode, recognizers: rules }), 4)}
   return (
     <NativeGestureView accessibilityLabel={title} options={options}
       style={{ height: 320, alignItems: 'center', justifyContent: 'center' }}>
-      <Text accessibilityLiveRegion="polite" style={{ color: '#3858fa', fontSize: 20 }}>{status}</Text>
+      <Text accessibilityLiveRegion="polite" style={{ fontFamily, color: '#3858fa', fontSize: 20 }}>{status}</Text>
     </NativeGestureView>
   )
 }`
 }
 
-export function nativeSource(id: DemoId, settings: Settings, title: string) {
+export function nativeFontName(locale: Locale) {
+  return `BetterDrag-${locale.replaceAll('-', '')}`
+}
+
+export function nativeSource(id: DemoId, settings: Settings, title: string, locale: Locale = 'en') {
   const gesture = id === 'transform' || id === 'recognizers'
   const body =
     id === 'multi'
@@ -156,13 +165,14 @@ export function nativeSource(id: DemoId, settings: Settings, title: string) {
 import { ${gesture ? 'NativeGestureView, type NativeGestureOptions' : 'NativeDragView, type NativeDragOptions'} } from 'better-drag/react-native'
 
 const title = ${literal(title)}
+const fontFamily = ${literal(nativeFontName(locale))}
 
 ${body}
 
 export default function App() {
   return (
     <View style={{ flex: 1, justifyContent: 'center', backgroundColor: '#ebefff' }}>
-      <Text style={{ padding: 24, fontSize: 26, color: '#1a1d25' }}>{title}</Text>
+      <Text style={{ fontFamily, padding: 24, fontSize: 26, color: '#1a1d25' }}>{title}</Text>
       <View style={{ backgroundColor: 'white' }}><Example /></View>
     </View>
   )

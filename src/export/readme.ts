@@ -1,4 +1,5 @@
 import type { Locale } from '../app/context.tsx'
+import { nativeFontName } from './native.ts'
 import type { Format } from './options.ts'
 import { extensions, type Project } from './project.ts'
 
@@ -55,6 +56,22 @@ const help: Record<Locale, { web: string; native: string }> = {
   },
 }
 
+const registerFont: Record<Locale, string> = {
+  en: 'Keep the font filename unchanged. On Android, copy the TTF to the folder below. On iOS, add it to the app target in Xcode and list its filename under UIAppFonts in Info.plist. Rebuild the app.',
+  'zh-CN':
+    '保留字体文件名。Android 请把 TTF 复制到下列目录。iOS 请在 Xcode 中将字体加入应用目标，并在 Info.plist 的 UIAppFonts 数组中填写文件名。完成后重新构建应用。',
+  'zh-TW':
+    '保留字型檔名。Android 請將 TTF 複製到下列目錄。iOS 請在 Xcode 將字型加入應用程式目標，並在 Info.plist 的 UIAppFonts 陣列填入檔名。完成後重新建置應用程式。',
+  ja: 'フォントのファイル名は変更しないでください。Android では下記のフォルダに TTF をコピーします。iOS では Xcode でアプリのターゲットに追加し、Info.plist の UIAppFonts 配列にファイル名を登録します。その後アプリを再ビルドします。',
+  ko: '글꼴 파일 이름을 유지하세요. Android에서는 TTF를 아래 폴더에 복사하세요. iOS에서는 Xcode에서 앱 타깃에 추가하고 Info.plist의 UIAppFonts 배열에 파일 이름을 등록하세요. 그런 다음 앱을 다시 빌드하세요.',
+  de: 'Behalte den Dateinamen bei. Kopiere die TTF-Datei unter Android in den folgenden Ordner. Füge sie unter iOS in Xcode zum App-Target hinzu und trage den Dateinamen in Info.plist unter UIAppFonts ein. Erstelle die App anschließend neu.',
+  fr: 'Conservez le nom du fichier TTF. Sous Android, copiez-le dans le dossier ci-dessous. Sous iOS, ajoutez-le à la cible de l’application dans Xcode et inscrivez son nom dans le tableau UIAppFonts du fichier Info.plist. Recompilez l’application.',
+  es: 'Conserva el nombre del archivo TTF. En Android, cópialo en la carpeta indicada abajo. En iOS, añádelo al destino de la aplicación en Xcode y registra su nombre en la lista UIAppFonts de Info.plist. Vuelve a compilar la aplicación.',
+  'pt-BR':
+    'Mantenha o nome do arquivo TTF. No Android, copie o arquivo para a pasta abaixo. No iOS, adicione-o ao alvo do app no Xcode e inclua o nome do arquivo na lista UIAppFonts do Info.plist. Compile o app novamente.',
+  ru: 'Сохраните имя файла TTF. В Android скопируйте его в указанную ниже папку. В iOS добавьте файл в целевой объект приложения в Xcode и укажите его имя в массиве UIAppFonts файла Info.plist. Затем пересоберите приложение.',
+}
+
 export function instructions(
   project: Project,
   format: Format,
@@ -68,13 +85,22 @@ export function instructions(
 
 - App.tsx
 - ${filename}
+- ${nativeFontName(project.locale)}.ttf
+- LICENSE.txt
 
-    npm install ./${filename}`
+    npm install ./${filename}
+
+${registerFont[project.locale]}
+
+- Android · \`android/app/src/main/assets/fonts/\`
+- iOS · \`UIAppFonts\` → \`${nativeFontName(project.locale)}.ttf\``
       : `${guide.web}
 
 - src/main.${extensions[format]}
 - src/demo.${format === 'js' ? 'js' : 'ts'}
 - src/style.css
+- src/fonts.css
+- LICENSE.txt
 - src/labels.json
 
     npm install

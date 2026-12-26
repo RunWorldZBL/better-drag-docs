@@ -83,6 +83,9 @@ export function accentFor(value: string, dark: boolean, high = false) {
   }
   return { color, text, ratio: contrastRatio(color, surface), tint: background(color) }
 }
+export function isDark(theme: Preferences['theme'], systemDark: boolean) {
+  return theme === 'dark' || (theme === 'system' && systemDark)
+}
 export function applyPreferences(prefs: Preferences, dark: boolean) {
   const r = document.documentElement
   const { color, text, tint } = accentFor(prefs.accent, dark, prefs.contrast)

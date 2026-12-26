@@ -1,7 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Dialog, requestDialogClose } from '../ui/controls.tsx'
 
 import { Brand, Icon } from '../ui/Icon.tsx'
+import { LanguageFlags } from '../ui/LanguageFlags.tsx'
+import Search from '../ui/Search.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
 import {
   href,
@@ -12,12 +14,16 @@ import {
   type Route,
   release,
   SiteContext,
+  usePrerenderedView,
   useSite,
 } from './context.tsx'
 import { dictionary } from './locales.ts'
+import { stopPageMotion } from './motion.ts'
 import { useNavigation } from './navigation.ts'
 import {
   applyPreferences,
+  initial,
+  isDark,
   type Preferences,
   parsePreferences,
   readSetting,
@@ -25,11 +31,8 @@ import {
 } from './preferences.ts'
 import { Content } from './views.tsx'
 import '../ui/controls.css'
+import '../ui/motion.css'
 
-const PreferencesPanel = lazy(() =>
-  import('../ui/Preferences.tsx').then((m) => ({ default: m.PreferencesPanel })),
-)
-const Search = lazy(() => import('../ui/Search.tsx'))
 function useMedia(query: string) {
   const [matched, setMatched] = useState(
     () => typeof window !== 'undefined' && window.matchMedia(query).matches,
@@ -44,27 +47,101 @@ function useMedia(query: string) {
   return matched
 }
 
-function LanguageList() {
-  const { route } = useSite()
+type Panel = 'versions' | 'language' | 'settings' | 'menu' | 'search'
+type HeaderProps = { languageOpen: boolean; open: (p: Panel | null) => void }
+
+function LanguagePicker({ languageOpen, open }: HeaderProps) {
+  const { route, t } = useSite()
+  const trigger = useRef<HTMLButtonElement>(null)
+  const attachList = useCallback(
+    (choices: HTMLUListElement | null) => {
+      const button = trigger.current
+      if (!button || !choices) return
+      const links = Array.from(choices.querySelectorAll('a'))
+      const current = choices.querySelector<HTMLAnchorElement>('[aria-current]')
+      current?.focus({ preventScroll: true })
+      current?.scrollIntoView({ block: 'nearest' })
+      const dismiss = (event: Event) => {
+        if (
+          event.target instanceof Node &&
+          !choices.contains(event.target) &&
+          !button.contains(event.target)
+        )
+          open(null)
+      }
+      const keydown = (event: KeyboardEvent) => {
+        if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          open(null)
+          return
+        }
+        const index = links.findIndex((link) => link === event.target)
+        if (index < 0) return
+        let next: number
+        if (event.key === 'ArrowDown') next = (index + 1) % links.length
+        else if (event.key === 'ArrowUp') next = (index + links.length - 1) % links.length
+        else if (event.key === 'Home') next = 0
+        else if (event.key === 'End') next = links.length - 1
+        else return
+        event.preventDefault()
+        links[next]?.focus({ preventScroll: true })
+        links[next]?.scrollIntoView({ block: 'nearest' })
+      }
+      document.addEventListener('pointerdown', dismiss)
+      document.addEventListener('focusin', dismiss)
+      document.addEventListener('keydown', keydown)
+      return () => {
+        document.removeEventListener('pointerdown', dismiss)
+        document.removeEventListener('focusin', dismiss)
+        document.removeEventListener('keydown', keydown)
+        if (choices.contains(document.activeElement)) button.focus({ preventScroll: true })
+      }
+    },
+    [open],
+  )
   return (
-    <div className="language-list">
-      {Object.entries(locales).map(([locale, label]) => (
-        <a
-          key={locale}
-          lang={locale}
-          href={href({ ...route, locale: locale as Locale })}
-          data-language={locale}
-          aria-current={locale === route.locale ? 'page' : undefined}
+    <div className="language-picker">
+      <button
+        type="button"
+        ref={trigger}
+        className="icon-button"
+        data-action="language"
+        aria-label={t('nav.language')}
+        title={t('nav.language')}
+        aria-expanded={languageOpen}
+        aria-controls={languageOpen ? 'languages' : undefined}
+        onClick={() => open(languageOpen ? null : 'language')}
+      >
+        <Icon name="translate-2" />
+      </button>
+      {languageOpen ? (
+        <ul
+          ref={attachList}
+          className="language-list"
+          id="languages"
+          aria-label={t('nav.language')}
         >
-          <span>{label}</span>
-          {locale === route.locale ? <Icon name="check-line" /> : <small>{locale}</small>}
-        </a>
-      ))}
+          {(Object.keys(locales) as Locale[]).map((locale) => (
+            <li key={locale}>
+              <a
+                lang={locale}
+                href={href({ ...route, locale })}
+                data-language={locale}
+                aria-current={locale === route.locale ? 'page' : undefined}
+              >
+                <LanguageFlags locale={locale} />
+                <span>{locales[locale]}</span>
+                {locale === route.locale ? <Icon name="check-line" /> : <small>{locale}</small>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }
-type Panel = 'versions' | 'language' | 'settings' | 'menu' | 'search'
-function Header({ open }: { open: (p: Panel) => void }) {
+function Header({ languageOpen, open }: HeaderProps) {
   const { t, link, route } = useSite()
   const nav = ['guide', 'examples', 'lab', 'api'] as const
   return (
@@ -76,6 +153,7 @@ function Header({ open }: { open: (p: Panel) => void }) {
         {nav.map((page) => (
           <a key={page} href={link(page)} aria-current={route.page === page ? 'page' : undefined}>
             {t(`nav.${page}`)}
+            {route.page === page ? <span className="nav-mark" aria-hidden="true" /> : null}
           </a>
         ))}
       </nav>
@@ -95,24 +173,17 @@ function Header({ open }: { open: (p: Panel) => void }) {
         <button
           type="button"
           className="search-trigger"
-          aria-label={`${t('nav.search')} ⌘ K`}
+          aria-label={t('nav.search')}
           aria-keyshortcuts="Control+k Meta+k"
           onClick={() => open('search')}
         >
           <Icon name="search-line" />
           <span>{t('nav.search')}</span>
-          <kbd>⌘ K</kbd>
+          <kbd data-key="K">
+            <Icon name="command-line" />
+          </kbd>
         </button>
-        <button
-          type="button"
-          className="icon-button"
-          data-action="language"
-          aria-label={t('nav.language')}
-          title={t('nav.language')}
-          onClick={() => open('language')}
-        >
-          <Icon name="translate-2" />
-        </button>
+        <LanguagePicker languageOpen={languageOpen} open={open} />
         <button
           type="button"
           className="icon-button"
@@ -144,6 +215,24 @@ function Header({ open }: { open: (p: Panel) => void }) {
     </header>
   )
 }
+// Keep the drawer and its focus management synchronous, even on a cold connection.
+function PreferencesContent() {
+  const { t } = useSite()
+  const [settings, setSettings] = useState<typeof import('../ui/Preferences.tsx') | null>()
+  useEffect(() => {
+    if (settings !== undefined) return
+    void import('../ui/Preferences.tsx').then(setSettings, () => setSettings(null))
+  }, [settings])
+  if (settings) return <settings.PreferencesPanel />
+  if (settings === null)
+    return (
+      <button type="button" className="button" onClick={() => setSettings(undefined)}>
+        {t('common.retry')}
+      </button>
+    )
+  return <p role="status">{t('common.loading')}</p>
+}
+
 function Menu({ open }: { open: (p: Panel) => void }) {
   const { link, t, route } = useSite()
   return (
@@ -170,49 +259,49 @@ function Menu({ open }: { open: (p: Panel) => void }) {
   )
 }
 function Footer() {
-  const { link, t } = useSite()
+  const { link, t, reduced } = useSite()
   return (
     <footer className="page-footer">
-      <div>
+      <div className="footer-intro">
         <a href={link('home')}>
           <Brand />
         </a>
         <p>{t('footer.about')}</p>
-        <p className="mono">MIT · {t('footer.privacy')}</p>
-        {import.meta.env.PROD ? (
-          <a href={`/v/${release.version}/licenses/notice.txt`} target="_blank" rel="noreferrer">
-            {t('footer.licenses')}
-          </a>
-        ) : null}
       </div>
-      <div>
-        {(['guide', 'examples', 'lab', 'api'] as const).map((page) => (
-          <a href={link(page)} key={page}>
-            {t(`nav.${page}`)}
-          </a>
-        ))}
-      </div>
-      <div>
-        {(['inspector', 'performance', 'versions'] as const).map((page) => (
-          <a href={link(page)} key={page}>
-            {t(`nav.${page}`)}
-          </a>
-        ))}
+      <nav className="footer-links" aria-label={t('nav.menu')}>
+        {pages
+          .filter((page) => page !== 'home')
+          .map((page) => (
+            <a href={link(page)} key={page}>
+              {t(`nav.${page}`)}
+            </a>
+          ))}
         <a href="https://github.com/RunWorldZBL/better-drag" rel="noreferrer">
           {t('footer.source')} <Icon name="arrow-right-up-line" />
         </a>
+      </nav>
+      <div className="footer-bottom">
+        <div className="footer-notices">
+          <span>MIT · {t('footer.privacy')}</span>
+          {import.meta.env.PROD ? (
+            <a href={`/v/${release.version}/licenses/notice.txt`} target="_blank" rel="noreferrer">
+              {t('footer.licenses')} <Icon name="arrow-right-up-line" />
+            </a>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          className="footer-top"
+          onClick={() => {
+            window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })
+            document.querySelector<HTMLElement>('.home-link')?.focus({ preventScroll: true })
+          }}
+          aria-label={t('footer.up')}
+        >
+          <span>{t('footer.up')}</span>
+          <Icon name="arrow-up-line" />
+        </button>
       </div>
-      <button
-        type="button"
-        className="icon-button"
-        onClick={() => {
-          window.scrollTo(0, 0)
-          document.querySelector<HTMLElement>('.home-link')?.focus()
-        }}
-        aria-label={t('footer.up')}
-      >
-        <Icon name="arrow-up-line" />
-      </button>
     </footer>
   )
 }
@@ -233,10 +322,22 @@ function storedList(key: string) {
   }
   return []
 }
-export function App({ initialRoute }: { initialRoute: Route }) {
+export function App({
+  initialRoute,
+  htmlLocale = initialRoute.locale,
+}: {
+  initialRoute: Route
+  htmlLocale?: Locale
+}) {
+  const prerendered = usePrerenderedView()
   const [panel, setPanel] = useState<Panel | null>(null)
   const closePanels = useCallback(() => setPanel(null), [])
-  const { route, navigate } = useNavigation(initialRoute, closePanels)
+  const { route: current, navigate } = useNavigation(initialRoute, closePanels)
+  // Match the static document once, then localize and personalize it in place.
+  const route = useMemo(
+    () => (prerendered ? { ...current, locale: htmlLocale, query: '', hash: '' } : current),
+    [current, htmlLocale, prerendered],
+  )
   const [prefs, setPrefs] = useState(() => parsePreferences(readSetting('preferences')))
   const [saved, setSaved] = useState<string[]>(() => storedList('saved'))
   const [recent, setRecent] = useState<string[]>(() => storedList('recent'))
@@ -260,7 +361,11 @@ export function App({ initialRoute }: { initialRoute: Route }) {
   }, [recent])
   const prefersDark = useMedia('(prefers-color-scheme: dark)')
   const reduced = useMedia('(prefers-reduced-motion: reduce)') || prefs.reduce
-  const dark = prefs.theme === 'dark' || (prefs.theme === 'system' && prefersDark)
+  useLayoutEffect(() => {
+    if (reduced) stopPageMotion()
+    return stopPageMotion
+  }, [reduced])
+  const dark = isDark(prefs.theme, prefersDark)
   const t = useMemo(() => dictionary(route.locale), [route.locale])
   const updatePrefs = useCallback(
     (patch: Partial<Preferences>) => setPrefs((prev) => ({ ...prev, ...patch })),
@@ -276,22 +381,29 @@ export function App({ initialRoute }: { initialRoute: Route }) {
     saveSetting('preferences', JSON.stringify(prefs))
   }, [prefs, dark])
   useLayoutEffect(() => {
+    if (prerendered) return
     document.documentElement.lang = route.locale
     document.documentElement.dataset.ready = route.page
     saveSetting('locale', route.locale)
     const heading = document.querySelector('main h1')?.textContent
     document.title =
       heading && heading !== 'Better Drag' ? `${heading} · Better Drag` : 'Better Drag'
-  }, [route])
+  }, [prerendered, route])
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
-      if (e.isComposing) return
+      if (e.isComposing || e.keyCode === 229) return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        // Page dialogs own their scroll lock even when search leads back to the same route.
-        const current = document.querySelector<HTMLDialogElement>('dialog[open]')
-        if (!panel && current) requestDialogClose(current)
-        setPanel('search')
+        const input = document.querySelector<HTMLInputElement>(
+          'dialog.search[open] input[type=search]',
+        )
+        if (input) input.focus()
+        else {
+          // Page dialogs own their scroll lock even when search leads back to the same route.
+          const current = document.querySelector<HTMLDialogElement>('dialog[open]')
+          if (!panel && current) requestDialogClose(current)
+          setPanel('search')
+        }
       }
     }
     window.addEventListener('keydown', keys)
@@ -303,14 +415,14 @@ export function App({ initialRoute }: { initialRoute: Route }) {
         route,
         link,
         t,
-        saved,
+        saved: prerendered ? [] : saved,
         recent,
         savePages,
         toggleSaved,
         clearRecent,
-        prefs,
+        prefs: prerendered ? initial : prefs,
         updatePrefs,
-        reduced,
+        reduced: !prerendered && reduced,
         dark,
         navigate,
         currentVersion: release.version,
@@ -321,13 +433,14 @@ export function App({ initialRoute }: { initialRoute: Route }) {
       <a className="skip" href="#content">
         {t('nav.skip')}
       </a>
-      <Header open={setPanel} />
-      <main id="content" tabIndex={-1}>
+      <Header open={setPanel} languageOpen={panel === 'language'} />
+      <main id="content" tabIndex={-1} data-intro={current === initialRoute ? '' : undefined}>
         <Content />
       </main>
       <Footer />
-      {panel ? (
+      {panel && panel !== 'language' ? (
         <Dialog
+          key={panel}
           title={t(`nav.${panel}`)}
           kind={panel === 'settings' || panel === 'menu' ? 'drawer' : panel}
           close={() => setPanel(null)}
@@ -335,15 +448,9 @@ export function App({ initialRoute }: { initialRoute: Route }) {
           {panel === 'versions' ? (
             <VersionLinks />
           ) : panel === 'settings' ? (
-            <Suspense fallback={<p>{t('common.loading')}</p>}>
-              <PreferencesPanel />
-            </Suspense>
-          ) : panel === 'language' ? (
-            <LanguageList />
+            <PreferencesContent />
           ) : panel === 'search' ? (
-            <Suspense fallback={<p>{t('common.loading')}</p>}>
-              <Search />
-            </Suspense>
+            <Search />
           ) : (
             <Menu open={setPanel} />
           )}

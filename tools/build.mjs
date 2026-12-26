@@ -13,6 +13,7 @@ import {
 import { dirname } from 'node:path'
 import { build, createServer } from 'vite'
 import { fileHash, json, restoreArchives, sha, treeDigest, validVersion } from './archives.mjs'
+import { articleFont, notices as fontNotices } from './fonts.mjs'
 
 const read = (file) => readFileSync(file, 'utf8')
 const write = (file, body) => {
@@ -70,7 +71,7 @@ async function bundle() {
       outDir: dir,
       emptyOutDir: true,
       assetsInlineLimit: 0,
-      cssCodeSplit: false,
+      cssCodeSplit: true,
       manifest: true,
     },
   })
@@ -94,13 +95,50 @@ async function bundle() {
   const soakUrl = evidence('soak', pin.soak)
   assert.equal(fileHash(stage + tarball), pin.sha256)
   const template = read(`${dir}index.html`)
+  // Vite imports styles on navigation. The initial pre-render must have the
+  // same styles before the browser paints, even if JavaScript is disabled.
+  function templateFor(page, locale) {
+    const name = page === 'api' ? 'Reference' : page[0].toUpperCase() + page.slice(1)
+    const visited = new Set()
+    const styles = new Set()
+    function collect(key) {
+      if (visited.has(key)) return
+      visited.add(key)
+      const chunk = manifest[key]
+      assert.ok(chunk, `Missing build entry: ${key}`)
+      for (const child of chunk.imports ?? []) collect(child)
+      for (const file of chunk.css ?? []) {
+        if (!template.includes(base + file)) styles.add(file)
+      }
+    }
+    collect(`src/pages/${name}.tsx`)
+    const fonts = manifest[`.artifacts/fonts/web/lang-${locale}.css`]
+    if (fonts) styles.add(fonts.file)
+    const links = [...styles]
+      .map((file) => `<link rel="stylesheet" crossorigin href="${base}${file}">`)
+      .join('\n')
+    // Let render-blocking styles take the first connections. The browser
+    // discovers fonts by unicode-range. Fetch only this view and dictionary
+    // early, without waiting for the app's import() chain.
+    const pageScripts =
+      page === 'home'
+        ? [...visited].map((key) => manifest[key])
+        : [manifest[`src/pages/${name}.tsx`]]
+    const early = [manifest[`src/locales/${locale}.json`], ...pageScripts]
+      .filter(
+        (entry) => entry && entry.file.endsWith('.js') && !template.includes(base + entry.file),
+      )
+      .map((entry) => `<link rel="modulepreload" crossorigin href="${base}${entry.file}">`)
+      .join('\n')
+    const entry = template.match(/<script type="module"[^>]*><\/script>/)?.[0]
+    assert.ok(entry, 'Missing entry script')
+    return template.replace(entry, '').replace('</head>', links + entry + early + '</head>')
+  }
   rmSync(`${dir}.vite`, { recursive: true })
   const notices = [
     'LICENSE',
-    'node_modules/@fontsource-variable/manrope/LICENSE',
-    'node_modules/@fontsource-variable/space-grotesk/LICENSE',
-    'node_modules/@fontsource/ibm-plex-mono/LICENSE',
     'node_modules/remixicon/License',
+    ...fontNotices,
     `${dir}licenses/dependencies.txt`,
   ]
   const credits = notices
@@ -110,7 +148,9 @@ async function bundle() {
           ? 'Bundled dependencies'
           : file === 'LICENSE'
             ? 'Better Drag'
-            : file.split('/').slice(1, -1).join('/'),
+            : file.startsWith('vendor/fonts/')
+              ? file.split('/').at(-1)
+              : file.split('/').slice(1, -1).join('/'),
         read(file),
       ].join('\n\n'),
     )
@@ -119,10 +159,10 @@ async function bundle() {
   write(`${dir}licenses/notice.txt`, credits)
   rmSync(`${dir}licenses/dependencies.txt`)
   write(`${dir}release.json`, read('vendor/artifact.json'))
-  return { template, assets: { tarball, performanceUrl, soakUrl } }
+  return { template, templateFor, assets: { tarball, performanceUrl, soakUrl } }
 }
 
-async function prerender({ template, assets }) {
+async function prerender({ template, templateFor, assets }) {
   const server = await createServer({
     appType: 'custom',
     logLevel: 'error',
@@ -176,7 +216,8 @@ async function prerender({ template, assets }) {
     for (const locale of ssr.languages) {
       const dictionary = json(`src/locales/${locale}.json`)
       const labels = sha(JSON.stringify(dictionary))
-      const localized = JSON.stringify(ssr.translation(locale))
+      const translation = ssr.translation(locale)
+      const localized = JSON.stringify(translation)
       const searchKeys = [
         common,
         locale,
@@ -192,6 +233,15 @@ async function prerender({ template, assets }) {
       )
       write(`${dir}search/${locale}.json`, index)
       write(`${dir}reference/${locale}.json`, localized)
+      const groups = new Map(ssr.structure.nav.map(([name, , group]) => [name, group]))
+      for (const group of new Set(groups.values())) {
+        const entries = {}
+        for (const [name, note] of Object.entries(translation)) {
+          if (groups.get(name.split('.')[0]) === group) entries[name] = note
+          else if (groups.has(name)) entries[name] = { text: note.text }
+        }
+        write(`${dir}reference/${locale}-${group}.json`, JSON.stringify(entries))
+      }
       for (const route of ssr.routes(locale)) {
         const target = ssr.link(route)
         assert.ok(target.startsWith(base) && !routes.has(target.toLowerCase()), target)
@@ -222,7 +272,14 @@ async function prerender({ template, assets }) {
             ssr.link({ ...route, locale: lang }) +
             '">',
         )
-        const html = template
+        const initial = ['api', 'guide', 'performance', 'versions'].includes(route.page)
+          ? await articleFont(locale, markup, (name, bytes) => {
+              write(dir + 'assets/' + name, bytes)
+              return base + 'assets/' + name
+            })
+          : ''
+        const html = templateFor(route.page, locale)
+          .replace('</head>', initial + '</head>')
           .replace('lang="en"', `lang="${locale}"`)
           .replace(
             '<title>Better Drag</title>',

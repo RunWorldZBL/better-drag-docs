@@ -13,7 +13,11 @@ import { createGestures } from 'better-drag/gestures'
 
 type Value = string | number | boolean
 type Settings = Record<string, Value>
-type DemoTools = { t: (key: string) => string; emit: (type: string, data: Settings) => void }
+type DemoTools = {
+  t: (key: string) => string
+  emit: (type: string, data: Settings) => void
+  onSettingChange?: (key: string, value: number) => void
+}
 const origin = { x: 0, y: 0 }
 const clamp = (n: number, max = 1, min = 0) => Math.max(min, Math.min(max, n))
 function node<K extends keyof HTMLElementTagNameMap>(
@@ -75,7 +79,7 @@ export function mount(root: HTMLElement, id: string, settings: Settings, tools: 
     )
     const face = node('span', 'face', circle)
     const thumb = node('i', 'tip', circle)
-    const step = Number(settings.step)
+    let step = Number(settings.step)
     const start = ring ? 0 : -wrap / 2
     let value = ring ? Number(settings.progress) : Math.round(wrap * 0.7)
     let before = value
@@ -93,7 +97,10 @@ export function mount(root: HTMLElement, id: string, settings: Settings, tools: 
       status.value = ring ? `${t('p.progress')}  ${percent}%` : `${t('p.angle')}  ${Math.round(a)}°`
       circle.setAttribute('aria-valuenow', String(value))
       circle.setAttribute('aria-valuetext', ring ? `${percent}%` : `${Math.round(a)}°`)
-      if (report) emit('change', { angle: Math.round(a), progress: percent })
+      if (report && !abort.signal.aborted) {
+        emit('change', { angle: Math.round(a), progress: percent })
+        if (ring) tools.onSettingChange?.('progress', percent)
+      }
     }
     function point(input: DragInput) {
       let angle = (angleBetween(localCenter(circle), input) + 90 - start + 360) % 360
@@ -131,6 +138,14 @@ export function mount(root: HTMLElement, id: string, settings: Settings, tools: 
       { signal: abort.signal },
     )
     draw(value, false)
+    if (ring) {
+      return Object.assign(dispose, {
+        update(next: Settings) {
+          step = Number(next.step)
+          if (next.progress !== value) draw(Number(next.progress), false)
+        },
+      })
+    }
   } else if (id === 'joystick') {
     const disk = node('div', 'disk', area)
     const r = Number(settings.radius)
@@ -260,7 +275,8 @@ export function mount(root: HTMLElement, id: string, settings: Settings, tools: 
   } else {
     preview(area, status, settings, tools, handle, clean, abort.signal)
   }
-  return () => {
+  return dispose
+  function dispose() {
     abort.abort()
     for (const stop of clean.reverse()) stop()
     scene.remove()
@@ -397,14 +413,14 @@ function independent(
     if (controls) {
       const row = node('div', 'actions', controls)
       node('strong', 'name', row, label)
-      for (const [icon, description, factor, turn] of [
-        ['−', `${t('tools.size')} ÷ 1.1`, 1 / 1.1, 0],
-        ['+', `${t('tools.size')} × 1.1`, 1.1, 0],
-        ['↶', `${t('tools.angle')} −15°`, 1, -15],
-        ['↷', `${t('tools.angle')} +15°`, 1, 15],
+      for (const [path, description, factor, turn] of [
+        ['M5 12h14', `${t('tools.size')} ÷ 1.1`, 1 / 1.1, 0],
+        ['M5 12h14M12 5v14', `${t('tools.size')} × 1.1`, 1.1, 0],
+        ['M4 5v6h6M4 11a8 8 0 1 1 2 7', `${t('tools.angle')} -15°`, 1, -15],
+        ['M20 5v6h-6M20 11a8 8 0 1 0 -2 7', `${t('tools.angle')} +15°`, 1, 15],
       ] as const) {
         const action = target('action', row, `${label} · ${description}`)
-        action.textContent = icon
+        action.innerHTML = `<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
         action.title = description
         action.addEventListener(
           'click',

@@ -257,6 +257,7 @@
   "dev.contact": "添加第二个监听器，查看共享指针。",
   "dev.match": "最终位置一致。",
   "dev.mismatch": "最终位置不同。",
+  "dev.mirrorLocked": "切换观察的控制器前，请先清除录制。",
   "dev.mirror": "观察第二个控制器",
   "dev.playing": "回放中",
   "perf.title": "性能与兼容性",

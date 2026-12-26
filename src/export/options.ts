@@ -71,7 +71,7 @@ export function fields(value: object) {
     .join('\n')
 }
 
-export function motionSource(settings: Settings, format: WebFormat) {
+export function motionSource(settings: Settings, format: WebFormat, grip = 'Move grip') {
   const controlled = settings.mode === 'controlled',
     events = settings.mode === 'events'
   const extra = controlled || events
@@ -90,7 +90,7 @@ export function Tile() {
 ${extra ? '  const [point, setPoint] = useState({ x: 0, y: 0 })\n' : ''}  const { ref } = useDrag<HTMLButtonElement>(${options.replaceAll('\n', '\n  ')})
   return (
     <div style={{ height: 300 }}>
-      <button ref={ref}${controlled ? " style={{ translate: point.x + 'px ' + point.y + 'px' }}" : ''}>✥</button>${events ? '\n      <output>{point.x}, {point.y}</output>' : ''}
+      <button ref={ref}${controlled ? " style={{ translate: point.x + 'px ' + point.y + 'px' }}" : ''}>{${literal(grip)}}</button>${events ? '\n      <output>{point.x}, {point.y}</output>' : ''}
     </div>
   )
 }`

@@ -26,7 +26,10 @@
     "transform.flick": "Flick",
     "transform.edge": "Edge swipe",
     "transform.cancel": "Cancelled",
-    "transform.keyboardAlign": "Select shapes and drag. Use Shift + arrows to snap, arrows alone for fine moves."
+    "transform.keyboardAlign": "Select shapes and drag. Use Shift + arrows to snap, arrows alone for fine moves.",
+    "transform.touchSplit": "Drag the divider to resize the two panes.",
+    "transform.touchSequence": "Hold, then drag without lifting your finger.",
+    "transform.touchMove": "Drag to move. Pinch to zoom."
   },
   "zh-CN": {
     "transform.transform": "拖动平移，双指或滚轮缩放。",
@@ -55,7 +58,10 @@
     "transform.flick": "甩动",
     "transform.edge": "边缘滑动",
     "transform.cancel": "已取消",
-    "transform.keyboardAlign": "选中图形后拖动。Shift + 方向键吸附对齐，单按方向键微调。"
+    "transform.keyboardAlign": "选中图形后拖动。Shift + 方向键吸附对齐，单按方向键微调。",
+    "transform.touchSplit": "拖动中间的分隔线，调整两侧宽度。",
+    "transform.touchSequence": "长按后不松手，继续拖动。",
+    "transform.touchMove": "单指拖动，双指缩放。"
   },
   "zh-TW": {
     "transform.transform": "拖曳平移，以雙指或滾輪縮放。",
@@ -84,7 +90,10 @@
     "transform.flick": "甩動",
     "transform.edge": "邊緣滑動",
     "transform.cancel": "已取消",
-    "transform.keyboardAlign": "選取圖形後拖曳。Shift + 方向鍵吸附對齊，單按方向鍵微調。"
+    "transform.keyboardAlign": "選取圖形後拖曳。Shift + 方向鍵吸附對齊，單按方向鍵微調。",
+    "transform.touchSplit": "拖曳中間的分隔線，調整兩側寬度。",
+    "transform.touchSequence": "長按後不要放開，繼續拖曳。",
+    "transform.touchMove": "單指拖曳，雙指縮放。"
   },
   "ja": {
     "transform.transform": "ドラッグで移動、ピンチかスクロールで拡大縮小。",
@@ -113,7 +122,10 @@
     "transform.flick": "フリック",
     "transform.edge": "端からスワイプ",
     "transform.cancel": "キャンセル",
-    "transform.keyboardAlign": "図形を選んでドラッグ。Shift + 矢印で吸着、矢印のみで微調整。"
+    "transform.keyboardAlign": "図形を選んでドラッグ。Shift + 矢印で吸着、矢印のみで微調整。",
+    "transform.touchSplit": "仕切りをドラッグして左右の幅を調整します。",
+    "transform.touchSequence": "長押しして、指を離さずにドラッグします。",
+    "transform.touchMove": "1 本指で移動、ピンチで拡大・縮小。"
   },
   "ko": {
     "transform.transform": "끌어서 이동하고 두 손가락이나 휠로 확대하세요.",
@@ -142,7 +154,10 @@
     "transform.flick": "튕기기",
     "transform.edge": "가장자리 스와이프",
     "transform.cancel": "취소됨",
-    "transform.keyboardAlign": "도형을 선택해 끄세요. Shift + 방향키로 맞추고 방향키로 미세 조정하세요."
+    "transform.keyboardAlign": "도형을 선택해 끄세요. Shift + 방향키로 맞추고 방향키로 미세 조정하세요.",
+    "transform.touchSplit": "구분선을 끌어 양쪽 너비를 조절하세요.",
+    "transform.touchSequence": "길게 누른 뒤 손을 떼지 않고 끌어 보세요.",
+    "transform.touchMove": "한 손가락으로 끌고 두 손가락으로 확대하세요."
   },
   "de": {
     "transform.transform": "Ziehen zum Verschieben. Mit zwei Fingern oder Mausrad zoomen.",
@@ -171,7 +186,10 @@
     "transform.flick": "Schnippen",
     "transform.edge": "Randgeste",
     "transform.cancel": "Abgebrochen",
-    "transform.keyboardAlign": "Formen auswählen und ziehen. Umschalt + Pfeile zum Einrasten, Pfeile zur Feinjustierung."
+    "transform.keyboardAlign": "Formen auswählen und ziehen. Umschalt + Pfeile zum Einrasten, Pfeile zur Feinjustierung.",
+    "transform.touchSplit": "Trennlinie ziehen, um die Breite anzupassen.",
+    "transform.touchSequence": "Gedrückt halten und ohne Loslassen ziehen.",
+    "transform.touchMove": "Zum Verschieben ziehen, mit zwei Fingern zoomen."
   },
   "fr": {
     "transform.transform": "Déplacez par glissement. Pincez ou utilisez la molette pour zoomer.",
@@ -200,7 +218,10 @@
     "transform.flick": "Geste vif",
     "transform.edge": "Balayage du bord",
     "transform.cancel": "Annulé",
-    "transform.keyboardAlign": "Sélectionnez et déplacez les formes. Maj + flèches pour aligner, flèches seules pour affiner."
+    "transform.keyboardAlign": "Sélectionnez et déplacez les formes. Maj + flèches pour aligner, flèches seules pour affiner.",
+    "transform.touchSplit": "Faites glisser le séparateur pour ajuster la largeur.",
+    "transform.touchSequence": "Appuyez longuement, puis faites glisser sans relâcher.",
+    "transform.touchMove": "Glissez pour déplacer, pincez pour zoomer."
   },
   "es": {
     "transform.transform": "Arrastra para mover. Pellizca o usa la rueda para ampliar.",
@@ -229,7 +250,10 @@
     "transform.flick": "Impulso",
     "transform.edge": "Desde el borde",
     "transform.cancel": "Cancelado",
-    "transform.keyboardAlign": "Selecciona y arrastra. Usa Mayús + flechas para alinear y solo flechas para afinar."
+    "transform.keyboardAlign": "Selecciona y arrastra. Usa Mayús + flechas para alinear y solo flechas para afinar.",
+    "transform.touchSplit": "Arrastra el separador para ajustar el ancho.",
+    "transform.touchSequence": "Mantén pulsado y arrastra sin levantar el dedo.",
+    "transform.touchMove": "Arrastra para mover y pellizca para ampliar."
   },
   "pt-BR": {
     "transform.transform": "Arraste para mover. Use dois dedos ou a roda para ampliar.",
@@ -258,7 +282,10 @@
     "transform.flick": "Impulso",
     "transform.edge": "Da borda",
     "transform.cancel": "Cancelado",
-    "transform.keyboardAlign": "Selecione e arraste. Use Shift + setas para alinhar e só as setas para ajustes finos."
+    "transform.keyboardAlign": "Selecione e arraste. Use Shift + setas para alinhar e só as setas para ajustes finos.",
+    "transform.touchSplit": "Arraste a divisória para ajustar a largura.",
+    "transform.touchSequence": "Toque e segure, depois arraste sem soltar.",
+    "transform.touchMove": "Arraste para mover e use dois dedos para ampliar."
   },
   "ru": {
     "transform.transform": "Перетаскивайте для перемещения. Масштабируйте двумя пальцами или колёсиком.",
@@ -287,6 +314,9 @@
     "transform.flick": "Рывок",
     "transform.edge": "С края",
     "transform.cancel": "Отменено",
-    "transform.keyboardAlign": "Выберите и перетащите фигуры. Shift + стрелки для привязки, стрелки для точной настройки."
+    "transform.keyboardAlign": "Выберите и перетащите фигуры. Shift + стрелки для привязки, стрелки для точной настройки.",
+    "transform.touchSplit": "Перетащите разделитель, чтобы изменить ширину.",
+    "transform.touchSequence": "Нажмите и удерживайте, затем тяните, не отрывая палец.",
+    "transform.touchMove": "Перемещайте одним пальцем, масштабируйте двумя."
   }
 }

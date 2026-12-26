@@ -66,6 +66,7 @@ try {
       Object.keys(files).sort(),
       [
         'App.tsx',
+        'BetterDrag-en.ttf',
         'package.json',
         'README.md',
         'LICENSE.txt',
@@ -160,6 +161,10 @@ if (process.argv.includes('--android')) {
     recursive: true,
     filter: (file) => !['build', '.gradle', '.cxx', 'local.properties'].includes(basename(file)),
   })
+  // All nine fixtures use the same English font in this consumer app.
+  const fonts = join(app, 'android/app/src/main/assets/fonts')
+  await mkdir(fonts, { recursive: true })
+  await cp(join(app, 'examples/free/BetterDrag-en.ttf'), join(fonts, 'BetterDrag-en.ttf'))
 }
 await cp('tests/export-native', app, { recursive: true })
 const bin = (tool) => join(app, 'node_modules/.bin', tool)

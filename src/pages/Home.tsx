@@ -32,7 +32,7 @@ export function Home() {
         </div>
         <HeroArt />
       </div>
-      <section className="home-demos">
+      <section className="home-demos" id="examples">
         <div className="section-heading">
           <h2>{t('home.examples')}</h2>
           <a href={link('examples')}>

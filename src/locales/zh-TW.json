@@ -257,6 +257,7 @@
   "dev.contact": "新增第二個監聽器，查看共用指標。",
   "dev.match": "最終位置一致。",
   "dev.mismatch": "最終位置不同。",
+  "dev.mirrorLocked": "切換觀察的控制器前，請先清除錄製內容。",
   "dev.mirror": "觀察第二個控制器",
   "dev.playing": "重播中",
   "perf.title": "效能與相容性",

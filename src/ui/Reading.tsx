@@ -22,9 +22,6 @@ export function Reading({
   const bar = useRef<HTMLHRElement>(null)
   const shell = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (route.page) setMenu(false)
-  }, [route])
-  useEffect(() => {
     const el = bar.current
     const host = shell.current
     if (!el || !host) return

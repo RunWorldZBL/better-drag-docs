@@ -1,10 +1,11 @@
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { articleInput, referenceInput } from '../tools/incremental.ts'
 import performanceUrl from '../vendor/performance.json?url'
 import soakUrl from '../vendor/soak.json?url'
 import { App } from './app/App.tsx'
 import {
   href,
+  interactivePages,
   type Locale,
   locales,
   type Page,
@@ -61,5 +62,6 @@ export function link(route: Route) {
 }
 export async function markup(route: Route) {
   await loadRoute(route)
-  return renderToStaticMarkup(<App initialRoute={route} />)
+  const render = interactivePages.has(route.page) ? renderToString : renderToStaticMarkup
+  return render(<App initialRoute={route} />)
 }
