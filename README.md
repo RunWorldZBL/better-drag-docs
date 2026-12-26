@@ -25,7 +25,7 @@ Open the loopback URL printed by Vite. For the complete static site, including a
 4. Search for `onRelease` with Ctrl/⌘ K. Jump to the member, switch language and save the page. Choose a different version to compare the same location.
 5. In **DevTools**, record a gesture and replay it. Recordings stay in memory until you choose to export. The site uses no analytics.
 
-Open **Versions** to compare previews. In dev.2, try turning after pausing a locked drag. The first direction stays locked until the next drag. In the board demo, drag the grip to move a card and swipe the title to scroll an overflowing column. In the preview demo, release the slider to start A while B still waits. The graph tracks each result separately.
+Open **Versions** to compare previews. In dev.2, pausing and resuming a locked drag preserves the first direction until the next drag. In the board demo, drag the grip to move a card and swipe the title to scroll an overflowing column. In the preview demo, release the slider to start A while B still waits. The graph tracks each result separately.
 
 The site covers nine guides, 27 examples and ten languages. English is the default. Appearance, accessibility preferences, saved pages and reading history stay in the browser.
 
