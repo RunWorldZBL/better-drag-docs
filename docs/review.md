@@ -74,7 +74,7 @@
 
 [需求索引](project/traceability.md)以 dev.1 固定提交为起点。独立复查了示例与声明的对应关系、URL 处理、键盘焦点、减少动画和录制边界。下列验证不覆盖真机读屏或母语审校。
 
-- [#2](https://github.com/RunWorldZBL/better-drag-docs/issues/2) 和 [#5](https://github.com/RunWorldZBL/better-drag-docs/issues/5) · 系统设置和站内偏好分别检查按钮、卡片及伪元素的计算样式。窄屏打开分享面板后用快捷键搜索，关闭搜索后应可继续滚动，不能残留旧面板。
+- [#2](https://github.com/RunWorldZBL/better-drag-docs/issues/2) 和 [#5](https://github.com/RunWorldZBL/better-drag-docs/issues/5) · 系统设置和站内偏好分别检查按钮、卡片及伪元素的计算样式。窄屏从分享面板用快捷键搜索，保留外层面板。选中当前示例时曾留下分享面板并锁住滚动。复用主线的抽屉关闭逻辑，选中结果后才释放两层。跨页和同页导航、缺少 requestClose 的环境均已覆盖。
 - [#3](https://github.com/RunWorldZBL/better-drag-docs/issues/3) · 连续的无效参数曾漏删。现对照分享地址和还原的实验设置，保留合法值。
 - [#4](https://github.com/RunWorldZBL/better-drag-docs/issues/4)、[#18](https://github.com/RunWorldZBL/better-drag-docs/issues/18) 和 [#19](https://github.com/RunWorldZBL/better-drag-docs/issues/19) · 修正异步调度的决定编号、滚轮方向和预览副本描述。录制示例用旧包时有四组行为与新约定不符，验收以安装后的同版工件为准。直接导入源码只用于诊断。
 - [#20](https://github.com/RunWorldZBL/better-drag-docs/issues/20) · 原生检查误把同名祖先目录当成模块，导致正常下载示例也被拒绝。按安装工程边界核对入口，同时用外部源码和重复依赖验证拒绝路径。
