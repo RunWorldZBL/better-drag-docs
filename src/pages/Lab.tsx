@@ -205,7 +205,16 @@ export function Lab() {
         <p className="lab-intro">{summary}</p>
         <div className="lab-stage" ref={stage} />
         {host
-          ? createPortal(<Runtime id={id} settings={settings} reset={reset} emit={emit} />, host)
+          ? createPortal(
+              <Runtime
+                id={id}
+                settings={settings}
+                reset={reset}
+                emit={emit}
+                onSettingChange={change}
+              />,
+              host,
+            )
           : null}
         <div className="preview-foot">
           <button

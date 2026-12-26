@@ -1,6 +1,6 @@
 import { memo, useLayoutEffect, useRef } from 'react'
 import { useSite } from '../app/context.tsx'
-import { catalog, type DemoId, type Module, type Settings } from './catalog.ts'
+import { catalog, type DemoId, type Module, type Settings, type Value } from './catalog.ts'
 import { mount as motion } from './motion/index.ts'
 import { mount as sort } from './sort/index.ts'
 import sortLabels from './sort/labels.json'
@@ -17,7 +17,12 @@ import './studio/style.css'
 
 export type Report = (type: string, data: Settings) => void
 type Instance = (() => void) & { update?: (settings: Settings) => void; reset?: () => void }
-type Tools = { t: (key: string) => string; emit: Report; reducedMotion: boolean }
+type Tools = {
+  t: (key: string) => string
+  emit: Report
+  reducedMotion: boolean
+  onSettingChange: (key: string, value: Value) => void
+}
 type Mount = (root: HTMLElement, id: string, settings: Settings, tools: Tools) => Instance
 const installers: Record<Module, Mount> = { motion, tools, sort, studio, transform }
 const dictionaries: Record<string, Record<string, Record<string, string>>> = {
@@ -31,20 +36,22 @@ export const Runtime = memo(function Runtime({
   id,
   settings,
   emit = noop,
+  onSettingChange = noop,
   reset = 0,
 }: {
   id: DemoId
   settings: Settings
   emit?: Report
+  onSettingChange?: Tools['onSettingChange']
   reset?: number
 }) {
   const slot = useRef<HTMLDivElement>(null)
   const { t, route, reduced } = useSite()
   const instance = useRef<Instance | null>(null)
   const last = useRef<Settings | null>(null)
-  const current = useRef({ settings, emit })
+  const current = useRef({ settings, emit, onSettingChange })
   useLayoutEffect(() => {
-    current.current = { settings, emit }
+    current.current = { settings, emit, onSettingChange }
   })
   const locale = route.locale
   const module = catalog[id].module
@@ -57,6 +64,9 @@ export const Runtime = memo(function Runtime({
       t: (key: string) => words[key] ?? t(key),
       emit: (key: string, data: Settings) => current.current.emit(key, data),
       reducedMotion: reduced,
+      onSettingChange: (key: string, value: Value) => {
+        if (current.current.settings[key] !== value) current.current.onSettingChange(key, value)
+      },
     }
     function start() {
       if (!host) return

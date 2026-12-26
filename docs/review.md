@@ -80,4 +80,4 @@
 - [#20](https://github.com/RunWorldZBL/better-drag-docs/issues/20) · 原生检查误把同名祖先目录当成模块，导致正常下载示例也被拒绝。按安装工程边界核对入口，同时用外部源码和重复依赖验证拒绝路径。
 - [#21](https://github.com/RunWorldZBL/better-drag-docs/issues/21) · 390 × 844 触摸模拟中，卡片贴边放大后再次按下曾跳近 50 像素。变换后刷新边界并保留接管前的位置，再次按下中心不动，下一步手指移动 10 像素，卡片跟随 10 像素。
 - [#22](https://github.com/RunWorldZBL/better-drag-docs/issues/22) · 短横屏上预览区域接收手势，最初只能在窄边滚动到首项参数。预览与参数改为分列，宽度不足 560 像素时参数优先。触摸检查实际改变参数并操作预览。
-- [#23](https://github.com/RunWorldZBL/better-drag-docs/issues/23) · 缩放手柄演示的初始角度属于设置，预览当前角度属于即时操作。十语名称分开。设初始值 15°，在预览右移五次到 20°，分享保留初始值。
+- [#23](https://github.com/RunWorldZBL/better-drag-docs/issues/23) · 缩放手柄原来只更新预览，分享地址会带上旧值。复核移动端反馈后撤回只区分标签的方案，沿用已有角度联动。预览调到 70° 后检查参数、只读代码和分享地址，再从参数回到 65° 并刷新，最后复位。旋转往返须保留已编辑尺寸。

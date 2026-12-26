@@ -16,7 +16,11 @@ import {
 } from 'better-drag/gestures'
 
 type Options = Record<string, number | boolean | string>
-type Tools = { t: (key: string) => string; emit: (type: string, data: Options) => void }
+type Tools = {
+  t: (key: string) => string
+  emit: (type: string, data: Options) => void
+  onSettingChange?: (key: string, value: number) => void
+}
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const rounded = (n: number) => Math.round(n * 100) / 100
 function add<K extends keyof HTMLElementTagNameMap>(
@@ -237,8 +241,8 @@ function transformDemo(ui: Scene) {
 
 export function mount(root: HTMLElement, id: string, options: Options, tools: Tools): () => void {
   const ui = scene(root, id, options, tools)
-  if (id === 'resize') resizeDemo(ui)
-  else if (id === 'group') groupDemo(ui)
+  if (id === 'resize') return Object.assign(ui.dispose, { update: resizeDemo(ui, tools) })
+  if (id === 'group') groupDemo(ui)
   else if (id === 'split') splitDemo(ui)
   else if (id === 'recognizers') recognizersDemo(ui)
   else transformDemo(ui)
@@ -300,7 +304,7 @@ function boxCenter(box: GestureRect) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
-function resizeDemo(ui: Scene) {
+function resizeDemo(ui: Scene, tools: Tools) {
   const { stage, options, num, t, readout, controls, signal, emit } = ui
   const art = add(stage, 'div', 'bdx-art')
   const artboard = add(art, 'div', 'bdx-figure')
@@ -317,11 +321,14 @@ function resizeDemo(ui: Scene) {
     width: w,
     height: w * 0.625,
   }
+  // A temporary fit at one angle or screen size must not shrink the next rotation.
+  let requested = rect
   let angle = num('angle', 0)
   const slider = add(controls, 'input', 'bdx-angle')
   slider.type = 'range'
   slider.min = '-90'
   slider.max = '90'
+  slider.step = '5'
   slider.value = String(angle)
   slider.setAttribute('aria-label', t('angle'))
   function draw(proposal: GestureRect, phase?: string) {
@@ -354,7 +361,8 @@ function resizeDemo(ui: Scene) {
     'input',
     () => {
       angle = slider.valueAsNumber
-      draw(rect, 'rotate')
+      draw(requested, 'rotate')
+      tools.onSettingChange?.('angle', angle)
     },
     { signal },
   )
@@ -379,11 +387,20 @@ function resizeDemo(ui: Scene) {
         })
         const mid = rotatePoint(boxCenter(next), angle, boxCenter(start))
         draw({ ...next, x: mid.x - next.width / 2, y: mid.y - next.height / 2 }, phase)
+        requested = rect
       },
     )
   }
-  draw(rect)
-  watchSize(ui, () => draw(rect))
+  draw(requested)
+  watchSize(ui, () => draw(requested))
+  return (next: Options) => {
+    Object.assign(options, next)
+    const degrees = num('angle', 0)
+    if (degrees === angle) return
+    angle = degrees
+    slider.value = String(angle)
+    draw(requested)
+  }
 }
 
 type Piece = GestureRect & { rotation: number }
