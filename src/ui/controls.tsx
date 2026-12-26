@@ -21,6 +21,14 @@ export function Dialog({
     if (!dialog) return
     const prior = document.activeElement
     dialog.showModal()
+    // Drawer links run from section to page to heading. Prefer the most specific match.
+    const current = Array.from(
+      dialog.querySelectorAll<HTMLAnchorElement>(':scope.drawer a[aria-current]'),
+    ).at(-1)
+    if (current) {
+      current.focus({ preventScroll: true })
+      current.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
     const before = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const outside = (event: PointerEvent) => {

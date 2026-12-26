@@ -85,7 +85,8 @@
   background: var(--paper);
   color: var(--ink);
 }
-.doc-links a[aria-current] {
+.doc-links a[aria-current],
+.toc-links a[aria-current] {
   background: var(--tint);
   color: var(--accent);
   font-weight: 700;
@@ -158,6 +159,11 @@
 }
 .toc-links a:hover {
   border-color: var(--accent);
+}
+.drawer .doc-links a,
+.drawer .doc-links summary,
+.drawer .toc-links a {
+  min-height: 44px;
 }
 .doc-more {
   border-top: 1px solid var(--line);

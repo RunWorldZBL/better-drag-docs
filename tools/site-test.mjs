@@ -627,3 +627,217 @@ test('the copied async guide restores the original preview on Escape', async (t)
     window.queue.destroy()
   })
 })
+
+async function phoneSort(t) {
+  const page = await visit(t, route('zh-CN/'), 390, 844)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const list = page.locator('[data-mini="board"] ol')
+  await list.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const card = page.locator('[data-key="A"]').last()
+  const start = await card.boundingBox()
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type, dx = 0, dy = 0) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x: start.x + 19 + dx, y: start.y + 9 + dy }],
+    })
+  return { page, list, card, start, touch }
+}
+
+test('the homepage keeps the entire sortable card under the finger on a phone', async (t) => {
+  const { page, list, card, start, touch } = await phoneSort(t)
+  const appearance = () =>
+    card.evaluate((el) => ({
+      background: getComputedStyle(el).backgroundColor,
+      radius: getComputedStyle(el).borderRadius,
+      badge: getComputedStyle(el.querySelector('b')).backgroundColor,
+      bar: el.querySelector('span').getBoundingClientRect().width,
+      grip: getComputedStyle(el.querySelector('i')).fontSize,
+    }))
+  const before = await appearance()
+  await touch('touchStart')
+  await touch('touchMove', 12, 37)
+  const moved = await card.boundingBox()
+  assert.ok(Math.abs(moved.x - start.x - 12) < 1 && Math.abs(moved.y - start.y - 37) < 1)
+  assert.deepEqual(await appearance(), before, 'keep the original background, badge, bar and grip')
+  const peer = list.locator('[data-key="B"]')
+  await page.waitForFunction(
+    ([el, y]) => Math.abs(el.getBoundingClientRect().top - y) < 1,
+    [await peer.elementHandle(), start.y],
+    { timeout: 1000 },
+  )
+  await touch('touchEnd')
+  assert.deepEqual(await list.locator('li').allTextContents(), ['B', 'A', 'C'])
+  assert.ok(await card.evaluate((el) => el.getAnimations().length > 0), 'settle into the new slot')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await page.evaluate(() => document.fonts.ready)
+  await list.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await touch('touchStart')
+  await touch('touchMove', 12, 37)
+  assert.equal(await list.evaluate((el) => el.getAnimations({ subtree: true }).length), 0)
+  await touch('touchMove', 260, 180)
+  await page.waitForFunction(
+    ([el, y]) => el.getBoundingClientRect().top > y + 70,
+    [await card.elementHandle(), start.y],
+    { timeout: 1000 },
+  )
+  const edge = await page.locator('[data-mini="board"] .mini-picture').boundingBox()
+  const limited = await card.boundingBox()
+  assert.ok(limited.x + limited.width <= edge.x + edge.width)
+  assert.ok(limited.y + limited.height <= edge.y + edge.height)
+  await touch('touchEnd')
+  assert.deepEqual(await list.locator('li').allTextContents(), ['A', 'B', 'C'])
+  assert.equal(await list.evaluate((el) => el.getAnimations({ subtree: true }).length), 0)
+  assert.deepEqual(await card.boundingBox(), start)
+
+  // A slight sideways drift from the grip leaves the row but stays inside the preview.
+  await touch('touchStart')
+  await touch('touchMove', -23, 100)
+  await touch('touchEnd')
+  assert.deepEqual(await list.locator('li').allTextContents(), ['B', 'C', 'A'])
+})
+
+test('switching to reduced motion during a sort stops the movement immediately', async (t) => {
+  const { page, list, card, start, touch } = await phoneSort(t)
+  await touch('touchStart')
+  await touch('touchMove', 0, 37)
+  assert.ok((await card.boundingBox()).y > start.y + 30)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // Allow the media change to render, without waiting through a possible return animation.
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  )
+  assert.equal(await list.evaluate((el) => el.getAnimations({ subtree: true }).length), 0)
+  assert.deepEqual(await card.boundingBox(), start)
+  await touch('touchEnd')
+})
+
+test('phone grid previews keep the whole handle in view and settle on a reachable intersection', async (t) => {
+  for (const [path, stage, handle] of [
+    ['', '[data-mini=snap] .mini-picture', '.mini-piece'],
+    ['lab/snap/', '.bd-motion', '.motion-handle'],
+  ]) {
+    const page = await visit(t, route(`zh-CN/${path}`), 390, 844)
+    const frame = page.locator(stage)
+    const tile = frame.locator(handle)
+    await tile.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    const area = await frame.boundingBox()
+    const start = await tile.boundingBox()
+    const x = start.x + start.width / 2
+    const y = start.y + start.height / 2
+    const cdp = await page.context().newCDPSession(page)
+    const touch = (type, ...touchPoints) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+    await touch('touchStart', { x, y })
+    await touch('touchMove', { x: x + 56, y: y + 32 })
+    await touch('touchMove', { x: 384, y: y + 170 })
+    await page.waitForFunction(
+      ([el, start]) => el.getBoundingClientRect().x > start.x + 80,
+      [await tile.elementHandle(), start],
+      { timeout: 1000 },
+    )
+    const edge = await tile.boundingBox()
+    assert.ok(area.x + area.width - edge.x - edge.width >= 9, `${stage}: right clearance`)
+    assert.ok(area.y + area.height - edge.y - edge.height >= 9, `${stage}: bottom clearance`)
+    await touch('touchEnd')
+    await page.waitForFunction(
+      ([el, start]) => {
+        const rect = el.getBoundingClientRect()
+        const aligned = (d) => Math.abs(d - Math.round(d / 40) * 40) < 0.1 && d > 35
+        return aligned(rect.x - start.x) && aligned(rect.y - start.y)
+      },
+      [await tile.elementHandle(), start],
+      { timeout: 1500 },
+    )
+    if (path) {
+      const label = await frame.locator('output').boundingBox()
+      assert.ok(label.y + label.height < edge.y || label.x + label.width < edge.x)
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.waitForFunction(
+        () => document.querySelector('.motion-xy').value.match(/^X 80\s+Y 40$/),
+        undefined,
+        { timeout: 1200 },
+      )
+    }
+  }
+})
+
+test('mobile navigation reopens on the chosen page without moving the reader', async (t) => {
+  for (const [from, to, trigger] of [
+    ['api/', 'api/DragOptions/', '.mobile-contents button:first-child'],
+    ['guide/start/', 'guide/sorting/', '.mobile-contents button:first-child'],
+    ['lab/free/', 'lab/photo/', '.lab-crumb button'],
+  ]) {
+    const page = await visit(t, route(`zh-CN/${from}`), 375, 480)
+    const menu = page.locator(trigger)
+    const drawer = page.getByRole('dialog')
+    const link = drawer.locator(`a[href="${route(`zh-CN/${to}`)}"]`)
+    await menu.tap()
+    await link.tap()
+    await drawer.waitFor({ state: 'hidden' })
+    await page.waitForURL(`**/${to}`)
+    await menu.tap()
+    await drawer.waitFor()
+    const title = await drawer.locator('.dialog-title').boundingBox()
+    const current = await link.boundingBox()
+    assert.ok(current.y >= title.y + title.height && current.y + current.height <= 480, to)
+    assert.ok(current.height >= 44, to)
+    assert.ok(await link.evaluate((el) => el.matches('[aria-current=page]:focus')), to)
+    await page.keyboard.press('Escape')
+    await drawer.waitFor({ state: 'hidden' })
+    assert.ok(await menu.evaluate((el) => el === document.activeElement))
+    assert.equal(await page.evaluate(() => window.scrollY), 0)
+  }
+})
+
+test('mobile contents follows the selected heading and falls back to the page on Back', async (t) => {
+  for (const [path, id] of [
+    ['api/DragOptions/', 'DragOptions.onChange'],
+    ['guide/start/', 'script'],
+  ]) {
+    const page = await visit(t, route(`zh-CN/${path}`), 375, 480)
+    const menu = page.getByRole('button', { name: '目录', exact: true })
+    const drawer = page.getByRole('dialog')
+    const link = drawer.locator(`a[href="#${id}"]`)
+    await menu.tap()
+    await link.tap()
+    await drawer.waitFor({ state: 'hidden' })
+    await page.waitForFunction(() => window.scrollY > 200)
+    assert.equal(await page.evaluate(() => document.activeElement.id), id)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await menu.tap()
+    await drawer.waitFor()
+    const title = await drawer.locator('.dialog-title').boundingBox()
+    const current = await link.boundingBox()
+    assert.ok(current.y >= title.y + title.height && current.y + current.height <= 480, id)
+    assert.ok(current.height >= 44, id)
+    assert.ok(await link.evaluate((el) => el.matches('[aria-current=location]:focus')), id)
+    await page.keyboard.press('Escape')
+    await page.goBack()
+    await page.waitForURL(`**/${path}`)
+    await menu.tap()
+    await drawer.waitFor()
+    assert.ok(await drawer.locator('a[aria-current=page]').evaluate((el) => el.matches(':focus')))
+  }
+})
+
+test('mobile menu dismissal and history preserve a scrolled API page', async (t) => {
+  const page = await visit(t, route('zh-CN/api/DragOptions/'), 375, 480)
+  const menu = page.getByRole('button', { name: '菜单', exact: true })
+  const drawer = page.getByRole('dialog')
+  await page.evaluate(() => window.scrollTo(0, 800))
+  await menu.tap()
+  await drawer.waitFor()
+  assert.ok(await drawer.locator('a[aria-current=page]').evaluate((el) => el.matches(':focus')))
+  assert.equal(await page.evaluate(() => window.scrollY), 800)
+  await drawer.getByRole('button', { name: '关闭' }).tap()
+  await drawer.waitFor({ state: 'hidden' })
+  assert.equal(await page.evaluate(() => window.scrollY), 800)
+  await menu.tap()
+  await drawer.locator('a[href$="/guide/"]').tap()
+  await page.waitForURL('**/guide/')
+  await page.goBack()
+  await page.waitForURL('**/api/DragOptions/')
+  await page.waitForFunction(() => window.scrollY === 800, null, { timeout: 2000 })
+})
