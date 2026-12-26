@@ -201,6 +201,7 @@ async function prerender({ template, templateFor, assets }) {
       inspector: hashFiles('src/pages/Inspector.tsx'),
       versions: hashFiles(
         'src/pages/Versions.tsx',
+        'src/content/versions.json',
         'src/examples/catalog.ts',
         'src/examples/option-map.ts',
       ),

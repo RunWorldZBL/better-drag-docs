@@ -263,11 +263,13 @@ async function walk(engine) {
           : ['features', 'upgrade']
       for (const locale of Object.keys(locales)) {
         await visit(page, `${locale}/versions/`)
-        const words = JSON.parse(readFileSync(`src/locales/${locale}.json`, 'utf8'))
+        const words = JSON.parse(readFileSync('src/content/versions.json', 'utf8'))[locale]
         const text = await page.locator('.report-main').textContent()
         for (const field of fields) {
-          const key = `versions.${field}`
-          assert.ok(words[key]?.trim() && text.includes(words[key]), `${locale} ${key}`)
+          assert.ok(
+            words[field]?.trim() && text.includes(words[field]),
+            `${locale} versions.${field}`,
+          )
         }
       }
     }
