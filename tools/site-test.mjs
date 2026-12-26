@@ -344,6 +344,28 @@ test('language names stay aligned with local flags and a single shared English l
   }
 })
 
+test('long German inspector headings fit the available width on a narrow phone', async (t) => {
+  const page = await visit(t, route('de/inspector/'), 305, 600)
+  const heading = page.locator('.inspect-heading h1')
+  assert.equal(await heading.textContent(), 'Gesteninspektor')
+  assert.ok(await heading.evaluate((el) => el.scrollWidth <= el.clientWidth))
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth === document.documentElement.clientWidth,
+    ),
+  )
+})
+
+test('the phone language menu covers the full width of underlying hero links', async (t) => {
+  const page = await visit(t, route('zh-CN/'), 375, 844)
+  await page.locator('[data-action=language]').click()
+  const panel = await page.locator('.language-list').boundingBox()
+  for (const selector of ['.version-note', '.hero-actions .primary']) {
+    const link = await page.locator(selector).boundingBox()
+    assert.ok(panel.x <= link.x && panel.x + panel.width >= link.x + link.width, selector)
+  }
+})
+
 test('the language picker opens by its button and leaves the page interactive', async (t) => {
   for (const [width, height] of [
     [1440, 900],
