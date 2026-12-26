@@ -251,7 +251,7 @@
   "dev.direction": "Richtung",
   "dev.replayed": "Wiedergabe beendet",
   "dev.recording": "Aufnahme läuft",
-  "dev.truncated": "Aufnahmelimit erreicht. Die Wiedergabe umfasst den gespeicherten Teil.",
+  "dev.truncated": "Die Aufnahme ist unvollständig. Nur gespeicherte Befehle werden wiedergegeben.",
   "dev.clean": "Starte die Aufnahme mit ruhendem Griff. Drücke beim Ziehen Escape, um einen Abbruch zu untersuchen.",
   "dev.frameHelp": "Die Bildzeiten stammen von der Browseruhr. Die Eingabeverzögerung reicht vom Zeitstempel des Ereignisses bis zum Aufruf des Handlers.",
   "dev.contact": "Füge einen zweiten Listener hinzu, um einen gemeinsam genutzten Zeiger zu untersuchen.",

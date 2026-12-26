@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { createDragSession } from 'better-drag/core'
+import { createDevTools } from 'better-drag/devtools'
 import { createGestures } from 'better-drag/gestures/model'
 import languages from '../config/locales.json' with { type: 'json' }
 import api from '../src/generated/api.json' with { type: 'json' }
@@ -109,6 +111,20 @@ test('translated guidance keeps the identifiers needed to configure related opti
     NativeDragOptions: ['useNativeDrag', 'createNativeDrag', 'reducedMotion'],
     'WebDragOptions.onTakeover': ['takeover'],
     'WebDragOptions.handoff': ['target', 'axis', 'mode', 'when'],
+    'createDevTools.attach': ['idle', 'release', 'stop()', 'clear()', 'record()'],
+    'createDevTools.plugin': [
+      'install',
+      'attach',
+      'idle',
+      'release',
+      'stop()',
+      'clear()',
+      'record()',
+    ],
+    'createDevTools.record': ['idle', 'release'],
+    'createDevTools.stop': ['truncated', 'replay'],
+    'InspectorSnapshot.truncated': ['limit', 'stop()', 'pause()', 'replay'],
+    'Recording.truncated': ['limit', 'stop()', 'pause()', 'replay'],
     'DragSession.updateOptions': ['inertia'],
   }
   for (const [id, names] of Object.entries(related)) {
@@ -214,4 +230,85 @@ test('the direction recipe shows Ctrl-wheel direction even without translation',
 
 test('the default drag preview strips identifiers unlike a plain deep clone', () => {
   assert.equal(notes.get('DraggableOptions.preview')?.default, 'cloneNode(true) − id, name')
+})
+
+test('recording reserves detached names until the recording ends or restarts', () => {
+  for (const reset of ['stop', 'clear', 'record'] as const) {
+    const tools = createDevTools()
+    const first = createDragSession()
+    const second = createDragSession()
+    const detach = tools.attach(first, 'tile')
+    const plugin = tools.plugin('tile')
+    assert.throws(() => tools.attach(second, ''))
+    assert.throws(() => tools.plugin('').install({ session: second }))
+    assert.throws(() => plugin.install({ session: second }))
+    tools.record()
+    detach()
+    assert.throws(() => tools.attach(second, 'tile'))
+    assert.throws(() => plugin.install({ session: second }))
+    tools[reset]()
+    plugin.install({ session: second })()
+    tools.destroy()
+  }
+})
+
+test('recording cannot start or add a target inside its release callback', () => {
+  const session = createDragSession({ snap: 50 })
+  const current = createDevTools()
+  const other = createDevTools()
+  current.attach(session)
+  other.record()
+  const attempts: string[] = []
+  session.on('release', () => {
+    attempts.push('release')
+    assert.throws(() => current.record())
+    assert.throws(() => other.attach(session))
+    assert.throws(() => other.plugin('tile').install({ session }))
+  })
+  session.down({ x: 0, y: 0, time: 0 })
+  session.up({ x: 32, y: 0, time: 20 })
+  assert.deepEqual(attempts, ['release'])
+  session.tick(4000)
+  current.record()
+  other.attach(session)
+  assert.deepEqual(other.stop().initial.drag, { x: 50, y: 0 })
+  current.destroy()
+  other.destroy()
+})
+
+test('stop and detach flag unfinished input, including a paused drag, and retain the saved part', async () => {
+  const { truncated, position } = await runModule('Recording.truncated')
+  assert.equal(truncated, true)
+  assert.deepEqual(position, { x: 18, y: 0 })
+  assert.equal((await runModule('InspectorSnapshot.truncated')).incomplete, true)
+})
+
+test('a cancelled session is complete, but detaching or stopping mid-motion is not', () => {
+  for (const finish of ['disable', 'destroy', 'detach', 'stop'] as const) {
+    const tools = createDevTools()
+    const session = createDragSession({ snap: 50 })
+    const detach = tools.attach(session)
+    tools.record()
+    session.down({ x: 0, y: 0, time: 0 })
+    session.up({ x: 30, y: 0, time: 10 })
+    assert.equal(session.animating, true)
+    if (finish === 'disable' || finish === 'destroy') session[finish]()
+    if (finish === 'detach') detach()
+    const trace = tools.stop()
+    assert.equal(trace.truncated, finish === 'detach' || finish === 'stop', finish)
+    assert.equal(tools.snapshot().truncated, trace.truncated)
+    tools.destroy()
+  }
+})
+
+test('only a command beyond the limit marks an otherwise complete recording as truncated', () => {
+  const tools = createDevTools({ limit: 1 })
+  const session = createDragSession()
+  tools.attach(session)
+  tools.record()
+  session.moveBy({ x: 4, y: 0 })
+  assert.equal(tools.snapshot().truncated, false)
+  session.moveBy({ x: 4, y: 0 })
+  assert.equal(tools.stop().truncated, true)
+  tools.destroy()
 })

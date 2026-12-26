@@ -251,7 +251,7 @@
   "dev.direction": "Direção",
   "dev.replayed": "Reprodução concluída",
   "dev.recording": "Gravando",
-  "dev.truncated": "Limite de gravação atingido. A reprodução inclui apenas a parte salva.",
+  "dev.truncated": "Gravação incompleta. Apenas os comandos salvos são reproduzidos.",
   "dev.clean": "Comece a gravar com a alça parada. Pressione Esc durante o arraste para examinar um cancelamento.",
   "dev.frameHelp": "Os quadros usam o relógio do navegador. O atraso é o tempo entre o registro do evento e a execução do manipulador.",
   "dev.contact": "Adicione um segundo ouvinte para examinar um ponteiro compartilhado.",

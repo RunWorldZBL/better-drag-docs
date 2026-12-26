@@ -251,7 +251,7 @@
   "dev.direction": "Direction",
   "dev.replayed": "Relecture terminée",
   "dev.recording": "Enregistrement en cours",
-  "dev.truncated": "Limite d’enregistrement atteinte. Seule la partie enregistrée sera rejouée.",
+  "dev.truncated": "Enregistrement incomplet. Seules les commandes enregistrées sont rejouées.",
   "dev.clean": "Lancez l’enregistrement avec la poignée immobile. Appuyez sur Échap pendant le déplacement pour examiner une annulation.",
   "dev.frameHelp": "Les images utilisent l’horloge du navigateur. La latence mesure le délai entre l’horodatage de l’événement et l’exécution du gestionnaire.",
   "dev.contact": "Ajoutez un second écouteur pour examiner un pointeur partagé.",

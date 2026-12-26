@@ -251,7 +251,7 @@
   "dev.direction": "方向",
   "dev.replayed": "回放结束",
   "dev.recording": "录制中",
-  "dev.truncated": "已达录制上限，仅回放已保存的部分。",
+  "dev.truncated": "录制不完整，仅回放已保存的指令。",
   "dev.clean": "请在手柄静止时开始录制。拖动时按 Escape 可查看取消事件。",
   "dev.frameHelp": "帧率按浏览器时钟计算。输入延迟是从事件时间戳到处理函数开始执行的间隔。",
   "dev.contact": "添加第二个监听器，查看共享指针。",

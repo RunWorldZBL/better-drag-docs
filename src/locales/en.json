@@ -251,7 +251,7 @@
   "dev.direction": "Direction",
   "dev.replayed": "Replay finished",
   "dev.recording": "Recording",
-  "dev.truncated": "Recording limit reached. Replay covers the saved portion.",
+  "dev.truncated": "Incomplete recording. Replay covers only the saved commands.",
   "dev.clean": "Start recording with the grip at rest. Use Escape during a drag to inspect a cancellation.",
   "dev.frameHelp": "Frames use the browser clock. Input delay measures the time from the event timestamp to the handler.",
   "dev.contact": "Add a second listener to inspect a shared pointer.",
