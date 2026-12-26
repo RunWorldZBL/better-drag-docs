@@ -77,3 +77,7 @@
 - [#2](https://github.com/RunWorldZBL/better-drag-docs/issues/2) 和 [#5](https://github.com/RunWorldZBL/better-drag-docs/issues/5) · 系统设置和站内偏好分别检查按钮、卡片及伪元素的计算样式。窄屏打开分享面板后用快捷键搜索，关闭搜索后应可继续滚动，不能残留旧面板。
 - [#3](https://github.com/RunWorldZBL/better-drag-docs/issues/3) · 连续的无效参数曾漏删。现对照分享地址和还原的实验设置，保留合法值。
 - [#4](https://github.com/RunWorldZBL/better-drag-docs/issues/4)、[#18](https://github.com/RunWorldZBL/better-drag-docs/issues/18) 和 [#19](https://github.com/RunWorldZBL/better-drag-docs/issues/19) · 修正异步调度的决定编号、滚轮方向和预览副本描述。录制示例用旧包时有四组行为与新约定不符，验收以安装后的同版工件为准。直接导入源码只用于诊断。
+- [#20](https://github.com/RunWorldZBL/better-drag-docs/issues/20) · 原生检查误把同名祖先目录当成模块，导致正常下载示例也被拒绝。按安装工程边界核对入口，同时用外部源码和重复依赖验证拒绝路径。
+- [#21](https://github.com/RunWorldZBL/better-drag-docs/issues/21) · 390 × 844 触摸模拟中，卡片贴边放大后再次按下曾跳近 50 像素。变换后刷新边界并保留接管前的位置，再次按下中心不动，下一步手指移动 10 像素，卡片跟随 10 像素。
+- [#22](https://github.com/RunWorldZBL/better-drag-docs/issues/22) · 短横屏上预览区域接收手势，最初只能在窄边滚动到首项参数。预览与参数改为分列，宽度不足 560 像素时参数优先。触摸检查实际改变参数并操作预览。
+- [#23](https://github.com/RunWorldZBL/better-drag-docs/issues/23) · 缩放手柄演示的初始角度属于设置，预览当前角度属于即时操作。十语名称分开。设初始值 15°，在预览右移五次到 20°，分享保留初始值。
