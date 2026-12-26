@@ -627,3 +627,34 @@ test('the copied async guide restores the original preview on Escape', async (t)
     window.queue.destroy()
   })
 })
+
+test('system and site reduced motion stop control and gallery transitions', async (t) => {
+  const page = await visit(t, route('en/examples/'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.getByRole('button', { name: 'Preferences' }).click()
+  const toggle = page.getByRole('button', { name: 'Reduce motion' })
+  await toggle.waitFor()
+  const transitions = () =>
+    page.evaluate(() => {
+      const active = (selector, pseudo = null) =>
+        getComputedStyle(document.querySelector(selector), pseudo)
+          .transitionDuration.split(',')
+          .some((duration) => parseFloat(duration) > 0)
+      return {
+        button: active('dialog .button'),
+        switch: active('dialog .toggle i', '::before'),
+        card: active('[data-example-link=free]'),
+      }
+    })
+  const normal = { button: true, switch: true, card: true }
+  const reduced = { button: false, switch: false, card: false }
+  assert.deepEqual(await transitions(), normal)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert.deepEqual(await transitions(), reduced, 'system preference')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  assert.deepEqual(await transitions(), normal)
+  await toggle.click()
+  assert.deepEqual(await transitions(), reduced, 'site preference')
+  await toggle.click()
+  assert.deepEqual(await transitions(), normal)
+})

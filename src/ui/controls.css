@@ -15,7 +15,9 @@ main [id] {
   --line: color-mix(in srgb, var(--ink) 55%, var(--paper));
   --focus: var(--ink);
 }
-:root[data-reduce="true"] * {
+:root[data-reduce="true"] *,
+:root[data-reduce="true"] *::before,
+:root[data-reduce="true"] *::after {
   transition: none;
   animation: none;
   scroll-behavior: auto;

@@ -406,9 +406,10 @@ kbd {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root,
+  #root *,
+  #root *::before,
+  #root *::after {
     scroll-behavior: auto;
     animation-duration: 0s;
     transition-duration: 0s;
