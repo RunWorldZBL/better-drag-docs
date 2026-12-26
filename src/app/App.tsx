@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
-import { Dialog } from '../ui/controls.tsx'
+import { Dialog, requestDialogClose } from '../ui/controls.tsx'
 
 import { Brand, Icon } from '../ui/Icon.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
@@ -289,7 +289,8 @@ export function App({ initialRoute }: { initialRoute: Route }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         // Page dialogs own their scroll lock even when search leads back to the same route.
-        if (!panel) document.querySelector<HTMLDialogElement>('dialog[open]')?.requestClose()
+        const current = document.querySelector<HTMLDialogElement>('dialog[open]')
+        if (!panel && current) requestDialogClose(current)
         setPanel('search')
       }
     }
