@@ -347,7 +347,6 @@
   "demo.orbit": "3D-Umlauf",
   "hint.orbit": "Ziehe, um das Modell zu drehen. Stelle Zoom und Trägheit nach dem Loslassen ein.",
   "p.axis": "Achse",
-  "p.initialAngle": "Startwinkel",
   "p.angle": "Winkel",
   "p.switchThreshold": "Abstand zum Achsenwechsel",
   "p.sensitivity": "Empfindlichkeit",

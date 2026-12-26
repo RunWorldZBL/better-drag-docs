@@ -10,15 +10,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useSite } from '../app/context.tsx'
-import {
-  catalog,
-  decode,
-  encode,
-  isDemo,
-  parameterLabelKey,
-  type Settings,
-  type Value,
-} from '../examples/catalog.ts'
+import { catalog, decode, encode, isDemo, type Settings, type Value } from '../examples/catalog.ts'
 import { hint } from '../examples/hint.ts'
 import { Runtime } from '../examples/Runtime.tsx'
 import { Dialog } from '../ui/controls.tsx'
@@ -274,7 +266,7 @@ export function Lab() {
               <dl className="changed">
                 {changes.map(([key, value]) => (
                   <div key={key}>
-                    <dt>{t(parameterLabelKey(id, key))}</dt>
+                    <dt>{t(`p.${key}`)}</dt>
                     <dd>
                       <code>
                         {String(demo.options[key]?.value)} → {String(value)}
@@ -283,7 +275,7 @@ export function Lab() {
                         type="button"
                         className="icon-button"
                         title={t('lab.restore')}
-                        aria-label={`${t('lab.restore')} ${t(parameterLabelKey(id, key))}`}
+                        aria-label={`${t('lab.restore')} ${t(`p.${key}`)}`}
                         onClick={() => change(key, demo.options[key]?.value ?? value)}
                       >
                         <Icon name="restart-line" />

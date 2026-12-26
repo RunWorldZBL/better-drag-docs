@@ -347,7 +347,6 @@
   "demo.orbit": "3D オービット",
   "hint.orbit": "ドラッグでモデルを回転し、倍率や離した後の慣性を調整します。",
   "p.axis": "軸",
-  "p.initialAngle": "初期角度",
   "p.angle": "角度",
   "p.switchThreshold": "軸の切り替え距離",
   "p.sensitivity": "感度",

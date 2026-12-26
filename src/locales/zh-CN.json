@@ -347,7 +347,6 @@
   "demo.orbit": "3D 环绕",
   "hint.orbit": "拖动旋转模型，调整缩放比例和松手后的惯性。",
   "p.axis": "轴向",
-  "p.initialAngle": "初始角度",
   "p.angle": "角度",
   "p.switchThreshold": "换轴距离",
   "p.sensitivity": "灵敏度",

@@ -1,5 +1,5 @@
 import { pinyin } from 'pinyin-pro'
-import { catalog, ids, parameterLabelKey } from '../examples/catalog.ts'
+import { catalog, ids } from '../examples/catalog.ts'
 import { type Locale, type Page, pages, type Translate } from './context.tsx'
 import { articles, snippet, topics } from './data.ts'
 import { describe, notes, symbols } from './reference.ts'
@@ -63,7 +63,7 @@ export function createIndex(locale: Locale, t: Translate) {
       [
         t(`group.${demo.group}`),
         demo.entry,
-        ...Object.keys(demo.options).map((key) => `${key} ${t(parameterLabelKey(id, key))}`),
+        ...Object.keys(demo.options).map((key) => `${key} ${t(`p.${key}`)}`),
       ].join(' '),
     )
   }
