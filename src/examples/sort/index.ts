@@ -1,5 +1,7 @@
 import {
   type DraggableOptions,
+  type DragInfo,
+  type DropInfo,
   draggable,
   dropZone,
   fileDrop,
@@ -11,6 +13,7 @@ import {
 let groupId = 0
 type Value = number | boolean | string
 type DemoTools = {
+  reducedMotion?: boolean
   t: (key: string) => string
   emit: (type: string, data: Record<string, Value>) => void
 }
@@ -62,13 +65,17 @@ export function mount(
       : id === 'drop' && options.allow === false
         ? 'locked'
         : id
-  const instruction = node('span', 'help', t(hint))
+  const instruction = node('span', 'help')
+  if (id === 'tree')
+    instruction.append(node('span', 'touch', t('treeTouch')), node('span', 'keyboard', t('tree')))
+  else instruction.textContent = t(hint)
+  if (id === 'board') instruction.append(node('span', 'keyboard', ` ${t('columns')}`))
   foot.append(status, instruction)
   const keys = id === 'drop' ? t('keys').replace('↑ ↓', 'Ctrl + ← / →') : t('keys')
   if (id !== 'files') foot.append(node('kbd', 'keys', keys))
   function describe(el: HTMLElement, role = 'button') {
     el.setAttribute('role', role)
-    el.setAttribute('aria-description', `${t(hint)} ${keys}`)
+    el.setAttribute('aria-description', `${t(hint)} ${id === 'board' ? t('columns') : ''} ${keys}`)
   }
   host.append(stage, foot)
   root.replaceChildren(host)
@@ -77,58 +84,190 @@ export function mount(
   }
   let active = true
   let afterDrop = () => {}
-  let current: HTMLElement | undefined
+  let current: DragInfo | undefined
+  const reduce = () => tools.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches
+  const cards = () =>
+    stage.querySelectorAll<HTMLElement>(
+      '.bd-sort-card, .bd-sort-tile, .bd-sort-branch, .bd-sort-row, .bd-sort-stamp',
+    )
+  const positions = new Map<HTMLElement, DOMRect>()
+  let ghost: HTMLElement | undefined
+  let origin: DOMRect
+  let mark: HTMLElement | undefined
+  const lists: HTMLElement[] = []
+  const indent = range('indent', 24, 12, 32)
+  function destination(drop: DropInfo) {
+    return (
+      drop.index -
+      (drop.from === drop.to && !drop.copy ? drop.indices.filter((i) => i < drop.index).length : 0)
+    )
+  }
+  function metrics(list: HTMLElement, item: HTMLElement) {
+    const style = getComputedStyle(list)
+    const pad = Number.parseFloat(style.paddingTop)
+    const height = item.offsetHeight
+    return { pad, height, pitch: height + (Number.parseFloat(style.rowGap) || 0) }
+  }
+  // Layout offsets ignore transforms. Neither scrolling nor a moving neighbour changes the slot boundaries.
+  function vertical(list: HTMLElement, count?: number) {
+    lists.push(list)
+    return ({ y }: { y: number }) => {
+      if (!current) return 0
+      const { pad, pitch } = metrics(list, current.item)
+      const distance = y - list.getBoundingClientRect().top - list.clientTop + list.scrollTop - pad
+      const length = count ?? list.childElementCount
+      if (current.from !== list || current.copy)
+        return Math.max(0, Math.min(length, Math.round(distance / pitch)))
+      const index = Math.max(0, Math.min(length - 1, Math.floor(distance / pitch)))
+      const start = current.indices[0] ?? 0
+      if (id === 'tree' && current.indices.includes(index)) return start
+      return index + Number(index > start)
+    }
+  }
+  let previewOrder = (drag: DragInfo, drop: DropInfo | null) => {
+    for (const list of lists) {
+      const { pad, height, pitch } = metrics(list, drag.item)
+      const removing = drop && drag.from === list && !drag.copy
+      const inserting = drop?.to === list
+      const rows = list.querySelectorAll<HTMLElement>(
+        '.bd-sort-card, .bd-sort-branch, .bd-sort-row',
+      )
+      if (drag.input !== 'keyboard')
+        rows.forEach((row, i) => {
+          const index = Number(row.dataset.index ?? i)
+          const removed = removing ? drag.indices.filter((n) => n < index).length : 0
+          const added = inserting && index >= drop.index ? drag.items.length : 0
+          row.style.translate =
+            removing && drag.items.includes(row) ? '' : `0 ${(added - removed) * pitch}px`
+        })
+      if (inserting) {
+        const inset = Math.min(drop.depth * indent, list.clientWidth * 0.48)
+        slot(
+          list,
+          pad + inset,
+          pad + destination(drop) * pitch,
+          list.clientWidth - 2 * pad - inset,
+          height + (drag.items.length - 1) * pitch,
+        )
+      }
+    }
+  }
+
+  function slot(list: HTMLElement, left: number, top: number, width: number, height: number) {
+    mark = list
+    list.setAttribute('data-slot', '')
+    list.style.setProperty('--slot-x', `${left}px`)
+    list.style.setProperty('--slot-y', `${top}px`)
+    list.style.setProperty('--slot-w', `${width}px`)
+    list.style.setProperty('--slot-h', `${height}px`)
+  }
+  function capture() {
+    positions.clear()
+    if (reduce()) return
+    for (const card of cards()) positions.set(card, card.getBoundingClientRect())
+  }
+  function settle(drag: DragInfo | DropInfo) {
+    const drop = 'to' in drag ? drag : undefined
+    current = undefined
+    mark?.removeAttribute('data-slot')
+    stage.removeAttribute('data-sliding')
+    stage.removeAttribute('data-keyboard')
+    for (const el of stage.querySelectorAll('[data-over]')) el.removeAttribute('data-over')
+    for (const card of cards()) {
+      card.style.removeProperty('translate')
+      card.classList.remove('bd-sort-moving')
+    }
+    if (drop) afterDrop()
+    if (active && ghost && !reduce()) {
+      const target = drop?.copy
+        ? drop.to.children[drop.index + drag.items.indexOf(drag.item)]
+        : drag.item
+      if (target instanceof HTMLElement) {
+        origin.x += drag.point.x - drag.start.x
+        origin.y += drag.point.y - drag.start.y
+        positions.set(target, origin)
+      }
+    }
+    ghost = undefined
+    if (active && !reduce()) {
+      // Resume from the visible positions, including an interrupted neighbour transition.
+      for (const [card, before] of positions) {
+        if (!card.isConnected) continue
+        const rect = card.getBoundingClientRect()
+        const x = before.x - rect.x,
+          y = before.y - rect.y
+        if (id === 'virtual' && Math.abs(y) > stage.clientHeight) continue
+        if (x || y)
+          card.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], {
+            duration: 190,
+            easing: 'cubic-bezier(.2,.8,.2,1)',
+          })
+      }
+    }
+    positions.clear()
+  }
   const shared: DraggableOptions = {
-    preview: ({ item }) => {
-      const ghost = node('div', 'ghost')
+    preview: ({ item, items }) => {
+      ghost = node('div', 'overlay')
       ghost.classList.add('bd-sort')
+      const frame = node('div', 'ghost')
+      frame.style.width = `${host.clientWidth}px`
+      ghost.append(frame)
       const sample = item.cloneNode(true) as HTMLElement
       sample.style.removeProperty('top')
       sample.style.removeProperty('--inset')
-      ghost.append(sample)
+      sample.style.width = `${item.offsetWidth}px`
+      sample.style.height = `${item.offsetHeight}px`
+      frame.toggleAttribute('data-grip', !!item.closest('[data-grip]'))
+      frame.append(sample)
+      if (items.length > 1) ghost.append(node('span', 'badge', String(items.length)))
       return ghost
     },
-    onStart: ({ item, indices, input }) => {
-      current = item
-      item.classList.add('bd-sort-moving')
-      tools.emit('start', { input, count: indices.length })
+    onStart: (drag) => {
+      const { item, items, copy, input } = drag
+      for (const animation of stage.getAnimations({ subtree: true })) animation.cancel()
+      current = drag
+      origin = item.getBoundingClientRect()
+      if (ghost) {
+        // Container queries and the modal top layer must match the original card.
+        if (host.closest('dialog')) root.append(ghost)
+        if (id === 'drop') {
+          // The stamp is rotated, so its bounding box includes extra space around the artwork.
+          ghost.style.translate = `${(origin.width - item.offsetWidth) / 2}px ${(origin.height - item.offsetHeight) / 2}px`
+        }
+      }
+      stage.toggleAttribute('data-keyboard', input === 'keyboard')
+      if (input !== 'keyboard' && !reduce()) stage.setAttribute('data-sliding', '')
+      if (!copy && input !== 'keyboard')
+        for (const row of items) row.classList.add('bd-sort-moving')
+      tools.emit('start', { input, count: items.length })
     },
-    onMove: (_, proposal) => {
+    onMove: (drag, proposal) => {
       const target = proposal?.to
       for (const el of stage.querySelectorAll<HTMLElement>('[data-zone]'))
         el.toggleAttribute('data-over', el === target)
-      if (proposal) announce(`${target?.dataset.zone ?? ''} → ${number(proposal.index + 1)}`)
-      else announce(t('blocked'))
+      mark?.removeAttribute('data-slot')
+      if (proposal) {
+        const index = destination(proposal)
+        announce(`${target?.dataset.zone ?? ''} → ${number(index + 1)}`)
+      } else announce(t('blocked'))
+      previewOrder(drag, proposal)
     },
-    onEnd: ({ index, depth, copy, indices }) => {
-      cleanup()
-      afterDrop()
+    onEnd: (drop) => {
+      settle(drop)
+      const { index, depth, copy, indices } = drop
       announce(t(copy ? 'copied' : 'placed'))
       tools.emit('drop', { index, depth, copy, count: indices.length })
     },
-    onCancel: ({ reason }) => {
-      cleanup()
+    onCancel: (drag) => {
+      if (active) capture()
+      settle(drag)
       if (!active) return
-      announce(t(reason === 'rejected' ? 'blocked' : 'cancelled'))
-      tools.emit('cancel', { reason })
+      announce(t(drag.reason === 'rejected' ? 'blocked' : 'cancelled'))
+      tools.emit('cancel', { reason: drag.reason })
     },
   }
-  function cleanup() {
-    current?.classList.remove('bd-sort-moving')
-    // Default copies include application classes from the dragged card.
-    for (const card of stage.querySelectorAll('.bd-sort-moving'))
-      card.classList.remove('bd-sort-moving')
-    current = undefined
-    for (const el of stage.querySelectorAll('[data-over]')) el.removeAttribute('data-over')
-  }
-  const sort: SortableOptions = {
-    ...shared,
-    placeholder: () => {
-      const mark = node('div', 'mark')
-      mark.classList.add('bd-sort')
-      return mark
-    },
-  }
+  const sort: SortableOptions = { ...shared, placeholder: false, onDrop: capture }
   if (id === 'board') {
     const scrollTip = node('span', 'scroll-tip', `${t('scroll')} `)
     scrollTip.hidden = true
@@ -173,6 +312,7 @@ export function mount(
       stage.append(column)
       const binding = sortable(list, {
         ...sort,
+        insert: vertical(list),
         group,
         copy: options.copy === true,
         selected: (item) => Boolean(item.querySelector('input:checked')),
@@ -183,7 +323,15 @@ export function mount(
       columnUpdates.push(() => {
         count.textContent = number(list.childElementCount) + (side ? ` / ${number(capacity)}` : '')
         // Leave the card body available for native scrolling as soon as the column fills.
-        const grip = options.gripOnly === true || list.scrollHeight > list.clientHeight
+        // Animated overflow is temporary. Measure the settled layout of the last card.
+        const last = list.lastElementChild
+        const grip =
+          options.gripOnly === true ||
+          (last instanceof HTMLElement &&
+            last.offsetTop +
+              last.offsetHeight +
+              Number.parseFloat(getComputedStyle(list).paddingBottom) >
+              list.clientHeight)
         if (grip === list.hasAttribute('data-grip')) return
         list.toggleAttribute('data-grip', grip)
         scrollTip.hidden = !stage.querySelector('[data-grip]')
@@ -210,7 +358,8 @@ export function mount(
   if (id === 'grid') {
     const columns = range('columns', 3, 2, 4)
     stage.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`
-    stage.style.gridAutoRows = columns === 2 ? '108px' : '157px'
+    stage.style.gridAutoRows =
+      columns === 2 ? 'var(--sort-short-row, 108px)' : 'var(--sort-tall-row, 157px)'
     for (let i = 0; i < (columns === 4 ? 8 : 6); i++) {
       const tile = node('div', 'tile')
       describe(tile)
@@ -218,12 +367,35 @@ export function mount(
       tile.setAttribute('aria-label', `${number(i + 1)} ${name(i)}`)
       stage.append(tile)
     }
+    // The hit areas stay put as the pictures slide past one another.
+    previewOrder = ({ item, indices, input }, drop) => {
+      const tiles = Array.from(cards())
+      const order = drop ? transfer(tiles, indices, tiles, drop.index).target : tiles
+      for (const tile of tiles) {
+        const next = tiles[order.indexOf(tile)] ?? tile
+        if (tile === item)
+          slot(stage, next.offsetLeft, next.offsetTop, next.offsetWidth, next.offsetHeight)
+        else if (input !== 'keyboard')
+          tile.style.translate = `${next.offsetLeft - tile.offsetLeft}px ${next.offsetTop - tile.offsetTop}px`
+      }
+    }
     bindings.push(
-      sortable(stage, { ...sort, layout: 'grid', threshold: range('threshold', 4, 0, 24) }),
+      sortable(stage, {
+        ...sort,
+        layout: 'grid',
+        threshold: range('threshold', 4, 0, 24),
+        insert({ x, y }) {
+          const tiles = Array.from(cards())
+          const rect = stage.getBoundingClientRect()
+          const column = Math.min(columns - 1, Math.floor(((x - rect.left) * columns) / rect.width))
+          const row = Math.floor(((y - rect.top) * (tiles.length / columns)) / rect.height)
+          const index = Math.min(tiles.length - 1, row * columns + column)
+          return index + Number(!!current && index > tiles.indexOf(current.item))
+        },
+      }),
     )
   }
   if (id === 'tree') {
-    const indent = range('indent', 24, 12, 32)
     for (let i = 0; i < 6; i++) {
       const row = node('div', 'branch')
       describe(row)
@@ -244,7 +416,7 @@ export function mount(
       }
     }
     afterDrop()
-    bindings.push(sortable(stage, { ...sort, layout: 'tree', indent }))
+    bindings.push(sortable(stage, { ...sort, layout: 'tree', indent, insert: vertical(stage) }))
   }
 
   if (id === 'virtual') {
@@ -289,7 +461,7 @@ export function mount(
         const label = row.firstElementChild
         if (label) label.textContent = number(i + 1, 4)
       }
-      for (const row of rows.values()) if (row !== current) row.remove()
+      for (const row of rows.values()) if (row !== current?.item) row.remove()
     }
     render()
     viewport.addEventListener('scroll', render, events)
@@ -300,8 +472,10 @@ export function mount(
         items: '.bd-sort-row',
         handle: '.bd-sort-grip',
         virtual: { count, size },
+        insert: vertical(viewport, count),
         autoScroll: { speed: range('speed', 720, 0, 1500) },
         onDrop: ({ indices, index }) => {
+          capture()
           records = transfer(records, indices, records, index).target
         },
         onCancel: (event) => {

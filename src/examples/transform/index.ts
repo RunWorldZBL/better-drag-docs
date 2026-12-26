@@ -16,7 +16,11 @@ import {
 } from 'better-drag/gestures'
 
 type Options = Record<string, number | boolean | string>
-type Tools = { t: (key: string) => string; emit: (type: string, data: Options) => void }
+type Tools = {
+  t: (key: string) => string
+  emit: (type: string, data: Options) => void
+  onSettingChange?: (key: string, value: number) => void
+}
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const rounded = (n: number) => Math.round(n * 100) / 100
 function add<K extends keyof HTMLElementTagNameMap>(
@@ -72,7 +76,7 @@ function scene(root: HTMLElement, id: string, options: Options, tools: Tools) {
   const bar = add(shell, 'div', 'bdx-bar')
   const hint = add(bar, 'p', 'bdx-hint', t(id))
   const controls = add(bar, 'div', 'bdx-tools')
-  const readout = add(stage, 'output', 'bdx-readout')
+  const readout = add(id === 'resize' || id === 'group' ? bar : stage, 'output', 'bdx-readout')
   const lifetime = new AbortController()
   const { signal } = lifetime
   const clean: Array<() => void> = []
@@ -237,12 +241,33 @@ function transformDemo(ui: Scene) {
 
 export function mount(root: HTMLElement, id: string, options: Options, tools: Tools): () => void {
   const ui = scene(root, id, options, tools)
-  if (id === 'resize') resizeDemo(ui)
-  else if (id === 'group') groupDemo(ui)
+  if (id === 'resize') return Object.assign(ui.dispose, { update: resizeDemo(ui, tools) })
+  if (id === 'group') groupDemo(ui)
   else if (id === 'split') splitDemo(ui)
   else if (id === 'recognizers') recognizersDemo(ui)
   else transformDemo(ui)
-  return ui.dispose
+  const hints: Record<string, string | undefined> = {
+    group: 'group',
+    split: 'touchSplit',
+    recognizers: options.mode === 'sequence' ? 'touchSequence' : undefined,
+    transform: 'touchMove',
+  }
+  const touchHint = hints[id]
+  if (touchHint) {
+    ui.hint.classList.add('bdx-keys')
+    const text = add(ui.bar, 'p', 'bdx-hint bdx-touch', ui.t(touchHint))
+    ui.hint.after(text)
+  }
+  if (id !== 'group') return ui.dispose
+  return Object.assign(ui.dispose, {
+    update(next: Options) {
+      Object.assign(options, next)
+      const hint = ui.t(options.snap === false ? 'group' : 'keyboardAlign')
+      ui.hint.textContent = hint
+      for (const item of ui.stage.querySelectorAll('.bdx-piece'))
+        item.setAttribute('aria-description', hint)
+    },
+  })
 }
 
 function watchSize(ui: Scene, refresh: () => void) {
@@ -300,7 +325,7 @@ function boxCenter(box: GestureRect) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
-function resizeDemo(ui: Scene) {
+function resizeDemo(ui: Scene, tools: Tools) {
   const { stage, options, num, t, readout, controls, signal, emit } = ui
   const art = add(stage, 'div', 'bdx-art')
   const artboard = add(art, 'div', 'bdx-figure')
@@ -317,11 +342,14 @@ function resizeDemo(ui: Scene) {
     width: w,
     height: w * 0.625,
   }
+  // A temporary fit at one angle or screen size must not shrink the next rotation.
+  let requested = rect
   let angle = num('angle', 0)
   const slider = add(controls, 'input', 'bdx-angle')
   slider.type = 'range'
   slider.min = '-90'
   slider.max = '90'
+  slider.step = '5'
   slider.value = String(angle)
   slider.setAttribute('aria-label', t('angle'))
   function draw(proposal: GestureRect, phase?: string) {
@@ -354,7 +382,8 @@ function resizeDemo(ui: Scene) {
     'input',
     () => {
       angle = slider.valueAsNumber
-      draw(rect, 'rotate')
+      draw(requested, 'rotate')
+      tools.onSettingChange?.('angle', angle)
     },
     { signal },
   )
@@ -379,11 +408,20 @@ function resizeDemo(ui: Scene) {
         })
         const mid = rotatePoint(boxCenter(next), angle, boxCenter(start))
         draw({ ...next, x: mid.x - next.width / 2, y: mid.y - next.height / 2 }, phase)
+        requested = rect
       },
     )
   }
-  draw(rect)
-  watchSize(ui, () => draw(rect))
+  draw(requested)
+  watchSize(ui, () => draw(requested))
+  return (next: Options) => {
+    Object.assign(options, next)
+    const degrees = num('angle', 0)
+    if (degrees === angle) return
+    angle = degrees
+    slider.value = String(angle)
+    draw(requested)
+  }
 }
 
 type Piece = GestureRect & { rotation: number }
@@ -409,9 +447,11 @@ function groupDemo(ui: Scene) {
   const outline = add(stage, 'div', 'bdx-selection')
   const guideX = add(stage, 'div', 'bdx-guide bdx-vertical')
   const guideY = add(stage, 'div', 'bdx-guide bdx-horizontal')
+  const unit = () =>
+    Math.max(1, Math.min(98, stage.clientWidth / 4.6, (stage.clientHeight - 28) / 2.5))
+  let mid = center(stage)
+  let size = unit()
   function initial() {
-    const mid = center(stage)
-    const size = Math.min(98, stage.clientWidth / 4.6)
     return [
       [-1.68, -1.08],
       [-0.39, -1.08],
@@ -481,7 +521,7 @@ function groupDemo(ui: Scene) {
     if (
       box.width > stage.clientWidth - 28 ||
       box.height > stage.clientHeight - 28 ||
-      active(transformed).some((p) => p.width < 36)
+      (delta.scale < 1 && active(transformed).some((p) => p.width < 36))
     )
       return
     const others = before.filter((_, id) => !selected.has(id)).map((p) => extent([p]))
@@ -533,7 +573,24 @@ function groupDemo(ui: Scene) {
   ]
   render()
   watchSize(ui, () => {
-    pieces = initial()
+    if (!stage.clientWidth || !stage.clientHeight) return
+    // The same stage moves into the parameter sheet. Keep edits relative to its center.
+    const next = center(stage)
+    const ratio = unit() / size
+    pieces = pieces.map((piece) => {
+      const side = piece.width * ratio
+      const half = (extent([piece]).width * ratio) / 2
+      const p = boxCenter(piece)
+      return {
+        ...piece,
+        x: clamp(next.x + (p.x - mid.x) * ratio, half, 2 * next.x - half) - side / 2,
+        y: clamp(next.y + (p.y - mid.y) * ratio, half, 2 * next.y - half) - side / 2,
+        width: side,
+        height: side,
+      }
+    })
+    mid = next
+    size = unit()
     render()
   })
 }

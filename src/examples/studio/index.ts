@@ -5,6 +5,7 @@ import { drag, type WebDragOptions } from 'better-drag/web'
 type Value = number | string | boolean
 type Tools = {
   t: (key: string) => string
+  onSettingChange?: (key: string, value: number) => void
   emit: (type: string, data: Record<string, Value>) => void
 }
 type Point = [number, number]
@@ -256,6 +257,7 @@ type Scene = {
   bind: (el: HTMLElement, options: WebDragOptions) => void
   param: (key: string, value: number, min: number, max: number) => number
   options: Record<string, Value>
+  update?: (next: Record<string, Value>) => void
 }
 export function mount(
   root: HTMLElement,
@@ -294,7 +296,8 @@ export function mount(
       return Number.isFinite(n) ? clamp(n, min, max) : value
     },
   }
-  const resize = id === 'photo' ? photo(scene) : id === 'timeline' ? timeline(scene) : orbit(scene)
+  const resize =
+    id === 'photo' ? photo(scene, tools) : id === 'timeline' ? timeline(scene) : orbit(scene)
   const observer = new ResizeObserver(draw)
   function draw() {
     const w = Math.max(1, view.clientWidth),
@@ -307,7 +310,8 @@ export function mount(
   }
   draw()
   observer.observe(view)
-  return () => {
+  return scene.update ? Object.assign(dispose, { update: scene.update }) : dispose
+  function dispose() {
     observer.disconnect()
     abort.abort()
     for (const control of controls) control.destroy()
@@ -322,7 +326,7 @@ function slider(element: HTMLElement, label: string, min: number, max: number) {
   element.setAttribute('aria-valuemax', String(max))
 }
 
-function photo(scene: Scene) {
+function photo(scene: Scene, tools: Tools) {
   const { host, view, canvas, ctx, events, emit, t, param, bind } = scene
   const base = make('canvas', 'base')
   const focus = make('span', 'focus')
@@ -339,7 +343,7 @@ function photo(scene: Scene) {
     exposure: param('exposure', 0, -2, 2),
     warmth: param('warmth', 12, -100, 100),
   }
-  const radius = param('radius', 36, 10, 80) / 100
+  let radius = param('radius', 36, 10, 80) / 100
   let original = false
   type Settings = typeof state
   const queue = createPreviewQueue<Settings, HTMLCanvasElement>(
@@ -441,6 +445,7 @@ function photo(scene: Scene) {
       edit()
     },
   })
+  const displays: Array<() => void> = []
   for (const key of ['exposure', 'warmth'] as const) {
     const row = make('div', 'adjust')
     const label = make('span', 'label', t(key))
@@ -462,9 +467,11 @@ function photo(scene: Scene) {
       thumb.style.left = `${(0.5 + (0.5 * v) / max) * 100}%`
     }
     function adjust(n: number) {
+      if (events.signal.aborted) return
       state[key] = Number((Math.round(clamp(n, -max, max) / step) * step).toFixed(1))
       display()
       edit()
+      tools.onSettingChange?.(key, state[key])
     }
     function pointer(x: number) {
       const box = track.getBoundingClientRect()
@@ -492,7 +499,21 @@ function photo(scene: Scene) {
       },
       events,
     )
+    displays.push(display)
     display()
+  }
+  scene.update = (next) => {
+    if (
+      state.exposure === next.exposure &&
+      state.warmth === next.warmth &&
+      radius === Number(next.radius) / 100
+    )
+      return
+    state.exposure = Number(next.exposure)
+    state.warmth = Number(next.warmth)
+    radius = Number(next.radius) / 100
+    for (const display of displays) display()
+    edit()
   }
   return () => {
     base.width = canvas.width
@@ -963,9 +984,11 @@ function orbit(scene: Scene) {
   const scale = make('span', 'zoom')
   const home = make('button', 'home', t('reset'))
   const hint = make('span', 'hint', t('rotate'))
+  const touch = make('span', 'hint', t('touchRotate'))
+  touch.classList.add('bd-studio-touch')
   out.setAttribute('aria-label', t('zoomOut'))
   inside.setAttribute('aria-label', t('zoomIn'))
-  controls.append(hint, out, scale, inside, home)
+  controls.append(hint, touch, out, scale, inside, home)
   view.append(angle)
   host.append(controls)
   view.setAttribute('role', 'group')

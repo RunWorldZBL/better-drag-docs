@@ -16,7 +16,8 @@
     "studio.rotate": "Drag or use arrow keys to rotate",
     "studio.zoomIn": "Zoom in",
     "studio.zoomOut": "Zoom out",
-    "studio.reset": "Reset view"
+    "studio.reset": "Reset view",
+    "studio.touchRotate": "Drag to rotate. Tap + or − to zoom."
   },
   "zh-CN": {
     "studio.photo": "高山湖泊",
@@ -35,7 +36,8 @@
     "studio.rotate": "拖动或按方向键旋转",
     "studio.zoomIn": "放大",
     "studio.zoomOut": "缩小",
-    "studio.reset": "复位视角"
+    "studio.reset": "复位视角",
+    "studio.touchRotate": "拖动旋转，点按 + 或 − 缩放。"
   },
   "zh-TW": {
     "studio.photo": "高山湖泊",
@@ -54,7 +56,8 @@
     "studio.rotate": "拖曳或按方向鍵旋轉",
     "studio.zoomIn": "放大",
     "studio.zoomOut": "縮小",
-    "studio.reset": "重設視角"
+    "studio.reset": "重設視角",
+    "studio.touchRotate": "拖曳旋轉，點按 + 或 − 縮放。"
   },
   "ja": {
     "studio.photo": "山あいの湖",
@@ -73,7 +76,8 @@
     "studio.rotate": "ドラッグまたは矢印キーで回転",
     "studio.zoomIn": "拡大",
     "studio.zoomOut": "縮小",
-    "studio.reset": "視点を戻す"
+    "studio.reset": "視点を戻す",
+    "studio.touchRotate": "ドラッグで回転、＋と−で拡大・縮小。"
   },
   "ko": {
     "studio.photo": "산속의 호수",
@@ -92,7 +96,8 @@
     "studio.rotate": "끌거나 방향키로 회전",
     "studio.zoomIn": "확대",
     "studio.zoomOut": "축소",
-    "studio.reset": "시점 초기화"
+    "studio.reset": "시점 초기화",
+    "studio.touchRotate": "끌어서 회전하고 + 또는 −를 눌러 확대하거나 축소하세요."
   },
   "de": {
     "studio.photo": "Bergsee",
@@ -111,7 +116,8 @@
     "studio.rotate": "Ziehen oder mit den Pfeiltasten drehen",
     "studio.zoomIn": "Vergrößern",
     "studio.zoomOut": "Verkleinern",
-    "studio.reset": "Ansicht zurücksetzen"
+    "studio.reset": "Ansicht zurücksetzen",
+    "studio.touchRotate": "Zum Drehen ziehen, mit + oder − zoomen."
   },
   "fr": {
     "studio.photo": "Lac alpin",
@@ -130,7 +136,8 @@
     "studio.rotate": "Faites glisser ou utilisez les flèches pour tourner",
     "studio.zoomIn": "Agrandir",
     "studio.zoomOut": "Réduire",
-    "studio.reset": "Réinitialiser la vue"
+    "studio.reset": "Réinitialiser la vue",
+    "studio.touchRotate": "Glissez pour tourner, touchez + ou − pour zoomer."
   },
   "es": {
     "studio.photo": "Lago alpino",
@@ -149,7 +156,8 @@
     "studio.rotate": "Arrastra o usa las flechas para girar",
     "studio.zoomIn": "Acercar",
     "studio.zoomOut": "Alejar",
-    "studio.reset": "Restablecer vista"
+    "studio.reset": "Restablecer vista",
+    "studio.touchRotate": "Arrastra para girar. Toca + o − para cambiar el zoom."
   },
   "pt-BR": {
     "studio.photo": "Lago alpino",
@@ -168,7 +176,8 @@
     "studio.rotate": "Arraste ou use as setas para girar",
     "studio.zoomIn": "Ampliar",
     "studio.zoomOut": "Reduzir",
-    "studio.reset": "Redefinir vista"
+    "studio.reset": "Redefinir vista",
+    "studio.touchRotate": "Arraste para girar e toque em + ou − para ajustar o zoom."
   },
   "ru": {
     "studio.photo": "Горное озеро",
@@ -187,6 +196,7 @@
     "studio.rotate": "Поворачивайте мышью или стрелками",
     "studio.zoomIn": "Приблизить",
     "studio.zoomOut": "Отдалить",
-    "studio.reset": "Сбросить вид"
+    "studio.reset": "Сбросить вид",
+    "studio.touchRotate": "Проведите пальцем для поворота. Меняйте масштаб кнопками + и −."
   }
 }

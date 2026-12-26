@@ -200,6 +200,9 @@ try {
         content: el.scrollWidth,
         height: el.clientHeight,
         tools: [...el.querySelectorAll('button,input')].every((btn) => {
+          // The keyboard shortcut is only displayed after keyboard focus on touch screens.
+          if (btn.matches('.bdx-kbd') && !btn.getClientRects().length)
+            return !!el.querySelector('.bdx-stage[tabindex="0"]')
           const { left, right } = btn.getBoundingClientRect()
           return (
             left >= el.getBoundingClientRect().left - 1 &&

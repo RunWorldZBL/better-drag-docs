@@ -13,7 +13,11 @@ import { createGestures } from 'better-drag/gestures'
 
 type Value = string | number | boolean
 type Settings = Record<string, Value>
-type DemoTools = { t: (key: string) => string; emit: (type: string, data: Settings) => void }
+type DemoTools = {
+  t: (key: string) => string
+  emit: (type: string, data: Settings) => void
+  onSettingChange?: (key: string, value: number) => void
+}
 const origin = { x: 0, y: 0 }
 const clamp = (n: number, max = 1, min = 0) => Math.max(min, Math.min(max, n))
 function node<K extends keyof HTMLElementTagNameMap>(
@@ -75,7 +79,7 @@ export function mount(root: HTMLElement, id: string, settings: Settings, tools: 
     )
     const face = node('span', 'face', circle)
     const thumb = node('i', 'tip', circle)
-    const step = Number(settings.step)
+    let step = Number(settings.step)
     const start = ring ? 0 : -wrap / 2
     let value = ring ? Number(settings.progress) : Math.round(wrap * 0.7)
     let before = value
@@ -93,7 +97,10 @@ export function mount(root: HTMLElement, id: string, settings: Settings, tools: 
       status.value = ring ? `${t('p.progress')}  ${percent}%` : `${t('p.angle')}  ${Math.round(a)}°`
       circle.setAttribute('aria-valuenow', String(value))
       circle.setAttribute('aria-valuetext', ring ? `${percent}%` : `${Math.round(a)}°`)
-      if (report) emit('change', { angle: Math.round(a), progress: percent })
+      if (report && !abort.signal.aborted) {
+        emit('change', { angle: Math.round(a), progress: percent })
+        if (ring) tools.onSettingChange?.('progress', percent)
+      }
     }
     function point(input: DragInput) {
       let angle = (angleBetween(localCenter(circle), input) + 90 - start + 360) % 360
@@ -131,6 +138,14 @@ export function mount(root: HTMLElement, id: string, settings: Settings, tools: 
       { signal: abort.signal },
     )
     draw(value, false)
+    if (ring) {
+      return Object.assign(dispose, {
+        update(next: Settings) {
+          step = Number(next.step)
+          if (next.progress !== value) draw(Number(next.progress), false)
+        },
+      })
+    }
   } else if (id === 'joystick') {
     const disk = node('div', 'disk', area)
     const r = Number(settings.radius)
@@ -260,7 +275,8 @@ export function mount(root: HTMLElement, id: string, settings: Settings, tools: 
   } else {
     preview(area, status, settings, tools, handle, clean, abort.signal)
   }
-  return () => {
+  return dispose
+  function dispose() {
     abort.abort()
     for (const stop of clean.reverse()) stop()
     scene.remove()
@@ -359,14 +375,30 @@ function independent(
     const tile = target('card', frame, `${t('tools.object')} ${label}`)
     tile.textContent = label
     const ids = new Set<number>()
-    let scale = 1,
+    // A smaller preview can temporarily constrain both scale and translation.
+    let requestedScale = 1,
+      requestedPosition = origin,
       rotation = 0
     let lastScale = 1,
       lastRotation = 0
+    function fit() {
+      const paint = (scale: number) => {
+        tile.style.transform = `scale(${scale}) rotate(${rotation}deg)`
+      }
+      paint(requestedScale)
+      const box = tile.getBoundingClientRect()
+      const ratio = Math.min(frame.clientWidth / box.width, frame.clientHeight / box.height)
+      const scale = ratio > 0 && ratio < 1 ? requestedScale * ratio : requestedScale
+      if (scale !== requestedScale) paint(scale)
+      // CSS transforms change the visual bounds without resizing the layout box.
+      controller.refresh()
+      if (!controller.active) controller.moveTo(requestedPosition)
+      return scale
+    }
     function transform(nextScale: number, degrees: number) {
-      scale = clamp(nextScale, 2, 0.55)
+      requestedScale = clamp(nextScale, 2, 0.55)
       rotation = degrees
-      tile.style.transform = `scale(${scale}) rotate(${rotation}deg)`
+      const scale = fit()
       status.value = `${label}  ${t('tools.size')} ${scale.toFixed(2)}×  ${Math.round(rotation)}°`
       emit('transform', { component: label, scale, rotation })
     }
@@ -390,19 +422,21 @@ function independent(
         const action = target('action', row, `${label} · ${description}`)
         action.textContent = icon
         action.title = description
-        action.addEventListener('click', () => transform(scale * factor, rotation + turn), {
-          signal,
-        })
+        action.addEventListener(
+          'click',
+          () => transform(requestedScale * factor, rotation + turn),
+          { signal },
+        )
       }
     }
     clean.push(() => g.destroy())
-    handle(
+    const controller = handle(
       drag(tile, {
         bounds: 'parent',
         sensitivity: Number(settings.sensitivity),
         secondPointer: settings.secondPointer as 'ignore' | 'takeover' | 'cancel',
         onTakeover(contacts) {
-          lastScale = scale
+          lastScale = requestedScale
           lastRotation = rotation
           for (const input of contacts)
             if (input.id !== undefined) {
@@ -414,9 +448,16 @@ function independent(
           status.value = `${label}  X ${Math.round(e.x)}  Y ${Math.round(e.y)}`
           emit('change', { component: label, x: e.x, y: e.y })
         },
+        onSettled: (e) => {
+          if (e.changed) requestedPosition = e.position
+        },
         onCancel: (e) => emit('cancel', { component: label, reason: e.reason ?? '' }),
       }),
     )
+    const observer = new ResizeObserver(fit)
+    observer.observe(tile)
+    observer.observe(frame)
+    clean.push(() => observer.disconnect())
     for (const type of ['pointermove', 'pointerup', 'pointercancel'] as const)
       window.addEventListener(
         type,
