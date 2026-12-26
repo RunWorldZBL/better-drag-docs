@@ -72,6 +72,12 @@ REQUIRE_ALL_BROWSERS=1 ./tools/dev check:all
 
 构建输出为 `dist/`。需要支持目录的 `index.html`、根目录的 `404.html` 和版本目录中的静态资源。生产主机应对 `/versions.json` 与当前首页进行重新验证。Vue、Element 和云端预览服务都不属于运行前置条件。
 
+## 电脑与手机共用一个预览
+
+先执行 `./tools/dev build`，再用 `./tools/dev preview:pair --lan <本机局域网IPv4> --port 4173`。Windows 可用 `node tools/preview-pair.mjs --lan <本机局域网IPv4> --port 4173`。同一个进程监听回环和指定私网地址。手机与电脑连接同一局域网，手机打开私网入口。请在可信局域网使用，服务不含用户登录。按 Ctrl+C 同时停止两端。
+
+重新构建后，服务校验完整文件集合并一次切换两端。缺失文件、校验失败或构建中断时，保留上次通过校验的内容。重新加载已打开的标签页即可看到新页面。两端的 `X-Preview-SHA256` 应与 `.artifacts/built.json` 的 `siteSha256` 相同。内容指纹资源允许浏览器私有缓存，页面和版本清单不缓存。
+
 ## 字体与跨平台截图
 
 正常开发和构建自动准备字体。检出后首次运行浏览器测试前先执行 `./tools/dev build`。在安装 Chrome 的 macOS、Linux 或 Windows 上，使用 Node.js 24 运行 `node tools/test-fonts.mjs`。非标准 Chrome 路径通过 `CHROME_PATH` 指定。脚本检查十语页面实际使用的字体和网络请求，截图位于 `.artifacts/typography/screens/`。移动端参见 [Android](../tests/mobile-web/android/README.md) 和 [iOS](../tests/mobile-web/ios/README.md)。[新增字形与授权](../vendor/fonts/README.md)。
