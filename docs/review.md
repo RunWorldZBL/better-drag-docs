@@ -66,6 +66,6 @@
 
 1. **中 · Q25、Q33。** [异步指南](../src/content/guide/snippets.json)按 Esc 时曾撤销刚排入的复位任务。已区分节点移除与正常取消。Chrome 执行指南中的 TypeScript，从 0 拖到 80 再按 Esc，预览恢复为 0。
 2. **中 · Q38。** 上下键、Home、End 曾绕过松开刷新。现在[预览示例](../src/examples/tools/index.ts)共用释放策略。[回归](../tools/test-motion-demos.mjs)覆盖指针和全部六个按键。
-3. **中 · Q36。** 文案曾承诺其他键的启动时间不变。十语说明已明确全局节流和并发限制。对照模式把同一色相同时排入 A、B，两项的模拟耗时相同。单独放行 A 时，B 仍受全局间隔限制。两个键的虚线状态各自等到 `whenIdle(key)`，包含过期但无法取消的任务。[曲线](../tools/test-trace.mjs)分开展示两个键。
+3. **中 · [Q33](https://github.com/RunWorldZBL/better-drag/blob/b0c2d2e988724a920f74725a5bc682a4494a9f49/docs/project/decisions.md#L67)。** 文案曾承诺其他键的启动时间不变。十语说明已明确全局节流和并发限制。[双键调度回归](../tools/test-motion-demos.mjs#L365)验证对照模式把同一色相同时排入 A、B，两项的模拟耗时相同。单独放行 A 时，B 仍受全局间隔限制。两个键的虚线状态各自等到 `whenIdle(key)`，包含过期但无法取消的任务。[曲线](../tools/test-trace.mjs)分开展示两个键。
 
 规范轴有 3 项规则问题和 2 项判断意见，最影响操作的是触摸目标和键盘焦点。规格轴有 3 项中等问题，最容易带入用户代码的是取消时旧预览残留。本轮还在实际解压的项目中发现普通严格模式对可选键的类型推导不同，已显式声明事件数据类型并重跑下载检查。
