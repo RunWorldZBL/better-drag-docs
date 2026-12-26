@@ -86,7 +86,7 @@ make('sans', latin, 'sans.woff2', 'BD Sans')
 make('display', latin, 'display.woff2', 'BD Display')
 make('mono', ascii_text + '·°×…', 'mono.woff2', 'BD Mono')
 make('sans', ''.join(map(chr,range(0x410,0x450)))+'Ёё', 'cyrillic.woff2', 'BD Cyrillic')
-make('math','Δθℝℤ∈∶⊆●∞≠≤≥','math.woff2','BD Math')
+make('math','Δθℝℤ∈∶⊆●∞≠≤≥∀∧¬','math.woff2','BD Math')
 make('symbols','⁻₁₋ₙ\u202f','indices.woff2','BD Indices',450)
 for loc,reg in REGIONS.items():
     make(reg,CORPUS[loc]['all'],reg+'.woff2','BD '+reg)

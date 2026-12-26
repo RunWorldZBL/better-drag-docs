@@ -1831,7 +1831,7 @@ test('system and site reduced motion stop control and gallery transitions', asyn
 })
 
 for (const supported of [true, false]) {
-  test(`shortcut search replaces the share sheet when requestClose is ${supported ? 'available' : 'missing'}`, async (t) => {
+  test(`shortcut search closes the share sheet on same-page navigation when requestClose is ${supported ? 'available' : 'missing'}`, async (t) => {
     const page = await visit(t, route('en/lab/free/?axis=x'), 390, 750)
     if (!supported)
       await page.evaluate(() => {
@@ -1841,7 +1841,7 @@ for (const supported of [true, false]) {
     await page.getByRole('dialog', { name: 'Share these settings' }).waitFor()
     await page.keyboard.press('Control+k')
     await page.locator('dialog input[type=search]').fill('Free drag')
-    assert.equal(await page.locator('dialog[open]').count(), 1)
+    assert.equal(await page.locator('dialog[open]').count(), 2)
     assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden')
     await page.keyboard.press('Enter')
     await page.waitForURL('**/lab/free/', { timeout: 1500 })

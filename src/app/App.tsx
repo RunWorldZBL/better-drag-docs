@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Dialog, requestDialogClose } from '../ui/controls.tsx'
+import { Dialog } from '../ui/controls.tsx'
 
 import { Brand, Icon } from '../ui/Icon.tsx'
 import { LanguageFlags } from '../ui/LanguageFlags.tsx'
-import Search from '../ui/Search.tsx'
+import Search, { prepareSearch } from '../ui/Search.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
 import {
   href,
@@ -142,7 +142,7 @@ function LanguagePicker({ languageOpen, open }: HeaderProps) {
   )
 }
 function Header({ languageOpen, open }: HeaderProps) {
-  const { t, link, route } = useSite()
+  const { t, link, route, saved, recent } = useSite()
   const nav = ['guide', 'examples', 'lab', 'api'] as const
   return (
     <header className="main-header">
@@ -175,6 +175,10 @@ function Header({ languageOpen, open }: HeaderProps) {
           className="search-trigger"
           aria-label={t('nav.search')}
           aria-keyshortcuts="Control+k Meta+k"
+          onPointerDown={(event) => {
+            if (event.button === 0)
+              prepareSearch(route.locale, t, !!(saved.length || recent.length))
+          }}
           onClick={() => open('search')}
         >
           <Icon name="search-line" />
@@ -398,17 +402,12 @@ export function App({
           'dialog.search[open] input[type=search]',
         )
         if (input) input.focus()
-        else {
-          // Page dialogs own their scroll lock even when search leads back to the same route.
-          const current = document.querySelector<HTMLDialogElement>('dialog[open]')
-          if (!panel && current) requestDialogClose(current)
-          setPanel('search')
-        }
+        else setPanel('search')
       }
     }
     window.addEventListener('keydown', keys)
     return () => window.removeEventListener('keydown', keys)
-  }, [panel])
+  }, [])
   return (
     <SiteContext
       value={{

@@ -1,12 +1,24 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Locale, release, type Translate, useSite } from '../app/context.tsx'
 import { findEntries, itemKey, type SearchItem } from '../app/search-query.ts'
 import { Icon } from './Icon.tsx'
 import './search.css'
 
-const SearchQuickList = lazy(() => import('./SearchQuickList.tsx'))
-
+type Lists = typeof import('./SearchQuickList.tsx')
 const indexes = new Map<Locale, Promise<SearchItem[] | null>>()
+let lists: Promise<Lists | null> | undefined
+
+// Start both requests on press, without putting either on the page-load path.
+export function prepareSearch(locale: Locale, t: Translate, withLists: boolean) {
+  let index = indexes.get(locale)
+  if (!index) {
+    index = fetchIndex(locale, t).catch(() => null)
+    indexes.set(locale, index)
+  }
+  if (withLists) lists ??= import('./SearchQuickList.tsx').catch(() => null)
+  return { index, lists }
+}
+
 async function fetchIndex(locale: Locale, t: Translate) {
   if (import.meta.env.DEV) {
     const { createIndex } = await import('../app/search.ts')
@@ -27,27 +39,35 @@ export default function Search() {
     saved,
     recent,
   } = useSite()
+  const withLists = saved.length > 0 || recent.length > 0
   const [index, setItems] = useState<SearchItem[] | null>()
+  const [quick, setQuick] = useState<Lists | null>()
   useEffect(() => {
-    if (index !== undefined) return
+    if (index !== undefined && (!withLists || quick !== undefined)) return
     let current = true
-    let resource = indexes.get(locale)
-    if (!resource) {
-      resource = fetchIndex(locale, t).catch(() => null)
-      indexes.set(locale, resource)
-    }
-    void resource.then((items) => {
-      if (current) setItems(items)
-    })
+    const resource = prepareSearch(locale, t, withLists)
+    if (index === undefined)
+      void resource.index.then((items) => {
+        if (current) setItems(items)
+      })
+    if (withLists && quick === undefined)
+      void resource.lists?.then((module) => {
+        if (current) setQuick(module)
+      })
     return () => {
       current = false
     }
-  }, [locale, t, index])
+  }, [locale, t, withLists, index, quick])
   const [query, setQuery] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [selected, setSelected] = useState(0)
   const [count, setCount] = useState(48)
   const search = useRef<HTMLInputElement>(null)
+  const SearchQuickList = quick?.default
+  const typing = !!query.trim()
+  // Keep space for each row, the saved heading (and empty hint), and the
+  // recent heading with its divider. CSS caps this at the available height.
+  const rows = Math.max(1, saved.length) + 1 + (recent.length ? 2 + recent.length : 0)
   const results = useMemo(() => (index ? findEntries(index, query) : []), [index, query])
   const active = results[selected]
   const url = (item: SearchItem) =>
@@ -107,10 +127,11 @@ export default function Search() {
       <p className="sr" id="search-help">
         {t('search.instructions')}
       </p>
-      <div className="search-scroll">
-        {index === undefined ? (
-          <p role="status">{t('common.loading')}</p>
-        ) : index === null ? (
+      <div
+        className="search-scroll"
+        style={!typing && withLists ? { height: `calc(var(--search-row) * ${rows})` } : undefined}
+      >
+        {index === null || (!typing && withLists && quick === null) ? (
           <>
             <p role="alert">{t('search.offline')}</p>
             <button
@@ -118,14 +139,29 @@ export default function Search() {
               className="button"
               onClick={() => {
                 search.current?.focus()
-                indexes.delete(locale)
-                setItems(undefined)
+                if (index === null) {
+                  indexes.delete(locale)
+                  setItems(undefined)
+                }
+                if (quick === null) {
+                  lists = undefined
+                  setQuick(undefined)
+                }
               }}
             >
               {t('common.retry')}
             </button>
           </>
-        ) : query.trim() ? (
+        ) : !withLists && !typing ? (
+          <section className="quick-list">
+            <div>
+              <h3>{t('settings.saved')}</h3>
+            </div>
+            <p className="quiet">{t('search.noSaved')}</p>
+          </section>
+        ) : !index || (!typing && !SearchQuickList) ? (
+          <p role="status">{t('common.loading')}</p>
+        ) : typing ? (
           <>
             <ol className="search-results" aria-label={t('search.results')}>
               {results.slice(0, count).map((item, i) => (
@@ -164,12 +200,12 @@ export default function Search() {
               </button>
             ) : null}
           </>
-        ) : (
-          <Suspense fallback={<p role="status">{t('common.loading')}</p>}>
+        ) : SearchQuickList ? (
+          <>
             <SearchQuickList index={index} keys={saved} saved />
             {recent.length ? <SearchQuickList index={index} keys={recent} /> : null}
-          </Suspense>
-        )}
+          </>
+        ) : null}
       </div>
       <div className="search-keys">
         <kbd>

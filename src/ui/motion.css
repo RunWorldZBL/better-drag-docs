@@ -97,7 +97,8 @@
       animation: drawer-content 420ms var(--ease-arrive);
     }
     .dialog.search {
-      --enter: translateY(-16px) scale(0.985);
+      --arrival: 175ms;
+      --enter: translateY(-6px);
       --exit: translateY(-8px) scale(0.99);
     }
     .dialog.mobile-adjust {
