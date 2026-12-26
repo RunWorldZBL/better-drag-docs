@@ -25,11 +25,11 @@ Open the loopback URL printed by Vite. For the complete static site, including a
 4. Search for `onRelease` with Ctrl/⌘ K. Jump to the member, switch language and save the page. Choose a different version to compare the same location.
 5. In **DevTools**, record a gesture and replay it. Recordings stay in memory until you choose to export. The site uses no analytics.
 
-To see the changes between previews, open **Versions**. In the board demo, drag the grip to move a card and swipe the title to scroll an overflowing column. In the preview demo, release the slider to start A while B still waits. The graph tracks each result separately.
+Open **Versions** to compare previews. In dev.2, try turning after pausing a locked drag. The first direction stays locked until the next drag. In the board demo, drag the grip to move a card and swipe the title to scroll an overflowing column. In the preview demo, release the slider to start A while B still waits. The graph tracks each result separately.
 
 The site covers nine guides, 27 examples and ten languages. English is the default. Appearance, accessibility preferences, saved pages and reading history stay in the browser.
 
-To move a verified build to another machine, run `./tools/dev package:site` after a clean build and checks. Extract the ZIP under `.artifacts/` into an empty folder and serve that folder at the root of a private HTTP server. The package includes both versions and works without a connection to the registry.
+To move a verified build to another machine, run `./tools/dev package:site` after a clean build and checks. Extract the ZIP under `.artifacts/` into an empty folder and serve that folder at the root of a private HTTP server. The package includes dev.2, dev.1 and dev.0 and works without a connection to the registry.
 
 ## Work on the site
 
