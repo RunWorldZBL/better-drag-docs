@@ -2,3 +2,7 @@
 *.png binary
 *.jpg binary
 *.woff2 binary
+*.ttf binary
+
+# Preserve line endings and whitespace in upstream license notices.
+vendor/fonts/*-OFL.txt -text -whitespace

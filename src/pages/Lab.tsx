@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom'
 import { useSite } from '../app/context.tsx'
 import { catalog, decode, encode, isDemo, type Settings, type Value } from '../examples/catalog.ts'
+import { ExampleNav } from '../examples/ExampleNav.tsx'
 import { hint } from '../examples/hint.ts'
 import { Runtime } from '../examples/Runtime.tsx'
 import { Dialog } from '../ui/controls.tsx'
@@ -11,7 +12,7 @@ import { Parameters } from '../ui/Parameters.tsx'
 import Samples from '../ui/Samples.tsx'
 import { Share } from '../ui/Share.tsx'
 import { Chart, Log, type TraceRow } from '../ui/Trace.tsx'
-import { ExampleNav } from './Examples.tsx'
+import './examples.css'
 import './adjust.css'
 
 export const hasDemo = (id: string) => isDemo(id)

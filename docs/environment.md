@@ -72,6 +72,10 @@ REQUIRE_ALL_BROWSERS=1 ./tools/dev check:all
 
 构建输出为 `dist/`。需要支持目录的 `index.html`、根目录的 `404.html` 和版本目录中的静态资源。生产主机应对 `/versions.json` 与当前首页进行重新验证。Vue、Element 和云端预览服务都不属于运行前置条件。
 
+## 字体与跨平台截图
+
+正常开发和构建自动准备字体。检出后首次运行浏览器测试前先执行 `./tools/dev build`。在安装 Chrome 的 macOS、Linux 或 Windows 上，使用 Node.js 24 运行 `node tools/test-fonts.mjs`。非标准 Chrome 路径通过 `CHROME_PATH` 指定。脚本检查十语页面实际使用的字体和网络请求，截图位于 `.artifacts/typography/screens/`。移动端参见 [Android](../tests/mobile-web/android/README.md) 和 [iOS](../tests/mobile-web/ios/README.md)。[新增字形与授权](../vendor/fonts/README.md)。
+
 ## 持续集成
 
 [只读工作流](ci/verify.yml)是待启用的模板。维护者获得工作流写入权限后可以放入 `.github/workflows/`。模板不包含发布步骤。当前验收采用本地检查结果。

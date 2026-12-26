@@ -1,19 +1,6 @@
 import { memo, useLayoutEffect, useRef } from 'react'
 import { useSite } from '../app/context.tsx'
-import { catalog, type DemoId, type Module, type Settings, type Value } from './catalog.ts'
-import { mount as motion } from './motion/index.ts'
-import { mount as sort } from './sort/index.ts'
-import sortLabels from './sort/labels.json'
-import { mount as studio } from './studio/index.ts'
-import studioLabels from './studio/labels.json'
-import { mount as tools } from './tools/index.ts'
-import { mount as transform } from './transform/index.ts'
-import transformLabels from './transform/labels.json'
-import './motion/style.css'
-import './tools/style.css'
-import './sort/style.css'
-import './transform/style.css'
-import './studio/style.css'
+import { catalog, type DemoId, getDemo, type Module, type Settings, type Value } from './catalog.ts'
 
 export type Report = (type: string, data: Settings) => void
 type Instance = (() => void) & { update?: (settings: Settings) => void; reset?: () => void }
@@ -24,12 +11,34 @@ type Tools = {
   onSettingChange: (key: string, value: Value) => void
 }
 type Mount = (root: HTMLElement, id: string, settings: Settings, tools: Tools) => Instance
-const installers: Record<Module, Mount> = { motion, tools, sort, studio, transform }
-const dictionaries: Record<string, Record<string, Record<string, string>>> = {
-  sort: sortLabels,
-  studio: studioLabels,
-  transform: transformLabels,
+type Labels = Record<string, Record<string, string>>
+const mounts = import.meta.glob<Mount>('./*/index.ts', { import: 'mount' })
+const translations = import.meta.glob<Labels>('./*/labels.json', { import: 'default' })
+const styles = import.meta.glob('./*/style.css')
+const loaded = new Map<Module, { mount: Mount; labels: Labels | undefined }>()
+
+async function prepare(module: Module) {
+  if (loaded.has(module)) return
+  const install = mounts[`./${module}/index.ts`]
+  const style = styles[`./${module}/style.css`]
+  if (!install || !style) throw new Error(`Missing example module: ${module}`)
+  const [mount, labels] = await Promise.all([
+    install(),
+    translations[`./${module}/labels.json`]?.(),
+    style(),
+  ])
+  loaded.set(module, { mount, labels })
 }
+
+// Navigation commits only once the target can mount synchronously. The gallery
+// needs every family ready because switching filters does not reload the route.
+export async function loadRuntime(id?: string) {
+  if (import.meta.env.SSR) return
+  if (id !== undefined) return prepare(getDemo(id).module)
+  const modules = new Set(Object.values(catalog).map((item) => item.module))
+  await Promise.all([...modules].map(prepare))
+}
+
 function noop() {}
 
 export const Runtime = memo(function Runtime({
@@ -59,7 +68,10 @@ export const Runtime = memo(function Runtime({
   useLayoutEffect(() => {
     const host = slot.current
     if (!host || !version) return
-    const words = dictionaries[module]?.[locale] ?? {}
+    const runtime = loaded.get(module)
+    if (!runtime) throw new Error(`Example module not loaded: ${module}`)
+    const { mount, labels } = runtime
+    const words = labels?.[locale] ?? {}
     const context = {
       t: (key: string) => words[key] ?? t(key),
       emit: (key: string, data: Settings) => current.current.emit(key, data),
@@ -73,7 +85,7 @@ export const Runtime = memo(function Runtime({
       const opts = { ...current.current.settings }
       if (reduced && id === 'orbit') opts.inertia = false
       last.current = current.current.settings
-      instance.current = installers[module](host, id, opts, context)
+      instance.current = mount(host, id, opts, context)
     }
     start()
     const refresh = () => {

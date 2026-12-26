@@ -117,8 +117,10 @@ try {
   await mount('board')
   await drag(right.first(), left.first())
   await drag(right.first(), left.first())
-  const handle = left.nth(1).getByText('⠿')
+  const handle = left.nth(1).locator('.bd-sort-board-grip')
   assert.ok(await handle.isVisible(), 'overflowing cards need a visible drag handle')
+  assert.doesNotMatch(await page.locator('main').innerText(), /⠿/, 'no Braille font required')
+  assert.ok(await handle.locator('svg[aria-hidden="true"]').isVisible())
   const area = await handle.boundingBox()
   assert.ok(area && area.width >= 44 && area.height >= 44)
   // The parameters dialog on a 320px phone leaves the example about 244px.
@@ -143,7 +145,10 @@ try {
   assert.equal(await right.count(), 2, 'touching card text must leave the list intact')
   await swipe(handle, right.first(), async () => {
     const floating = page.locator('[data-bd-preview]')
-    assert.ok(await floating.getByText('⠿').isVisible(), 'a lifted card keeps its grip')
+    assert.ok(
+      await floating.locator('.bd-sort-board-grip svg').isVisible(),
+      'a lifted card keeps its grip',
+    )
     assert.equal(await floating.locator('input').count(), 1)
     assert.equal((await floating.boundingBox()).width, (await left.nth(1).boundingBox()).width)
   })

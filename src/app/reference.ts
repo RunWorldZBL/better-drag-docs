@@ -18,13 +18,25 @@ const translations =
     : {}
 export const notes: Record<string, SymbolNote> = Object.assign({}, ...Object.values(translations))
 const localized = new Map<Locale, Record<string, SymbolNote>>()
-export async function loadReference(locale: Locale) {
-  if (import.meta.env.DEV || import.meta.env.SSR || localized.has(locale)) return
-  const response = await fetch(`/v/${release.version}/reference/${locale}.json`)
+const fetched = new Set<string>()
+export async function loadReference(locale: Locale, id?: string) {
+  if (import.meta.env.DEV || import.meta.env.SSR || fetched.has(locale)) return
+  const item = id && symbolMap.get(id)
+  const key = item ? `${locale}-${groupOf(item)}` : locale
+  if (fetched.has(key)) return
+  const response = await fetch(`/v/${release.version}/reference/${key}.json`)
   if (!response.ok) throw Error('Reference unavailable')
   const data = await response.json()
-  if (!data?.drag?.text?.length) throw Error('Invalid reference')
-  localized.set(locale, data)
+  if (!data?.drag?.text?.length || (item && !data[item.name]?.example))
+    throw Error('Invalid reference')
+  // Other modules carry just a summary for the sidebar. Never let those
+  // summaries replace examples already fetched for another module.
+  const notes = localized.get(locale) ?? {}
+  for (const [name, entry] of Object.entries(data as Record<string, SymbolNote>)) {
+    if (entry.example || !Object.hasOwn(notes, name)) notes[name] = entry
+  }
+  localized.set(locale, notes)
+  fetched.add(key)
 }
 export function notesFor(locale: Locale) {
   return localized.get(locale) ?? notes

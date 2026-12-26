@@ -10,11 +10,7 @@
   --blue: #3858fa;
   --orange: #ff652e;
   --lime: #dafa48;
-  --display: "Space Grotesk Variable", "Manrope Variable", sans-serif;
-  --body:
-    "Manrope Variable", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans", "Microsoft YaHei",
-    system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  /* The site and standalone examples share the generated font tokens. */
   --inset: clamp(22px, 5.35vw, 124px);
   --column-gap: clamp(16px, 1.5vw, 32px);
   --section-space: clamp(36px, 4.5vw, 88px);
@@ -274,6 +270,14 @@ kbd {
 }
 .search-trigger kbd {
   margin-left: auto;
+}
+.search-trigger kbd::after {
+  content: attr(data-key);
+  margin-inline-start: 0.3em;
+}
+.search-trigger kbd i {
+  font-size: 1.1em;
+  vertical-align: -0.12em;
 }
 .mobile {
   display: none;

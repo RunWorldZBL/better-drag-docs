@@ -3,7 +3,6 @@ import { Dialog } from '../ui/controls.tsx'
 
 import { Brand, Icon } from '../ui/Icon.tsx'
 import { LanguageFlags } from '../ui/LanguageFlags.tsx'
-import { PreferencesPanel } from '../ui/Preferences.tsx'
 import Search from '../ui/Search.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
 import {
@@ -171,13 +170,15 @@ function Header({ languageOpen, open }: HeaderProps) {
         <button
           type="button"
           className="search-trigger"
-          aria-label={`${t('nav.search')} ⌘ K`}
+          aria-label={t('nav.search')}
           aria-keyshortcuts="Control+k Meta+k"
           onClick={() => open('search')}
         >
           <Icon name="search-line" />
           <span>{t('nav.search')}</span>
-          <kbd>⌘ K</kbd>
+          <kbd data-key="K">
+            <Icon name="command-line" />
+          </kbd>
         </button>
         <LanguagePicker languageOpen={languageOpen} open={open} />
         <button
@@ -211,6 +212,24 @@ function Header({ languageOpen, open }: HeaderProps) {
     </header>
   )
 }
+// Keep the drawer and its focus management synchronous, even on a cold connection.
+function PreferencesContent() {
+  const { t } = useSite()
+  const [settings, setSettings] = useState<typeof import('../ui/Preferences.tsx') | null>()
+  useEffect(() => {
+    if (settings !== undefined) return
+    void import('../ui/Preferences.tsx').then(setSettings, () => setSettings(null))
+  }, [settings])
+  if (settings) return <settings.PreferencesPanel />
+  if (settings === null)
+    return (
+      <button type="button" className="button" onClick={() => setSettings(undefined)}>
+        {t('common.retry')}
+      </button>
+    )
+  return <p role="status">{t('common.loading')}</p>
+}
+
 function Menu({ open }: { open: (p: Panel) => void }) {
   const { link, t, route } = useSite()
   return (
@@ -408,7 +427,7 @@ export function App({ initialRoute }: { initialRoute: Route }) {
           {panel === 'versions' ? (
             <VersionLinks />
           ) : panel === 'settings' ? (
-            <PreferencesPanel />
+            <PreferencesContent />
           ) : panel === 'search' ? (
             <Search />
           ) : (

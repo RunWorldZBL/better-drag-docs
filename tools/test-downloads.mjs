@@ -11,6 +11,58 @@ import { getDemo, ids } from '../src/examples/catalog.ts'
 import { checkNative } from './native-types.mjs'
 import './prepare-examples.mjs'
 
+async function checkFonts(page) {
+  await page.evaluate(() => document.fonts.ready)
+  // A matching font-family or document.fonts.check alone can hide OS fallback.
+  const session = await page.context().newCDPSession(page)
+  await session.send('DOM.enable')
+  await session.send('CSS.enable')
+  const { root } = await session.send('DOM.getDocument', { depth: -1 })
+  const rendered = new Set()
+  async function inspect(node) {
+    const children = node.children ?? []
+    const text = children.find((child) => child.nodeType === 3 && child.nodeValue.trim())
+    if (text) {
+      const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId: node.nodeId })
+      for (const font of fonts) rendered.add(font.postScriptName)
+      assert.deepEqual(
+        fonts.filter((font) => !font.isCustomFont),
+        [],
+        `${text.nodeValue} must use bundled fonts at ${page.url()}`,
+      )
+    }
+    await Promise.all(children.filter((child) => child.nodeType === 1).map(inspect))
+  }
+  const html = root.children.find((node) => node.nodeName === 'HTML')
+  const body = html.children.find((node) => node.nodeName === 'BODY')
+  await inspect(body.children.find((node) => node.nodeName === 'MAIN'))
+  await session.detach()
+  assert.ok(rendered.size > 0, 'Rendered text expected')
+  return [...rendered]
+}
+
+// Exercise the bundled TTF itself, including the name used by iOS. Native
+// registration and platform rendering still need the corresponding app build.
+async function checkNativeFont(font, name, title) {
+  const page = await browser.newPage()
+  try {
+    await page.setContent('<!doctype html><main></main>')
+    await page.evaluate(
+      async ({ name, title, data }) => {
+        const face = new FontFace(name, `url(data:font/ttf;base64,${data})`)
+        document.fonts.add(await face.load())
+        const label = document.querySelector('main')
+        label.style.fontFamily = name
+        label.textContent = `${title}  A B X Y 0 … tap · end · 3 px/s`
+      },
+      { name, title, data: font.toString('base64') },
+    )
+    assert.deepEqual(await checkFonts(page), [name], title)
+  } finally {
+    await page.close()
+  }
+}
+
 async function interact(page, id) {
   if (id === 'free') {
     const grip = page.locator('.motion-handle')
@@ -172,6 +224,7 @@ async function rebuild(dir, list, filename, variants) {
       })
       await page.goto('http://localhost/index.html')
       await page.waitForSelector('#app *', { timeout: 2000 })
+      await checkFonts(page)
       await interact(page, id)
       assert.deepEqual(errors, [])
       await page.close()
@@ -204,6 +257,20 @@ try {
   await server.listen()
   const page = await browser.newPage()
   await page.goto(`${server.resolvedUrls.local[0]}check`)
+  const fontRequests = new Set()
+  const downloadOnly = []
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    if (/\/(readme|snapshot|archive)\.ts$|\.iife\.js$|\.tgz$|\/archive\.json$/.test(pathname))
+      downloadOnly.push(pathname)
+    if (pathname.includes('/fonts/export/')) fontRequests.add(pathname.split('/').at(-1))
+  })
+  await page.evaluate(async () => {
+    const { formats } = await import('/src/export/index.ts')
+    formats('nested')
+  })
+  assert.deepEqual(downloadOnly, [], 'Reading available formats should not load ZIP resources')
+  assert.equal(fontRequests.size, 0, 'No download fonts before the first export')
   const list = await page.evaluate(async (ids) => {
     const { formats, archive } = await import('/src/export/index.ts')
     // A direct export must work in a blank page before any guide or demo has loaded.
@@ -212,6 +279,7 @@ try {
     await Promise.all(ids.map(loadSource))
     return ids.flatMap((id) => formats(id).map((format) => ({ id, format })))
   }, ids)
+  assert.deepEqual([...fontRequests].sort(), ['en-license.txt', 'en-tools.css'])
   assert.equal(list.length, 90)
   const manifest = JSON.parse(await readFile('vendor/artifact.json', 'utf8'))
   const tgz = await readFile(`vendor/${manifest.sha256.slice(0, 16)}/${manifest.filename}`)
@@ -286,6 +354,7 @@ try {
     const files = unzipSync(Buffer.from(result.data, 'base64'))
     assert.ok(Buffer.from(files[manifest.filename]).equals(tgz))
     const readme = strFromU8(files['README.md'])
+    assert.match(strFromU8(files['LICENSE.txt']), /SIL OPEN FONT LICENSE/i)
     assert.ok(readme.includes(manifest.sha256))
     readmes[format === 'native' ? 'native' : 'web'].add(readme.split('\n')[2])
     assert.equal(
@@ -295,17 +364,29 @@ try {
     const target = join(dir, `${id}-${format}`)
     for (const [path, content] of Object.entries(files)) {
       assert.match(path, /^(src\/)?[\w-][\w.+-]*$/)
-      if (path !== manifest.filename)
+      if (path !== manifest.filename && !path.endsWith('.ttf'))
         assert.doesNotMatch(strFromU8(content), /\/Users\/|C:\\Users\\|\/home\/\w+\//)
       await mkdir(resolve(target, path, '..'), { recursive: true })
       await writeFile(join(target, path), content)
     }
     if (format === 'native') {
+      const name = `BetterDrag-${locale.replaceAll('-', '')}`
+      const font = Buffer.from(files[`${name}.ttf`])
+      assert.equal(font.readUInt32BE(0), 0x00010000)
+      await checkNativeFont(font, name, readme.split('\n')[0].slice(2))
+      assert.ok(result.snippet.source.includes(name))
+      assert.ok(readme.includes(`${name}.ttf`))
+      assert.match(readme, /android\/app\/src\/main\/assets\/fonts\//)
+      assert.match(readme, /UIAppFonts/)
       assert.equal(strFromU8(files['App.tsx']), result.snippet.source)
       assert.equal(files['index.html'], undefined)
       continue
     }
     assert.ok(strFromU8(files['index.html']).includes(`<html lang="${locale}">`))
+    const fonts = strFromU8(files['src/fonts.css'])
+    assert.match(fonts, /data:font\/woff2;base64,/)
+    assert.doesNotMatch(fonts, /(?:https?:\/\/|@import|local\()/i)
+    assert.ok(strFromU8(files['index.html']).includes(fonts))
     const { full, source, language } = result.snippet
     assert.ok(full.includes("from 'better-drag"))
     assert.ok(!full.includes("from './demo.js'"))
@@ -338,6 +419,7 @@ try {
       )
       assert.match(strFromU8(files['src/index.html']), /30°/)
     }
+    await checkFonts(offline)
     await interact(offline, id)
     assert.equal(
       await offline.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

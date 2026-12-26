@@ -552,6 +552,55 @@ test('switching to reduced motion during a sort stops the movement immediately',
   await touch('touchEnd')
 })
 
+test('preferences load on demand without delaying the drawer or stealing search focus', async (t) => {
+  const page = await visit(t)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert.equal(
+    await page.evaluate(() =>
+      performance.getEntriesByType('resource').some((r) => r.name.includes('/ui/Preferences.tsx')),
+    ),
+    false,
+  )
+  const gate = Promise.withResolvers()
+  await page.route('**/ui/Preferences.tsx*', async (request) => {
+    await gate.promise
+    await request.continue()
+  })
+  const trigger = page.getByRole('button', { name: 'Preferences' })
+  const drawer = page.getByRole('dialog', { name: 'Preferences' })
+  try {
+    await trigger.press('Enter')
+    assert.ok(await drawer.isVisible())
+    assert.ok(await drawer.getByRole('status').isVisible())
+    assert.ok(await drawer.locator('button:focus').count())
+    await page.keyboard.press('Control+k')
+    await page.keyboard.type('drag')
+  } finally {
+    gate.resolve()
+  }
+  const search = page.locator('dialog input[type=search]')
+  await page.locator('[data-result]').first().waitFor({ timeout: 3000 })
+  assert.equal(await search.inputValue(), 'drag')
+  assert.ok(await search.evaluate((el) => el.matches(':focus')))
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await trigger.press('Enter')
+  await drawer.getByLabel('Six-digit HEX color').waitFor({ timeout: 2000 })
+  await page.keyboard.press('Escape')
+  assert.ok(await trigger.evaluate((el) => el.matches(':focus')))
+})
+
+test('a failed preferences request can be retried inside the open drawer', async (t) => {
+  const page = await visit(t)
+  await page.route('**/ui/Preferences.tsx*', (request) => request.abort(), { times: 1 })
+  await page.locator('[data-pref]').click()
+  const drawer = page.getByRole('dialog', { name: 'Preferences' })
+  await drawer.getByRole('button', { name: 'Retry' }).press('Enter', { timeout: 2000 })
+  await drawer.getByLabel('Six-digit HEX color').waitFor({ timeout: 2000 })
+  await page.keyboard.press('Escape')
+  assert.ok(await page.locator('[data-pref]:focus').count())
+})
+
 test('the settings drawer changes the page, supports keyboard dismissal and restores saved choices on reload', async (t) => {
   const page = await visit(t)
   await page.getByRole('button', { name: 'Preferences' }).click()
@@ -637,11 +686,15 @@ test('the searchable gallery reaches a real example on a phone', async (t) => {
 
 test('search shortcuts accept typing from the first keystroke', async (t) => {
   const page = await visit(t, route('zh-CN/'))
+  const trigger = page.getByRole('button', { name: '搜索文档', exact: true })
+  assert.equal(await trigger.getAttribute('aria-keyshortcuts'), 'Control+k Meta+k')
+  assert.doesNotMatch(await trigger.innerText(), /⌘/)
   for (const shortcut of ['Meta+k', 'Control+k']) {
     await page.keyboard.press(shortcut)
     await page.keyboard.type('drag')
     const field = page.locator('dialog input[type=search]')
     assert.equal(await field.inputValue({ timeout: 2000 }), 'drag', shortcut)
+    assert.doesNotMatch(await page.locator('.search-keys').innerText(), /↵/)
     await page.locator('[data-result]').first().waitFor({ timeout: 3000 })
     assert.ok(await field.evaluate((el) => el.matches(':focus')))
     await page.keyboard.press('Escape')

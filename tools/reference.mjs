@@ -94,14 +94,18 @@ for (const [idx, path] of paths.entries()) {
 const api = Array.from(symbols.values(), ({ symbol: _, ...item }) => item).sort((a, b) =>
   a.name < b.name ? -1 : 1,
 )
-const output = 'src/generated/api.json'
-const data = `${JSON.stringify(api, null, 2)}\n`
-if (process.argv.includes('--check')) {
-  if (data !== readFileSync(output, 'utf8'))
-    throw new Error('Run pnpm reference to sync the API with the package')
-} else {
-  mkdirSync('src/generated', { recursive: true })
-  writeFileSync(output, data)
+// Guide links need only public names, not the complete reference or type signatures.
+const links = Object.fromEntries(api.map((s) => [s.name, s.members.map((m) => m.name)]))
+for (const [name, value] of Object.entries({ api, links })) {
+  const output = `src/generated/${name}.json`
+  const data = `${JSON.stringify(value, null, 2)}\n`
+  if (process.argv.includes('--check')) {
+    if (data !== readFileSync(output, 'utf8'))
+      throw new Error('Run pnpm reference to sync the API with the package')
+  } else {
+    mkdirSync('src/generated', { recursive: true })
+    writeFileSync(output, data)
+  }
 }
 console.log(
   api.length,

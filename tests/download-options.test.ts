@@ -72,3 +72,16 @@ test('native options use logical bounds, transform handoff and appropriate recog
   assert.match(make('recognizers', { mode: 'race', delay: 750 }), /750/)
   assert.doesNotMatch(make('recognizers', { mode: 'sequence' }), /flick/)
 })
+
+test('copied React and native handles work without a symbol font', () => {
+  const react = motionSource(optionsFor('free', {}, 'react'), 'react')
+  const native = nativeSource('free', optionsFor('free', {}, 'native'), 'Drag')
+  for (const source of [react, native]) assert.doesNotMatch(source, /✥/)
+  assert.match(react, /<button[^>]*>.*Move grip.*<\/button>/)
+})
+
+test('a native project uses the PostScript name shared with its font file', () => {
+  const sample = nativeSource('free', optionsFor('free', {}, 'native'), '自由移动', 'zh-CN')
+  assert.match(sample, /BetterDrag-zhCN/)
+  assert.match(sample, /<Text style=\{\{[^}]*fontFamily/)
+})

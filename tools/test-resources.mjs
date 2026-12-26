@@ -13,7 +13,14 @@ const report = {
 try {
   for (const [route, budget] of [
     ['/', 240],
+    ['zh-CN/', 222],
+    ['zh-TW/', 222],
+    ['ja/', 223],
+    ['ko/', 222],
     ['zh-CN/guide/start/', 260],
+    ['zh-CN/api/DragOptions/', 271],
+    ['zh-CN/lab/free/', 309],
+    ['zh-CN/lab/board/', 322],
     ['en/api/DragOptions/', 300],
     ['en/lab/free/', 335],
     ['en/examples/', 280],
@@ -35,7 +42,7 @@ try {
     for (const { kind, url, bin } of resources) {
       assert.doesNotMatch(
         url,
-        /\.tgz$|\.iife[-.]|\/search\//,
+        /\.(tgz|ttf)$|\.iife[-.]|\/search\/|native-.*\.js$/,
         'Do not preload downloads or search indexes',
       )
       const bytes = await bin
