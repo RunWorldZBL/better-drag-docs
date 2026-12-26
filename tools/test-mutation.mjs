@@ -56,8 +56,22 @@ try {
   const dir = path('dist/v', warm.version)
   assert.ok(!existsSync(join(dir, 'local-only.txt')))
   assert.ok(readFileSync(join(dir, 'fr/guide/movement/index.html'), 'utf8').includes(marker))
+  // A change to the shared placeholder must invalidate the static gallery too.
+  const gallery = path('src/pages/Gallery.tsx')
+  writeFileSync(
+    gallery,
+    readFileSync(gallery, 'utf8').replace('className="thumbnail"', 'className="thumbnail probe"'),
+  )
+  const edited = run()
+  const locales = Object.keys(json(path('config/locales.json')).locales)
+  assert.equal(edited.rendered, locales.length)
+  assert.equal(edited.searchRendered, 0)
+  for (const locale of locales)
+    assert.ok(
+      readFileSync(join(dir, locale, 'examples/index.html'), 'utf8').includes('thumbnail probe'),
+    )
   const full = run('--full')
-  assert.equal(full.treeSha256, warm.treeSha256, 'An edit rebuilt the wrong set of pages')
+  assert.equal(full.treeSha256, edited.treeSha256, 'An edit rebuilt the wrong set of pages')
   const good = treeDigest(path('dist'))
   const entry = path('index.html')
   writeFileSync(
@@ -70,7 +84,7 @@ try {
   assert.equal(treeDigest(path('dist')), good, 'The last good version must survive a broken link')
   assert.deepEqual(json(path('.artifacts/built.json')), full)
   console.log(
-    'A single French guide edit updated exactly one page and one search index. A broken link preserved the previous build.',
+    'Guide and gallery edits updated only their pages and affected indexes. A broken link preserved the previous build.',
   )
 } finally {
   rmSync(copy, { force: true, recursive: true })

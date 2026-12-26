@@ -97,7 +97,7 @@ async function bundle() {
   const template = read(`${dir}index.html`)
   // Vite imports styles on navigation. The initial pre-render must have the
   // same styles before the browser paints, even if JavaScript is disabled.
-  function templateFor(page, locale) {
+  function templateFor(page, locale, family) {
     const name = page === 'api' ? 'Reference' : page[0].toUpperCase() + page.slice(1)
     const visited = new Set()
     const styles = new Set()
@@ -112,6 +112,12 @@ async function bundle() {
       }
     }
     collect(`src/pages/${name}.tsx`)
+    if (page === 'lab') {
+      // The server-rendered stage uses the same responsive dimensions as its runtime.
+      const style = manifest[`src/examples/${family}/style.css`]
+      assert.ok(style?.file, `Missing stylesheet for ${family}`)
+      styles.add(style.file)
+    }
     const fonts = manifest[`.artifacts/fonts/web/lang-${locale}.css`]
     if (fonts) styles.add(fonts.file)
     const links = [...styles]
@@ -188,8 +194,12 @@ async function prerender({ template, templateFor, assets }) {
         'src/examples/catalog.ts',
         'src/examples/motion/index.ts',
       ),
-      lab: hashFiles('src/pages/{Examples,Lab}.tsx', 'src/examples/*.{ts,tsx}', 'src/export/*.ts'),
-      examples: hashFiles('src/pages/Examples.tsx', 'src/examples/*.{ts,tsx}'),
+      lab: hashFiles(
+        'src/pages/{Examples,Lab,LabSkeleton}.tsx',
+        'src/examples/*.{ts,tsx}',
+        'src/export/*.ts',
+      ),
+      examples: hashFiles('src/pages/{Examples,Gallery}.tsx', 'src/examples/*.{ts,tsx}'),
       api:
         shape +
         hashFiles(
@@ -200,6 +210,7 @@ async function prerender({ template, templateFor, assets }) {
       guide: shape + hashFiles('src/pages/Guide.tsx'),
       inspector: hashFiles('src/pages/Inspector.tsx'),
       versions: hashFiles(
+        'archives/*.json',
         'src/pages/Versions.tsx',
         'src/content/versions.json',
         'src/examples/catalog.ts',
@@ -279,7 +290,7 @@ async function prerender({ template, templateFor, assets }) {
               return base + 'assets/' + name
             })
           : ''
-        const html = templateFor(route.page, locale)
+        const html = templateFor(route.page, locale, module)
           .replace('</head>', initial + '</head>')
           .replace('lang="en"', `lang="${locale}"`)
           .replace(

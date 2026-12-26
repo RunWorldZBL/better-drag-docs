@@ -228,6 +228,10 @@ async function walk(engine) {
     for (const pin of versions) {
       await visit(page, 'ja/versions/', pin)
       await page.locator(`[data-version="${current.version}"]`).waitFor()
+      await page.waitForFunction(
+        (count) => document.querySelectorAll('[data-version]').length === count,
+        versions.length,
+      )
       assert.equal(await page.locator('[data-version]').count(), versions.length)
       const notes = page.locator('.report-main')
       const migration = await notes.locator('section').last().locator('p').innerText()

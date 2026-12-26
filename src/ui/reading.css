@@ -1,5 +1,7 @@
-.reading-shell {
+:root {
   --side-width: 262px;
+}
+.reading-shell {
   --reading-space: clamp(30px, 5vw, 114px);
   display: grid;
   grid-template-columns: var(--side-width) 0 minmax(0, 1fr) clamp(202px, 16vw, 320px);
@@ -246,20 +248,10 @@
   border: 1px solid var(--line);
   white-space: pre-wrap;
 }
-.reading-pane :is(p, .signature, .button-row) a:not(.button),
-.text-link {
+.reading-pane :is(p, .signature, .button-row) a:not(.button) {
   color: var(--accent);
 }
-.text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 0.9em;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-.reading-pane :is(p, .signature, .button-row) a:not(.button):hover,
-.text-link:hover {
+.reading-pane :is(p, .signature, .button-row) a:not(.button):hover {
   text-decoration: underline;
 }
 .reading-pane section:target h3 > a,
@@ -288,61 +280,6 @@
 }
 .doc-turn a:hover {
   color: var(--accent);
-}
-.code-sample {
-  border-radius: 14px;
-  background: #1a1c24;
-  color: #edeef6;
-  overflow: clip;
-  max-width: 100%;
-  min-width: 0;
-  font-size: calc(14px * var(--font-scale));
-}
-.reading-pane .code-sample {
-  margin: 1.45em 0;
-}
-.code-sample > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 10px 5px 20px;
-  color: #c6c9d7;
-  font: 12px var(--mono);
-  border-bottom: 1px solid #ffffff16;
-}
-.code-sample button:hover {
-  background: #ffffff1a;
-  color: white;
-}
-.code-sample button:focus-visible {
-  outline-color: #fff;
-}
-.code-sample pre {
-  padding: 18px 22px 22px;
-  max-width: 100%;
-  overflow: auto;
-  line-height: 1.72;
-  tab-size: 2;
-  scrollbar-width: thin;
-}
-.code-sample pre:focus-visible {
-  outline-offset: -4px;
-  outline-color: #9fabff;
-}
-.code-sample .token-keyword {
-  color: #c5adff;
-}
-.code-sample .token-function {
-  color: #90cbff;
-}
-.code-sample .token-number {
-  color: #ffbc94;
-}
-.code-sample .token-string {
-  color: #c6e597;
-}
-.code-sample .token-comment {
-  color: #a4abba;
 }
 .module-summary {
   padding-bottom: 18px;
@@ -486,10 +423,6 @@
   .dialog .toc-links {
     margin-top: 24px;
   }
-  .code-sample pre {
-    padding-inline: 15px;
-    font-size: 13px;
-  }
 }
 
 .member-code {
@@ -523,7 +456,4 @@
 }
 .member-code .code-sample pre {
   max-height: 440px;
-}
-.header-version[hidden] {
-  display: none;
 }

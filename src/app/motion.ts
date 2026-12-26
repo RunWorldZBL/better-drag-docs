@@ -1,5 +1,5 @@
 import { flushSync } from 'react-dom'
-import type { Page, Route } from './context.tsx'
+import type { Route } from './context.tsx'
 
 let interrupt: (() => void) | undefined
 
@@ -35,9 +35,14 @@ function untilInput(cancel: () => void, finished: Promise<unknown>) {
   void finished.then(clear, clear)
 }
 
-export function changePage(from: Page, to: Page, commit: () => void) {
+export function changePage(from: Route, to: Route, commit: () => void) {
   stopPageMotion()
-  if (from === to || motionReduced() || !canReveal()) {
+  const preview = document.querySelector('.route-preview')
+  if (
+    (from.page === to.page && (!preview || from.id === to.id)) ||
+    motionReduced() ||
+    !canReveal()
+  ) {
     commit()
     return
   }
@@ -45,8 +50,13 @@ export function changePage(from: Page, to: Page, commit: () => void) {
   // live hit targets from a second pointer press until the transition finished.
   let skipped = false
   const transition = document.startViewTransition(() => {
-    if (!skipped) document.documentElement.dataset.pageMotion = 'reveal'
+    if (!skipped) document.documentElement.dataset.pageMotion = preview ? 'loaded' : 'reveal'
     flushSync(commit)
+  })
+  // A second navigation can skip the snapshot before the browser paints it.
+  // In that case ready rejects even though the live page still commits.
+  void transition.ready.catch(() => {
+    /* finished owns cleanup for both skipped and completed transitions. */
   })
   untilInput(() => {
     skipped = true

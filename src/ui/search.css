@@ -69,7 +69,7 @@
   list-style: none;
   padding: 0;
 }
-.search-results a,
+.search-hit,
 .quick-list li,
 .quick-list > div,
 .quick-list a,
@@ -79,7 +79,7 @@
   display: flex;
   align-items: center;
 }
-.search-results a,
+.search-hit,
 .quick-list li {
   padding: 10px 12px;
   border-radius: 10px;
@@ -99,7 +99,7 @@
   color: var(--muted);
   font-size: 18px;
 }
-.search-results a > div,
+.search-results div,
 .quick-list a {
   min-width: 0;
   flex: 1;
@@ -147,6 +147,18 @@
   justify-content: center;
   border-radius: 6px;
 }
+.search-results li > div {
+  display: grid;
+  align-content: space-evenly;
+  /* The 15px title and 12px detail both use the default 1.6 line height. */
+  height: 1.8lh;
+}
+.quick-list li > .skeleton:nth-child(2) {
+  margin-right: auto;
+}
+.reorder .skeleton {
+  margin-inline: 6px;
+}
 .quick-list li button:hover {
   background: var(--tint);
 }
@@ -184,7 +196,7 @@
   .search-scroll {
     max-height: 54dvh;
   }
-  .search-results a {
+  .search-hit {
     padding-inline: 8px;
   }
 }
@@ -201,6 +213,12 @@
   .quick-list li {
     padding: 2px 0;
     gap: 3px;
+  }
+  .reorder .skeleton {
+    margin-inline: 13px;
+  }
+  .quick-list > div:has(.skeleton) {
+    min-height: 56px;
   }
   .quick-list li button,
   .quick-list > div button {

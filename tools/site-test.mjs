@@ -50,8 +50,18 @@ async function shot(page, name) {
     `${name} fits`,
   )
 }
+// These two checks exercise the immediate transition. test-loading.mjs
+// separately holds requests open to exercise the delayed skeleton transition.
+async function readyExamples(page) {
+  await page.evaluate(async () => {
+    const { loadRoute } = await import('/src/app/views.tsx')
+    await loadRoute({ locale: 'en', page: 'examples', id: '', query: '', hash: '' })
+  })
+}
+
 test('the page never fades through a blank theme surface during navigation', async (t) => {
   const page = await visit(t, route('en/'), 1180, 760)
+  await readyExamples(page)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   // A small stationary contrast target is present on both pages. Even a single
   // intermediate frame painted in the theme colour would wash it out.
@@ -108,6 +118,7 @@ test('the gallery and playground are populated on the first frame of a page chan
 
 test('page reveals keep the live destination still and yield to the next input', async (t) => {
   const page = await visit(t, route('en/'))
+  await readyExamples(page)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const motion = () => page.evaluate(() => document.documentElement.dataset.pageMotion)
   const transitioning = () =>
@@ -120,7 +131,7 @@ test('page reveals keep the live destination still and yield to the next input',
       { timeout: 1500 },
     )
   await page.locator('.main-header nav a[href*="/examples/"]').click()
-  await page.locator('.example-grid').waitFor()
+  await page.locator('main .example-grid').waitFor()
   await transitioning()
   const departure = await page.evaluate(() => {
     const effect = document
@@ -173,7 +184,7 @@ test('another click reaches the visible navigation during a page reveal', async 
     const box = await next.boundingBox()
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     await page
-      .locator(width === 390 ? 'dialog.drawer[open]' : '.example-grid')
+      .locator(width === 390 ? 'dialog.drawer[open]' : 'main .example-grid')
       .waitFor({ timeout: 1500 })
   }
 })
@@ -185,7 +196,7 @@ test('history restores missing sections and works without browser view transitio
     Object.defineProperty(document, 'startViewTransition', { value: undefined }),
   )
   await page.locator('.main-header nav a[href*="/examples/"]').click()
-  await page.locator('.example-grid').waitFor()
+  await page.locator('main .example-grid').waitFor()
   await page.goBack()
   await page.locator('#missing-section:focus').waitFor({ timeout: 1500 })
   await page.keyboard.press('Control+k')

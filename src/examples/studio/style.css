@@ -45,6 +45,21 @@
   height: 100%;
   display: block;
 }
+.bd-studio .bd-studio-pending {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #ffffff17;
+  opacity: 0;
+}
+.bd-studio-pending.skeleton {
+  opacity: 0.55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce="true"]) .bd-studio-pending {
+    transition: opacity 160ms ease-out;
+  }
+}
 .bd-studio .bd-studio-focus {
   position: absolute;
   width: 29px;

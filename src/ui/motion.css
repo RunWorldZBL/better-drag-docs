@@ -32,7 +32,17 @@
   mask-repeat: no-repeat;
   animation: page-reveal 360ms cubic-bezier(0.25, 0.34, 0.32, 1) both;
 }
-:root[data-page-motion] :is(.hero-copy, .reading-pane, .examples-page, .lab-main, .report-lead) {
+:root[data-page-motion="loaded"]::view-transition-old(root) {
+  mask-image: none;
+  animation: reveal-ready 210ms ease-out both;
+}
+@keyframes reveal-ready {
+  to {
+    opacity: 0;
+  }
+}
+:root[data-page-motion="reveal"]
+  :is(.hero-copy, .reading-pane, .examples-page, .lab-main, .report-lead) {
   animation: page-settle 350ms cubic-bezier(0.2, 0.62, 0.24, 1) both;
 }
 @keyframes page-reveal {

@@ -21,7 +21,7 @@
 
 官网的 [dev.2 绑定](../vendor/artifact.json) 对应库提交 [70fe998](https://github.com/RunWorldZBL/better-drag/commit/70fe998110c56749c3f7ea56e57d14ad4f3e3f13)。包的 SHA-256 为 `1cf13c4e52c11937bbf6cecdd626d57c050378f8d70b1507a2ee62638911cfb3`。PR 合入前的最后一项变更仅在 CI 中启用 pnpm，未更换被测包。
 
-[dev.1 归档](../archives/1.0.0-dev.1.json) 使用上一次带标签的官网提交 [a851b70](https://github.com/RunWorldZBL/better-drag-docs/commit/a851b702f3a1cc30d18a6fb9c6a37cc6899abaaf)。它和 [dev.0 归档](../archives/1.0.0-dev.0.json) 分别保留当时的代码、安装包、API 和搜索。三版共 5,043 个版本内页面，校验 724,530 条链接，另有根首页和 404 页。检查相邻与跨版切换时的语言、查询参数和锚点。旧版缺失字段有回退入口，旧版示例只运行当时支持的行为。
+[dev.1 归档](../archives/1.0.0-dev.1.json) 使用上一次带标签的官网提交 [f066617](https://github.com/RunWorldZBL/better-drag-docs/commit/f0666170c282fe89f7f74cf9eab9b06f53000c03)。它和 [dev.0 归档](../archives/1.0.0-dev.0.json) 分别保留当时的代码、安装包、API 和搜索。三版共 5,043 个版本内页面，校验 728,386 条链接，另有根首页和 404 页。检查相邻与跨版切换时的语言、查询参数和锚点。旧版缺失字段有回退入口，旧版示例只运行当时支持的行为。
 
 [性能基准](../vendor/performance.json)及[两小时对照实验](../vendor/soak.json)与库仓原始数据逐字节一致。浏览器从性能页下载后复核对应的 SHA-256。核对时间轴时，每种语言都用键盘依次选择 25 个样本，读数按相同区域设置与原始字节数对照。两条曲线以预热后的驻留起点为基准，每个时间点表达强制回收后的 JS 堆差值。更多边界和方法见[库仓测量说明](https://github.com/RunWorldZBL/better-drag/blob/70fe998110c56749c3f7ea56e57d14ad4f3e3f13/docs/performance.md)。
 
@@ -37,7 +37,7 @@
 
 ## 体积和可访问性
 
-加入版本说明后，繁中首页初始资源为 227,746 字节，超出 222 KiB 的预算 418 字节。六项说明随版本页加载，十语逐项比对未改变内容。复测降至 226,385 字节，12 项预算均通过。
+加入版本说明后，繁中首页初始资源为 227,746 字节，超出 222 KiB 的预算 418 字节。六项说明随版本页加载，十语逐项比对未改变内容。拆分后降至 226,385 字节。合入最新加载占位和历史归档后实测 225,475 字节，12 项预算均通过。
 
 [首屏资源预算](../tools/test-resources.mjs)在 390 × 844 的新浏览器上下文逐页加载，记录初始请求。文本按 gzip 6 估算，字体和图片计原始字节，不计 HTTP 头。保留原有五条预算，另检查简中、繁中、日文、韩文首页及简中拖动参数、自由拖动和看板。具体上限以脚本为准。检查结果写入 `.artifacts/resource-budgets.json`。这些数值不能预测真实网络耗时。
 

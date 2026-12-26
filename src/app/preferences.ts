@@ -108,6 +108,9 @@ export function readSetting(key: string) {
     return ''
   }
 }
+export function sideWidth() {
+  return Math.max(212, Math.min(390, Number(readSetting('side-width')) || 262))
+}
 export function saveSetting(key: string, text: string) {
   try {
     localStorage.setItem(`better-drag.${key}`, text)

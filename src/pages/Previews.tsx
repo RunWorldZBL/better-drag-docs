@@ -5,7 +5,6 @@ import { useSite } from '../app/context.tsx'
 import { decode } from '../examples/catalog.ts'
 
 import { configuration, fitGrid } from '../examples/motion/index.ts'
-import '../examples/motion/style.css'
 import { Grip, Icon } from '../ui/Icon.tsx'
 
 function sortPreview(list: HTMLOListElement, reduced: boolean) {

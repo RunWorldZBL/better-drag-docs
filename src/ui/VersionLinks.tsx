@@ -5,6 +5,14 @@ import { Icon } from './Icon.tsx'
 
 type Version = { version: string; revision: string }
 const current = { version: release.version, revision: release.revision }
+// The verified archive list is known at build time, while /versions.json
+// remains authoritative for ordering and for updates to older deployments.
+const archives =
+  import.meta.env.DEV && !import.meta.env.SSR
+    ? []
+    : Object.values(import.meta.glob<Version>('../../archives/*.json', { eager: true })).filter(
+        (item) => item.version !== current.version,
+      )
 let request: Promise<Version[]> | undefined
 function getVersions() {
   if (import.meta.env.DEV) return Promise.resolve([current])
@@ -30,14 +38,14 @@ function getVersions() {
     })
     .catch(() => {
       request = undefined
-      return [current]
+      return [current, ...archives]
     })
   return request
 }
 
 export function VersionLinks({ index = false }: { index?: boolean }) {
   const { t, route, link } = useSite()
-  const [list, setList] = useState<Version[]>([current])
+  const [list, setList] = useState<Version[]>()
   useEffect(() => {
     let mounted = true
     getVersions().then((data) => {
@@ -48,8 +56,8 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
     }
   }, [])
   return (
-    <div className="version-list">
-      {list.map(({ version, revision }, i) => {
+    <div className="version-list" aria-busy={!list && archives.length > 0}>
+      {(list ?? [current]).map(({ version, revision }, i) => {
         const active = version === release.version
         const url = href(
           index ? { page: 'guide', id: 'start', locale: route.locale } : route,
@@ -58,6 +66,7 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
         return (
           <a
             key={version}
+            className={active ? undefined : 'load-in'}
             href={url}
             data-version={version}
             aria-current={active ? 'true' : undefined}
@@ -72,6 +81,18 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
           </a>
         )
       })}
+      {!list &&
+        archives.map(({ version, revision }) => (
+          <div className="version-slot" key={version} aria-hidden="true">
+            <span>
+              <strong className="skeleton">v{version}</strong>
+              <small className="skeleton">
+                {t('versions.archive')} · {revision.substring(0, 8)}
+              </small>
+            </span>
+            <span className="skeleton" />
+          </div>
+        ))}
       {!index ? (
         <a href={link('versions')}>
           {t('versions.history')} <Icon name="arrow-right-line" />
