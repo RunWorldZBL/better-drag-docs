@@ -6,7 +6,7 @@ type Offset = { top: number; id: string }
 function nearTop(): Offset | undefined {
   const top = (document.querySelector('.main-header')?.clientHeight ?? 0) + 44
   const article = document.querySelectorAll<HTMLElement>(
-    '.reading-pane [id], .report-main section[id]',
+    '.reading-pane [id], .report-main section[id], .home-demos[id]',
   )
   let last: Offset | undefined
   for (const node of article) {

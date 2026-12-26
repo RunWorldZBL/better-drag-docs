@@ -136,44 +136,50 @@ export function HeroArt() {
     }
   }, [])
   return (
-    <div className="hero-art">
+    <>
       <p className="sr" id="drag-help">
         {t('home.keyboard')}
       </p>
-      <div className="hero-stage" ref={scene}>
-        <canvas className="hero-links" inert />
-        <button
-          type="button"
-          aria-label={`${t('home.drag')} · ${t('home.grip')}`}
-          aria-describedby="drag-help"
-          className="hero-shape grip"
-          data-shape="grip"
-        >
-          <Grip />
-          <span className="hero-cursor" aria-hidden="true">
-            <Icon name="cursor-fill" />
-            <b>{t('home.drag')}</b>
-          </span>
-        </button>
-        <button
-          type="button"
-          aria-label={t('home.disc')}
-          aria-describedby="drag-help"
-          className="hero-shape disc"
-          data-shape="disc"
-        >
-          <span />
-        </button>
-        <button
-          type="button"
-          aria-label={t('home.flower')}
-          aria-describedby="drag-help"
-          className="hero-shape flower"
-          data-shape="flower"
-        >
-          <canvas inert />
-        </button>
+      <div className="hero-art">
+        <div className="hero-stage" ref={scene}>
+          <canvas className="hero-links" inert />
+          <button
+            type="button"
+            aria-label={`${t('home.drag')} · ${t('home.grip')}`}
+            aria-describedby="drag-help"
+            className="hero-shape grip"
+            data-shape="grip"
+          >
+            <Grip />
+            <span className="hero-cursor" aria-hidden="true">
+              <Icon name="cursor-fill" />
+              <b>{t('home.drag')}</b>
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-label={t('home.disc')}
+            aria-describedby="drag-help"
+            className="hero-shape disc"
+            data-shape="disc"
+          >
+            <span />
+          </button>
+          <button
+            type="button"
+            aria-label={t('home.flower')}
+            aria-describedby="drag-help"
+            className="hero-shape flower"
+            data-shape="flower"
+          >
+            <canvas inert />
+          </button>
+        </div>
       </div>
+      <a className="hero-more" href="#examples">
+        <Icon name="arrow-down-line" />
+        {t('nav.examples')}
+      </a>
       <div className="hero-readout">
         <output ref={output} aria-live="off">
           X 0 Y 0
@@ -189,6 +195,6 @@ export function HeroArt() {
           <Icon name="restart-line" />
         </button>
       </div>
-    </div>
+    </>
   )
 }
