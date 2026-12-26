@@ -12,6 +12,7 @@ import { Dialog } from '../ui/controls.tsx'
 
 import { Brand, Icon } from '../ui/Icon.tsx'
 import { LanguageFlags } from '../ui/LanguageFlags.tsx'
+import Search from '../ui/Search.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
 import {
   href,
@@ -39,7 +40,6 @@ import '../ui/controls.css'
 const PreferencesPanel = lazy(() =>
   import('../ui/Preferences.tsx').then((m) => ({ default: m.PreferencesPanel })),
 )
-const Search = lazy(() => import('../ui/Search.tsx'))
 function useMedia(query: string) {
   const [matched, setMatched] = useState(
     () => typeof window !== 'undefined' && window.matchMedia(query).matches,
@@ -360,10 +360,14 @@ export function App({ initialRoute }: { initialRoute: Route }) {
   }, [route])
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
-      if (e.isComposing) return
+      if (e.isComposing || e.keyCode === 229) return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setPanel('search')
+        const input = document.querySelector<HTMLInputElement>(
+          'dialog.search[open] input[type=search]',
+        )
+        if (input) input.focus()
+        else setPanel('search')
       }
     }
     window.addEventListener('keydown', keys)
@@ -400,6 +404,7 @@ export function App({ initialRoute }: { initialRoute: Route }) {
       <Footer />
       {panel && panel !== 'language' ? (
         <Dialog
+          key={panel}
           title={t(`nav.${panel}`)}
           kind={panel === 'settings' || panel === 'menu' ? 'drawer' : panel}
           close={() => setPanel(null)}
@@ -411,9 +416,7 @@ export function App({ initialRoute }: { initialRoute: Route }) {
               <PreferencesPanel />
             </Suspense>
           ) : panel === 'search' ? (
-            <Suspense fallback={<p>{t('common.loading')}</p>}>
-              <Search />
-            </Suspense>
+            <Search />
           ) : (
             <Menu open={setPanel} />
           )}

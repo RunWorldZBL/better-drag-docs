@@ -1,4 +1,12 @@
-import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useSite } from '../app/context.tsx'
 import { Icon } from './Icon.tsx'
 
@@ -16,7 +24,10 @@ export function Dialog({
   kind?: string
 }) {
   const el = useRef<HTMLDialogElement>(null)
-  const { t } = useSite()
+  const release = useRef<() => void>(null)
+  const leaving = useRef<AbortController>(null)
+  const { t, route } = useSite()
+  const openedAt = useRef(route)
   const id = useId()
   useLayoutEffect(() => {
     const dialog = el.current
@@ -43,17 +54,57 @@ export function Dialog({
         event.clientX > rect.right ||
         event.clientY < rect.top ||
         event.clientY > rect.bottom
-      )
-        dialog.requestClose()
+      ) {
+        // Do not let the same press move focus again after dismissal.
+        event.preventDefault()
+        if (typeof dialog.requestClose === 'function') dialog.requestClose()
+        else dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+      }
     }
     dialog.addEventListener('pointerdown', outside)
-    return () => {
+    release.current = () => {
       dialog.removeEventListener('pointerdown', outside)
       dialog.close()
       document.body.style.overflow = before
       if (prior instanceof HTMLElement && prior.isConnected) prior.focus({ preventScroll: true })
+      release.current = null
+    }
+    return () => {
+      leaving.current?.abort()
+      release.current?.()
     }
   }, [])
+  function dismiss() {
+    const dialog = el.current
+    if (!dialog?.open) return
+    // The preview must return to the page at its original size on this frame.
+    if (kind === 'mobile-adjust') return close()
+    release.current?.()
+    // Native close ends modality now. Keep only the inert surface for the CSS exit.
+    const exit = dialog
+      .getAnimations()
+      .find((a) => a instanceof CSSTransition && a.transitionProperty === 'opacity')
+    if (!exit) return close()
+    dialog.inert = true
+    const controller = new AbortController()
+    leaving.current = controller
+    const finish = () => {
+      if (controller.signal.aborted) return
+      controller.abort()
+      close()
+    }
+    // A second click or shortcut may reopen the very same panel.
+    const options = { capture: true, signal: controller.signal }
+    window.addEventListener('pointerdown', finish, options)
+    window.addEventListener('keydown', finish, options)
+    void exit.finished.then(finish, finish)
+  }
+  // Release a section drawer before the new heading receives focus. Its visual
+  // exit may continue while the reader is already interacting with the page.
+  const dismissDrawer = useEffectEvent(dismiss)
+  useLayoutEffect(() => {
+    if (kind === 'drawer' && openedAt.current !== route) dismissDrawer()
+  }, [kind, route])
   return (
     <dialog
       ref={el}
@@ -61,7 +112,7 @@ export function Dialog({
       aria-labelledby={id}
       onCancel={(event) => {
         event.preventDefault()
-        close()
+        dismiss()
       }}
     >
       <div className="dialog-title">
@@ -69,7 +120,7 @@ export function Dialog({
         <button
           type="button"
           className={closeLabel ? 'button primary small done' : 'icon-button'}
-          onClick={close}
+          onClick={dismiss}
           aria-label={closeLabel ?? t('common.close')}
         >
           {closeLabel ?? <Icon name="close-line" />}
@@ -111,14 +162,22 @@ export function Choices<T extends string | number>({
 export function Toggle({
   value,
   label,
+  disabled,
   onChange,
 }: {
   value: boolean
   label: string
+  disabled?: boolean
   onChange: (value: boolean) => void
 }) {
   return (
-    <button type="button" className="toggle" aria-pressed={value} onClick={() => onChange(!value)}>
+    <button
+      type="button"
+      className="toggle"
+      aria-pressed={value}
+      disabled={disabled}
+      onClick={() => onChange(!value)}
+    >
       <span>{label}</span>
       <i aria-hidden="true" />
     </button>

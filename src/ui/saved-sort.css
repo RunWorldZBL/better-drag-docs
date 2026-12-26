@@ -1,0 +1,26 @@
+.quick-list [data-saved] {
+  position: relative;
+}
+.quick-list [data-sorting]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-inline: 0;
+  top: var(--saved-slot);
+  height: var(--saved-height);
+  box-sizing: border-box;
+  border: 2px dashed var(--accent);
+  border-radius: 10px;
+  background: var(--tint);
+}
+.quick-list [data-sorting="active"] li:not([data-lifted]) {
+  transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.quick-list li[data-lifted] {
+  position: relative;
+  z-index: 1;
+  background: var(--panel);
+  box-shadow:
+    0 6px 16px #0002,
+    inset 0 0 0 1px var(--line);
+}

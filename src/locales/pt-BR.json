@@ -253,6 +253,7 @@
   "dev.contact": "Adicione um segundo ouvinte para examinar um ponteiro compartilhado.",
   "dev.match": "A posição final coincide.",
   "dev.mismatch": "A posição final é diferente.",
+  "dev.mirrorLocked": "Limpe a gravação antes de alterar os controladores observados.",
   "dev.mirror": "Observar um segundo controlador",
   "dev.playing": "Reproduzindo",
   "perf.title": "Desempenho e compatibilidade",
