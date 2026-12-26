@@ -332,7 +332,7 @@ main [id] {
   list-style: none;
   right: 0;
   top: calc(50% + var(--top) / 2 + 6px);
-  width: min(224px, 100vw - 100px);
+  width: min(248px, 100vw - 100px);
   max-height: calc(100dvh - var(--top) - 20px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -346,16 +346,46 @@ main [id] {
     0 3px 8px #12152c08;
 }
 .language-list a {
-  display: flex;
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 38px;
-  padding: 6px 11px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
   border-radius: 9px;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
+}
+.language-flags {
+  display: grid;
+  height: 22px;
+}
+.language-flags svg {
+  grid-area: 1 / 1;
+  place-self: start;
+  width: 21px;
+  height: 14px;
+  border-radius: 3px;
+  outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  outline-offset: -1px;
+}
+.language-flags svg:only-child {
+  place-self: center;
+  width: 24px;
+  height: 16px;
+}
+.language-flags svg + svg {
+  place-self: end;
+  box-shadow: 0 0 0 1px var(--panel);
+}
+@media (max-width: 360px) {
+  .language-list {
+    width: min(224px, 100vw - 80px);
+  }
+  .language-list small {
+    display: none;
+  }
 }
 .language-list a:focus-visible {
   outline-offset: -3px;
