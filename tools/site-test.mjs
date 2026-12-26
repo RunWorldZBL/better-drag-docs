@@ -761,6 +761,33 @@ test('search shortcuts accept typing from the first keystroke', async (t) => {
   }
 })
 
+test('search accepts the first input when reopened at the end of its exit', async (t) => {
+  const page = await visit(t, route('zh-CN/'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.locator('.search-trigger').click()
+  await page.locator('dialog.search').evaluate(async (dialog) => {
+    await Promise.allSettled(dialog.getAnimations().map((a) => a.finished))
+    dialog.requestClose()
+    const exit = dialog.getAnimations().find((a) => a.transitionProperty === 'opacity')
+    if (!exit) throw Error('Expected a search exit transition')
+    // Deliver the shortcut at the transition boundary, before queued render work.
+    // The dialog releases its surface on either completion or cancellation.
+    await Promise.allSettled([exit.finished])
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'k', ctrlKey: true }),
+    )
+  })
+  await page.keyboard.type('drag')
+  const input = page.locator('dialog.search input[type=search]')
+  assert.equal(await input.inputValue({ timeout: 2000 }), 'drag')
+  assert.ok(await input.evaluate((el) => el === document.activeElement))
+  await page.keyboard.press('Escape')
+  assert.equal(await input.inputValue(), '')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('dialog[open]').count(), 0)
+  assert.equal(await page.evaluate(() => document.body.style.overflow), '')
+})
+
 test('search keeps a visible focus ring on a fresh mobile page and restores its trigger', async (t) => {
   const page = await visit(t, route('en/guide/start/'), 390, 750)
   const trigger = page.locator('.search-trigger')
