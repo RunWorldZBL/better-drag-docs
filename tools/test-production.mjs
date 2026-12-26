@@ -387,11 +387,18 @@ async function walk(engine) {
       [320, 130],
       [1280, 130],
     ]) {
+      if (scale === 130 && width === 320) {
+        // Choose the preference at the previous width, while the toolbar
+        // shortcut is visible. Verify persistence after the narrow reload.
+        await page.locator('[data-pref]').click()
+        await page.getByRole('button', { name: '130%', exact: true }).click()
+        await page.keyboard.press('Escape')
+        await page.waitForFunction(
+          () => JSON.parse(localStorage.getItem('better-drag.preferences'))?.scale === 130,
+        )
+      }
       await page.setViewportSize({ width, height: 844 })
       if (scale === 130 && width === 320) {
-        await page.evaluate(() =>
-          localStorage.setItem('better-drag.preferences', JSON.stringify({ scale: 130 })),
-        )
         await page.reload()
         await page.waitForSelector('html[data-ready]')
         await page.evaluate(() => document.fonts.ready)
