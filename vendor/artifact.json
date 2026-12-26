@@ -1,10 +1,10 @@
 {
   "name": "better-drag",
-  "version": "1.0.0-dev.1",
-  "revision": "b0c2d2e988724a920f74725a5bc682a4494a9f49",
+  "version": "1.0.0-dev.2",
+  "revision": "70fe998110c56749c3f7ea56e57d14ad4f3e3f13",
   "dirty": false,
-  "sha256": "728d04fdb28c04f231a27bd5f4d5dbd84af3b5405ac6212752644f775f08f3d8",
-  "filename": "better-drag-1.0.0-dev.1.tgz",
+  "sha256": "1cf13c4e52c11937bbf6cecdd626d57c050378f8d70b1507a2ee62638911cfb3",
+  "filename": "better-drag-1.0.0-dev.2.tgz",
   "entries": {
     ".": "entry/src/index",
     "./core": "core/src/index",
@@ -21,32 +21,32 @@
   },
   "sizes": {
     ".": {
-      "bytes": 22235,
-      "gzip": 8860
+      "bytes": 22655,
+      "gzip": 9049
     },
     "better-drag.min.js": {
-      "bytes": 22329,
-      "gzip": 8912
+      "bytes": 22747,
+      "gzip": 9085
     },
     "./core": {
-      "bytes": 12497,
-      "gzip": 5204
+      "bytes": 12731,
+      "gzip": 5310
     },
     "./web": {
-      "bytes": 21048,
-      "gzip": 8354
+      "bytes": 21451,
+      "gzip": 8574
     },
     "./react": {
-      "bytes": 21720,
-      "gzip": 8634
+      "bytes": 22123,
+      "gzip": 8843
     },
     "./gestures": {
-      "bytes": 13807,
-      "gzip": 5539
+      "bytes": 13876,
+      "gzip": 5570
     },
     "./gestures/model": {
-      "bytes": 11406,
-      "gzip": 4669
+      "bytes": 11475,
+      "gzip": 4701
     },
     "./dnd": {
       "bytes": 21477,
@@ -61,23 +61,23 @@
       "gzip": 1205
     },
     "./devtools": {
-      "bytes": 14617,
-      "gzip": 6060
+      "bytes": 15057,
+      "gzip": 6242
     },
     "./full": {
-      "bytes": 63530,
-      "gzip": 23042
+      "bytes": 64235,
+      "gzip": 23307
     },
     "better-drag.full.min.js": {
-      "bytes": 63540,
-      "gzip": 22987
+      "bytes": 64247,
+      "gzip": 23265
     },
     "./react-native": {
-      "bytes": 25437,
-      "gzip": 9967
+      "bytes": 25743,
+      "gzip": 10074
     }
   },
-  "packageBytes": 125596,
-  "measurement": "c6e0bd78f18e326482827142189ec2e3e464bb7c81abb0710c0c40c6d8b85595",
-  "soak": "18ec71d46dd5c0c2b36cf6295075739e687aed140645c79999b31160227d5ac6"
+  "packageBytes": 127230,
+  "measurement": "5d28f9ab7a59e9d2ba1e12fbe810760a2dedf5b007713b5aaa07938d78cf562f",
+  "soak": "b59b2f7b4b07d658e411b2e75e9210785c889b77c82f83a7d3432fba8f4bf57c"
 }
