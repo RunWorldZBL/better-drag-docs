@@ -1,18 +1,16 @@
 import '../ui/reading.css'
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useSite } from '../app/context.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { alignExample } from './alignExample.ts'
 import { catalog, type DemoId, ids } from './catalog.ts'
 
 export const groups = Array.from(new Set(ids.map((id) => catalog[id].group)))
 export function ExampleNav({ active }: { active: DemoId }) {
   const { link, t, route } = useSite()
   const nav = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const el = nav.current?.querySelector<HTMLElement>(`[data-demo-id="${active}"]`)
-    const parent = nav.current?.parentElement
-    if (el && parent && parent.scrollHeight > parent.clientHeight)
-      parent.scrollTop = Math.max(0, el.offsetTop - parent.clientHeight * 0.4)
+  useLayoutEffect(() => {
+    if (active) alignExample(nav.current?.closest('.lab-sidebar') ?? null)
   }, [active])
   return (
     <nav className="doc-links" ref={nav}>

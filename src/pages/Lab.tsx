@@ -261,7 +261,9 @@ export function Lab() {
               onClick={() => setTab(key)}
             >
               {t(`lab.${key}`)}
-              {key === 'compare' && changes.length ? ` (${changes.length})` : ''}
+              {key === 'compare' && (
+                <span className="change-count">{changes.length ? ` (${changes.length})` : ''}</span>
+              )}
             </button>
           ))}
         </div>

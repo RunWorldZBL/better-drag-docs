@@ -29,6 +29,13 @@
   :root[data-reduce="false"] .load-in {
     animation: loaded 230ms ease-out;
   }
+  /* Keep small text legible from the first frame, including secondary labels. */
+  :is(.preferences, .search-scroll, .version-list a).load-in {
+    --load-start: 0.9;
+  }
+  .meaning-space .load-in {
+    --load-start: 0.68;
+  }
 }
 @keyframes shimmer {
   from {
@@ -41,7 +48,7 @@
 }
 @keyframes loaded {
   from {
-    opacity: 0.18;
+    opacity: var(--load-start, 0.18);
   }
 }
 @media (forced-colors: active) {

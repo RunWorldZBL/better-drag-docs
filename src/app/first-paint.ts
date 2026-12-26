@@ -1,9 +1,24 @@
+import { alignExample } from '../examples/alignExample.ts'
 import { linkedNumber } from '../examples/linkedNumber.ts'
-import { applyPreferences, isDark, parsePreferences, readSetting } from './preferences.ts'
+import {
+  applyPreferences,
+  isDark,
+  parsePreferences,
+  readSetting,
+  sideWidth,
+} from './preferences.ts'
 
 // Run in the document head, before stylesheets, native controls and React.
 const prefs = parsePreferences(readSetting('preferences'))
 applyPreferences(prefs, isDark(prefs.theme, matchMedia('(prefers-color-scheme: dark)').matches))
+document.documentElement.style.setProperty('--side-width', `${sideWidth()}px`)
+if (location.pathname.includes('/lab/'))
+  document.addEventListener(
+    'readystatechange',
+    // The parser can finish before the blocking stylesheets. Measure at paint.
+    () => requestAnimationFrame(() => alignExample(document.querySelector('.lab-sidebar'))),
+    { once: true },
+  )
 
 // Static pages contain the default controls. Seed the linked values once the
 // HTML has been parsed, before the deferred application modules execute.

@@ -1,5 +1,7 @@
-.reading-shell {
+:root {
   --side-width: 262px;
+}
+.reading-shell {
   --reading-space: clamp(30px, 5vw, 114px);
   display: grid;
   grid-template-columns: var(--side-width) 0 minmax(0, 1fr) clamp(202px, 16vw, 320px);

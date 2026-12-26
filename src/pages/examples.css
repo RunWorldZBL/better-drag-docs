@@ -339,6 +339,16 @@
 .lab-tabs button:hover {
   color: var(--accent);
 }
+/* A deep link can introduce the change count during hydration. Keep its
+   space even at zero so the last tab never wraps into a new row. */
+.lab-tabs .change-count {
+  display: inline-block;
+  text-align: start;
+  width: 2.3em;
+  white-space: pre;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
 .lab-detail {
   padding-top: 18px;
   min-height: 240px;
@@ -533,7 +543,7 @@
     gap: 4px;
   }
   .lab-tabs {
-    gap: 4px 16px;
+    gap: 4px 12px;
   }
   .lab-tabs button {
     font-size: 13px;
