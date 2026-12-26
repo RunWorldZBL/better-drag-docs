@@ -1,4 +1,4 @@
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { articleInput, referenceInput } from '../tools/incremental.ts'
 import performanceUrl from '../vendor/performance.json?url'
 import soakUrl from '../vendor/soak.json?url'
@@ -61,5 +61,6 @@ export function link(route: Route) {
 }
 export async function markup(route: Route) {
   await loadRoute(route)
-  return renderToStaticMarkup(<App initialRoute={route} />)
+  const render = route.page === 'home' ? renderToString : renderToStaticMarkup
+  return render(<App initialRoute={route} />)
 }

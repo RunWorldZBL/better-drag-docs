@@ -1,42 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSite } from '../app/context.tsx'
 import { catalog, type DemoId, decode, type Group, ids } from '../examples/catalog.ts'
+import { groups } from '../examples/ExampleNav.tsx'
 import { Runtime } from '../examples/Runtime.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import './examples.css'
-export const groups = Array.from(new Set(ids.map((id) => catalog[id].group)))
-export function ExampleNav({ active }: { active: DemoId }) {
-  const { link, t, route } = useSite()
-  const nav = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const el = nav.current?.querySelector<HTMLElement>(`[data-demo-id="${active}"]`)
-    const parent = nav.current?.parentElement
-    if (el && parent && parent.scrollHeight > parent.clientHeight)
-      parent.scrollTop = Math.max(0, el.offsetTop - parent.clientHeight * 0.4)
-  }, [active])
-  return (
-    <nav className="doc-links" ref={nav}>
-      {groups.map((group) => (
-        <div key={group}>
-          <strong>{t(`group.${group}`)}</strong>
-          {ids
-            .filter((id) => catalog[id].group === group)
-            .map((id) => (
-              <a
-                key={id}
-                data-demo-id={id}
-                aria-current={active === id ? 'page' : undefined}
-                href={link('lab', id, active === id ? route.query : '')}
-              >
-                <Icon name={catalog[id].icon} />
-                {t(`demo.${id}`)}
-              </a>
-            ))}
-        </div>
-      ))}
-    </nav>
-  )
-}
+
 function Thumbnail({ id }: { id: DemoId }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)

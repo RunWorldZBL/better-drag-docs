@@ -979,8 +979,9 @@ function orbit(scene: Scene) {
     zoom = initialZoom
   const angle = make('span', 'angle')
   const controls = make('div', 'orbit-controls')
-  const out = make('button', 'nudge', '−'),
-    inside = make('button', 'nudge', '+')
+  const out = make('button', 'nudge'),
+    inside = make('button', 'nudge')
+  inside.classList.add('bd-studio-plus')
   const scale = make('span', 'zoom')
   const home = make('button', 'home', t('reset'))
   const hint = make('span', 'hint', t('rotate'))

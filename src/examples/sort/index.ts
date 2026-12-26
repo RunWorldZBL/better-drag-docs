@@ -25,6 +25,16 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, name: string, text?
   return element
 }
 
+function dragHandle(name: 'board-grip' | 'grip') {
+  const handle = node('span', name)
+  handle.innerHTML = `<svg aria-hidden="true" width=".75em" height="1em" viewBox="0 0 15 20" fill="currentColor">
+    <circle cx="4" cy="3" r="1.8"/><circle cx="11" cy="3" r="1.8"/>
+    <circle cx="4" cy="10" r="1.8"/><circle cx="11" cy="10" r="1.8"/>
+    <circle cx="4" cy="17" r="1.8"/><circle cx="11" cy="17" r="1.8"/>
+  </svg>`
+  return handle
+}
+
 function art(index: number) {
   const print = node('span', 'art')
   print.dataset.print = String(index % 6)
@@ -297,7 +307,7 @@ export function mount(
         row.tabIndex = 0
         describe(row, multiple ? 'group' : 'button')
         row.setAttribute('aria-label', name(i))
-        const grip = node('span', 'board-grip', '⠿')
+        const grip = dragHandle('board-grip')
         grip.setAttribute('aria-hidden', 'true')
         row.append(grip, art(i), node('span', 'title', name(i)))
         if (multiple) {
@@ -444,7 +454,7 @@ export function mount(
         rows.delete(code)
         if (!row.parentElement) {
           row.dataset.code = String(code)
-          const handle = node('span', 'grip', '⠿')
+          const handle = dragHandle('grip')
           describe(handle)
           handle.setAttribute('aria-label', `${name(code - 1)} ${number(code, 4)}`)
           row.append(
@@ -500,7 +510,11 @@ export function mount(
       const zone = node('div', 'target')
       zone.dataset.zone = t(allowed ? 'open' : 'closed')
       zone.dataset.allowed = String(allowed)
-      zone.append(node('span', 'target-label', zone.dataset.zone))
+      const label = node('span', 'target-label', zone.dataset.zone)
+      const mark = node('span', 'target-mark')
+      mark.setAttribute('aria-hidden', 'true')
+      label.prepend(mark)
+      zone.append(label)
       targets.append(zone)
       bindings.push(
         dropZone(zone, { group, accept: () => allowed, onDrop: ({ item }) => zone.append(item) }),

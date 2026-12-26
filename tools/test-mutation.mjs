@@ -35,6 +35,7 @@ try {
     'tsconfig.json',
     'tools',
     '.artifacts/page-cache',
+    '.artifacts/fonts',
     'archives',
   ]) {
     if (existsSync(file)) cpSync(file, path(file), { recursive: true })

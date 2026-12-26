@@ -4,9 +4,9 @@ import XCTest
 final class Smoke: XCTestCase {
   private let app = XCUIApplication()
 
-  private func open(_ path: String) {
+  private func open(_ path: String, locale: String = "en") {
     continueAfterFailure = false
-    app.launchEnvironment["EXAMPLE"] = path
+    app.launchEnvironment["EXAMPLE"] = "\(locale)/lab/\(path)"
     app.launch()
   }
 
@@ -98,16 +98,47 @@ final class Smoke: XCTestCase {
     XCTAssertGreaterThan(afterTurn - afterPinch, 20)
   }
 
+  func testEnglishControls() {
+    checkControls("en", hint: "Drag to move. Pinch to zoom.",
+                  labels: ["Zoom out", "Zoom in", "Rotate left", "Rotate right", "Reset view"])
+  }
+
+  func testChineseControls() {
+    checkControls("zh-CN", hint: "单指拖动，双指缩放。", labels: ["缩小", "放大", "向左旋转", "向右旋转", "还原视图"])
+  }
+
+  private func checkControls(_ locale: String, hint: String, labels: [String]) {
+    open("transform/", locale: locale)
+    XCTAssertTrue(app.staticTexts[hint].waitForExistence(timeout: 12))
+    for label in labels {
+      XCTAssertTrue(app.buttons[label].wait(for: \.isHittable, toEqual: true, timeout: 5), label)
+    }
+    snapshot("\(locale)-controls")
+    for (button, angle) in [(2, -15), (4, 0), (3, 15), (4, 0)] {
+      app.buttons[labels[button]].tap()
+      XCTAssertTrue(app.staticTexts["100%   /   \(angle)°"].waitForExistence(timeout: 3))
+    }
+  }
+
   func testBoardGrip() {
-    open("board/?gripOnly=true")
-    let card = app.otherElements["Pulse"]
-    let target = app.otherElements["Prism"]
+    checkBoardGrip("en", source: "Pulse", destination: "Prism", hint: "Drag the six dots", moved: "Moved")
+  }
+
+  func testChineseBoardGrip() {
+    checkBoardGrip("zh-CN", source: "脉冲", destination: "棱镜", hint: "拖动六点手柄", moved: "已移动")
+  }
+
+  private func checkBoardGrip(_ locale: String, source: String, destination name: String,
+                              hint: String, moved: String) {
+    open("board/?gripOnly=true", locale: locale)
+    let card = app.otherElements[source]
+    let target = app.otherElements[name]
     XCTAssertTrue(card.waitForExistence(timeout: 12))
-    let tip = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Swipe a title to scroll"))
-    XCTAssertTrue(tip.firstMatch.exists)
+    let tip = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", hint))
+    XCTAssertTrue(tip.firstMatch.wait(for: \.isHittable, toEqual: true, timeout: 5))
     let start = card.frame
     let destination = target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-    snapshot("board-start")
+    snapshot("\(locale)-board-start")
     let body = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     body.press(forDuration: 0.15, thenDragTo: destination)
     XCTAssertEqual(card.frame, start)
@@ -117,9 +148,9 @@ final class Smoke: XCTestCase {
       .withOffset(CGVector(dx: 20, dy: 0))
     grip.press(forDuration: 0.15, thenDragTo: destination)
     print("Board grip \(start) → \(card.frame)")
-    snapshot("board-end")
+    snapshot("\(locale)-board-end")
     XCTAssertEqual(card.frame.midX, target.frame.midX, accuracy: 2)
     XCTAssertGreaterThan(card.frame.midX - start.midX, 120)
-    XCTAssertTrue(app.staticTexts["Moved"].exists)
+    XCTAssertTrue(app.staticTexts[moved].exists)
   }
 }

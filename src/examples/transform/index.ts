@@ -47,6 +47,16 @@ function arrows(e: KeyboardEvent) {
   if (point) e.preventDefault()
   return point
 }
+const toolPaths = {
+  zoomOut: 'M5 12h14',
+  zoomIn: 'M5 12h14M12 5v14',
+  counter: 'M4 5v6h6M4 11a8 8 0 1 1 2 7',
+  clockwise: 'M20 5v6h-6M20 11a8 8 0 1 0 -2 7',
+  fit: 'M5 12a7 7 0 1 0 14 0 7 7 0 1 0 -14 0M2 12h5m10 0h5M12 2v5m0 10v5',
+}
+
+const star = 'M0 -8V8M-8 0H8M-5.7 -5.7L5.7 5.7M5.7 -5.7L-5.7 5.7'
+
 function poster() {
   const rings = Array.from(
     { length: 10 },
@@ -55,10 +65,10 @@ function poster() {
   ).join('')
   return `<svg viewBox="0 0 200 242" width="100%" height="100%" aria-hidden="true">
  <path fill="#3858fa" d="M0 0h200v242H0z"/>
- <g fill="#faf8ee" font-family="Arial, sans-serif" font-weight="900">
+ <g fill="#faf8ee" style="font-family:var(--display,sans-serif)" font-weight="900">
  <text x="9" y="40" font-size="42" letter-spacing="-3">ORBIT</text>
  <text x="190" y="20" text-anchor="end" font-size="11">06/26</text>
- <text x="190" y="38" text-anchor="end" font-size="14">✳</text>
+ <path transform="translate(184 32) scale(.75)" d="${star}" stroke="#faf8ee" stroke-width="2.5"/>
  </g>
  <circle cx="100" cy="133" r="52" fill="#111625"/>
  ${rings}
@@ -86,8 +96,9 @@ function scene(root: HTMLElement, id: string, options: Options, tools: Tools) {
   }
   const num = (key: string, fallback: number) =>
     typeof options[key] === 'number' && Number.isFinite(options[key]) ? options[key] : fallback
-  function button(key: string, icon: string, action: () => void) {
-    const el = add(controls, 'button', 'bdx-tool', icon)
+  function button(key: keyof typeof toolPaths, action: () => void) {
+    const el = add(controls, 'button', 'bdx-tool')
+    el.innerHTML = `<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${toolPaths[key]}"/></svg>`
     el.type = 'button'
     el.dataset.tool = key
     el.title = t(key)
@@ -228,13 +239,13 @@ function transformDemo(ui: Scene) {
     },
     { signal },
   )
-  button('zoomOut', '−', () => adjust(1 / 1.2, 0))
-  button('zoomIn', '+', () => adjust(1.2, 0))
+  button('zoomOut', () => adjust(1 / 1.2, 0))
+  button('zoomIn', () => adjust(1.2, 0))
   if (rotation) {
-    button('counter', '↶', () => adjust(1, -15))
-    button('clockwise', '↷', () => adjust(1, 15))
+    button('counter', () => adjust(1, -15))
+    button('clockwise', () => adjust(1, 15))
   }
-  button('fit', '⌖', () => draw(identity(), 'reset'))
+  button('fit', () => draw(identity(), 'reset'))
   draw(pose)
   watchSize(ui, () => draw(pose))
 }
@@ -334,7 +345,7 @@ function resizeDemo(ui: Scene, tools: Tools) {
     (_, i) =>
       `<path d="M${-68 + i * 13} 150l100-100h100" fill="none" stroke="#14151b" stroke-width="6"/>`,
   ).join('')
-  artboard.innerHTML = `<svg viewBox="0 0 240 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#e5f34a" d="M0 0h240v150H0z"/><circle cx="165" cy="72" r="59" fill="#ff652e"/>${lines}<text x="10" y="28" font-family="Arial,sans-serif" font-weight="900" font-size="24" letter-spacing="-1.5">02✳</text></svg>`
+  artboard.innerHTML = `<svg viewBox="0 0 240 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#e5f34a" d="M0 0h240v150H0z"/><circle cx="165" cy="72" r="59" fill="#ff652e"/>${lines}<text x="10" y="28" style="font-family:var(--display,sans-serif)" font-weight="900" font-size="24" letter-spacing="-1.5">02</text><path transform="translate(48 19)" d="${star}" stroke="black" stroke-width="3"/></svg>`
   const w = Math.min(stage.clientWidth - 76, 270)
   let rect = {
     x: (stage.clientWidth - w) / 2,
@@ -471,6 +482,7 @@ function groupDemo(ui: Scene) {
     node.type = 'button'
     node.setAttribute('aria-label', `${t('shape')} ${id + 1}`)
     node.setAttribute('aria-description', ui.hint.textContent ?? '')
+    add(node, 'span', 'bdx-check').setAttribute('aria-hidden', 'true')
     node.dataset.index = String(id)
     node.addEventListener(
       'click',
@@ -566,10 +578,10 @@ function groupDemo(ui: Scene) {
     )
   }
   const actions = [
-    button('zoomOut', '−', () => adjust(1 / 1.1, 0)),
-    button('zoomIn', '+', () => adjust(1.1, 0)),
-    button('counter', '↶', () => adjust(1, -15)),
-    button('clockwise', '↷', () => adjust(1, 15)),
+    button('zoomOut', () => adjust(1 / 1.1, 0)),
+    button('zoomIn', () => adjust(1.1, 0)),
+    button('counter', () => adjust(1, -15)),
+    button('clockwise', () => adjust(1, 15)),
   ]
   render()
   watchSize(ui, () => {

@@ -172,9 +172,16 @@ export default function Search() {
         )}
       </div>
       <div className="search-keys">
-        <kbd>↑ ↓</kbd>
+        <kbd>
+          <Icon name="arrow-up-line" />
+          <Icon name="arrow-down-line" />
+          <span className="sr">{t('tools.keyboard')}</span>
+        </kbd>
         {t('search.navigate')}
-        <kbd>↵</kbd>
+        <kbd>
+          <Icon name="corner-down-left-line" />
+          <span className="sr">Enter</span>
+        </kbd>
         {t('search.open')}
         <kbd>Esc</kbd>
         {t('search.dismiss')}

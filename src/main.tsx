@@ -1,12 +1,10 @@
-import '@fontsource-variable/space-grotesk'
-import '@fontsource-variable/manrope'
-import '@fontsource/ibm-plex-mono/latin-400.css'
+import '../.artifacts/fonts/web/site.css'
 import 'remixicon/fonts/remixicon.css'
 import './ui/base.css'
 import './ui/reading.css'
 import './pages/reports.css'
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { App } from './app/App.tsx'
 import { type Locale, locales, parseRoute } from './app/context.tsx'
 import { readSetting } from './app/preferences.ts'
@@ -21,10 +19,20 @@ async function start() {
   if ((url.pathname === '/' || url.pathname === '/index.html') && Object.hasOwn(locales, preferred))
     route.locale = preferred as Locale
   await loadRoute(route)
-  createRoot(root).render(
+  const app = (
     <StrictMode>
       <App initialRoute={route} />
-    </StrictMode>,
+    </StrictMode>
   )
+  // The static homepage has no personalized markup. Preserve its first paint
+  // while attaching gestures. A saved language can override the root document.
+  if (
+    root.querySelector('.hero') &&
+    route.page === 'home' &&
+    !route.missing &&
+    route.locale === document.documentElement.lang
+  )
+    hydrateRoot(root, app)
+  else createRoot(root).render(app)
 }
 void start()

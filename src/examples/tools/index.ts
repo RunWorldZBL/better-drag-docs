@@ -413,14 +413,14 @@ function independent(
     if (controls) {
       const row = node('div', 'actions', controls)
       node('strong', 'name', row, label)
-      for (const [icon, description, factor, turn] of [
-        ['−', `${t('tools.size')} ÷ 1.1`, 1 / 1.1, 0],
-        ['+', `${t('tools.size')} × 1.1`, 1.1, 0],
-        ['↶', `${t('tools.angle')} −15°`, 1, -15],
-        ['↷', `${t('tools.angle')} +15°`, 1, 15],
+      for (const [path, description, factor, turn] of [
+        ['M5 12h14', `${t('tools.size')} ÷ 1.1`, 1 / 1.1, 0],
+        ['M5 12h14M12 5v14', `${t('tools.size')} × 1.1`, 1.1, 0],
+        ['M4 5v6h6M4 11a8 8 0 1 1 2 7', `${t('tools.angle')} -15°`, 1, -15],
+        ['M20 5v6h-6M20 11a8 8 0 1 0 -2 7', `${t('tools.angle')} +15°`, 1, 15],
       ] as const) {
         const action = target('action', row, `${label} · ${description}`)
-        action.textContent = icon
+        action.innerHTML = `<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
         action.title = description
         action.addEventListener(
           'click',

@@ -76,6 +76,8 @@ try {
     }
     for (const setting of ['', query.toString()]) {
       await mount(id, setting)
+      // The standalone demo must work without a symbol font, including in forced colors.
+      assert.doesNotMatch(await page.locator('main').textContent(), /[⠿↶↷⌖✳−]/, id)
       if (id === 'recognizers') {
         // Check the shortcut at its real size after switching from touch to keyboard.
         await page.keyboard.press('Tab')
@@ -101,6 +103,17 @@ try {
     }
   }
   assert.deepEqual(compact, [])
+  await mount('transform')
+  for (const [label, angle] of [
+    ['Rotate left', -15],
+    ['Reset view', 0],
+    ['Rotate right', 15],
+  ]) {
+    const button = page.getByRole('button', { name: label })
+    assert.ok(await button.locator('svg[aria-hidden="true"]').isVisible(), label)
+    await button.press('Enter')
+    assert.equal(await page.evaluate(() => window.events.at(-1).rotation), angle)
+  }
   await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' })
   const targets = {
     nested: ['.tool-sheet', 'ArrowUp', 'panel'],
