@@ -176,15 +176,19 @@ test('ring and knob sliders include the end stop even when their step does not d
   }
 })
 
-test('second touch cancels, continues or hands off to a transform, with equivalent one-contact controls', async (t) => {
-  const { page, mount } = await setup(t, 'tools')
-  await page.setViewportSize({ width: 304, height: 640 })
+async function touchInput(page) {
   const cdp = await page.context().newCDPSession(page)
-  const touch = (type, ...points) =>
+  return (type, ...points) =>
     cdp.send('Input.dispatchTouchEvent', {
       type,
       touchPoints: points.map(([x, y], id) => ({ id: id + 1, x, y })),
     })
+}
+
+test('second touch cancels, continues or hands off to a transform, with equivalent one-contact controls', async (t) => {
+  const { page, mount } = await setup(t, 'tools')
+  await page.setViewportSize({ width: 304, height: 640 })
+  const touch = await touchInput(page)
   for (const mode of ['ignore', 'cancel', 'takeover']) {
     await mount('multi', `?sensitivity=1.5&secondPointer=${mode}`)
     const tile = page.locator('.tool-card').first()
@@ -211,6 +215,64 @@ test('second touch cancels, continues or hands off to a transform, with equivale
     }
   }
 })
+
+for (const input of ['pinch', 'buttons']) {
+  test(`multi keeps an edge card in bounds after ${input} without jumping on the next press`, async (t) => {
+    const { page, mount } = await setup(t, 'tools')
+    await page.setViewportSize({ width: input === 'pinch' ? 390 : 430, height: 844 })
+    await mount('multi', '?secondPointer=takeover')
+    const touch = await touchInput(page)
+    const frame = await page.locator('.tool-pair').boundingBox()
+    const tile = page.locator('.tool-card').first()
+    const measure = () =>
+      tile.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width, height: r.height }
+      })
+    const near = (actual, expected) =>
+      assert.ok(Math.abs(actual - expected) < 0.5, `${actual} ≠ ${expected}`)
+    const start = await measure()
+    await touch('touchStart', [start.x, start.y])
+    await touch('touchMove', [frame.x + 12, start.y])
+    await touch('touchEnd')
+    const edge = await measure()
+    near(edge.x - edge.width / 2, frame.x)
+    if (input === 'pinch') {
+      const { x, y } = edge
+      for (const end of ['touchCancel', 'touchEnd']) {
+        await touch('touchStart', [x - 12, y])
+        await touch('touchStart', [x - 12, y], [x + 12, y])
+        await touch('touchMove', [x - 24, y], [x + 24, y])
+        await page.waitForFunction(() => logbook.at(-1)?.scale === 2)
+        await touch(end)
+        if (end === 'touchCancel') {
+          const restored = await measure()
+          near(restored.width, edge.width)
+          near(restored.x, edge.x)
+        }
+      }
+    } else {
+      const controls = page.getByRole('button', { name: /A · / })
+      for (let i = 0; i < 8; i++) await controls.nth(1).tap()
+      near((await measure()).width, 2 * edge.width)
+      for (let i = 0; i < 3; i++) await controls.last().tap()
+    }
+    const zoom = await measure()
+    near(zoom.width, input === 'pinch' ? 2 * edge.width : frame.height)
+    near(zoom.x - zoom.width / 2, frame.x)
+    assert.ok(zoom.y - zoom.height / 2 >= frame.y - 0.5)
+    assert.ok(zoom.y + zoom.height / 2 <= frame.y + frame.height + 0.5)
+    for (const dx of [0, 10]) {
+      await touch('touchStart', [zoom.x, zoom.y])
+      const press = await measure()
+      near(press.x, zoom.x)
+      near(press.y, zoom.y)
+      if (dx) await touch('touchMove', [zoom.x + dx, zoom.y])
+      await touch('touchEnd')
+      near((await measure()).x, zoom.x + dx)
+    }
+  })
+}
 
 test('preview controls expose the submitted hue, support endpoints and keep the same result after resize', async (t) => {
   const { page, mount } = await setup(t, 'tools')
