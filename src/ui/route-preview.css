@@ -1,0 +1,46 @@
+.route-preview {
+  position: fixed;
+  inset: var(--top) 0 0;
+  background: var(--paper);
+  z-index: 38;
+  overflow: clip;
+}
+.route-preview .preview-lines {
+  display: grid;
+  width: 100%;
+  gap: 14px;
+  margin-block: 24px;
+}
+.route-preview .preview-lines .skeleton {
+  height: 0.88em;
+}
+.route-preview :is(.doc-sidebar, .doc-toc, .lab-sidebar, .lab-options) {
+  position: static;
+  overflow: clip;
+}
+.route-preview :is(.doc-sidebar, .doc-toc, .lab-sidebar, .lab-options) .preview-lines {
+  gap: 26px;
+}
+.route-preview .hero-copy .skeleton {
+  color: transparent;
+}
+.route-preview
+  :is(.reading-pane, .lab-main, .doc-sidebar, .report-lead, .inspector-grid > div)
+  > .skeleton
+  + .skeleton {
+  margin-top: 24px;
+}
+.route-preview .reading-pane > .button-row {
+  margin-bottom: 40px;
+}
+.route-preview .hero-copy h1 {
+  border-radius: 0.16em;
+  transform: scaleY(0.8);
+}
+.route-preview .hero-copy p {
+  mask-image: repeating-linear-gradient(black 0 0.88em, transparent 0.88em 1lh);
+}
+.route-preview .hero-shape.skeleton {
+  background: color-mix(in srgb, var(--muted) 15%, transparent);
+  box-shadow: none;
+}

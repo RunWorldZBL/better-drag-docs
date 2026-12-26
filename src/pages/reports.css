@@ -204,35 +204,6 @@
   font-size: 1.2rem;
   margin-bottom: 16px;
 }
-.version-list {
-  display: grid;
-  gap: 4px;
-}
-.version-list a {
-  padding: 14px;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  border-radius: 12px;
-  font-size: 0.9rem;
-}
-.version-list a strong {
-  font: 500 1rem var(--mono);
-}
-.version-list a small {
-  display: block;
-  color: var(--muted);
-  margin-top: 6px;
-  font-size: 0.78rem;
-}
-.version-list a:is(:hover, [aria-current]) {
-  background: var(--tint);
-  color: var(--accent);
-}
-.version-list a i {
-  font-size: 20px;
-}
 @media (max-width: 900px) {
   .report-grid,
   .versions-page .report-grid {

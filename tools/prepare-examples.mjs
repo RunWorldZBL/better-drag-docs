@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import ts from 'typescript'
 import { build } from 'vite'
-import { catalog } from '../src/examples/catalog.ts'
+import { catalog, ids } from '../src/examples/catalog.ts'
+import { helpKey, referencesFor } from '../src/examples/option-map.ts'
 import { archiveWords, previewWords } from './font-text.mjs'
 import { prepareFonts } from './fonts.mjs'
+import { optionLength } from './option-length.mjs'
 
 await prepareFonts()
 
@@ -50,6 +52,29 @@ for (const dep of ['better-drag', 'react', 'react-dom'])
   licenses[dep] = await read(`node_modules/${dep}/LICENSE`)
 
 await mkdir(output, { recursive: true })
+
+// Reserve lines for the active locale without putting the reference text
+// (or its network request) on the playground's initial path.
+const fields = new Set(
+  ids.flatMap((id) =>
+    Object.keys(catalog[id].options).flatMap((key) =>
+      helpKey(id, key) ? [] : referencesFor(id, key),
+    ),
+  ),
+)
+const references = {}
+for (const name of (await readdir('src/content/reference')).sort()) {
+  if (name.endsWith('.json')) Object.assign(references, await json(`src/content/reference/${name}`))
+}
+const lengths = Object.fromEntries(
+  Object.keys(locales).map((locale, i) => [
+    locale,
+    Object.fromEntries(
+      Array.from(fields, (field) => [field, optionLength(references[field].text[i])]),
+    ),
+  ]),
+)
+await emit('option-lengths.json', lengths)
 // Compile trusted modules at build time. A browser never needs a TypeScript
 // compiler, eval, a runtime bundler or a remote preview service.
 async function bundle(entry, name, file) {

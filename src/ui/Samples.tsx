@@ -51,11 +51,13 @@ export default function Samples({ id, settings }: { id: DemoId; settings: Settin
           type="button"
           className="button small"
           disabled={busy}
+          aria-busy={busy}
+          aria-label={busy ? t('common.loading') : undefined}
           onClick={save}
           data-download={format}
         >
           <Icon name="download-line" />
-          {t(busy ? 'common.loading' : 'lab.download')}
+          <span className={busy ? 'skeleton' : undefined}>{t('lab.download')}</span>
         </button>
       </div>
       {error ? <p role="alert">{t('lab.downloadFailed')}</p> : null}

@@ -280,6 +280,7 @@
   gap: 8px;
 }
 .tool-sample {
+  position: relative;
   height: 140px;
   border-radius: 16px;
   display: grid;
@@ -290,6 +291,19 @@
   font-weight: 700;
   padding: 10px;
   overflow-wrap: anywhere;
+}
+.tool-sample .tool-pending {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: #ffffff24;
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce="true"]) .tool-sample[data-preview-key] {
+    transition: background-color 160ms ease-out;
+  }
 }
 .tool-paired .tool-sample {
   min-height: 88px;

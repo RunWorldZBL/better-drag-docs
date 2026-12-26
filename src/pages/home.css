@@ -179,6 +179,12 @@
   left: 22%;
   top: 72%;
 }
+.flower .skeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mask: radial-gradient(closest-side, transparent 21%, black 22% 89%, transparent 90%);
+}
 .hero-shape.flower canvas {
   width: 100%;
   height: 100%;
@@ -301,6 +307,13 @@ main .home-demos {
   user-select: none;
   display: grid;
   place-items: center;
+}
+.mini-picture .motion-track {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
 }
 .mini-piece {
   position: absolute;

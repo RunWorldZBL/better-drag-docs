@@ -1,8 +1,36 @@
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { type Locale, useSite } from '../app/context.tsx'
 import { type Control, catalog, type DemoId, isRange, type Settings } from '../examples/catalog.ts'
 import { enabled, helpKey, referencesFor } from '../examples/option-map.ts'
 import { Icon } from './Icon.tsx'
+
+const lengths = Object.values(
+  import.meta.glob<Record<string, Record<string, number>>>(
+    '../../.artifacts/examples/option-lengths.json',
+    { eager: true, import: 'default' },
+  ),
+)[0]
+
+function meaningLines(fields: string[], locale: Locale, loading: boolean) {
+  const width = fields.reduce((total, field) => total + (lengths?.[locale]?.[field] ?? 32), 0)
+  // In space-separated languages a whole word may move to the next line.
+  const wordGap = /^(zh|ja)/.test(locale) ? 0 : locale === 'ko' ? 0.65 : 2
+  // Allow enough lines for narrow columns. The browser subtracts one actual
+  // column per line, collapsing unused ones without measuring the DOM.
+  const lines = []
+  for (let line = 0; line * 12 < width; line++) {
+    const run = width + (line === 1 ? 0.25 : line * wordGap)
+    const remaining = `calc(${run}em - ${line * 100}cqi)`
+    lines.push(
+      <span
+        key={remaining}
+        className={loading ? 'skeleton' : undefined}
+        style={{ '--remaining': remaining } as CSSProperties}
+      />,
+    )
+  }
+  return lines
+}
 
 function limits(control: Control) {
   if (isRange(control)) return [control.min, '–', control.max, control.unit].join('')
@@ -55,12 +83,11 @@ export function OptionGuide({ id, settings }: { id: DemoId; settings: Settings }
     route: { locale },
   } = useSite()
   const rows = Object.entries(catalog[id].options)
-  const notes = useExplanations(
-    locale,
-    rows.some(([name]) => !helpKey(id, name)),
-  )
+  const needed = rows.some(([name]) => !helpKey(id, name))
+  const notes = useExplanations(locale, needed)
+  const loading = needed && !notes.describe && (!notes.failed || notes.retrying)
   return (
-    <section className="setting-list">
+    <section className="setting-list" aria-busy={loading}>
       <p className="quiet" tabIndex={-1} ref={notes.hint}>
         {t('lab.rangeHint')}
       </p>
@@ -96,7 +123,20 @@ export function OptionGuide({ id, settings }: { id: DemoId; settings: Settings }
                 {unit}
               </code>
             </div>
-            {meaning ? <p data-meaning>{meaning}</p> : null}
+            {custom ? (
+              <p data-meaning>{meaning}</p>
+            ) : (
+              <div className="meaning-space">
+                {loading || meaning ? (
+                  <div aria-hidden="true">{meaningLines(fields, locale, loading)}</div>
+                ) : null}
+                {meaning ? (
+                  <p data-meaning className="load-in">
+                    {meaning}
+                  </p>
+                ) : null}
+              </div>
+            )}
             <div className="setting-details">
               <span>
                 {t('common.defaultValue')}{' '}

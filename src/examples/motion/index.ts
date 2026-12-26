@@ -74,12 +74,18 @@ export function fitGrid(handle: HTMLElement, grid: number) {
     // A short preview can still demonstrate the spring back to its only stop.
     return size + (steps ? steps * 2 * grid : Math.min(space, grid - 2))
   }
-  const observer = new ResizeObserver(([entry]) => {
-    if (!entry) return
-    const width = fit(entry.contentRect.width, handle.offsetWidth)
-    const height = fit(entry.contentRect.height, handle.offsetHeight)
+  const sizeTrack = (w: number, h: number) => {
+    const width = fit(w, handle.offsetWidth)
+    const height = fit(h, handle.offsetHeight)
     track.style.maxWidth = `${width}px`
     track.style.maxHeight = `${height}px`
+  }
+  // Fit the full-width track before its first paint, not a frame after the
+  // placeholder has gone. Use CSS pixels even in scaled gallery previews.
+  const initial = getComputedStyle(track)
+  sizeTrack(Number.parseFloat(initial.width), Number.parseFloat(initial.height))
+  const observer = new ResizeObserver(([entry]) => {
+    if (entry) sizeTrack(entry.contentRect.width, entry.contentRect.height)
   })
   observer.observe(stage)
   return () => {
