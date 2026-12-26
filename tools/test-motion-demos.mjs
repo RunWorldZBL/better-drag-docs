@@ -295,6 +295,9 @@ for (const input of ['pinch', 'buttons']) {
     const start = await measure()
     await touch('touchStart', [start.x, start.y])
     await touch('touchMove', [frame.x + 12, start.y])
+    // Hold the card still before lifting. A single fast move followed by an
+    // immediate lift can make Chromium consume the next tap to stop a fling.
+    await page.waitForTimeout(200)
     await touch('touchEnd')
     const edge = await measure()
     near(edge.x - edge.width / 2, frame.x)
@@ -314,7 +317,13 @@ for (const input of ['pinch', 'buttons']) {
       }
     } else {
       const controls = page.getByRole('button', { name: /A · / })
-      for (let i = 0; i < 8; i++) await controls.nth(1).tap()
+      for (let i = 0; i < 8; i++) {
+        await controls.nth(1).tap()
+        await page.waitForFunction(
+          (count) => window.logbook.filter((e) => e.type === 'transform').length === count,
+          i + 1,
+        )
+      }
       near((await measure()).width, 2 * edge.width)
       for (let i = 0; i < 3; i++) await controls.last().tap()
     }
