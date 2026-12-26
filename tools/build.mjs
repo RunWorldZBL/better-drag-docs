@@ -199,7 +199,7 @@ async function prerender({ template, templateFor, assets }) {
         'src/examples/*.{ts,tsx}',
         'src/export/*.ts',
       ),
-      examples: hashFiles('src/pages/Examples.tsx', 'src/examples/*.{ts,tsx}'),
+      examples: hashFiles('src/pages/{Examples,Gallery}.tsx', 'src/examples/*.{ts,tsx}'),
       api:
         shape +
         hashFiles(
