@@ -251,7 +251,7 @@
   "dev.direction": "Dirección",
   "dev.replayed": "Reproducción terminada",
   "dev.recording": "Grabando",
-  "dev.truncated": "Se alcanzó el límite de grabación. Solo se reproduce la parte guardada.",
+  "dev.truncated": "Grabación incompleta. Solo se reproducen los comandos guardados.",
   "dev.clean": "Empieza a grabar con el asa en reposo. Pulsa Escape durante el arrastre para examinar la cancelación.",
   "dev.frameHelp": "Los fotogramas usan el reloj del navegador. El retardo se mide desde la marca de tiempo del evento hasta la ejecución del controlador.",
   "dev.contact": "Añade un segundo receptor de eventos para examinar un puntero compartido.",

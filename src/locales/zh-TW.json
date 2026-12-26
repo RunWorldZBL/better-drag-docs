@@ -251,7 +251,7 @@
   "dev.direction": "方向",
   "dev.replayed": "重播結束",
   "dev.recording": "錄製中",
-  "dev.truncated": "已達錄製上限，僅重播已儲存的部分。",
+  "dev.truncated": "錄製不完整，僅重播已儲存的指令。",
   "dev.clean": "請在握把靜止時開始錄製。拖曳時按 Escape 可查看取消事件。",
   "dev.frameHelp": "影格率依瀏覽器時鐘計算。輸入延遲是從事件時間戳記到處理函式開始執行的間隔。",
   "dev.contact": "新增第二個監聽器，查看共用指標。",
