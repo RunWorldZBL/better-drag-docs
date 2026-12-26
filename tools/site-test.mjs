@@ -505,6 +505,63 @@ test('saved entries from a different version do not change the visible reorder i
     ['lab/removed', 'lab/free', 'lab/axis'],
   )
 })
+test('phone parameters scroll independently while the live preview and Done stay available', async (t) => {
+  for (const [width, height, id] of [
+    [320, 568, 'group'],
+    [568, 320, 'resize'],
+    [480, 320, 'free'],
+    [390, 844, 'free'],
+    [844, 390, 'transform'],
+  ]) {
+    const page = await visit(t, route(`zh-CN/lab/${id}/`), width, height, true)
+    const trigger = page.locator('[data-action=adjust]')
+    await trigger.tap()
+    const panel = page.getByRole('dialog')
+    const preview = panel.locator('.runtime')
+    const params = panel.locator('.parameters')
+    const first = panel.locator('.param button,.param input').first()
+    await first.waitFor()
+    const frame = await preview.boundingBox()
+    const done = panel.locator('.done')
+    const visible = async (control) =>
+      control.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        return (
+          r.top >= 0 &&
+          r.bottom <= innerHeight &&
+          el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+        )
+      })
+    assert.ok(await visible(first), `${id}: first setting must be reachable on open`)
+    assert.ok(await visible(done), `${id}: Done must be visible on open`)
+    if (width > height) assert.ok(frame.x + frame.width <= (await params.boundingBox()).x)
+    else assert.ok(frame.y + frame.height <= (await params.boundingBox()).y + 1)
+    if (id === 'free') {
+      const advanced = params.locator('summary')
+      await advanced.tap()
+      const last = params.locator('.param button').last()
+      await last.scrollIntoViewIfNeeded()
+      assert.ok(await visible(last))
+      assert.deepEqual(await preview.boundingBox(), frame)
+    }
+    await first.tap()
+    assert.ok(await visible(done))
+    await done.tap()
+    await panel.waitFor({ state: 'hidden' })
+    assert.equal(await page.locator('[data-runtime]').count(), 1)
+  }
+})
+
+test('changing orientation from the parameter panel leaves a visible focus target', async (t) => {
+  const page = await visit(t, route('en/lab/free/'), 320, 568)
+  const open = page.locator('[data-action=adjust]')
+  await open.tap()
+  await page.setViewportSize({ width: 932, height: 430 })
+  await page.keyboard.press('Escape')
+  await page.locator('dialog[open]').waitFor({ state: 'hidden' })
+  await page.locator('.lab-options :focus').waitFor({ timeout: 1500 })
+})
+
 test('landscape touch reaches the first setting and the live preview without scrolling', async (t) => {
   for (const [id, width, height] of [
     ['transform', 844, 390],

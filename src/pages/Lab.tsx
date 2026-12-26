@@ -20,6 +20,7 @@ import { Parameters } from '../ui/Parameters.tsx'
 import { Share } from '../ui/Share.tsx'
 import { Chart, Log, type TraceRow } from '../ui/Trace.tsx'
 import { ExampleNav } from './Examples.tsx'
+import './adjust.css'
 
 export const hasDemo = (id: string) => isDemo(id)
 const Samples = import.meta.env.SSR
@@ -31,7 +32,7 @@ type Tab = (typeof tabs)[number]
 // The host moves between the page and the dialog. React keeps one mounted example and event stream.
 function useLiveSurface(adjusting: boolean) {
   const stage = useRef<HTMLDivElement>(null)
-  const preview = useRef<HTMLDivElement>(null)
+  const preview = useRef<HTMLElement>(null)
   const [host, setHost] = useState<HTMLDivElement | null>(null)
   useLayoutEffect(() => {
     const el = document.createElement('div')
@@ -60,6 +61,16 @@ export function Lab() {
   const [menu, setMenu] = useState(false)
   const [focused, focus] = useState(false)
   const [phone, setPhone] = useState(false)
+  const desktopOptions = useRef<HTMLElement>(null)
+  const dismissOptions = () => {
+    setPhone(false)
+    const options = desktopOptions.current
+    if (options?.getClientRects().length) {
+      requestAnimationFrame(() =>
+        options.querySelector<HTMLElement>('.param :is(button,input)')?.focus(),
+      )
+    }
+  }
   const { host, stage, preview } = useLiveSurface(phone)
   const [tab, setTab] = useState<Tab>('code')
   const [reset, bump] = useState(0)
@@ -299,19 +310,25 @@ export function Lab() {
           ) : null}
         </div>
       </div>
-      <aside className="lab-options">{params}</aside>
+      <aside className="lab-options" ref={desktopOptions}>
+        {params}
+      </aside>
       {menu ? (
         <Dialog title={t('lab.choose')} close={() => setMenu(false)} kind="drawer">
           <ExampleNav active={id} />
         </Dialog>
       ) : null}
       {phone ? (
-        <Dialog title={t(`demo.${id}`)} close={() => setPhone(false)} kind="mobile-adjust">
-          <div className="adjust-preview" ref={preview} />
-          {params}
-          <button type="button" className="button primary done" onClick={() => setPhone(false)}>
-            {t('common.done')}
-          </button>
+        <Dialog
+          title={t(`demo.${id}`)}
+          close={dismissOptions}
+          closeLabel={t('common.done')}
+          kind="mobile-adjust"
+        >
+          <section className="adjust-preview" ref={preview} aria-label={t('lab.preview')} />
+          <section className="adjust-settings" aria-label={t('lab.settings')}>
+            {params}
+          </section>
         </Dialog>
       ) : null}
       {share ? <Share url={currentUrl} close={() => setShare(false)} /> : null}
