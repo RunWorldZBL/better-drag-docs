@@ -66,6 +66,19 @@
 
 1. **中 · Q25、Q33。** [异步指南](../src/content/guide/snippets.json)按 Esc 时曾撤销刚排入的复位任务。已区分节点移除与正常取消。Chrome 执行指南中的 TypeScript，从 0 拖到 80 再按 Esc，预览恢复为 0。
 2. **中 · Q38。** 上下键、Home、End 曾绕过松开刷新。现在[预览示例](../src/examples/tools/index.ts)共用释放策略。[回归](../tools/test-motion-demos.mjs)覆盖指针和全部六个按键。
-3. **中 · Q36。** 文案曾承诺其他键的启动时间不变。十语说明已明确全局节流和并发限制。对照模式把同一色相同时排入 A、B，两项的模拟耗时相同。单独放行 A 时，B 仍受全局间隔限制。两个键的虚线状态各自等到 `whenIdle(key)`，包含过期但无法取消的任务。[曲线](../tools/test-trace.mjs)分开展示两个键。
+3. **中 · [Q33](https://github.com/RunWorldZBL/better-drag/blob/b0c2d2e988724a920f74725a5bc682a4494a9f49/docs/project/decisions.md#L67)。** 文案曾承诺其他键的启动时间不变。十语说明已明确全局节流和并发限制。[双键调度回归](../tools/test-motion-demos.mjs#L365)验证对照模式把同一色相同时排入 A、B，两项的模拟耗时相同。单独放行 A 时，B 仍受全局间隔限制。两个键的虚线状态各自等到 `whenIdle(key)`，包含过期但无法取消的任务。[曲线](../tools/test-trace.mjs)分开展示两个键。
 
 规范轴有 3 项规则问题和 2 项判断意见，最影响操作的是触摸目标和键盘焦点。规格轴有 3 项中等问题，最容易带入用户代码的是取消时旧预览残留。本轮还在实际解压的项目中发现普通严格模式对可选键的类型推导不同，已显式声明事件数据类型并重跑下载检查。
+
+## 2026-12-27 · dev.2 事后核查
+
+[需求索引](project/traceability.md)以 dev.1 固定提交为起点。独立复查了示例与声明的对应关系、URL 处理、键盘焦点、减少动画和录制边界。下列验证不覆盖真机读屏或母语审校。
+
+- [#2](https://github.com/RunWorldZBL/better-drag-docs/issues/2) 和 [#5](https://github.com/RunWorldZBL/better-drag-docs/issues/5) · 系统设置和站内偏好分别检查按钮、卡片及伪元素的计算样式。窄屏从分享面板用快捷键搜索，保留外层面板。选中当前示例时曾留下分享面板并锁住滚动。复用主线的抽屉关闭逻辑，选中结果后才释放两层。跨页和同页导航、缺少 requestClose 的环境均已覆盖。
+- [#3](https://github.com/RunWorldZBL/better-drag-docs/issues/3) · 连续的无效参数曾漏删。现对照分享地址和还原的实验设置，保留合法值。
+- [#4](https://github.com/RunWorldZBL/better-drag-docs/issues/4)、[#18](https://github.com/RunWorldZBL/better-drag-docs/issues/18) 和 [#19](https://github.com/RunWorldZBL/better-drag-docs/issues/19) · 修正异步调度的决定编号、滚轮方向和预览副本描述。录制示例用旧包时有四组行为与新约定不符，验收以安装后的同版工件为准。直接导入源码只用于诊断。
+- [#20](https://github.com/RunWorldZBL/better-drag-docs/issues/20) · 原生检查误把同名祖先目录当成模块，导致正常下载示例也被拒绝。按安装工程边界核对入口，同时用外部源码和重复依赖验证拒绝路径。
+- [#21](https://github.com/RunWorldZBL/better-drag-docs/issues/21) · 390 × 844 触摸模拟中，卡片贴边放大后再次按下曾跳近 50 像素。复用按可用区域校正尺寸的实现，同时保存第一指的已拖位移，再次按下中心不动，下一步手指移动 10 像素，卡片跟随 10 像素。
+- [#22](https://github.com/RunWorldZBL/better-drag-docs/issues/22) · 短横屏上预览区域接收手势，最初只能在窄边滚动到首项参数。沿用移动端已有的调参布局。竖屏上下排，短横屏左右排，参数区单独滚动。触摸检查实际改变参数并操作预览。
+- [#23](https://github.com/RunWorldZBL/better-drag-docs/issues/23) · 缩放手柄原来只更新预览，分享地址会带上旧值。复核移动端反馈后撤回只区分标签的方案，沿用已有角度联动。预览调到 70° 后检查参数、只读代码和分享地址，再从参数回到 65° 并刷新，最后复位。旋转往返须保留已编辑尺寸。
+- [#48](https://github.com/RunWorldZBL/better-drag-docs/issues/48) · 保留 15 像素的传统滚动条复验，德语调试页的长标题使 305 像素内容区横向溢出 5 像素。简中首页的语言菜单曾让下方链接只露出 12 像素宽的点击区。让长标题按需换行，窄屏菜单在视口两侧留出边距。两项回归均先失败后通过，传统滚动条下重跑 159 个布局未再报告问题。

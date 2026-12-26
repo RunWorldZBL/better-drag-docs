@@ -50,14 +50,24 @@ async function shot(page, name) {
     `${name} fits`,
   )
 }
+// These two checks exercise the immediate transition. test-loading.mjs
+// separately holds requests open to exercise the delayed skeleton transition.
+async function readyExamples(page) {
+  await page.evaluate(async () => {
+    const { loadRoute } = await import('/src/app/views.tsx')
+    await loadRoute({ locale: 'en', page: 'examples', id: '', query: '', hash: '' })
+  })
+}
+
 test('the page never fades through a blank theme surface during navigation', async (t) => {
   const page = await visit(t, route('en/'), 1180, 760)
+  await readyExamples(page)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   // A small stationary contrast target is present on both pages. Even a single
   // intermediate frame painted in the theme colour would wash it out.
   await page.addStyleTag({
     content:
-      'body::after { content: ""; position: fixed; inset: 84px 0 0 auto; width: 12px; background: #264398; z-index: 5; }',
+      'body::after { content: ""; position: fixed; inset: 84px auto 0 32px; width: 12px; background: #264398; z-index: 5; }',
   })
   await page.locator('.main-header nav a[href*="/examples/"]').click()
   await page.waitForFunction(
@@ -79,7 +89,7 @@ test('the page never fades through a blank theme surface during navigation', asy
       }
     }, time)
     const { data } = PNG.sync.read(
-      await page.screenshot({ clip: { x: 1174, y: 100, width: 1, height: 600 } }),
+      await page.screenshot({ clip: { x: 38, y: 100, width: 1, height: 600 } }),
     )
     for (let i = 0; i < data.length; i += 4) {
       assert.ok(Math.abs(data[i] - 38) <= 3, `unexpected surface colour at ${time}ms`)
@@ -108,6 +118,7 @@ test('the gallery and playground are populated on the first frame of a page chan
 
 test('page reveals keep the live destination still and yield to the next input', async (t) => {
   const page = await visit(t, route('en/'))
+  await readyExamples(page)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const motion = () => page.evaluate(() => document.documentElement.dataset.pageMotion)
   const transitioning = () =>
@@ -120,7 +131,7 @@ test('page reveals keep the live destination still and yield to the next input',
       { timeout: 1500 },
     )
   await page.locator('.main-header nav a[href*="/examples/"]').click()
-  await page.locator('.example-grid').waitFor()
+  await page.locator('main .example-grid').waitFor()
   await transitioning()
   const departure = await page.evaluate(() => {
     const effect = document
@@ -173,7 +184,7 @@ test('another click reaches the visible navigation during a page reveal', async 
     const box = await next.boundingBox()
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     await page
-      .locator(width === 390 ? 'dialog.drawer[open]' : '.example-grid')
+      .locator(width === 390 ? 'dialog.drawer[open]' : 'main .example-grid')
       .waitFor({ timeout: 1500 })
   }
 })
@@ -185,7 +196,7 @@ test('history restores missing sections and works without browser view transitio
     Object.defineProperty(document, 'startViewTransition', { value: undefined }),
   )
   await page.locator('.main-header nav a[href*="/examples/"]').click()
-  await page.locator('.example-grid').waitFor()
+  await page.locator('main .example-grid').waitFor()
   await page.goBack()
   await page.locator('#missing-section:focus').waitFor({ timeout: 1500 })
   await page.keyboard.press('Control+k')
@@ -300,7 +311,14 @@ test('the homepage keeps its reset button in place as signed coordinates widen',
   await page.mouse.up()
   assert.match(await page.locator('.hero-readout output').innerText(), /X -\d{3}/)
   assert.equal((await reset.boundingBox()).x, before.x)
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+  // Headless Chromium can hide the scrollbar but still reserve its gutter.
+  const widths = await page.evaluate(() => ({
+    viewport: innerWidth,
+    content: Math.min(document.body.clientWidth, document.documentElement.clientWidth),
+    scroll: document.documentElement.scrollWidth,
+  }))
+  assert.equal(widths.viewport, 320)
+  assert.equal(widths.scroll, widths.content)
 })
 
 test('language names stay aligned with local flags and a single shared English link', async (t) => {
@@ -334,6 +352,30 @@ test('language names stay aligned with local flags and a single shared English l
     assert.ok(
       await page.locator('.language-list').evaluate((el) => el.scrollWidth <= el.clientWidth),
     )
+  }
+})
+
+test('long German inspector headings fit the available width on a narrow phone', async (t) => {
+  const page = await visit(t, route('de/inspector/'), 305, 600)
+  const heading = page.locator('.inspect-heading h1')
+  assert.equal(await heading.textContent(), 'Gesteninspektor')
+  assert.ok(await heading.evaluate((el) => el.scrollWidth <= el.clientWidth))
+  assert.ok(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth ===
+        Math.min(document.body.clientWidth, document.documentElement.clientWidth),
+    ),
+  )
+})
+
+test('the phone language menu covers the full width of underlying hero links', async (t) => {
+  const page = await visit(t, route('zh-CN/'), 375, 844)
+  await page.locator('[data-action=language]').click()
+  const panel = await page.locator('.language-list').boundingBox()
+  for (const selector of ['.version-note', '.hero-actions .primary']) {
+    const link = await page.locator(selector).boundingBox()
+    assert.ok(panel.x <= link.x && panel.x + panel.width >= link.x + link.width, selector)
   }
 })
 
@@ -617,7 +659,9 @@ test('a failed preferences request can be retried inside the open drawer', async
 test('the settings drawer changes the page, supports keyboard dismissal and restores saved choices on reload', async (t) => {
   const page = await visit(t)
   await page.getByRole('button', { name: 'Preferences' }).click()
-  await page.getByRole('button', { name: 'Dark', exact: true }).click({ timeout: 1200 })
+  const dark = page.getByRole('button', { name: 'Dark', exact: true })
+  await dark.waitFor({ state: 'visible', timeout: 1200 })
+  await dark.click({ timeout: 4000 })
   await page.getByLabel('Six-digit HEX color').fill('#fe4400')
   await page.getByRole('button', { name: 'High contrast' }).click()
   await page.keyboard.press('Escape')
@@ -715,6 +759,33 @@ test('search shortcuts accept typing from the first keystroke', async (t) => {
     await page.keyboard.press('Escape')
     await page.locator('dialog').waitFor({ state: 'hidden', timeout: 1500 })
   }
+})
+
+test('search accepts the first input when reopened at the end of its exit', async (t) => {
+  const page = await visit(t, route('zh-CN/'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.locator('.search-trigger').click()
+  await page.locator('dialog.search').evaluate(async (dialog) => {
+    await Promise.allSettled(dialog.getAnimations().map((a) => a.finished))
+    dialog.requestClose()
+    const exit = dialog.getAnimations().find((a) => a.transitionProperty === 'opacity')
+    if (!exit) throw Error('Expected a search exit transition')
+    // Deliver the shortcut at the transition boundary, before queued render work.
+    // The dialog releases its surface on either completion or cancellation.
+    await Promise.allSettled([exit.finished])
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'k', ctrlKey: true }),
+    )
+  })
+  await page.keyboard.type('drag')
+  const input = page.locator('dialog.search input[type=search]')
+  assert.equal(await input.inputValue({ timeout: 2000 }), 'drag')
+  assert.ok(await input.evaluate((el) => el === document.activeElement))
+  await page.keyboard.press('Escape')
+  assert.equal(await input.inputValue(), '')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('dialog[open]').count(), 0)
+  assert.equal(await page.evaluate(() => document.body.style.overflow), '')
 })
 
 test('search keeps a visible focus ring on a fresh mobile page and restores its trigger', async (t) => {
@@ -1224,10 +1295,14 @@ test('phone grid previews keep the whole handle in view and settle on a reachabl
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
     await touch('touchStart', { x, y })
     await touch('touchMove', { x: x + 56, y: y + 32 })
-    await touch('touchMove', { x: 384, y: y + 170 })
+    // A classic scrollbar consumes part of the viewport. Drag past the
+    // stage, then require the last reachable grid stop, including on Linux.
+    const travel = await tile.evaluate((el) => (el.parentElement.clientWidth - el.offsetWidth) / 2)
+    assert.ok(travel >= 80 && travel % 40 === 0)
+    await touch('touchMove', { x: area.x + area.width + 4, y: y + 170 })
     await page.waitForFunction(
-      ([el, start]) => el.getBoundingClientRect().x > start.x + 80,
-      [await tile.elementHandle(), start],
+      ([el, target]) => Math.abs(el.getBoundingClientRect().x - target) < 0.1,
+      [await tile.elementHandle(), start.x + travel],
       { timeout: 1000 },
     )
     const edge = await tile.boundingBox()
@@ -1756,3 +1831,99 @@ test('tapping the backdrop dismisses settings in a WebView without requestClose'
   await modal.waitFor({ state: 'hidden', timeout: 800 })
   assert.ok(await button.evaluate((el) => el.matches(':focus')))
 })
+
+test('landscape touch reaches the first setting and the live preview without scrolling', async (t) => {
+  for (const [id, width, height] of [
+    ['transform', 844, 390],
+    ['resize', 844, 390],
+    ['photo', 844, 390],
+    ['orbit', 844, 390],
+    ['resize', 480, 320],
+  ]) {
+    const page = await visit(t, route(`zh-CN/lab/${id}/`), width, height, true)
+    const adjust = page.locator('[data-action=adjust]')
+    await adjust.tap()
+    const dialog = page.locator('dialog[open]')
+    const control = dialog.locator('.param button,.param input[type=range]').first()
+    await control.waitFor()
+    // A locator click would scroll an off-screen control into view before testing it.
+    const box = await control.boundingBox()
+    const sheet = await dialog.boundingBox()
+    assert.ok(box.y + box.height <= sheet.y + sheet.height, `${id} at ${width}px`)
+    await page.touchscreen.tap(box.x + box.width * 0.75, box.y + box.height / 2)
+    await page.waitForFunction(() => location.search !== '', null, { timeout: 1500 })
+    assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth), id)
+    if (id === 'transform') {
+      const cdp = await page.context().newCDPSession(page)
+      const poster = dialog.locator('.bdx-print')
+      const start = await poster.boundingBox()
+      const x = start.x + start.width / 2
+      const y = start.y + start.height / 2
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: x + 32, y }],
+      })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      assert.ok(Math.abs((await poster.boundingBox()).x - start.x - 32) < 1)
+    }
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    assert.equal(await page.evaluate(() => document.body.style.overflow), '')
+    assert.ok(await adjust.evaluate((el) => document.activeElement === el))
+  }
+})
+
+test('system and site reduced motion stop control and gallery transitions', async (t) => {
+  const page = await visit(t, route('en/examples/'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.getByRole('button', { name: 'Preferences' }).click()
+  const toggle = page.getByRole('button', { name: 'Reduce motion' })
+  await toggle.waitFor()
+  const transitions = () =>
+    page.evaluate(() => {
+      const active = (selector, pseudo = null) =>
+        getComputedStyle(document.querySelector(selector), pseudo)
+          .transitionDuration.split(',')
+          .some((duration) => parseFloat(duration) > 0)
+      return {
+        button: active('dialog .button'),
+        switch: active('dialog .toggle i', '::before'),
+        card: active('[data-example-link=free]'),
+      }
+    })
+  const normal = { button: true, switch: true, card: true }
+  const reduced = { button: false, switch: false, card: false }
+  assert.deepEqual(await transitions(), normal)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert.deepEqual(await transitions(), reduced, 'system preference')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  assert.deepEqual(await transitions(), normal)
+  await toggle.click()
+  assert.deepEqual(await transitions(), reduced, 'site preference')
+  await toggle.click()
+  assert.deepEqual(await transitions(), normal)
+})
+
+for (const supported of [true, false]) {
+  test(`shortcut search closes the share sheet on same-page navigation when requestClose is ${supported ? 'available' : 'missing'}`, async (t) => {
+    const page = await visit(t, route('en/lab/free/?axis=x'), 390, 750)
+    if (!supported)
+      await page.evaluate(() => {
+        HTMLDialogElement.prototype.requestClose = undefined
+      })
+    await page.locator('[data-action=share]').click()
+    await page.getByRole('dialog', { name: 'Share these settings' }).waitFor()
+    await page.keyboard.press('Control+k')
+    await page.locator('dialog input[type=search]').fill('Free drag')
+    assert.equal(await page.locator('dialog[open]').count(), 2)
+    assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden')
+    await page.keyboard.press('Enter')
+    await page.waitForURL('**/lab/free/', { timeout: 1500 })
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, {
+      timeout: 1500,
+    })
+    assert.equal(await page.locator('dialog[open]').count(), 0)
+    assert.equal(await page.evaluate(() => document.body.style.overflow), '')
+  })
+}

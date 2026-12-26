@@ -20,3 +20,15 @@ test('the share URL round trips only known valid settings for the selected demo'
   assert.equal(decode('photo', '?exposure=0.003').exposure, 0)
   for (const id of Object.keys(catalog)) assert.equal(encode(id, decode(id, '')), '')
 })
+
+test('share links drop consecutive invalid settings and preserve valid non-default values', () => {
+  const query = encode('free', {
+    axis: 'invalid',
+    angle: 'invalid',
+    switchThreshold: -1,
+    sensitivity: 1.5,
+    bounded: true,
+  })
+  assert.equal(query, '?sensitivity=1.5')
+  assert.deepEqual(decode('free', query), { ...decode('free', ''), sensitivity: 1.5 })
+})

@@ -650,19 +650,19 @@
   },
   "DraggableOptions.preview": {
     "text": [
-      "Return a detached preview node for pointer drags. Set false to hide it.",
-      "指针拖动时返回脱离 DOM 的预览节点。设为 false 关闭。",
-      "指標拖曳時傳回未掛載的預覽節點。設為 false 關閉。",
-      "ポインター操作用に未接続のプレビュー要素を返します。false で非表示です。",
-      "포인터 드래그에 사용할 분리된 미리보기 노드를 반환합니다. false로 숨깁니다.",
-      "Liefert ein nicht eingehängtes Vorschauelement. false blendet es aus.",
-      "Renvoie un aperçu détaché pour le pointeur. false le masque.",
-      "Devuelve una vista previa sin insertar para el puntero. false la oculta.",
-      "Retorna um nó de prévia separado para o ponteiro. false oculta a prévia.",
-      "Возвращает отдельный узел предпросмотра для указателя. false скрывает его."
+      "Pointer drags show an inert overlay. By default, cloneNode(true) copies the item, then id and name are removed from the copy and all its descendants. Return a detached node for a custom preview or set false to hide it.",
+      "指针拖动时，预览浮层带有 inert 属性。默认用 cloneNode(true) 复制拖动项，再移除副本根节点及所有后代的 id 和 name。自定义预览时返回未挂载的节点，设为 false 可关闭预览。",
+      "使用指標拖曳時，預覽浮層帶有 inert 屬性。預設用 cloneNode(true) 複製拖曳項目，再移除副本根節點及所有後代的 id 和 name。自訂預覽時請傳回未掛載的節點，設為 false 可關閉預覽。",
+      "ポインターでドラッグすると、inert 属性の付いたプレビューが重なって表示されます。既定では cloneNode(true) で項目を複製し、複製した要素とそのすべての子孫から id と name を削除します。独自のプレビューには DOM に未接続のノードを返します。false で非表示にできます。",
+      "포인터로 드래그하면 inert 속성이 있는 미리보기 레이어가 표시됩니다. 기본적으로 cloneNode(true)로 항목을 복제한 다음 복제본의 루트와 모든 하위 요소에서 id와 name을 제거합니다. 사용자 지정 미리보기에는 DOM에 연결되지 않은 노드를 반환하세요. false로 설정하면 미리보기가 숨겨집니다.",
+      "Beim Ziehen mit einem Zeiger erhält die Vorschau das Attribut inert. Standardmäßig kopiert cloneNode(true) das Element. Anschließend werden id und name aus der Kopie und allen ihren Nachfahren entfernt. Für eine eigene Vorschau geben Sie einen nicht eingebundenen Knoten zurück. Mit false blenden Sie die Vorschau aus.",
+      "Pendant le glissement au pointeur, la superposition porte l’attribut inert. Par défaut, cloneNode(true) copie l’élément, puis les attributs id et name sont retirés de la copie et de tous ses descendants. Pour personnaliser l’aperçu, renvoyez un nœud détaché du DOM. La valeur false masque l’aperçu.",
+      "Al arrastrar con el puntero, la vista previa se superpone con el atributo inert. Por defecto, cloneNode(true) copia el elemento y luego se eliminan id y name de la copia y de todos sus descendientes. Para personalizar la vista previa, devuelve un nodo separado del DOM. Usa false para ocultarla.",
+      "Ao arrastar com o ponteiro, a prévia aparece em uma camada com o atributo inert. Por padrão, cloneNode(true) copia o item e depois os atributos id e name são removidos da cópia e de todos os seus descendentes. Para personalizar a prévia, retorne um nó desconectado do DOM. Use false para ocultá-la.",
+      "При перетаскивании указателем слой предпросмотра получает атрибут inert. По умолчанию cloneNode(true) копирует элемент, затем у копии и всех её потомков удаляются атрибуты id и name. Для своего варианта верните узел, не подключённый к DOM. Значение false скрывает предпросмотр."
     ],
     "example": "import { type DraggableOptions } from 'better-drag/dnd'\n\nfunction previewLabel(item: HTMLElement) {\n  const label = item.ownerDocument.createElement('div')\n  label.textContent = item.textContent\n  return label\n}\n\nexport const options: DraggableOptions = {\n  preview: ({ item }) => previewLabel(item),\n}",
-    "default": "cloneNode(true)",
+    "default": "cloneNode(true) − id, name",
     "range": "false | (drag) => HTMLElement",
     "concise": "preview: ({ item }) => previewLabel(item)"
   },

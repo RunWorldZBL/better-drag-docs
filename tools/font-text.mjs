@@ -61,7 +61,7 @@ export function corpus(locale) {
     motion: demo + text(words, /^p\./) + labels.studio + labels.transform,
     guide: JSON.stringify(guide),
     api: notes + text(words, /^(ref\.|common\.)/),
-    ui: JSON.stringify(words),
+    ui: JSON.stringify(words) + JSON.stringify(json('src/content/versions.json')[locale]),
   }
   const all = Object.values(groups).join('') + locales[locale]
   return {

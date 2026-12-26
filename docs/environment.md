@@ -84,4 +84,4 @@ REQUIRE_ALL_BROWSERS=1 ./tools/dev check:all
 
 ## 持续集成
 
-[只读工作流](ci/verify.yml)是待启用的模板。维护者获得工作流写入权限后可以放入 `.github/workflows/`。模板不包含发布步骤。当前验收采用本地检查结果。
+[PR 工作流](../.github/workflows/verify.yml)使用只读权限安装依赖、准备引擎并运行全套检查。[副本](ci/verify.yml)便于核对。远程结果见各 PR 对应提交的 Actions 记录。工作流没有部署或发布步骤。

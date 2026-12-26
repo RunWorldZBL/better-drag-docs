@@ -207,6 +207,6 @@ export function encode(id: string, settings: Settings) {
       params.set(key, String(settings[key]))
   }
   const validated = decode(id, params.toString())
-  for (const [key, value] of params) if (String(validated[key]) !== value) params.delete(key)
+  for (const [key, value] of [...params]) if (String(validated[key]) !== value) params.delete(key)
   return params.size ? `?${params.toString()}` : ''
 }
