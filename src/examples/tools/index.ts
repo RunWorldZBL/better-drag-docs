@@ -359,27 +359,30 @@ function independent(
     const tile = target('card', frame, `${t('tools.object')} ${label}`)
     tile.textContent = label
     const ids = new Set<number>()
-    let scale = 1,
+    // A smaller preview can temporarily constrain both scale and translation.
+    let requestedScale = 1,
+      requestedPosition = origin,
       rotation = 0
     let lastScale = 1,
       lastRotation = 0
-    let lastPosition = origin
-    function draw() {
-      tile.style.transform = `scale(${scale}) rotate(${rotation}deg)`
-    }
-    function transform(nextScale: number, degrees: number, restore?: Point) {
-      scale = clamp(nextScale, 2, 0.55)
-      rotation = degrees
-      draw()
-      // CSS transforms change the visual bounds without notifying ResizeObserver.
-      const rect = tile.getBoundingClientRect()
-      const fit = Math.min(frame.clientWidth / rect.width, frame.clientHeight / rect.height)
-      if (fit < 1) {
-        scale *= fit
-        draw()
+    function fit() {
+      const paint = (scale: number) => {
+        tile.style.transform = `scale(${scale}) rotate(${rotation}deg)`
       }
+      paint(requestedScale)
+      const box = tile.getBoundingClientRect()
+      const ratio = Math.min(frame.clientWidth / box.width, frame.clientHeight / box.height)
+      const scale = ratio > 0 && ratio < 1 ? requestedScale * ratio : requestedScale
+      if (scale !== requestedScale) paint(scale)
+      // CSS transforms change the visual bounds without resizing the layout box.
       controller.refresh()
-      if (restore) controller.moveTo(restore)
+      if (!controller.active) controller.moveTo(requestedPosition)
+      return scale
+    }
+    function transform(nextScale: number, degrees: number) {
+      requestedScale = clamp(nextScale, 2, 0.55)
+      rotation = degrees
+      const scale = fit()
       status.value = `${label}  ${t('tools.size')} ${scale.toFixed(2)}×  ${Math.round(rotation)}°`
       emit('transform', { component: label, scale, rotation })
     }
@@ -387,7 +390,7 @@ function independent(
       recognizers: ['transform'],
       onGesture: (e) => {
         if (e.name !== 'transform') return
-        if (e.phase === 'cancel') transform(lastScale, lastRotation, lastPosition)
+        if (e.phase === 'cancel') transform(lastScale, lastRotation)
         else transform(lastScale * e.scale, lastRotation + e.rotation)
       },
     })
@@ -403,9 +406,11 @@ function independent(
         const action = target('action', row, `${label} · ${description}`)
         action.textContent = icon
         action.title = description
-        action.addEventListener('click', () => transform(scale * factor, rotation + turn), {
-          signal,
-        })
+        action.addEventListener(
+          'click',
+          () => transform(requestedScale * factor, rotation + turn),
+          { signal },
+        )
       }
     }
     clean.push(() => g.destroy())
@@ -415,8 +420,8 @@ function independent(
         sensitivity: Number(settings.sensitivity),
         secondPointer: settings.secondPointer as 'ignore' | 'takeover' | 'cancel',
         onTakeover(contacts, position) {
-          lastPosition = position
-          lastScale = scale
+          requestedPosition = position
+          lastScale = requestedScale
           lastRotation = rotation
           for (const input of contacts)
             if (input.id !== undefined) {
@@ -428,9 +433,16 @@ function independent(
           status.value = `${label}  X ${Math.round(e.x)}  Y ${Math.round(e.y)}`
           emit('change', { component: label, x: e.x, y: e.y })
         },
+        onSettled: (e) => {
+          if (e.changed) requestedPosition = e.position
+        },
         onCancel: (e) => emit('cancel', { component: label, reason: e.reason ?? '' }),
       }),
     )
+    const observer = new ResizeObserver(fit)
+    observer.observe(tile)
+    observer.observe(frame)
+    clean.push(() => observer.disconnect())
     for (const type of ['pointermove', 'pointerup', 'pointercancel'] as const)
       window.addEventListener(
         type,

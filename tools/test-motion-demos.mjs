@@ -206,6 +206,8 @@ test('second touch cancels, continues or hands off to a transform, with equivale
     else if (mode === 'cancel') assert.ok(events.some((e) => e.reason === 'second-pointer'))
     else {
       assert.ok(Math.abs(events.at(-1).scale - 1.5) < 0.01)
+      const zoom = await tile.boundingBox()
+      assert.equal(Math.round(zoom.x + zoom.width / 2 - x), 15, 'takeover keeps the first drag')
       const controls = page.getByRole('button', { name: /A · / })
       assert.equal(await controls.count(), 4)
       await controls.nth(1).press('Enter')
