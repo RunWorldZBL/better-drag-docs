@@ -8,6 +8,7 @@ import './reports.css'
 
 export function Versions() {
   const { t, link } = useSite()
+  const dev2 = release.version === '1.0.0-dev.2'
   return (
     <article className="report-page versions-page">
       <div className="report-lead">
@@ -50,6 +51,22 @@ export function Versions() {
           </section>
           <section>
             <h2>{t('versions.changes')}</h2>
+            {dev2 && (
+              <>
+                <h3>v{release.version}</h3>
+                <p>{t('versions.motionFixes')}</p>
+                <p>{t('versions.gestureFixes')}</p>
+                <div className="button-row">
+                  {['axis', 'bounce', 'transform', 'nested'].map((id) => (
+                    <a key={id} className="button small" href={link('lab', id)}>
+                      {t(`demo.${id}`)} <Icon name="arrow-right-line" />
+                    </a>
+                  ))}
+                </div>
+                <p>{t('versions.checks')}</p>
+                <h3>v1.0.0-dev.1</h3>
+              </>
+            )}
             <p>{t('versions.features')}</p>
             <ul>
               {['DraggableOptions.touchHandle', 'PreviewQueue.flush', 'PreviewQueue.whenIdle'].map(
@@ -88,7 +105,12 @@ export function Versions() {
           </section>
           <section>
             <h2>{t('versions.migration')}</h2>
-            <p>{t('versions.upgrade')}</p>
+            <p>{t(dev2 ? 'versions.upgradeFromDev1' : 'versions.upgrade')}</p>
+            {dev2 && (
+              <a className="text-link" href={link('inspector')}>
+                {t('nav.inspector')} <Icon name="arrow-right-line" />
+              </a>
+            )}
             <a className="text-link" href={link('guide', 'start')}>
               {t('home.start')} <Icon name="arrow-right-line" />
             </a>
