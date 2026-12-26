@@ -578,6 +578,9 @@ test('mobile example actions keep settings, close old sheets and offer full-size
   await page.locator('dialog input[type=search]').fill('Direction lock')
   await page.keyboard.press('Enter')
   await page.waitForURL('**/lab/axis/', { timeout: 1500 })
+  await page
+    .getByRole('heading', { name: 'Direction lock', exact: true })
+    .waitFor({ timeout: 1500 })
   await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 1500 })
   assert.equal(await page.evaluate(() => document.body.style.overflow), '')
 })
@@ -657,4 +660,18 @@ test('system and site reduced motion stop control and gallery transitions', asyn
   assert.deepEqual(await transitions(), reduced, 'site preference')
   await toggle.click()
   assert.deepEqual(await transitions(), normal)
+})
+
+test('shortcut search replaces the share sheet even when returning to the same example', async (t) => {
+  const page = await visit(t, route('en/lab/free/?axis=x'), 390, 750)
+  await page.locator('[data-action=share]').click()
+  await page.getByRole('dialog', { name: 'Share these settings' }).waitFor()
+  await page.keyboard.press('Control+k')
+  await page.locator('dialog input[type=search]').fill('Free drag')
+  assert.equal(await page.locator('dialog[open]').count(), 1)
+  assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden')
+  await page.keyboard.press('Enter')
+  await page.waitForURL('**/lab/free/', { timeout: 1500 })
+  await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 1500 })
+  assert.equal(await page.evaluate(() => document.body.style.overflow), '')
 })

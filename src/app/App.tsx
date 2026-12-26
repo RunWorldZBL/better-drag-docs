@@ -288,12 +288,14 @@ export function App({ initialRoute }: { initialRoute: Route }) {
       if (e.isComposing) return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
+        // Page dialogs own their scroll lock even when search leads back to the same route.
+        if (!panel) document.querySelector<HTMLDialogElement>('dialog[open]')?.requestClose()
         setPanel('search')
       }
     }
     window.addEventListener('keydown', keys)
     return () => window.removeEventListener('keydown', keys)
-  }, [])
+  }, [panel])
   return (
     <SiteContext
       value={{
