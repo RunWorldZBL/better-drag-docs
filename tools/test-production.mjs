@@ -116,9 +116,43 @@ async function firstPaint(create, origin) {
   }
 }
 
+async function searchOpening(create, visit) {
+  const page = await create({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    localStorage.setItem('better-drag.saved', JSON.stringify(['lab/axis', 'lab/free', 'lab/board']))
+    localStorage.setItem('better-drag.recent', JSON.stringify(['guide/start', 'api/DragOptions']))
+  })
+  const gate = Promise.withResolvers()
+  await page.route('**/search/en.json', async (route) => {
+    await gate.promise
+    await route.continue()
+  })
+  await visit(page, 'en/')
+  const field = page.locator('dialog.search input')
+  const position = () => field.evaluate((el) => el.offsetTop + el.closest('dialog').offsetTop)
+  const height = () => page.locator('dialog.search').evaluate((el) => el.offsetHeight)
+  let top, initialHeight
+  try {
+    await page.locator('.search-trigger').click()
+    assert.ok(await field.evaluate((el) => el.matches(':focus')))
+    top = await position()
+    initialHeight = await height()
+  } finally {
+    gate.resolve()
+  }
+  await page.locator('[data-saved] li').first().waitFor()
+  assert.equal(await position(), top, 'the input stays in place as saved pages arrive')
+  assert.equal(await height(), initialHeight, 'the dialog reserves space for the list')
+  await field.fill('drag')
+  await page.locator('[data-result]').first().waitFor()
+  assert.equal(await position(), top, 'the input stays in place when results replace saved pages')
+  await page.close()
+}
+
 async function walk(engine) {
   const { create, visit, close, version, origin } = await startBrowser(engine)
   try {
+    await searchOpening(create, visit)
     await firstPaint(create, origin)
     const page = await create({ reducedMotion: 'reduce' })
     await visit(page, '/')
