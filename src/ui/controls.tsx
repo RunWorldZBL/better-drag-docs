@@ -5,11 +5,13 @@ import { Icon } from './Icon.tsx'
 export function Dialog({
   title,
   close,
+  closeLabel,
   children,
   kind = 'modal',
 }: {
   title: string
   close: () => void
+  closeLabel?: string
   children: ReactNode
   kind?: string
 }) {
@@ -56,11 +58,11 @@ export function Dialog({
         <h2 id={id}>{title}</h2>
         <button
           type="button"
-          className="icon-button"
+          className={closeLabel ? 'button primary small done' : 'icon-button'}
           onClick={close}
-          aria-label={t('common.close')}
+          aria-label={closeLabel ?? t('common.close')}
         >
-          <Icon name="close-line" />
+          {closeLabel ?? <Icon name="close-line" />}
         </button>
       </div>
       <div className="dialog-body">{children}</div>
