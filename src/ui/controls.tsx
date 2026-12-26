@@ -2,6 +2,11 @@ import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { useSite } from '../app/context.tsx'
 import { Icon } from './Icon.tsx'
 
+export function requestDialogClose(dialog: HTMLDialogElement) {
+  if (typeof dialog.requestClose === 'function') dialog.requestClose()
+  else dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+}
+
 export function Dialog({
   title,
   close,
@@ -33,8 +38,10 @@ export function Dialog({
         event.clientX > rect.right ||
         event.clientY < rect.top ||
         event.clientY > rect.bottom
-      )
-        dialog.requestClose()
+      ) {
+        event.preventDefault()
+        requestDialogClose(dialog)
+      }
     }
     dialog.addEventListener('pointerdown', outside)
     return () => {

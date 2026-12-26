@@ -761,19 +761,25 @@ test('system and site reduced motion stop control and gallery transitions', asyn
   assert.deepEqual(await transitions(), normal)
 })
 
-test('shortcut search replaces the share sheet even when returning to the same example', async (t) => {
-  const page = await visit(t, route('en/lab/free/?axis=x'), 390, 750)
-  await page.locator('[data-action=share]').click()
-  await page.getByRole('dialog', { name: 'Share these settings' }).waitFor()
-  await page.keyboard.press('Control+k')
-  await page.locator('dialog input[type=search]').fill('Free drag')
-  assert.equal(await page.locator('dialog[open]').count(), 1)
-  assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden')
-  await page.keyboard.press('Enter')
-  await page.waitForURL('**/lab/free/', { timeout: 1500 })
-  await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 1500 })
-  assert.equal(await page.evaluate(() => document.body.style.overflow), '')
-})
+for (const supported of [true, false]) {
+  test(`shortcut search replaces the share sheet when requestClose is ${supported ? 'available' : 'missing'}`, async (t) => {
+    const page = await visit(t, route('en/lab/free/?axis=x'), 390, 750)
+    if (!supported)
+      await page.evaluate(() => {
+        HTMLDialogElement.prototype.requestClose = undefined
+      })
+    await page.locator('[data-action=share]').click()
+    await page.getByRole('dialog', { name: 'Share these settings' }).waitFor()
+    await page.keyboard.press('Control+k')
+    await page.locator('dialog input[type=search]').fill('Free drag')
+    assert.equal(await page.locator('dialog[open]').count(), 1)
+    assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden')
+    await page.keyboard.press('Enter')
+    await page.waitForURL('**/lab/free/', { timeout: 1500 })
+    await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 1500 })
+    assert.equal(await page.evaluate(() => document.body.style.overflow), '')
+  })
+}
 
 test('resize keeps the edited shape and shares the angle from either control', async (t) => {
   const page = await visit(t, route('en/lab/resize/'))
@@ -808,4 +814,18 @@ test('resize keeps the edited shape and shares the angle from either control', a
   assert.equal(await preview.inputValue(), '65')
   await page.locator('[data-action=reset-demo]').click()
   assert.equal(await preview.inputValue(), '0')
+})
+
+test('tapping the backdrop dismisses settings in a WebView without requestClose', async (t) => {
+  const page = await visit(t, route('en/lab/free/'), 390, 844)
+  await page.evaluate(() => {
+    HTMLDialogElement.prototype.requestClose = undefined
+  })
+  const button = page.locator('[data-action=adjust]')
+  await button.tap()
+  const modal = page.locator('dialog[open]')
+  await modal.waitFor()
+  await page.touchscreen.tap(20, 6)
+  await modal.waitFor({ state: 'hidden', timeout: 800 })
+  assert.ok(await button.evaluate((el) => el.matches(':focus')))
 })
