@@ -40,6 +40,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "better-drag": "file:vendor/728d04fdb28c04f2/better-drag-1.0.0-dev.1.tgz",
+    "country-flag-icons": "1.6.20",
     "fflate": "0.8.4",
     "jsqr": "1.4.0",
     "pinyin-pro": "3.29.5",

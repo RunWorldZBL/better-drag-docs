@@ -11,6 +11,7 @@ import {
 import { Dialog } from '../ui/controls.tsx'
 
 import { Brand, Icon } from '../ui/Icon.tsx'
+import { LanguageFlags } from '../ui/LanguageFlags.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
 import {
   href,
@@ -128,15 +129,16 @@ function LanguagePicker({ languageOpen, open }: HeaderProps) {
           id="languages"
           aria-label={t('nav.language')}
         >
-          {Object.entries(locales).map(([locale, label]) => (
+          {(Object.keys(locales) as Locale[]).map((locale) => (
             <li key={locale}>
               <a
                 lang={locale}
-                href={href({ ...route, locale: locale as Locale })}
+                href={href({ ...route, locale })}
                 data-language={locale}
                 aria-current={locale === route.locale ? 'page' : undefined}
               >
-                <span>{label}</span>
+                <LanguageFlags locale={locale} />
+                <span>{locales[locale]}</span>
                 {locale === route.locale ? <Icon name="check-line" /> : <small>{locale}</small>}
               </a>
             </li>

@@ -83,6 +83,40 @@ test('the homepage keeps its reset button in place as signed coordinates widen',
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
 })
 
+test('language names stay aligned with local flags and a single shared English link', async (t) => {
+  const { locales } = JSON.parse(readFileSync('config/locales.json', 'utf8'))
+  for (const width of [1440, 320]) {
+    const page = await visit(t, route('zh-CN/'), width, 720)
+    await page.context().setOffline(true)
+    await page.locator('[data-action=language]').click()
+    const items = page.locator('[data-language]')
+    assert.equal(await items.count(), Object.keys(locales).length)
+    const flag = (locale) => page.locator(`[data-language="${locale}"] svg`).innerHTML()
+    assert.equal(
+      await flag('zh-TW'),
+      await flag('zh-CN'),
+      'both Chinese scripts share the Chinese flag',
+    )
+    let labelX
+    for (const [locale, label] of Object.entries(locales)) {
+      const item = page.locator(`[data-language="${locale}"]`)
+      assert.equal(await item.count(), 1)
+      const flags = item.locator('[aria-hidden=true] svg')
+      assert.equal(await flags.count(), locale === 'en' ? 2 : 1)
+      const text = await item.getByText(label, { exact: true }).boundingBox()
+      labelX ??= text.x
+      assert.equal(text.x, labelX)
+      for (const flag of await flags.all()) {
+        const box = await flag.boundingBox()
+        assert.ok(box.width >= 16 && box.height >= 10 && box.x + box.width < text.x)
+      }
+    }
+    assert.ok(
+      await page.locator('.language-list').evaluate((el) => el.scrollWidth <= el.clientWidth),
+    )
+  }
+})
+
 test('the language picker opens by its button and leaves the page interactive', async (t) => {
   for (const [width, height] of [
     [1440, 900],
@@ -381,6 +415,7 @@ test('playground changes affect movement, logs and the read-only code and surviv
   await page.locator('[data-action=reset-demo]').click()
   assert.equal(new URL(page.url()).search, '')
 })
+
 test('the searchable gallery reaches a real example on a phone', async (t) => {
   const page = await visit(t, '/', 390, 844)
   await page.getByText('All examples').click()
@@ -687,6 +722,7 @@ test('an anchor survives forward navigation and a missing field has a working re
   assert.equal(new URL(page.url()).hash, '')
   await page.locator('[id="DragOptions.axis"]').waitFor()
 })
+
 test('saved entries from a different version do not change the visible reorder indexes', async (t) => {
   const page = await visit(t, '/')
   await page.evaluate(() =>
@@ -719,6 +755,7 @@ test('saved entries from a different version do not change the visible reorder i
     ['lab/removed', 'lab/free', 'lab/axis'],
   )
 })
+
 test('short landscape sheets scroll every control into view without the preview covering the buttons', async (t) => {
   for (const id of ['photo', 'board', 'orbit', 'transform', 'free']) {
     const page = await visit(t, route(`en/lab/${id}/`), 844, 390)
@@ -730,6 +767,7 @@ test('short landscape sheets scroll every control into view without the preview 
     await dialog.waitFor({ state: 'hidden', timeout: 1000 })
   }
 })
+
 test('phone grid previews keep the whole handle in view and settle on a reachable intersection', async (t) => {
   for (const [path, stage, handle] of [
     ['', '[data-mini=snap] .mini-picture', '.mini-piece'],
@@ -924,6 +962,7 @@ test('mobile example actions keep settings, close old sheets and offer full-size
   await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 1500 })
   assert.equal(await page.evaluate(() => document.body.style.overflow), '')
 })
+
 test('hero reports the last direction from the active shape and clears on reset', async (t) => {
   const page = await visit(t)
   const output = page.locator('.hero-readout output')

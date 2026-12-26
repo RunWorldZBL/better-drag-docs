@@ -6,6 +6,7 @@ Better Drag Docs code is available under the [MIT license](LICENSE). Other proje
 | --- | --- | --- |
 | Space Grotesk, Manrope, IBM Plex Mono | Headings, UI and code | The SIL Open Font License files distributed by Fontsource |
 | [Remix Icon](https://remixicon.com) | Interface glyphs in the locally hosted WOFF2 font | `remixicon/License`, titled Remix Icon License v1.0 in 4.9.1. The package metadata also contains an older identifier. The build includes the actual file. |
+| [country-flag-icons](https://github.com/catamphetamine/country-flag-icons) | Local SVG flags in the language picker | MIT license in the bundled module notices |
 | Better Drag, React, React DOM, scheduler | Live interactions and rendering | Bundled module notices |
 | qrcode and its dependencies | Generate the local share code | Bundled module notices |
 | fflate | Build downloadable projects in the browser | Bundled module notices |
