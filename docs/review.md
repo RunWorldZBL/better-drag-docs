@@ -69,3 +69,11 @@
 3. **中 · [Q33](https://github.com/RunWorldZBL/better-drag/blob/b0c2d2e988724a920f74725a5bc682a4494a9f49/docs/project/decisions.md#L67)。** 文案曾承诺其他键的启动时间不变。十语说明已明确全局节流和并发限制。[双键调度回归](../tools/test-motion-demos.mjs#L365)验证对照模式把同一色相同时排入 A、B，两项的模拟耗时相同。单独放行 A 时，B 仍受全局间隔限制。两个键的虚线状态各自等到 `whenIdle(key)`，包含过期但无法取消的任务。[曲线](../tools/test-trace.mjs)分开展示两个键。
 
 规范轴有 3 项规则问题和 2 项判断意见，最影响操作的是触摸目标和键盘焦点。规格轴有 3 项中等问题，最容易带入用户代码的是取消时旧预览残留。本轮还在实际解压的项目中发现普通严格模式对可选键的类型推导不同，已显式声明事件数据类型并重跑下载检查。
+
+## 2026-12-27 · dev.2 事后核查
+
+[需求索引](project/traceability.md)以 dev.1 固定提交为起点。独立复查了示例与声明的对应关系、URL 处理、键盘焦点、减少动画和录制边界。下列验证不覆盖真机读屏或母语审校。
+
+- [#2](https://github.com/RunWorldZBL/better-drag-docs/issues/2) 和 [#5](https://github.com/RunWorldZBL/better-drag-docs/issues/5) · 系统设置和站内偏好分别检查按钮、卡片及伪元素的计算样式。窄屏打开分享面板后用快捷键搜索，关闭搜索后应可继续滚动，不能残留旧面板。
+- [#3](https://github.com/RunWorldZBL/better-drag-docs/issues/3) · 连续的无效参数曾漏删。现对照分享地址和还原的实验设置，保留合法值。
+- [#4](https://github.com/RunWorldZBL/better-drag-docs/issues/4)、[#18](https://github.com/RunWorldZBL/better-drag-docs/issues/18) 和 [#19](https://github.com/RunWorldZBL/better-drag-docs/issues/19) · 修正异步调度的决定编号、滚轮方向和预览副本描述。录制示例用旧包时有四组行为与新约定不符，验收以安装后的同版工件为准。直接导入源码只用于诊断。
