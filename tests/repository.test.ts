@@ -117,13 +117,10 @@ test('each decision maps to one acceptance issue, an implementation and a verifi
       decision,
     )
     assert.match(decision, /\/blob\/[a-f0-9]{40}\/docs\/project\/decisions\.md#L\d+\)$/)
-    const repo = [28, 35, 36, 37, 38, 39, 40, 42, 43].includes(q)
-      ? 'better-drag-docs'
-      : 'better-drag'
     const url = ticket.match(
       /\]\((https:\/\/github\.com\/RunWorldZBL\/better-drag(?:-docs)?\/issues\/[1-9]\d*)\)$/,
     )?.[1]
-    assert.ok(url?.includes(`/${repo}/issues/`), ticket)
+    assert.ok(url?.includes('/better-drag-docs/issues/'), ticket)
     assert.ok(url && !tickets.has(url), `Reused issue for Q${q}`)
     tickets.add(url)
     for (const ref of [source, evidence]) {
