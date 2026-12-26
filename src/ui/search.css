@@ -1,6 +1,9 @@
 .dialog.search {
+  --search-top: clamp(12px, 13dvh, 144px);
+  --search-row: 44px;
+  margin-block: var(--search-top) auto;
   width: min(660px, calc(100% - 26px));
-  max-height: 90dvh;
+  max-height: calc(100dvh - var(--search-top) - 16px);
   overflow: hidden;
   /* The closing transition keeps display:flex after the open attribute is gone. */
   flex-direction: column;
@@ -134,7 +137,7 @@
   color: var(--accent);
 }
 .quick-list li {
-  min-height: 42px;
+  min-height: var(--search-row);
   gap: 10px;
   padding-block: 4px;
 }
@@ -187,9 +190,10 @@
 }
 @media (max-width: 900px), (any-pointer: coarse) {
   .dialog.search {
+    --search-top: clamp(8px, 10dvh, 88px);
+    --search-row: 48px;
     width: min(660px, calc(100% - 16px));
     max-width: 100%;
-    max-height: 96dvh;
   }
   .search .dialog-body {
     padding: 12px;
@@ -218,6 +222,9 @@
   }
 }
 @media (max-height: 480px) {
+  .dialog.search {
+    --search-top: 8px;
+  }
   .search .dialog-title {
     padding-block: 4px;
   }

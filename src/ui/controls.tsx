@@ -11,11 +11,6 @@ import { useSite } from '../app/context.tsx'
 import { Icon } from './Icon.tsx'
 import { useInitialInput } from './useInitialInput.ts'
 
-export function requestDialogClose(dialog: HTMLDialogElement) {
-  if (typeof dialog.requestClose === 'function') dialog.requestClose()
-  else dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
-}
-
 export function Dialog({
   title,
   close,
@@ -61,8 +56,10 @@ export function Dialog({
         event.clientY < rect.top ||
         event.clientY > rect.bottom
       ) {
+        // Do not let the same press move focus again after dismissal.
         event.preventDefault()
-        requestDialogClose(dialog)
+        if (typeof dialog.requestClose === 'function') dialog.requestClose()
+        else dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
       }
     }
     dialog.addEventListener('pointerdown', outside)
@@ -103,11 +100,11 @@ export function Dialog({
     window.addEventListener('keydown', finish, options)
     void exit.finished.then(finish, finish)
   }
-  // Release a section drawer before the new heading receives focus. Its visual
+  // Release the sheet even when search stays on the same page. Its visual
   // exit may continue while the reader is already interacting with the page.
-  const dismissDrawer = useEffectEvent(dismiss)
+  const dismissSheet = useEffectEvent(dismiss)
   useLayoutEffect(() => {
-    if (kind === 'drawer' && openedAt.current !== route) dismissDrawer()
+    if ((kind === 'drawer' || kind === 'share') && openedAt.current !== route) dismissSheet()
   }, [kind, route])
   return (
     <dialog
