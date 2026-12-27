@@ -38,6 +38,12 @@ if (mount) {
     if (file.isDirectory()) continue
     assert.ok(file.isFile() && /\.(html|js|css|woff2|png|json|txt)$/.test(file.name), file.name)
   }
+  // A hidden link is insufficient if the private install guide still ships in the JS.
+  const client = globSync(`${output}/v/${pin.version}/assets/*.js`).map(read).join('\n')
+  for (const notes of Object.values(versionNotes))
+    for (const [name, value] of Object.entries(notes))
+      if (name.startsWith('upgrade'))
+        assert.ok(!client.includes(value), `Private migration text leaked to public JS: ${name}`)
   assert.equal(read(join(output, '.nojekyll')), '')
 }
 const count = json('src/generated/api.json').length
