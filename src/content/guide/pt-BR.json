@@ -5,9 +5,9 @@
     "sections": [
       {
         "id": "setup",
-        "title": "Instale a prévia",
+        "title": "Instalar com npm",
         "text": [
-          "Baixe o arquivo da versão escolhida. Coloque-o ao lado de `package.json` e execute o comando nessa pasta. A instalação usa o pacote local."
+          "Execute este comando na pasta que contém o arquivo `package.json` do projeto para instalar a mesma versão dos exemplos."
         ],
         "code": "install"
       },
@@ -24,7 +24,7 @@
         "id": "script",
         "title": "Carregue um script ou use uma CDN",
         "text": [
-          "Copie `dist/better-drag.min.js` do pacote para a pasta `/assets` do site. Aguarde o carregamento antes de usar `BetterDrag`. Para usar uma CDN, envie o arquivo para um caminho com a versão e informe a URL em `src`."
+          "Este exemplo carrega `BetterDrag` de uma CDN com a versão indicada na URL. Para hospedar o arquivo no seu site, copie `dist/better-drag.min.js` para `/assets` e informe o caminho local em `src`."
         ],
         "code": "script"
       }
@@ -38,7 +38,7 @@
         "id": "ref",
         "title": "Associe uma referência",
         "text": [
-          "Instale a versão de prévia em um projeto React existente com `react >=18.2.0`.",
+          "Instale Better Drag em um projeto React existente com `react >=18.2.0`.",
           "Chame `useDrag` uma vez por elemento e passe `ref` ao nó que deseja mover. Leia `current` em um manipulador de eventos ou efeito. Antes da montagem, o valor é null. A desmontagem remove o vínculo."
         ],
         "code": "react"
@@ -61,7 +61,7 @@
         "id": "view",
         "title": "Crie um controle acessível",
         "text": [
-          "Instale a versão de prévia em um projeto com `react-native >=0.76` e `react >=18.2.0`.",
+          "Instale Better Drag em um projeto com `react-native >=0.76` e `react >=18.2.0`.",
           "Use a versão do React compatível com o projeto React Native. Defina tamanho e rótulo para `NativeDragView`. Cada incremento ou decremento move o controle uma célula. Por padrão, a redução de movimento segue a configuração do sistema."
         ],
         "code": "native"

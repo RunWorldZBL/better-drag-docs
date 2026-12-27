@@ -5,9 +5,9 @@
     "sections": [
       {
         "id": "setup",
-        "title": "Installer la préversion",
+        "title": "Installer avec npm",
         "text": [
-          "Téléchargez l’archive de la version choisie. Placez-la à côté de `package.json` et lancez la commande dans ce dossier. La préversion s’installe depuis le fichier local."
+          "Dans le dossier qui contient le fichier `package.json` de votre projet, exécutez cette commande pour installer la version des exemples."
         ],
         "code": "install"
       },
@@ -24,7 +24,7 @@
         "id": "script",
         "title": "Charger un script ou utiliser un CDN",
         "text": [
-          "Copiez `dist/better-drag.min.js` du paquet dans le dossier `/assets` du site. Attendez le chargement avant d’utiliser `BetterDrag`. Sur un CDN, placez le fichier dans un chemin incluant la version et indiquez son URL dans `src`."
+          "Cet exemple charge `BetterDrag` depuis un CDN en précisant la version dans l’URL. Pour héberger le script, copiez `dist/better-drag.min.js` dans `/assets` et indiquez le chemin local dans `src`."
         ],
         "code": "script"
       }
@@ -38,7 +38,7 @@
         "id": "ref",
         "title": "Associer une référence",
         "text": [
-          "Installez la préversion dans un projet React existant avec `react >=18.2.0`.",
+          "Installez Better Drag dans un projet React existant avec `react >=18.2.0`.",
           "Appelez `useDrag` pour chaque élément et passez `ref` au nœud à déplacer. Lisez `current` dans un gestionnaire ou un effet. Sa valeur est null avant le montage. Le démontage supprime la liaison."
         ],
         "code": "react"
@@ -61,7 +61,7 @@
         "id": "view",
         "title": "Rendre la poignée accessible",
         "text": [
-          "Installez la préversion dans un projet avec `react-native >=0.76` et `react >=18.2.0`.",
+          "Installez Better Drag dans un projet avec `react-native >=0.76` et `react >=18.2.0`.",
           "Utilisez la version de React adaptée au projet React Native. Donnez à `NativeDragView` une taille et un libellé. Chaque incrément ou décrément déplace la poignée d’un cran. La réduction des animations suit le réglage du système par défaut."
         ],
         "code": "native"

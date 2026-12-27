@@ -5,9 +5,9 @@
     "sections": [
       {
         "id": "setup",
-        "title": "Vorschau installieren",
+        "title": "Mit npm installieren",
         "text": [
-          "Lade das Archiv der gewählten Version herunter. Lege es neben `package.json` und führe dort den Befehl aus. Die Vorschau wird aus der lokalen Datei installiert."
+          "Führe diesen Befehl im Verzeichnis der `package.json` deines Projekts aus. So installierst du dieselbe Version wie in den Beispielen."
         ],
         "code": "install"
       },
@@ -24,7 +24,7 @@
         "id": "script",
         "title": "Skript oder CDN einbinden",
         "text": [
-          "Kopiere `dist/better-drag.min.js` aus dem Paket nach `/assets` auf deiner Website. Nach dem Laden ist `BetterDrag` verfügbar. Für ein CDN lädst du die Datei unter einem versionierten Pfad hoch und trägst die URL in `src` ein."
+          "Das Beispiel lädt `BetterDrag` über eine CDN-URL mit fester Versionsnummer. Zum Selbsthosten kopierst du `dist/better-drag.min.js` nach `/assets` und passt den Pfad in `src` an."
         ],
         "code": "script"
       }
@@ -38,7 +38,7 @@
         "id": "ref",
         "title": "Ref zuweisen",
         "text": [
-          "Installiere die Vorschau in einem bestehenden React-Projekt mit `react >=18.2.0`.",
+          "Installiere Better Drag in einem bestehenden React-Projekt mit `react >=18.2.0`.",
           "Rufe `useDrag` pro Element auf und übergib `ref` an den zu bewegenden Knoten. Lies `current` in einem Ereignishandler oder Effekt aus. Vor der Montage ist der Wert null. Beim Entfernen löst React die Bindung."
         ],
         "code": "react"
@@ -61,7 +61,7 @@
         "id": "view",
         "title": "Bedienbaren Griff anlegen",
         "text": [
-          "Installiere die Vorschau in einem Projekt mit `react-native >=0.76` und `react >=18.2.0`.",
+          "Installiere Better Drag in einem Projekt mit `react-native >=0.76` und `react >=18.2.0`.",
           "Verwende die zu deinem React-Native-Projekt passende React-Version. Gib `NativeDragView` eine Größe und eine Beschriftung. Erhöhen und Verringern verschieben den Griff um einen Rasterschritt. Die Systemeinstellung für reduzierte Bewegung gilt standardmäßig."
         ],
         "code": "native"

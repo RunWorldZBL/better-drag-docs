@@ -146,6 +146,12 @@ export function createSummary({ scale, display, comparison, releases }: Evidence
   assert.equal(scale.mode, 'full')
   assert.equal(scale.rounds, 4)
   assert.equal(scale.steps, 96)
+  // Only the first stable release is a promotion of an already measured preview.
+  if (version === '1.0.0') {
+    version = '1.0.0-dev.4'
+    assert.equal(versions.before.revision, 'd137f3b7ad88811d8c305665723cc8940c6c00f7')
+    assert.equal(versions.after.revision, '26f545c4ae2a96da646c486cb78a448e5ad3a916')
+  }
   assert.equal(versions.after.version, version)
   assert.notEqual(versions.before.version, version)
   const preview = /^(.+-dev\.)([1-9]\d*)$/.exec(version)

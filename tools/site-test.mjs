@@ -698,7 +698,7 @@ test('a reader can open a localized guide, copy the installation line, jump to a
   await page.locator('.code-sample button').first().click()
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
-    `npm install ./${pin.filename}`,
+    `npm install better-drag@${pin.version}`,
   )
   await page.locator('[data-action="language"]').click()
   await page.locator('[data-language="zh-CN"]').click()
@@ -2239,14 +2239,14 @@ test('the comparison traces point to the exact two tested sources', async (t) =>
   }
 })
 
-test('all four comparison commands use the same baseline and the current checkout', async (t) => {
+test('all four comparison commands use the original baseline and measured checkout', async (t) => {
   const page = await visit(t, route('en/performance/#method'))
   const baseline = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).sources.before
   const commands = (await page.locator('#method details pre code').allTextContents()).join('\n')
   assert.ok(commands.includes(`git worktree add --detach ../bd-baseline ${baseline.revision}`))
   assert.equal(commands.match(/git worktree add/g)?.length, 1)
-  const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
-  assert.equal(commands.split(`test "$(git rev-parse HEAD)" = "${pin.revision}" &&`).length, 3)
+  const after = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).sources.after
+  assert.equal(commands.split(`test "$(git rev-parse HEAD)" = "${after.revision}" &&`).length, 3)
   assert.ok(commands.includes('release-run.mjs ../bd-baseline . releases-local.json'))
   assert.equal(commands.match(/--baseline \.\.\/bd-baseline/g)?.length, 3)
 })
@@ -2296,18 +2296,10 @@ test('localized version searches open the matching changes and private migration
     await page.goto(new URL(route(`${locale}/guide/start/`), origin).href)
     await page.waitForSelector('html[data-ready=guide]', { timeout: 3000 })
     const labels = JSON.parse(readFileSync(`src/locales/${locale}.json`, 'utf8'))
-    const current = pin.version === '1.0.0-dev.4'
     for (const [section, term, expected] of [
-      [
-        'changes',
-        current ? 'pointercancel' : labels['versions.changes'],
-        current ? copy.releaseChanges : copy.scaleChanges,
-      ],
-      [
-        'migration',
-        labels['versions.migration'],
-        current ? copy.upgradeFromDev3 : copy.upgradeFromDev2,
-      ],
+      ['changes', 'pointercancel', copy.releaseChanges],
+      ['changes', labels['versions.stable'], copy.stableChanges],
+      ['migration', labels['versions.migration'], copy.upgradeFromDev4],
     ]) {
       await page.keyboard.press('Control+k')
       await page.locator('dialog.search input[type=search]').fill(term)

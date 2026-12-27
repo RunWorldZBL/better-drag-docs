@@ -13,7 +13,7 @@ test('version deltas retain slower results and avoid ratios from a sub-resolutio
 test('switching to an older report finds a measured section while keeping supported anchors', async () => {
   const { reportAnchor } = await import('../src/app/version.ts')
   for (const hash of ['#compare', '#display', '#peers', '#local']) {
-    for (const version of ['1.0.0-dev.3', '1.0.0-dev.4'])
+    for (const version of ['1.0.0-dev.3', '1.0.0-dev.4', '1.0.0'])
       assert.equal(reportAnchor(version, hash), hash)
     for (const version of ['1.0.0-dev.0', '1.0.0-dev.1', '1.0.0-dev.2'])
       assert.equal(reportAnchor(version, hash), '#actual')
@@ -32,6 +32,7 @@ test('version history only falls back when that archive has no matching section'
       assert.equal(versionAnchor('api', version, hash), hash)
     }
     assert.equal(versionAnchor('versions', '1.0.0-dev.4', hash), hash)
+    assert.equal(versionAnchor('versions', '1.0.0', hash), hash)
   }
   for (const hash of ['#unknown', '', '#compare'])
     assert.equal(versionAnchor('versions', '1.0.0-dev.1', hash), hash)
