@@ -331,6 +331,11 @@ export function VersionComparison() {
       <p className="compare-explanation">
         {w.definition} {w.scaleMethod}
       </p>
+      {after.version === '1.0.0-dev.4' && (
+        <p className="compare-explanation" data-repeat-note="">
+          {w.repeatNote}
+        </p>
+      )}
     </section>
   )
 }

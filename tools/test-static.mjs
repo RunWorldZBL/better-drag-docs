@@ -89,6 +89,8 @@ for (const version of versions) {
       if (!mount && page === 'guide/start/')
         assert.ok(source.includes(`better-drag-${version.version}.tgz`))
       if (version === versions[0] && page === 'performance/') {
+        if (pin.version === '1.0.0-dev.4')
+          assert.ok(source.includes(reports[locale].repeatNote), `${locale} repeated measurements`)
         assert.equal(
           source.includes(reports[locale].simulators),
           simulatorChecks[pin.version] === pin.sha256,

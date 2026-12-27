@@ -72,7 +72,8 @@
     "resident": "Two pages stayed open in headless Chrome. Both received the same mouse input and DOM updates. Only the test page kept a drag controller mounted and alternated temporary drag and gesture bindings. Move the slider to compare each sample with the end of warm-up.",
     "heapScope": "Each sample follows forced garbage collection. Browser caches can affect the JavaScript heap. These measurements exclude native memory, GPU memory and physical devices.",
     "simulators": "Both the iOS simulator and the Android emulator covered dragging, reset, pinch and rotation.",
-    "median": "Median"
+    "median": "Median",
+    "repeatNote": "In the first of three runs with the display awake, tearing down 1,000 bindings took 9.30 ms, above the 9.2625 ms limit. Both repeats passed. The paired figures come from the complete run with the middle teardown time."
   },
   "zh-CN": {
     "compare": "版本对比",
@@ -147,7 +148,8 @@
     "resident": "无头 Chrome 中有两个页面持续打开，接收相同的鼠标输入并增删相同的元素。测试页保留一个拖动实例，交替绑定临时拖动和手势。对照页不绑定库。拖动滑块可查看每个采样点相对预热结束时的变化。",
     "heapScope": "每次采样前都强制回收垃圾。浏览器缓存会影响 JavaScript 堆。这组数据不覆盖原生内存、GPU 内存或物理设备。",
     "simulators": "iOS 和 Android 模拟器均已验证拖动、复位、双指缩放和旋转。",
-    "median": "中位数"
+    "median": "中位数",
+    "repeatNote": "亮屏首轮销毁 1,000 个绑定用时 9.30 毫秒，超过 9.2625 毫秒上限。两次复测均通过。三轮按销毁耗时排序后，取中间一轮的全部数据进行对照。"
   },
   "zh-TW": {
     "compare": "版本比較",
@@ -222,7 +224,8 @@
     "resident": "無頭 Chrome 中持續開啟兩個頁面，接收相同的滑鼠輸入並增刪相同的元素。測試頁保留一個拖曳實例，交替繫結臨時拖曳與手勢。對照頁不繫結程式庫。移動滑桿可查看每次取樣相對於暖機結束時的變化。",
     "heapScope": "每次取樣前都強制執行垃圾回收。瀏覽器快取會影響 JavaScript 堆積。這組資料不含原生記憶體、GPU 記憶體及實體裝置。",
     "simulators": "iOS 與 Android 模擬器均已驗證拖曳、重設、雙指縮放和旋轉。",
-    "median": "中位數"
+    "median": "中位數",
+    "repeatNote": "螢幕開啟時，首輪移除 1,000 個繫結耗時 9.30 毫秒，超過 9.2625 毫秒上限。兩次複測均通過。將三輪依移除耗時排序後，取中間一輪的完整資料進行對照。"
   },
   "ja": {
     "compare": "バージョン比較",
@@ -297,7 +300,8 @@
     "resident": "ヘッドレス Chrome で 2 ページを開き続け、同じマウス入力と DOM の変更を与えました。テスト側だけドラッグを常設し、一時的なドラッグとジェスチャーを交互に登録しました。スライダーでウォームアップ終了時との差を確認できます。",
     "heapScope": "各測定の直前にガベージコレクションを強制しました。ブラウザーのキャッシュも JavaScript ヒープに影響します。ネイティブメモリ、GPU メモリ、実機は測定対象外です。",
     "simulators": "iOS シミュレータと Android エミュレータで、ドラッグ、リセット、ピンチ操作、回転を確認しました。",
-    "median": "中央値"
+    "median": "中央値",
+    "repeatNote": "画面をオンにした状態での初回測定では、1,000 件のバインディングの解除に 9.30 ミリ秒かかり、上限の 9.2625 ミリ秒を超えました。続く 2 回はともに合格しました。比較には、全 3 回のうち解除時間が中間だった回のデータをそのまま使っています。"
   },
   "ko": {
     "compare": "버전 비교",
@@ -372,7 +376,8 @@
     "resident": "헤드리스 Chrome에서 두 페이지를 계속 열고 같은 마우스 입력과 DOM 변경을 적용했습니다. 테스트 페이지에서만 드래그 컨트롤러 하나를 유지하고 임시 드래그와 제스처 바인딩을 번갈아 사용했습니다. 슬라이더로 준비 단계가 끝난 시점과의 차이를 확인하세요.",
     "heapScope": "각 표본은 강제 가비지 컬렉션 후 측정했습니다. 브라우저 캐시는 JavaScript 힙에 영향을 줄 수 있습니다. 네이티브 메모리, GPU 메모리 및 실제 기기 측정은 제외했습니다.",
     "simulators": "iOS 시뮬레이터와 Android 에뮬레이터에서 드래그, 초기화, 두 손가락 확대 및 회전을 확인했습니다.",
-    "median": "중앙값"
+    "median": "중앙값",
+    "repeatNote": "화면이 켜진 상태에서 처음 측정했을 때 바인딩 1,000개를 해제하는 데 9.30ms가 걸려 상한인 9.2625ms를 넘었습니다. 두 번의 재측정은 모두 통과했습니다. 비교에는 세 번 중 해제 시간이 중간인 회차의 전체 데이터를 사용했습니다."
   },
   "de": {
     "compare": "Versionsvergleich",
@@ -447,7 +452,8 @@
     "resident": "Zwei Seiten in Chrome ohne Benutzeroberfläche erhielten dieselben Mauseingaben und DOM-Änderungen. Nur die Testseite behielt einen Drag-Controller und band abwechselnd weitere Drag- und Gestenfunktionen ein. Der Regler zeigt die Differenz zum Ende der Aufwärmphase.",
     "heapScope": "Vor jeder Messung wurde eine Speicherbereinigung erzwungen. Browser-Caches können den JavaScript-Heap beeinflussen. Nativer Speicher, GPU-Speicher und physische Geräte wurden nicht erfasst.",
     "simulators": "Im iOS-Simulator und im Android-Emulator wurden Ziehen, Zurücksetzen, Zoomen mit zwei Fingern und Drehen geprüft.",
-    "median": "Median"
+    "median": "Median",
+    "repeatNote": "Bei eingeschaltetem Bildschirm dauerte das Entfernen von 1.000 Bindungen im ersten Durchlauf 9,30 ms. Das lag über dem Grenzwert von 9,2625 ms. Beide Wiederholungen bestanden den Test. Der Vergleich zeigt die Daten des vollständigen Durchlaufs mit der mittleren Abbauzeit."
   },
   "fr": {
     "compare": "Comparaison des versions",
@@ -522,7 +528,8 @@
     "resident": "Deux pages sont restées ouvertes dans Chrome sans interface, avec les mêmes entrées souris et modifications du DOM. Seule la page de test gardait un contrôleur actif et alternait des liaisons temporaires de glissement et de gestes. Le curseur indique les écarts depuis la fin du préchauffage.",
     "heapScope": "Chaque mesure suit un ramasse-miettes forcé. Le cache du navigateur peut affecter le tas JavaScript. La mémoire native, la mémoire GPU et les appareils physiques sont exclus.",
     "simulators": "Le glissement, la réinitialisation, le zoom à deux doigts et la rotation ont été testés sur le simulateur iOS et l’émulateur Android.",
-    "median": "Médiane"
+    "median": "Médiane",
+    "repeatNote": "Écran allumé, la suppression de 1 000 liaisons a pris 9,30 ms au premier essai, au-delà de la limite de 9,2625 ms. Les deux essais suivants ont réussi. La comparaison reprend toutes les données de l’essai dont le temps de suppression se situe entre les deux autres."
   },
   "es": {
     "compare": "Comparación de versiones",
@@ -597,7 +604,8 @@
     "resident": "Se mantuvieron abiertas dos páginas en Chrome sin interfaz, con las mismas entradas de ratón y cambios del DOM. Solo la de prueba mantuvo un controlador de arrastre y alternó vínculos temporales de arrastre y gestos. Mueve el deslizador para ver los cambios desde el final del calentamiento.",
     "heapScope": "Cada medición se realizó tras forzar la recolección de basura. La caché puede afectar al heap de JavaScript. Se excluyen la memoria nativa, la del GPU y los dispositivos físicos.",
     "simulators": "En el simulador de iOS y el emulador de Android se probaron el arrastre, el restablecimiento, el zoom con dos dedos y la rotación.",
-    "median": "Mediana"
+    "median": "Mediana",
+    "repeatNote": "Con la pantalla encendida, eliminar 1.000 enlaces llevó 9,30 ms en la primera prueba, por encima del límite de 9,2625 ms. Las dos repeticiones pasaron la prueba. La comparación utiliza todos los datos de la prueba con el tiempo de eliminación intermedio."
   },
   "pt-BR": {
     "compare": "Comparação de versões",
@@ -672,7 +680,8 @@
     "resident": "Duas páginas ficaram abertas no Chrome sem interface com as mesmas entradas de mouse e alterações no DOM. Só a página de teste manteve um controlador de arraste e alternou vínculos temporários de arraste e gestos. Mova o controle para ver a variação desde o fim do aquecimento.",
     "heapScope": "Cada amostra foi obtida após forçar a coleta de lixo. O cache do navegador pode afetar o heap do JavaScript. Memória nativa, memória da GPU e aparelhos físicos ficaram fora do teste.",
     "simulators": "No simulador do iOS e no emulador do Android, foram testados o arraste, a redefinição, o zoom com dois dedos e a rotação.",
-    "median": "Mediana"
+    "median": "Mediana",
+    "repeatNote": "Com a tela ligada, remover 1.000 vínculos levou 9,30 ms no primeiro teste, acima do limite de 9,2625 ms. As duas repetições passaram. A comparação usa todos os dados do teste com o tempo de remoção intermediário."
   },
   "ru": {
     "compare": "Сравнение версий",
@@ -747,6 +756,7 @@
     "resident": "В Chrome без интерфейса оставались открытыми две страницы с одинаковыми действиями мыши и изменениями DOM. Только тестовая страница сохраняла контроллер и поочерёдно подключала временную обработку перетаскивания и жестов. Ползунок показывает изменение относительно конца прогрева.",
     "heapScope": "Перед каждым замером запускалась принудительная сборка мусора. Кэш браузера может влиять на кучу JavaScript. Нативная память, память GPU и физические устройства не измерялись.",
     "simulators": "В симуляторе iOS и эмуляторе Android проверены перетаскивание, сброс, масштабирование двумя пальцами и вращение.",
-    "median": "Медиана"
+    "median": "Медиана",
+    "repeatNote": "При включённом экране в первом прогоне удаление 1 000 привязок заняло 9,30 мс при лимите 9,2625 мс. Оба повторных прогона прошли проверку. Для сравнения взяты все данные прогона, в котором время удаления оказалось между двумя другими значениями."
   }
 }
