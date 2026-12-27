@@ -109,18 +109,30 @@ export function PanLead() {
     route: { locale },
   } = useSite()
   const w = words[locale]
-  const sample = measures.scale.find((r) => r.kind === 'pan' && r.count === 1000)
-  if (!sample) throw new Error('No pan measurement')
+  const move = measures.scale.find((r) => r.kind === 'pan' && r.count === 1000)
+  const release = measures.releases.find((r) => r.count === 1000)
+  if (!move || !release) throw new Error('Missing pan measurements')
   return (
     <div className="compare-lead" data-pan-lead="">
       <span>{w.panThousand} · P95</span>
-      <div>
-        <span>{sample.before.p95.toLocaleString(locale)}</span>
-        <span className="compare-arrow">→</span>
-        <strong>
-          {sample.after.p95.toLocaleString(locale)} <small>ms</small>
-        </strong>
-      </div>
+      <dl>
+        {(
+          [
+            [w.moveTime, move],
+            [w.releaseTime, release],
+          ] as const
+        ).map(([label, sample]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              {sample.before.p95.toLocaleString(locale)} →{' '}
+              <strong>
+                {sample.after.p95.toLocaleString(locale)} <small>ms</small>
+              </strong>
+            </dd>
+          </div>
+        ))}
+      </dl>
       <small>
         {before.version} → {after.version}
       </small>
