@@ -1,4 +1,4 @@
-import type { DragEvent, DragInput, Point } from 'better-drag'
+import type { DragEvent, DragInput, DragPhase, Point } from 'better-drag'
 
 export const round = (n: number) => +n.toFixed(2)
 export const point = ({ x, y }: Point) => `(${round(x)}, ${round(y)})`
@@ -31,6 +31,7 @@ function cadence() {
 type Raw = Pick<PointerEvent, 'pressure' | 'pointerType'>
 export function sample(start: DragEvent, initial?: Raw) {
   const stop = cadence()
+  let second: 'pending' | 'dragging' | undefined
   let peak = 0,
     min = Infinity,
     max = -Infinity,
@@ -48,6 +49,15 @@ export function sample(start: DragEvent, initial?: Raw) {
   observe(start.input, initial)
   return {
     observe,
+    additional(input: DragInput, phase: DragPhase) {
+      if (
+        start.pointerType === 'touch' &&
+        input.pointerType === 'touch' &&
+        input.id !== start.input.id &&
+        (phase === 'pending' || phase === 'dragging')
+      )
+        second ??= phase
+    },
     release(e: DragEvent) {
       release = `${point(e)} · ${round(e.speed)} px/s`
     },
@@ -60,6 +70,7 @@ export function sample(start: DragEvent, initial?: Raw) {
         `停点 ${point(e)} · 提交 ${Number(e.commit)}`,
         `最大偏移 ${round(peak)} px · 压力 ${pressure} · 映射差异 ${initial ? mismatch : '不适用'}`,
         stop(),
+        ...(second ? [`第二指已加入 · ${second}`] : []),
       ].join('\n')
     },
   }
