@@ -19,7 +19,7 @@ function drag(settings: Settings) {
     events = settings.mode === 'events'
   const extra = controlled || events
   const setup = [
-    bounds ? 'const [width, setWidth] = useState(78)' : '',
+    bounds ? 'const [width, setWidth] = useState(0)' : '',
     extra ? 'const [point, setPoint] = useState({ x: 0, y: 0 })' : '',
     bounds ? 'const half = Math.max(0, width - 78) / 2' : '',
     'const options: NativeDragOptions = {',
@@ -30,14 +30,22 @@ function drag(settings: Settings) {
   ]
     .filter(Boolean)
     .join('\n')
+  // A bounded example cannot accept a press until its parent has a real
+  // width. Otherwise the initial horizontal range collapses to a single point.
+  const handle = `      <NativeDragView accessibilityLabel={title} options={options}
+        style={${controlled ? `[${tile}, { transform: [{ translateX: point.x }, { translateY: point.y }] }]` : tile}}>
+        ${face}
+      </NativeDragView>`
+  const ready = bounds
+    ? `      {width > 0 && (
+${indent(handle)}
+      )}`
+    : handle
   return `function Example() {
 ${indent(setup)}
   return (
     <View style={{ height: 320, alignItems: 'center', justifyContent: 'center' }}${bounds ? ' onLayout={e => setWidth(e.nativeEvent.layout.width)}' : ''}>
-      <NativeDragView accessibilityLabel={title} options={options}
-        style={${controlled ? `[${tile}, { transform: [{ translateX: point.x }, { translateY: point.y }] }]` : tile}}>
-        ${face}
-      </NativeDragView>${events ? '\n      <Text style={{ fontFamily, position: "absolute", bottom: 10 }}>X {Math.round(point.x)}   Y {Math.round(point.y)}</Text>' : ''}
+${ready}${events ? '\n      <Text style={{ fontFamily, position: "absolute", bottom: 10 }}>X {Math.round(point.x)}   Y {Math.round(point.y)}</Text>' : ''}
     </View>
   )
 }`

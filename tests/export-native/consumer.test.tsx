@@ -16,13 +16,16 @@ test.each(Object.entries(examples))(
     })
     try {
       const title = titles[id as keyof typeof titles] + (id === 'multi' ? ' A' : '')
-      const binding = () =>
-        view.root.findAll(
-          (n) => n.props.accessibilityLabel === title && n.props.onResponderGrant,
-        )[0].props
+      const responders = () =>
+        view.root.findAll((n) => n.props.accessibilityLabel === title && n.props.onResponderGrant)
+      const binding = () => responders()[0].props
       const layout = view.root.findAll((n) => n.props.onLayout && n.props.style?.height === 320)[0]
-      if (layout)
+      if (layout) {
+        expect(responders()).toHaveLength(0)
+        act(() => layout.props.onLayout({ nativeEvent: { layout: { width: 0, height: 320 } } }))
+        expect(responders()).toHaveLength(0)
         act(() => layout.props.onLayout({ nativeEvent: { layout: { width: 360, height: 320 } } }))
+      }
       expect(binding().onStartShouldSetResponder()).toBe(true)
       if (id === 'snap') {
         expect(binding().accessibilityActions).toEqual([
