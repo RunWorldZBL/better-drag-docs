@@ -10,9 +10,9 @@ const current = { version: release.version, revision: release.revision }
 const archives =
   publicPreview || (import.meta.env.DEV && !import.meta.env.SSR)
     ? []
-    : Object.values(import.meta.glob<Version>('../../archives/*.json', { eager: true })).filter(
-        (item) => item.version !== current.version,
-      )
+    : Object.values(import.meta.glob<Version>('../../archives/*.json', { eager: true }))
+        .filter((item) => item.version !== current.version)
+        .sort((a, b) => b.version.localeCompare(a.version, 'en', { numeric: true }))
 let request: Promise<Version[]> | undefined
 function getVersions() {
   if (import.meta.env.DEV) return Promise.resolve([current])
