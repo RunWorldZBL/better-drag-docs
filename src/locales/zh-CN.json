@@ -448,7 +448,7 @@
   "tools.size": "缩放",
   "tools.angle": "旋转",
   "perf.work": "同步处理耗时 P95",
-  "perf.base": "空白对照",
+  "perf.base": "对照组",
   "perf.bound": "已绑定元素",
   "perf.lifecycle": "内存与资源释放",
   "versions.latest": "最新预览",

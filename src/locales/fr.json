@@ -511,5 +511,5 @@
   "perf.interrupted": "Liaisons retirées en cours de geste",
   "perf.pickSample": "Choisir une mesure de mémoire",
   "perf.peakGrowth": "Pic de croissance du tas",
-  "perf.disposal": "Après nettoyage et avant liaison"
+  "perf.disposal": "Après nettoyage par rapport à l’état avant la liaison"
 }

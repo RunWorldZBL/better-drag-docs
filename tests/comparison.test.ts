@@ -25,6 +25,11 @@ test('development and public previews keep short, complete controls in all ten l
     assert.deepEqual(Object.keys(fields), Object.keys(langs.en), locale)
     for (const value of Object.values(fields)) assert.ok(value.trim(), locale)
     assert.match(fields.definition ?? '', /P95/)
+    assert.match(fields.releaseMethod ?? '', /pointerup/, locale)
+    const caption = fields.panThousand ?? ''
+    assert.match(caption, /1[.,\s]?000/, locale)
+    assert.match(caption.replace(/1[.,\s]?000/, ''), /(?:^|\D)1(?:$|\D)/, locale)
+    assert.ok(fields.panThousand?.startsWith(fields.pan ?? ''), locale)
     for (const name of ['dev.2', 'pointermove', 'window', 'gestures()', 'accept'])
       assert.ok(
         JSON.parse(readFileSync('src/content/versions.json', 'utf8'))[
