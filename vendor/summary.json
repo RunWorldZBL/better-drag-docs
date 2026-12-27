@@ -1,0 +1,828 @@
+{
+  "versions": {
+    "before": {
+      "version": "1.0.0-dev.2",
+      "revision": "70fe998110c56749c3f7ea56e57d14ad4f3e3f13",
+      "clean": true,
+      "runtimeSha256": "02ba699e3d45a3da832b7460a0bed377dc97e8da40c1979088b7b3c6e2e231bf"
+    },
+    "after": {
+      "version": "1.0.0-dev.3",
+      "revision": "12e05682ac2450d8e26a466b1be5f9b45cdb3558",
+      "clean": true,
+      "runtimeSha256": "4b3fe118625f9462cf0bf7fb4f833412aa76b1c659fda1716805751f86338b98"
+    }
+  },
+  "releases": [
+    {
+      "count": 1,
+      "before": {
+        "samples": 80,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2
+      },
+      "after": {
+        "samples": 80,
+        "p50": 0.1,
+        "p95": 0.1,
+        "p99": 0.2
+      }
+    },
+    {
+      "count": 100,
+      "before": {
+        "samples": 80,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.3
+      },
+      "after": {
+        "samples": 80,
+        "p50": 0.2,
+        "p95": 0.3,
+        "p99": 0.4
+      }
+    },
+    {
+      "count": 1000,
+      "before": {
+        "samples": 80,
+        "p50": 0.7,
+        "p95": 1,
+        "p99": 1
+      },
+      "after": {
+        "samples": 80,
+        "p50": 1,
+        "p95": 1.4,
+        "p99": 1.7
+      }
+    },
+    {
+      "count": 10000,
+      "before": {
+        "samples": 80,
+        "p50": 3.6,
+        "p95": 4.6,
+        "p99": 5.7
+      },
+      "after": {
+        "samples": 80,
+        "p50": 7.6,
+        "p95": 11.5,
+        "p99": 12.5
+      }
+    }
+  ],
+  "panels": [
+    {
+      "hz": 60,
+      "resolution": [
+        2560,
+        1440
+      ],
+      "start": 59.95,
+      "end": 59.95,
+      "results": [
+        {
+          "task": "blank",
+          "version": "control",
+          "hz": 59.97,
+          "interval": 18.3,
+          "late": 0,
+          "work": 0,
+          "age": 16.8
+        },
+        {
+          "task": "native",
+          "version": "control",
+          "hz": 59.92,
+          "interval": 18.5,
+          "late": 0,
+          "work": 0.1,
+          "age": 17.2
+        },
+        {
+          "task": "drag",
+          "version": "before",
+          "hz": 59.93,
+          "interval": 18.4,
+          "late": 0,
+          "work": 0.2,
+          "age": 16.5
+        },
+        {
+          "task": "drag",
+          "version": "after",
+          "hz": 59.94,
+          "interval": 18.6,
+          "late": 0,
+          "work": 0.2,
+          "age": 16.3
+        },
+        {
+          "task": "pan",
+          "version": "before",
+          "hz": 59.94,
+          "interval": 18.2,
+          "late": 0,
+          "work": 1.8,
+          "age": 17
+        },
+        {
+          "task": "pan",
+          "version": "after",
+          "hz": 59.98,
+          "interval": 18.6,
+          "late": 0,
+          "work": 0.2,
+          "age": 17.1
+        },
+        {
+          "task": "list",
+          "version": "before",
+          "hz": 59.93,
+          "interval": 18.5,
+          "late": 0,
+          "work": 1.6,
+          "age": 17.1
+        },
+        {
+          "task": "list",
+          "version": "after",
+          "hz": 59.95,
+          "interval": 18.6,
+          "late": 0,
+          "work": 0.6,
+          "age": 16.6
+        }
+      ]
+    },
+    {
+      "hz": 120,
+      "resolution": [
+        2560,
+        1440
+      ],
+      "start": 120,
+      "end": 120,
+      "results": [
+        {
+          "task": "blank",
+          "version": "control",
+          "hz": 119.92,
+          "interval": 9.9,
+          "late": 0,
+          "work": 0,
+          "age": 9.3
+        },
+        {
+          "task": "native",
+          "version": "control",
+          "hz": 119.96,
+          "interval": 10.2,
+          "late": 0,
+          "work": 0.1,
+          "age": 9
+        },
+        {
+          "task": "drag",
+          "version": "before",
+          "hz": 119.96,
+          "interval": 10.3,
+          "late": 0,
+          "work": 0.2,
+          "age": 8.8
+        },
+        {
+          "task": "drag",
+          "version": "after",
+          "hz": 120.08,
+          "interval": 10.2,
+          "late": 0,
+          "work": 0.2,
+          "age": 9.1
+        },
+        {
+          "task": "pan",
+          "version": "before",
+          "hz": 120.07,
+          "interval": 10.2,
+          "late": 0,
+          "work": 0.8,
+          "age": 8.9
+        },
+        {
+          "task": "pan",
+          "version": "after",
+          "hz": 120.08,
+          "interval": 10.2,
+          "late": 0,
+          "work": 0.2,
+          "age": 8.8
+        },
+        {
+          "task": "list",
+          "version": "before",
+          "hz": 119.98,
+          "interval": 10.2,
+          "late": 0,
+          "work": 1.1,
+          "age": 8.7
+        },
+        {
+          "task": "list",
+          "version": "after",
+          "hz": 120.02,
+          "interval": 10.1,
+          "late": 0,
+          "work": 0.4,
+          "age": 8.9
+        }
+      ]
+    },
+    {
+      "hz": 144,
+      "resolution": [
+        2560,
+        1440
+      ],
+      "start": 144.01,
+      "end": 144.01,
+      "results": [
+        {
+          "task": "blank",
+          "version": "control",
+          "hz": 143.95,
+          "interval": 8.1,
+          "late": 0,
+          "work": 0,
+          "age": 7.9
+        },
+        {
+          "task": "native",
+          "version": "control",
+          "hz": 144,
+          "interval": 8.5,
+          "late": 0,
+          "work": 0.1,
+          "age": 7
+        },
+        {
+          "task": "drag",
+          "version": "before",
+          "hz": 144.23,
+          "interval": 8.6,
+          "late": 0,
+          "work": 0.2,
+          "age": 7.9
+        },
+        {
+          "task": "drag",
+          "version": "after",
+          "hz": 143.8,
+          "interval": 8.4,
+          "late": 0,
+          "work": 0.2,
+          "age": 7.5
+        },
+        {
+          "task": "pan",
+          "version": "before",
+          "hz": 143.98,
+          "interval": 8.3,
+          "late": 0,
+          "work": 0.8,
+          "age": 7.7
+        },
+        {
+          "task": "pan",
+          "version": "after",
+          "hz": 143.95,
+          "interval": 8.6,
+          "late": 0,
+          "work": 0.1,
+          "age": 7.4
+        },
+        {
+          "task": "list",
+          "version": "before",
+          "hz": 144.07,
+          "interval": 8.5,
+          "late": 0,
+          "work": 1,
+          "age": 8.1
+        },
+        {
+          "task": "list",
+          "version": "after",
+          "hz": 144.03,
+          "interval": 8.5,
+          "late": 0,
+          "work": 0.4,
+          "age": 7.5
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "scenario": "pinch",
+      "implementation": "baseline",
+      "samples": 120,
+      "p50": 0.07500001788139343,
+      "p95": 0.125,
+      "p99": 0.17000001668930054
+    },
+    {
+      "scenario": "pinch",
+      "implementation": "candidate",
+      "samples": 120,
+      "p50": 0.09999999403953552,
+      "p95": 0.15000000596046448,
+      "p99": 0.1899999976158142
+    },
+    {
+      "scenario": "continuous",
+      "implementation": "baseline",
+      "samples": 480,
+      "p50": 0.06999999284744263,
+      "p95": 0.12999999523162842,
+      "p99": 0.2749999761581421
+    },
+    {
+      "scenario": "continuous",
+      "implementation": "candidate",
+      "samples": 480,
+      "p50": 0.08000001311302185,
+      "p95": 0.14000001549720764,
+      "p99": 0.23000001907348633
+    },
+    {
+      "scenario": "continuous",
+      "implementation": "interactjs",
+      "samples": 480,
+      "p50": 0.21000000834465027,
+      "p95": 0.32499998807907104,
+      "p99": 0.41499999165534973
+    },
+    {
+      "scenario": "continuous",
+      "implementation": "@use-gesture/vanilla",
+      "samples": 480,
+      "p50": 0.10999998450279236,
+      "p95": 0.17500001192092896,
+      "p99": 0.21000000834465027
+    },
+    {
+      "scenario": "reverse",
+      "implementation": "baseline",
+      "samples": 480,
+      "p50": 0.07499998807907104,
+      "p95": 0.12999999523162842,
+      "p99": 0.1850000023841858
+    },
+    {
+      "scenario": "reverse",
+      "implementation": "candidate",
+      "samples": 480,
+      "p50": 0.07499998807907104,
+      "p95": 0.13500002026557922,
+      "p99": 0.27000001072883606
+    },
+    {
+      "scenario": "reverse",
+      "implementation": "interactjs",
+      "samples": 480,
+      "p50": 0.11000001430511475,
+      "p95": 0.29499998688697815,
+      "p99": 0.4599999785423279
+    },
+    {
+      "scenario": "reverse",
+      "implementation": "@use-gesture/vanilla",
+      "samples": 480,
+      "p50": 0.06999999284744263,
+      "p95": 0.1550000011920929,
+      "p99": 0.21000000834465027
+    },
+    {
+      "scenario": "grid",
+      "implementation": "baseline",
+      "samples": 480,
+      "p50": 1.6050000190734863,
+      "p95": 2.0900000035762787,
+      "p99": 3.3850000202655792
+    },
+    {
+      "scenario": "grid",
+      "implementation": "candidate",
+      "samples": 480,
+      "p50": 1.6850000023841858,
+      "p95": 2.0899999737739563,
+      "p99": 3.384999990463257
+    },
+    {
+      "scenario": "grid",
+      "implementation": "interactjs",
+      "samples": 480,
+      "p50": 1.7450000047683716,
+      "p95": 2.4200000166893005,
+      "p99": 3.655000001192093
+    },
+    {
+      "scenario": "grid",
+      "implementation": "@use-gesture/vanilla",
+      "samples": 480,
+      "p50": 1.5800000131130219,
+      "p95": 2.169999986886978,
+      "p99": 3.2399999797344208
+    },
+    {
+      "scenario": "throttled",
+      "implementation": "baseline",
+      "samples": 480,
+      "p50": 6.175000011920929,
+      "p95": 7.9000000059604645,
+      "p99": 11.25
+    },
+    {
+      "scenario": "throttled",
+      "implementation": "candidate",
+      "samples": 480,
+      "p50": 5.995000004768372,
+      "p95": 7.955000013113022,
+      "p99": 12.25500002503395
+    },
+    {
+      "scenario": "throttled",
+      "implementation": "interactjs",
+      "samples": 480,
+      "p50": 6.405000001192093,
+      "p95": 8.875,
+      "p99": 11.655000001192093
+    },
+    {
+      "scenario": "throttled",
+      "implementation": "@use-gesture/vanilla",
+      "samples": 480,
+      "p50": 6.034999996423721,
+      "p95": 8.020000010728836,
+      "p99": 11.225000023841858
+    }
+  ],
+  "date": "2026-12-27T08:12:55.969Z",
+  "libraries": {
+    "interactjs": "1.10.29",
+    "@use-gesture/vanilla": "10.3.1"
+  },
+  "scale": [
+    {
+      "kind": "drag",
+      "count": 1,
+      "before": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 0.5,
+        "startMs": 0.3,
+        "destroyMs": 0.35
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 0.5,
+        "startMs": 0.3,
+        "destroyMs": 0.35
+      }
+    },
+    {
+      "kind": "drag",
+      "count": 100,
+      "before": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 1.8,
+        "startMs": 0.3,
+        "destroyMs": 1.3
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 1.8,
+        "startMs": 0.3,
+        "destroyMs": 1.2
+      }
+    },
+    {
+      "kind": "drag",
+      "count": 1000,
+      "before": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 7.65,
+        "startMs": 0.3,
+        "destroyMs": 5.4
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 7.7,
+        "startMs": 0.3,
+        "destroyMs": 6
+      }
+    },
+    {
+      "kind": "drag",
+      "count": 10000,
+      "before": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 68.65,
+        "startMs": 0.35,
+        "destroyMs": 34.75
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 68.95,
+        "startMs": 0.35,
+        "destroyMs": 35.4
+      }
+    },
+    {
+      "kind": "pan",
+      "count": 1,
+      "before": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 0.15,
+        "startMs": 0.4,
+        "destroyMs": 0.3
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 0.2,
+        "startMs": 0.5,
+        "destroyMs": 0.3
+      }
+    },
+    {
+      "kind": "pan",
+      "count": 100,
+      "before": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.3,
+        "mountMs": 0.8,
+        "startMs": 0.4,
+        "destroyMs": 1.35
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 0.8,
+        "startMs": 0.45,
+        "destroyMs": 1.2
+      }
+    },
+    {
+      "kind": "pan",
+      "count": 1000,
+      "before": {
+        "samples": 384,
+        "p50": 0.8,
+        "p95": 1.2,
+        "p99": 1.4,
+        "mountMs": 12.4,
+        "startMs": 0.5,
+        "destroyMs": 14.9
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 11.1,
+        "startMs": 0.5,
+        "destroyMs": 12.35
+      }
+    },
+    {
+      "kind": "pan",
+      "count": 10000,
+      "before": {
+        "samples": 384,
+        "p50": 3.9,
+        "p95": 5.2,
+        "p99": 6.3,
+        "mountMs": 1113.95,
+        "startMs": 0.45,
+        "destroyMs": 1495.15
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "mountMs": 864.7,
+        "startMs": 0.5,
+        "destroyMs": 1256.45
+      }
+    },
+    {
+      "kind": "list",
+      "count": 100,
+      "before": {
+        "samples": 384,
+        "p50": 0.4,
+        "p95": 0.6,
+        "p99": 0.7,
+        "mountMs": 0.35,
+        "startMs": 0.4,
+        "destroyMs": 0.35
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.2,
+        "p95": 0.4,
+        "p99": 0.5,
+        "mountMs": 0.4,
+        "startMs": 0.4,
+        "destroyMs": 0.4
+      }
+    },
+    {
+      "kind": "list",
+      "count": 1000,
+      "before": {
+        "samples": 384,
+        "p50": 0.8,
+        "p95": 1.5,
+        "p99": 1.7,
+        "mountMs": 1.65,
+        "startMs": 0.6,
+        "destroyMs": 0.8
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.4,
+        "p95": 0.7,
+        "p99": 0.8,
+        "mountMs": 1.6,
+        "startMs": 0.5,
+        "destroyMs": 1.45
+      }
+    },
+    {
+      "kind": "list",
+      "count": 10000,
+      "before": {
+        "samples": 384,
+        "p50": 4.2,
+        "p95": 4.9,
+        "p99": 5.1,
+        "mountMs": 9,
+        "startMs": 2.45,
+        "destroyMs": 6.25
+      },
+      "after": {
+        "samples": 384,
+        "p50": 1.7,
+        "p95": 2.8,
+        "p99": 3.1,
+        "mountMs": 8.7,
+        "startMs": 1.35,
+        "destroyMs": 5.95
+      }
+    },
+    {
+      "kind": "grid",
+      "count": 1000,
+      "before": {
+        "samples": 384,
+        "p50": 1.1,
+        "p95": 1.7,
+        "p99": 1.9,
+        "mountMs": 1.65,
+        "startMs": 0.6,
+        "destroyMs": 1.35
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.4,
+        "p95": 0.6,
+        "p99": 0.7,
+        "mountMs": 1.65,
+        "startMs": 0.5,
+        "destroyMs": 1.7
+      }
+    },
+    {
+      "kind": "cross",
+      "count": 1000,
+      "before": {
+        "samples": 384,
+        "p50": 0.7,
+        "p95": 1.5,
+        "p99": 1.7,
+        "mountMs": 2.8,
+        "startMs": 0.5,
+        "destroyMs": 2.2
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.3,
+        "p95": 0.6,
+        "p99": 0.7,
+        "mountMs": 3.05,
+        "startMs": 0.5,
+        "destroyMs": 2.55
+      }
+    },
+    {
+      "kind": "virtual",
+      "count": 1000,
+      "before": {
+        "samples": 384,
+        "p50": 0.2,
+        "p95": 0.5,
+        "p99": 0.6,
+        "mountMs": 0.25,
+        "startMs": 0.45,
+        "destroyMs": 0.15
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.2,
+        "p95": 0.3,
+        "p99": 0.4,
+        "mountMs": 0.2,
+        "startMs": 0.4,
+        "destroyMs": 0.25
+      }
+    },
+    {
+      "kind": "virtual",
+      "count": 10000,
+      "before": {
+        "samples": 384,
+        "p50": 0.3,
+        "p95": 0.5,
+        "p99": 0.6,
+        "mountMs": 0.3,
+        "startMs": 0.4,
+        "destroyMs": 0.25
+      },
+      "after": {
+        "samples": 384,
+        "p50": 0.2,
+        "p95": 0.3,
+        "p99": 0.4,
+        "mountMs": 0.25,
+        "startMs": 0.45,
+        "destroyMs": 0.2
+      }
+    }
+  ],
+  "previousGzip": {
+    ".": 9049,
+    "better-drag.min.js": 9085,
+    "./core": 5310,
+    "./web": 8574,
+    "./react": 8843,
+    "./gestures": 5570,
+    "./gestures/model": 4701,
+    "./dnd": 7805,
+    "./dnd/model": 1270,
+    "./async": 1205,
+    "./devtools": 6242,
+    "./full": 23307,
+    "better-drag.full.min.js": 23265,
+    "./react-native": 10074
+  }
+}

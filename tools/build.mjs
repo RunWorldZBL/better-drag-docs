@@ -116,6 +116,10 @@ async function bundle() {
   }
   const performanceUrl = evidence('performance', pin.measurement)
   const soakUrl = evidence('soak', pin.soak)
+  const releaseCostUrl = evidence('release-cost', pin.comparisons['release-cost'])
+  const scaleUrl = evidence('scale', pin.comparisons.scale)
+  const displayUrl = evidence('display', pin.comparisons.display)
+  const comparisonUrl = evidence('comparison', pin.comparisons.comparison)
   if (tarball) assert.equal(fileHash(stage + tarball.slice(mount.length)), pin.sha256)
   const template = read(`${dir}index.html`)
   // Vite imports styles on navigation. The initial pre-render must have the
@@ -188,7 +192,19 @@ async function bundle() {
   write(`${dir}licenses/notice.txt`, credits)
   rmSync(`${dir}licenses/dependencies.txt`)
   write(`${dir}release.json`, read('vendor/artifact.json'))
-  return { template, templateFor, assets: { tarball, performanceUrl, soakUrl } }
+  return {
+    template,
+    templateFor,
+    assets: {
+      tarball,
+      performanceUrl,
+      soakUrl,
+      scaleUrl,
+      displayUrl,
+      comparisonUrl,
+      releaseCostUrl,
+    },
+  }
 }
 
 async function prerender({ template, templateFor, assets }) {
@@ -243,8 +259,8 @@ async function prerender({ template, templateFor, assets }) {
       performance: hashFiles(
         'src/pages/{Performance,SoakTimeline,LocalPerformance}.tsx',
         'src/pages/local-benchmark.ts',
-        'src/content/local-performance.json',
-        'src/content/performance.json',
+        'src/pages/Comparison.tsx',
+        'src/pages/performance-values.ts',
         'vendor/*.json',
       ),
     }
@@ -253,6 +269,8 @@ async function prerender({ template, templateFor, assets }) {
       'src/examples/catalog.ts',
       'src/content/guide/snippets.json',
     )
+    const comparisons = json('src/content/performance.json')
+    const localTests = json('src/content/local-performance.json')
     const modules = new Map()
     const routes = new Set()
     for (const locale of ssr.languages) {
@@ -260,7 +278,9 @@ async function prerender({ template, templateFor, assets }) {
       const labels = sha(JSON.stringify(dictionary))
       const translation = ssr.translation(locale)
       const localized = JSON.stringify(translation)
+      const reportCopy = [comparisons[locale], localTests[locale]]
       const searchKeys = [
+        reportCopy,
         common,
         locale,
         labels,
@@ -292,7 +312,10 @@ async function prerender({ template, templateFor, assets }) {
         const module = data?.module
         if (module && !modules.has(module))
           modules.set(module, hashFiles(`src/examples/${module}/*.{json,ts}`))
-        const group = dependencies[route.page]
+        const group =
+          route.page === 'performance'
+            ? [dependencies.performance, reportCopy]
+            : dependencies[route.page]
         assert.ok(group, route.page)
         const key = [common, labels, group, route, data, modules.get(module)]
         let markup = await cached(key, () => ssr.markup(route))
@@ -317,8 +340,7 @@ async function prerender({ template, templateFor, assets }) {
         // Include the local test's progress and results before the user goes offline.
         const extraText =
           route.page === 'performance'
-            ? Object.values(json('src/content/local-performance.json')[locale]).join('') +
-              Object.values(json('src/content/performance.json')[locale]).join('')
+            ? reportCopy.flatMap((values) => Object.values(values)).join('')
             : ''
         const initial = ['api', 'guide', 'performance', 'versions'].includes(route.page)
           ? await articleFont(locale, markup + extraText, (name, bytes) => {

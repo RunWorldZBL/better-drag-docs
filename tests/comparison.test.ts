@@ -26,7 +26,12 @@ test('development and public previews keep short, complete controls in all ten l
     for (const value of Object.values(fields)) assert.ok(value.trim(), locale)
     assert.match(fields.definition ?? '', /P95/)
     for (const name of ['dev.2', 'pointermove', 'window', 'gestures()', 'accept'])
-      assert.ok(fields.upgrade?.includes(name), locale)
+      assert.ok(
+        JSON.parse(readFileSync('src/content/versions.json', 'utf8'))[
+          locale
+        ].upgradeFromDev2.includes(name),
+        locale,
+      )
   }
 })
 
@@ -43,4 +48,74 @@ test('offline type includes the words revealed by measurement controls', () => {
       locale,
     )
   }
+})
+
+test('the performance page always reflects the measured release and exact downloadable files', async () => {
+  const { createSummary, readComparisons } = await import('../tools/report-data.ts')
+  const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
+  const { summary, hashes } = readComparisons('vendor', pin.version)
+  assert.deepEqual(hashes, pin.comparisons)
+  assert.deepEqual(summary, JSON.parse(readFileSync('vendor/summary.json', 'utf8')))
+  assert.equal(summary.versions.after.version, pin.version)
+  assert.equal(summary.versions.before.version, '1.0.0-dev.2')
+  assert.equal(summary.scale.length, 15)
+  assert.equal(summary.tasks.length, 18)
+  assert.deepEqual(
+    summary.panels.map((p) => p.hz),
+    [60, 120, 144],
+  )
+  const read = (file: string) => JSON.parse(readFileSync(`vendor/${file}.json`, 'utf8'))
+  const data = {
+    scale: read('scale'),
+    display: read('display'),
+    comparison: read('comparison'),
+    releases: read('release-cost'),
+  }
+  assert.throws(() => createSummary(data, '1.0.0-dev.2'))
+  for (const mutate of [
+    () => {
+      const p = structuredClone(data)
+      p.releases.results[0].before.rounds[1][0].duringRelease = false
+      return p
+    },
+    () => {
+      const p = structuredClone(data)
+      p.scale.scenarios[0].after.p95 = 80
+      return p
+    },
+    () => {
+      const p = structuredClone(data)
+      p.display[0].scenarios[0].frames.hz = 144
+      return p
+    },
+    () => {
+      const p = structuredClone(data)
+      p.comparison.subjects.candidate.revision = 'wrong'
+      return p
+    },
+    () => {
+      const p = structuredClone(data)
+      p.comparison.runs[0].samples.shift()
+      return p
+    },
+  ])
+    assert.throws(() => createSummary(mutate(), pin.version))
+})
+
+test('the old gzip figures come from the archive matched by source and version', async () => {
+  const { archivedSizes } = await import('../tools/report-data.ts')
+  const { before } = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).sources
+  const gzip = archivedSizes(before)
+  assert.equal(gzip['./core'], 5310)
+  assert.equal(gzip['./gestures'], 5570)
+  assert.equal(gzip['./dnd'], 7805)
+  assert.throws(() => archivedSizes({ ...before, revision: 'a'.repeat(40) }))
+})
+
+test('setup and teardown show the median of four trials rather than the move percentile', async () => {
+  const { phaseMedian } = await import('../tools/report-data.ts')
+  assert.equal(phaseMedian([1, 8, 5, 3]), 4)
+  assert.equal(phaseMedian([0, 0.1, 0.2, 0.4]), 0.15)
+  for (const samples of [[], [1, 2, 3], [1, 2, 3, Number.NaN], [-1, 0, 1, 2]])
+    assert.throws(() => phaseMedian(samples))
 })

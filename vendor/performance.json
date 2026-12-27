@@ -1,7 +1,7 @@
 {
   "mode": "full",
-  "recordedAt": "2026-12-26T17:50:42.465Z",
-  "sourceDigest": "25c0e6184bea0f453d7085c781a603a06b31eeb9c2a9c65dca677448ae0393bd",
+  "recordedAt": "2026-12-27T08:12:34.625Z",
+  "sourceDigest": "3d67a0bbb0db87007c3b0ab5bb701640c172c26729c835ca662160a26334f7cf",
   "environment": {
     "os": "darwin",
     "deviceClass": "desktop",
@@ -18,26 +18,26 @@
       "hz": 60,
       "samples": 120000,
       "maxErrorPx": 0,
-      "movesPerSecond": 2642638,
+      "movesPerSecond": 2632794,
       "rounds": [
-        2495440,
-        2642638,
-        2581189,
-        2654097,
-        2923398
+        2625892,
+        2632794,
+        2697740,
+        2599548,
+        2875744
       ]
     },
     {
       "hz": 120,
       "samples": 240000,
       "maxErrorPx": 0,
-      "movesPerSecond": 3110647,
+      "movesPerSecond": 3220333,
       "rounds": [
-        3110647,
-        2995709,
-        3009192,
-        3226791,
-        3215255
+        3122738,
+        3231135,
+        3220333,
+        3251362,
+        3170000
       ]
     }
   ],
@@ -87,7 +87,7 @@
       {
         "scenario": "native",
         "intervals": 120,
-        "hz": 60,
+        "hz": 60.01,
         "intervalMs": {
           "median": 16.7,
           "p95": 16.7,
@@ -101,7 +101,7 @@
         "hz": 60,
         "intervalMs": {
           "median": 16.7,
-          "p95": 16.8,
+          "p95": 16.7,
           "max": 16.8
         },
         "lateIntervals": 0
@@ -116,7 +116,7 @@
           "p95": 0,
           "max": 0.1
         },
-        "meanMs": 0.00143
+        "meanMs": 0.00171
       },
       {
         "scenario": "native",
@@ -126,17 +126,17 @@
           "p95": 0,
           "max": 0.1
         },
-        "meanMs": 0.00173
+        "meanMs": 0.00179
       },
       {
         "scenario": "drag",
         "samples": 10000,
         "dispatchMs": {
           "median": 0,
-          "p95": 0.1,
-          "max": 0.7
+          "p95": 0,
+          "max": 0.3
         },
-        "meanMs": 0.0053
+        "meanMs": 0.00487
       }
     ],
     "mouse": [
@@ -147,13 +147,13 @@
         "trustedSamples": 120,
         "mountMs": 0,
         "timeToBubbleMs": {
-          "median": 15.8,
+          "median": 15.5,
           "p95": 16.6,
-          "max": 17
+          "max": 17.4
         },
         "captureToBubbleMs": {
           "median": 0,
-          "p95": 0,
+          "p95": 0.1,
           "max": 0.1
         },
         "errorPx": 0,
@@ -165,16 +165,16 @@
         "count": 1,
         "steps": 120,
         "trustedSamples": 120,
-        "mountMs": 0.1,
+        "mountMs": 0,
         "timeToBubbleMs": {
-          "median": 15.5,
-          "p95": 16.4,
-          "max": 16.7
+          "median": 15.3,
+          "p95": 16.5,
+          "max": 17.5
         },
         "captureToBubbleMs": {
           "median": 0,
           "p95": 0.1,
-          "max": 0.1
+          "max": 0.2
         },
         "errorPx": 0,
         "additionalRenders": 0,
@@ -187,13 +187,13 @@
         "trustedSamples": 120,
         "mountMs": 0.1,
         "timeToBubbleMs": {
-          "median": 15.6,
-          "p95": 16.5,
-          "max": 16.9
+          "median": 15.2,
+          "p95": 16.2,
+          "max": 16.8
         },
         "captureToBubbleMs": {
           "median": 0.1,
-          "p95": 0.1,
+          "p95": 0.2,
           "max": 0.2
         },
         "errorPx": 0,
@@ -205,16 +205,16 @@
         "count": 1000,
         "steps": 120,
         "trustedSamples": 120,
-        "mountMs": 14.4,
+        "mountMs": 14.3,
         "timeToBubbleMs": {
-          "median": 15.8,
-          "p95": 16.7,
-          "max": 17
+          "median": 15.1,
+          "p95": 16.5,
+          "max": 17.5
         },
         "captureToBubbleMs": {
-          "median": 0,
+          "median": 0.1,
           "p95": 0.1,
-          "max": 0.1
+          "max": 0.2
         },
         "errorPx": 0,
         "additionalRenders": 0,
@@ -226,16 +226,16 @@
       "count": 1,
       "steps": 120,
       "trustedSamples": 120,
-      "mountMs": 2.1,
+      "mountMs": 3.2,
       "timeToBubbleMs": {
-        "median": 16,
-        "p95": 16.8,
-        "max": 17
+        "median": 15.2,
+        "p95": 16.4,
+        "max": 16.7
       },
       "captureToBubbleMs": {
-        "median": 0,
-        "p95": 0.1,
-        "max": 0.2
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.3
       },
       "errorPx": 0,
       "additionalRenders": 0,
@@ -246,67 +246,67 @@
       "samples": [
         {
           "cycles": 0,
-          "heapBytes": 2085920,
+          "heapBytes": 2087260,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 1500,
-          "heapBytes": 2112552,
+          "heapBytes": 2113892,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 3000,
-          "heapBytes": 2138580,
+          "heapBytes": 2139920,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 4500,
-          "heapBytes": 2140072,
+          "heapBytes": 2141412,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 6000,
-          "heapBytes": 2140148,
+          "heapBytes": 2141500,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 7500,
-          "heapBytes": 2140808,
+          "heapBytes": 2142148,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 9000,
-          "heapBytes": 2140808,
+          "heapBytes": 2142148,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 10500,
-          "heapBytes": 2160096,
+          "heapBytes": 2161436,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 12000,
-          "heapBytes": 2160068,
+          "heapBytes": 2161408,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 13500,
-          "heapBytes": 2160404,
+          "heapBytes": 2161744,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 15000,
-          "heapBytes": 2160736,
+          "heapBytes": 2162076,
           "listeners": 17,
           "nodes": 12
         }

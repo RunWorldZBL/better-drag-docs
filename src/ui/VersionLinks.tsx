@@ -72,12 +72,10 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
     <div className="version-list" aria-busy={!list && archives.length > 0}>
       {(list ?? [current]).map(({ version, revision }, i) => {
         const active = version === release.version
+        const hash =
+          !index && route.page === 'performance' ? reportAnchor(version, route.hash) : route.hash
         const url = href(
-          index
-            ? { page: 'guide', id: 'start', locale: route.locale }
-            : route.page === 'performance'
-              ? { ...route, hash: reportAnchor(version, route.hash) }
-              : route,
+          index ? { page: 'guide', id: 'start', locale: route.locale } : { ...route, hash },
           version,
         )
         return (
@@ -93,6 +91,12 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
               <small>
                 {t(i === 0 ? 'versions.latest' : 'versions.archive')} · {revision.substring(0, 8)}
               </small>
+              {hash !== route.hash && (
+                <small>
+                  {t('versions.sectionMissing')} →{' '}
+                  {t(hash === '#memory' ? 'perf.lifecycle' : 'perf.actual')}
+                </small>
+              )}
             </span>
             <Icon name={active ? 'check-line' : 'arrow-right-line'} />
           </a>

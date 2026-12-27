@@ -24,6 +24,10 @@ try {
     ['en/api/DragOptions/', 300],
     ['en/lab/free/', 335],
     ['en/examples/', 280],
+    // The performance route includes a localized dashboard. Fetch the large
+    // traces only if the reader chooses a download.
+    ...['en', 'fr', 'de', 'es', 'pt-BR', 'ru'].map((locale) => [`${locale}/performance/`, 244]),
+    ...['zh-CN', 'zh-TW', 'ja', 'ko'].map((locale) => [`${locale}/performance/`, 306]),
   ]) {
     const page = await create({ locale: 'en-US', viewport: { width: 390, height: 844 } })
     const resources = []
@@ -36,6 +40,10 @@ try {
       })
     })
     await visit(page, route)
+    if (route.endsWith('/performance/')) {
+      assert.equal(await page.locator('#compare [data-case]').count(), 6)
+      assert.equal(await page.locator('#local [role=status]').count(), 1)
+    }
     if (route.includes('lab/')) await page.locator('.sample-preview').waitFor()
     await page.waitForLoadState('networkidle')
     const totals = {}
@@ -44,6 +52,11 @@ try {
         url,
         /\.(tgz|ttf)$|\.iife[-.]|\/search\/|native-.*\.js$/,
         'Do not preload downloads or search indexes',
+      )
+      assert.doesNotMatch(
+        url,
+        /\/(?:scale|display|comparison|release-cost|performance|soak)-[^/]+\.json$/,
+        'Raw benchmark traces must remain on demand',
       )
       const bytes = await bin
       const size = /\.(js|css|html|json)$|\/$/.test(url)

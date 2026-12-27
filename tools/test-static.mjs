@@ -67,6 +67,21 @@ for (const version of versions) {
       assert.equal(source.includes('<title>'), true)
       if (!mount && page === 'guide/start/')
         assert.ok(source.includes(`better-drag-${version.version}.tgz`))
+      if (version === versions[0] && page === 'performance/') {
+        for (const id of ['compare', 'display', 'peers', 'local']) {
+          assert.ok(
+            source.includes(`id="${id}"`) && source.includes(`href="#${id}"`),
+            `${locale}: no ${id} section`,
+          )
+        }
+        for (const kind of ['pan', 'list', 'cross', 'virtual', 'grid', 'drag'])
+          assert.ok(
+            source.includes(`data-case="${kind}"`),
+            `${locale}: no static results for ${kind}`,
+          )
+        for (const name of ['scale', 'display', 'comparison', 'release-cost'])
+          assert.ok(source.includes(`download="${name}-${pin.version}.json"`))
+      }
       if (page === 'lab/free/') assert.ok(source.includes('class="sample-preview"'))
       if (page === 'api/DragOptions/')
         assert.ok(source.includes('id="DragOptions.axis"') && source.includes('class="signature"'))
@@ -76,6 +91,14 @@ for (const version of versions) {
     const results = json(`${dir}/search/${locale}.json`)
     assert.ok(results.some((x) => x.anchor === 'DragOptions.axis'))
     assert.ok(results.some((x) => x.id === 'free'))
+    if (version === versions[0]) {
+      for (const anchor of ['compare', 'local', 'peers', 'display']) {
+        assert.ok(
+          results.some((item) => item.page === 'performance' && item.anchor === anchor),
+          `${locale} search: ${anchor}`,
+        )
+      }
+    }
     if (version === versions[0])
       assert.equal(globSync(`${dir}/${locale}/api/*/index.html`).length, count)
   }

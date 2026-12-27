@@ -117,10 +117,10 @@ async function firstPaint(create, origin) {
   }
 }
 
-if (pin.version === '1.0.0-dev.2') {
+if (pin.version === '1.0.0-dev.3') {
   assert.deepEqual(
     versions.map((entry) => entry.version),
-    ['1.0.0-dev.2', '1.0.0-dev.1', '1.0.0-dev.0'],
+    ['1.0.0-dev.3', '1.0.0-dev.2', '1.0.0-dev.1', '1.0.0-dev.0'],
   )
 }
 // Walk adjacent versions in both directions, then jump directly between the endpoints.
@@ -255,6 +255,28 @@ async function languageEntry(create, origin) {
   await blocked.close()
 }
 
+async function checkPerformanceFallback(create, visit) {
+  // The subsequent deep link to #soak must also be a fresh document request.
+  // Fragments do not distinguish entries in the browser's HTTP cache.
+  const page = await create({ locale: 'en-US', reducedMotion: 'reduce' })
+  try {
+    await visit(page, 'zh-CN/performance/#compare')
+    await page.locator('.header-version').click()
+    for (const item of versions.slice(1)) {
+      const old = page.locator(`[data-version="${item.version}"]`)
+      await old.waitFor()
+      assert.ok((await old.getAttribute('href')).endsWith('/zh-CN/performance/#actual'))
+      assert.match(await old.innerText(), /此版本没有该章节.*浏览器实测/s)
+    }
+    await page.locator(`[data-version="${versions[1].version}"]`).click()
+    await page.waitForURL('**/zh-CN/performance/#actual')
+    await page.locator('#actual').waitFor()
+    assert.equal(await page.locator('#compare').count(), 0)
+  } finally {
+    await page.context().close()
+  }
+}
+
 async function walk(engine) {
   const { create, visit, close, version, origin } = await startBrowser(engine)
   try {
@@ -334,6 +356,14 @@ async function walk(engine) {
         for (const term of ['lock', 'cancel("")', 'MIT', 'CDN'])
           assert.ok((await notes.innerText()).includes(term), term)
       }
+      if (pin.version === '1.0.0-dev.3') {
+        assert.match(migration, /dev\.2/)
+        for (const name of ['window', 'pointermove', 'gestures()', 'accept'])
+          assert.ok(migration.includes(name))
+        for (const id of ['axis', 'bounce', 'transform', 'nested', 'board', 'preview'])
+          assert.ok(links.includes(`${labs}${id}/`), id)
+        await notes.locator('a[href$="/performance/#compare"]').waitFor()
+      }
       const download = page.waitForEvent('download')
       await page.locator('[download$=".tgz"]').click()
       const file = await download
@@ -343,10 +373,14 @@ async function walk(engine) {
     }
     if (engine === chromium) {
       const { locales } = JSON.parse(readFileSync('config/locales.json', 'utf8'))
-      const fields =
-        current.version === '1.0.0-dev.2'
-          ? ['motionFixes', 'gestureFixes', 'checks', 'upgradeFromDev1', 'features']
-          : ['features', 'upgrade']
+      const fields = [
+        'motionFixes',
+        'gestureFixes',
+        'checks',
+        'features',
+        'scaleChanges',
+        'upgradeFromDev2',
+      ]
       for (const locale of Object.keys(locales)) {
         await visit(page, `${locale}/versions/`)
         const words = JSON.parse(readFileSync('src/content/versions.json', 'utf8'))[locale]
@@ -360,6 +394,7 @@ async function walk(engine) {
       }
     }
     if (versions.length > 1) {
+      await checkPerformanceFallback(create, visit)
       const downloaded = new Set()
       for (const path of [
         'zh-CN/lab/free/?axis=y&inertia=true',
@@ -453,6 +488,7 @@ async function walk(engine) {
     for (const [name, digest] of [
       ['performance', pin.measurement],
       ['soak', pin.soak],
+      ...Object.entries(pin.comparisons),
     ]) {
       assert.match(digest, /^[a-f0-9]{64}$/)
       const download = page.waitForEvent('download')

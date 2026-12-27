@@ -1,4 +1,6 @@
 import { pinyin } from 'pinyin-pro'
+import localPerformance from '../content/local-performance.json'
+import metrics from '../content/performance.json'
 import { catalog, ids } from '../examples/catalog.ts'
 import { type Locale, type Page, pages, type Translate } from './context.tsx'
 import { articles, snippet, topics } from './data.ts'
@@ -89,5 +91,47 @@ export function createIndex(locale: Locale, t: Translate) {
     }
   }
   for (const page of pages) add(page, '', '', t(`nav.${page}`), 'Better Drag', page)
+  const stats = metrics[locale]
+  const local = localPerformance[locale]
+  add(
+    'performance',
+    '',
+    'compare',
+    stats.compare,
+    stats.intro,
+    [
+      'P50 P95 P99',
+      stats.drag,
+      stats.pan,
+      stats.list,
+      stats.grid,
+      stats.cross,
+      stats.virtual,
+      stats.definition,
+    ].join(' '),
+  )
+  add(
+    'performance',
+    '',
+    'display',
+    stats.device,
+    stats.deviceIntro,
+    '60 Hz 120 Hz 144 Hz requestAnimationFrame',
+  )
+  add(
+    'performance',
+    '',
+    'peers',
+    stats.peers,
+    stats.peersIntro,
+    [
+      'interactjs @use-gesture/vanilla',
+      stats.reverse,
+      stats.layout,
+      stats.throttled,
+      stats.pinch,
+    ].join(' '),
+  )
+  add('performance', '', 'local', local.title, local.intro, 'benchmark')
   return items
 }

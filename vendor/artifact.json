@@ -1,10 +1,10 @@
 {
   "name": "better-drag",
-  "version": "1.0.0-dev.2",
-  "revision": "70fe998110c56749c3f7ea56e57d14ad4f3e3f13",
+  "version": "1.0.0-dev.3",
+  "revision": "d137f3b7ad88811d8c305665723cc8940c6c00f7",
   "dirty": false,
-  "sha256": "1cf13c4e52c11937bbf6cecdd626d57c050378f8d70b1507a2ee62638911cfb3",
-  "filename": "better-drag-1.0.0-dev.2.tgz",
+  "sha256": "84f5e220693a1bb7180a7f7dc583d1e4f13833be3aa73c0c07472d453e82bfb1",
+  "filename": "better-drag-1.0.0-dev.3.tgz",
   "entries": {
     ".": "entry/src/index",
     "./core": "core/src/index",
@@ -41,20 +41,20 @@
       "gzip": 8843
     },
     "./gestures": {
-      "bytes": 13876,
-      "gzip": 5570
+      "bytes": 14833,
+      "gzip": 5951
     },
     "./gestures/model": {
       "bytes": 11475,
       "gzip": 4701
     },
     "./dnd": {
-      "bytes": 21477,
-      "gzip": 7805
+      "bytes": 22452,
+      "gzip": 8148
     },
     "./dnd/model": {
-      "bytes": 2613,
-      "gzip": 1270
+      "bytes": 2653,
+      "gzip": 1292
     },
     "./async": {
       "bytes": 2620,
@@ -65,19 +65,25 @@
       "gzip": 6242
     },
     "./full": {
-      "bytes": 64235,
-      "gzip": 23307
+      "bytes": 66185,
+      "gzip": 24012
     },
     "better-drag.full.min.js": {
-      "bytes": 64247,
-      "gzip": 23265
+      "bytes": 66203,
+      "gzip": 23929
     },
     "./react-native": {
       "bytes": 25743,
       "gzip": 10074
     }
   },
-  "packageBytes": 127230,
-  "measurement": "5d28f9ab7a59e9d2ba1e12fbe810760a2dedf5b007713b5aaa07938d78cf562f",
-  "soak": "b59b2f7b4b07d658e411b2e75e9210785c889b77c82f83a7d3432fba8f4bf57c"
+  "packageBytes": 130961,
+  "measurement": "fd4383d07d78e25ddc4ad09e280457c531c79e5f9618edbdd4350b2e63fbb74c",
+  "soak": "f0aff63c18e7b3e4614c9f6070e47b80b4fd592d21c5c372fb445b4fa7b62339",
+  "comparisons": {
+    "scale": "7b5df394414b1c555ad8fadf773e95ff67ebfb15a5157e0ad762d5174f367906",
+    "display": "dfa4ee5a6d48816075c9f314cc6dc554c9df9f5e6ae661dc01fc6832f7bdea5e",
+    "comparison": "a54b879f423c2a6d66e23f7ce1ead9425f0d20e942de9e4008957962016b35a1",
+    "release-cost": "e8f8e7b627935a5e4522cfc925a7d4df5acd16a23cb1cc77eca708368d406c48"
+  }
 }

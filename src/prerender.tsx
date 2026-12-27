@@ -1,6 +1,10 @@
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { articleInput, referenceInput } from '../tools/incremental.ts'
+import comparisonUrl from '../vendor/comparison.json?url'
+import displayUrl from '../vendor/display.json?url'
 import performanceUrl from '../vendor/performance.json?url'
+import releaseCostUrl from '../vendor/release-cost.json?url'
+import scaleUrl from '../vendor/scale.json?url'
 import soakUrl from '../vendor/soak.json?url'
 import { App } from './app/App.tsx'
 import {
@@ -21,7 +25,15 @@ import { loadRoute } from './app/views.tsx'
 import snippets from './content/guide/snippets.json'
 import { catalog, ids, isDemo } from './examples/catalog.ts'
 
-export const sourceAssets = { tarball, performanceUrl, soakUrl }
+export const sourceAssets = {
+  tarball,
+  performanceUrl,
+  soakUrl,
+  releaseCostUrl,
+  scaleUrl,
+  displayUrl,
+  comparisonUrl,
+}
 const nav = symbols.map((s) => [s.name, s.kind, groupOf(s)])
 const fields = symbols.map((s) => [s.name, s.members.map((m) => m.name)])
 export const structure = { nav, fields }
