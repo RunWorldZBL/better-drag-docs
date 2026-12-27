@@ -29,7 +29,7 @@ To serve the same verified snapshot on a computer and phone, build the site and 
 
 Open **Versions** to compare previews. In dev.2, pausing and resuming a locked drag preserves the first direction until the next drag. In the board demo, drag the grip to move a card and swipe the title to scroll an overflowing column. In the preview demo, release the slider to start A while B still waits. The graph tracks each result separately.
 
-The site covers nine guides, 27 examples and ten languages. English is the default. Appearance, accessibility preferences, saved pages and reading history stay in the browser.
+The site covers nine guides, 27 examples and ten languages. The home page uses the first supported language in your browser preferences and falls back to English. The language menu remembers your choice. Select “Use browser language” to resume automatic matching. Links that specify a language keep it without changing your preference. Appearance, accessibility preferences, saved pages and reading history stay in the browser.
 
 To move a verified build to another machine, run `./tools/dev package:site` after a clean build and checks. Extract the ZIP under `.artifacts/` into an empty folder and serve that folder at the root of a private HTTP server. The package includes dev.2, dev.1 and dev.0 and works without a connection to the registry.
 
