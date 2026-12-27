@@ -118,6 +118,29 @@ export default function Search() {
   const [selected, setSelected] = useState(0)
   const [count, setCount] = useState(48)
   const search = useRef<HTMLInputElement>(null)
+  // Tab can move to a result, the close button or the retry action while the query remains.
+  useEffect(() => {
+    const input = search.current
+    const dialog = input?.closest('dialog')
+    if (!input || !dialog) return
+    const clear = (event: KeyboardEvent) => {
+      if (
+        event.key !== 'Escape' ||
+        !input.value ||
+        event.isComposing ||
+        event.keyCode === 229 ||
+        event.defaultPrevented
+      )
+        return
+      event.preventDefault()
+      event.stopPropagation()
+      setSubmitted(false)
+      setQuery('')
+      input.focus()
+    }
+    dialog.addEventListener('keydown', clear)
+    return () => dialog.removeEventListener('keydown', clear)
+  }, [])
   const SearchQuickList = quick?.default
   const typing = !!query.trim()
   // Keep space for each row, the saved heading (and empty hint), and the
@@ -127,6 +150,7 @@ export default function Search() {
   const loading = !failed && (typing ? !index : withLists && (!index || !SearchQuickList))
   const results = useMemo(() => (index ? findEntries(index, query) : []), [index, query])
   const active = results[selected]
+  const escapeAction = t(query ? 'common.clear' : 'search.dismiss')
   const url = (item: SearchItem) =>
     link(item.page, item.id) + (item.anchor ? `#${item.anchor}` : '')
   const target = active && url(active)
@@ -160,13 +184,6 @@ export default function Search() {
           }}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
-            if (e.key === 'Escape' && query) {
-              e.preventDefault()
-              e.stopPropagation()
-              setSubmitted(false)
-              setQuery('')
-              return
-            }
             if (e.key === 'Enter' && query.trim()) {
               e.preventDefault()
               setSubmitted(true)
@@ -182,13 +199,18 @@ export default function Search() {
         />
       </label>
       <p className="sr" id="search-help">
-        {t('search.instructions')}
+        {t('search.instructions')} Esc {escapeAction}
       </p>
-      {loading && (
-        <p className="sr" role="status">
-          {t('common.loading')}
-        </p>
-      )}
+      {/* Keep native links available for Tab and announce arrow navigation while typing. */}
+      <p className="sr" role="status" aria-atomic="true">
+        {loading
+          ? t('common.loading')
+          : active
+            ? `${active.label} · ${t(`nav.${active.page}`)} · ${selected + 1} / ${results.length}`
+            : typing && !failed
+              ? t('common.empty')
+              : ''}
+      </p>
       <div
         className={loading ? 'search-scroll' : 'search-scroll load-in'}
         aria-busy={loading}
@@ -239,6 +261,7 @@ export default function Search() {
                     className="search-hit"
                     href={url(item)}
                     data-result={itemKey(item)}
+                    aria-current={i === selected ? 'true' : undefined}
                     data-picked={i === selected}
                   >
                     <Icon
@@ -294,7 +317,7 @@ export default function Search() {
         </kbd>
         {t('search.open')}
         <kbd>Esc</kbd>
-        {t('search.dismiss')}
+        {escapeAction}
       </div>
     </div>
   )
