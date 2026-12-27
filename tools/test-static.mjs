@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { existsSync, globSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 import { regions } from './font-text.mjs'
 
 const output = process.argv[2] ?? 'dist'
+const mount = process.argv[3] ?? ''
 
 const read = (file) => readFileSync(file, 'utf8')
 const json = (file) => JSON.parse(read(file))
@@ -13,11 +14,22 @@ const versions = json(join(output, 'versions.json'))
 assert.equal(versions[0].version, pin.version)
 assert.equal(versions[0].revision, pin.revision)
 assert.equal(new Set(versions.map((v) => v.version)).size, versions.length)
+if (mount) {
+  assert.equal(versions.length, 1, 'Archives are private')
+  for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
+    const path = relative(output, join(file.parentPath, file.name))
+    if (path === '.nojekyll' && file.isFile()) continue
+    assert.ok(!file.name.startsWith('.'), path)
+    if (file.isDirectory()) continue
+    assert.ok(file.isFile() && /\.(html|js|css|woff2|png|json|txt)$/.test(file.name), file.name)
+  }
+  assert.equal(read(join(output, '.nojekyll')), '')
+}
 const count = json('src/generated/api.json').length
 const locales = Object.keys(json('config/locales.json').locales)
 for (const version of versions) {
   const dir = `${output}/v/${version.version}`
-  const base = `/v/${version.version}/`
+  const base = `${mount}/v/${version.version}/`
   if (version === versions[0]) {
     const assets = globSync(`${dir}/assets/*.css`).map(read).join('\n')
     assert.equal(
@@ -53,7 +65,8 @@ for (const version of versions) {
       assert.ok(source.includes('<h1'))
       assert.doesNotMatch(source, /\/vendor\/|\/src\/main|\/Users\/|<template data-(?:msg|dgst)=/)
       assert.equal(source.includes('<title>'), true)
-      if (page === 'guide/start/') assert.ok(source.includes(`better-drag-${version.version}.tgz`))
+      if (!mount && page === 'guide/start/')
+        assert.ok(source.includes(`better-drag-${version.version}.tgz`))
       if (page === 'lab/free/') assert.ok(source.includes('class="sample-preview"'))
       if (page === 'api/DragOptions/')
         assert.ok(source.includes('id="DragOptions.axis"') && source.includes('class="signature"'))
@@ -94,6 +107,7 @@ const targets = new Map()
 for (const path of outputFiles) {
   if (!path.endsWith('/index.html')) continue
   const source = read(`${output}${path}`)
+  if (mount) assert.doesNotMatch(source, /data-download=|\.tgz|\/Users\//, path)
   if (path.startsWith(`/v/${pin.version}/`)) {
     const alphabet = alphabets.get(source.match(/<html lang="([^"]+)"/)?.[1])
     const text = source.split('<body>')[1].replace(/<[^>]+>/g, '')
@@ -110,13 +124,13 @@ for (const path of outputFiles) {
   const prefix = `${path.split('/').slice(0, 3).join('/')}/`
   for (const [, attr, target] of source.matchAll(/\s(href|src)="([^"]+)"/g)) {
     links++
-    if (target.startsWith('https://github.com/') && attr === 'href') continue
+    if (!mount && target.startsWith('https://github.com/') && attr === 'href') continue
     if (target.startsWith('#')) {
       assert.ok(unique.has(target.slice(1)), `${path} → ${target}`)
       continue
     }
-    assert.ok(target.startsWith(prefix), `${path} → ${target}`)
-    targets.set(target, path)
+    assert.ok(target.startsWith(mount + prefix), `${path} → ${target}`)
+    targets.set(target.slice(mount.length), path)
   }
 }
 for (const [target, origin] of targets) {

@@ -1,4 +1,4 @@
-import { release, useSite } from '../app/context.tsx'
+import { publicPreview, release, useSite } from '../app/context.tsx'
 import { articles, guideLinks, snippet, tarball, topic, topics } from '../app/data.ts'
 import entries from '../generated/links.json'
 import { Code } from '../ui/Code.tsx'
@@ -85,6 +85,9 @@ export function GuidePage() {
   return (
     <Reading nav={nav} contents={toc} activeId={current}>
       <PageTitle section={t('nav.guide')} title={article.title} summary={article.summary} />
+      {publicPreview && (current === 'react' || current === 'native') && (
+        <p>{t('versions.online')}</p>
+      )}
       <div className="button-row guide-next">
         <a className="button small" href={link('lab', related.id)}>
           <Icon name="play-circle-line" />
@@ -105,7 +108,7 @@ export function GuidePage() {
             {s.text.map((line) => (
               <Text value={line} key={line} />
             ))}
-            {current === 'start' && s.id === 'setup' ? (
+            {!publicPreview && current === 'start' && s.id === 'setup' ? (
               <a className="text-link" href={tarball} download={release.filename}>
                 <Icon name="download-line" />
                 {release.filename}

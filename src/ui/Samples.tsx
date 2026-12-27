@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { release, useSite } from '../app/context.tsx'
+import { publicPreview, release, useSite } from '../app/context.tsx'
 import type { DemoId, Settings } from '../examples/catalog.ts'
 import { archive, type Format, formats, sample } from '../export/index.ts'
 import { Code } from './Code.tsx'
@@ -47,18 +47,20 @@ export default function Samples({ id, settings }: { id: DemoId; settings: Settin
           onChange={setView}
           name={(v) => labels[v]}
         />
-        <button
-          type="button"
-          className="button small"
-          disabled={busy}
-          aria-busy={busy}
-          aria-label={busy ? t('common.loading') : undefined}
-          onClick={save}
-          data-download={format}
-        >
-          <Icon name="download-line" />
-          <span className={busy ? 'skeleton' : undefined}>{t('lab.download')}</span>
-        </button>
+        {!publicPreview ? (
+          <button
+            type="button"
+            className="button small"
+            disabled={busy}
+            aria-busy={busy}
+            aria-label={busy ? t('common.loading') : undefined}
+            onClick={save}
+            data-download={format}
+          >
+            <Icon name="download-line" />
+            <span className={busy ? 'skeleton' : undefined}>{t('lab.download')}</span>
+          </button>
+        ) : null}
       </div>
       {error ? <p role="alert">{t('lab.downloadFailed')}</p> : null}
       {format === 'native' ? <p className="quiet">{t('lab.native')}</p> : null}
@@ -69,7 +71,7 @@ export default function Samples({ id, settings }: { id: DemoId; settings: Settin
           {expanded ? <Code source={data.full} language={data.language} /> : null}
         </details>
       ) : null}
-      <p className="quiet">{t('lab.explain')}</p>
+      <p className="quiet">{t(publicPreview ? 'versions.online' : 'lab.explain')}</p>
       {!available.includes('native') ? (
         <a href={link('guide', 'native')} className="quiet native-note">
           {t('lab.noNative')} <Icon name="arrow-right-up-line" />

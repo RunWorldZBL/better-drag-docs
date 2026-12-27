@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { href, release, useSite } from '../app/context.tsx'
+import { href, publicPreview, release, siteMount, useSite } from '../app/context.tsx'
 import { isVersion } from '../app/version.ts'
 import { Icon } from './Icon.tsx'
 
@@ -8,7 +8,7 @@ const current = { version: release.version, revision: release.revision }
 // The verified archive list is known at build time, while /versions.json
 // remains authoritative for ordering and for updates to older deployments.
 const archives =
-  import.meta.env.DEV && !import.meta.env.SSR
+  publicPreview || (import.meta.env.DEV && !import.meta.env.SSR)
     ? []
     : Object.values(import.meta.glob<Version>('../../archives/*.json', { eager: true })).filter(
         (item) => item.version !== current.version,
@@ -16,7 +16,7 @@ const archives =
 let request: Promise<Version[]> | undefined
 function getVersions() {
   if (import.meta.env.DEV) return Promise.resolve([current])
-  request ??= fetch('/versions.json', { cache: 'no-cache' })
+  request ??= fetch(`${siteMount}/versions.json`, { cache: 'no-cache' })
     .then(async (response) => {
       if (!response.ok) throw Error('versions')
       const data: unknown = await response.json()
@@ -41,6 +41,19 @@ function getVersions() {
       return [current, ...archives]
     })
   return request
+}
+
+export function Revision({ view }: { view: 'tree' | 'commit' }) {
+  const label = release.revision.slice(0, 10)
+  if (publicPreview) return <code>{label}</code>
+  return (
+    <a
+      className="text-link"
+      href={`https://github.com/RunWorldZBL/better-drag/${view}/${release.revision}`}
+    >
+      {label} <Icon name="arrow-right-up-line" />
+    </a>
+  )
 }
 
 export function VersionLinks({ index = false }: { index?: boolean }) {
