@@ -26,10 +26,11 @@
     "build:pages": "node tools/prepare-examples.mjs && node tools/build.mjs --pages",
     "test:probe": "vite build tests/browser --outDir ../../.artifacts/browser --emptyOutDir && node tools/browser.mjs",
     "test:browser": "node --test tools/site-test.mjs && node tools/test-motion-demos.mjs && node tools/test-sort-demos.mjs && node tools/test-transform-demos.mjs && node tools/test-studio-demos.mjs && node tools/test-demo-access.mjs && node tools/test-reference-browser.mjs && node tools/test-trace.mjs",
+    "test:device": "node tools/test-device-check.mjs",
     "test:downloads": "node tools/test-downloads.mjs",
     "test:dist": "node tools/test-production.mjs && node tools/test-loading.mjs && node tools/test-fonts.mjs && node tools/test-resources.mjs && node tools/test-layout.mjs && node tools/test-incremental.mjs && node tools/test-mutation.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "check:all": "pnpm check && pnpm test:browser && pnpm test:downloads && pnpm test:dist && pnpm build:pages"
+    "check:all": "pnpm check && pnpm test:browser && pnpm test:device && pnpm test:downloads && pnpm test:dist && pnpm build:pages"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
