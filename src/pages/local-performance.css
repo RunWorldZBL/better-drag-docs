@@ -1,0 +1,55 @@
+.local-panel {
+  width: 100%;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.local-form,
+.local-form label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+.local-form select {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  min-height: 44px;
+}
+.local-panel table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+}
+.local-panel th:first-child {
+  text-align: left;
+}
+.local-panel td {
+  font-family: var(--mono);
+}
+.local-panel th,
+.local-panel td {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.local-status:not(:empty) {
+  margin-top: 16px;
+}
+.local-panel progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+@media (max-width: 600px) {
+  .local-panel {
+    padding: 14px;
+    font-size: 0.85rem;
+  }
+  .local-form label,
+  .local-form .button {
+    width: 100%;
+  }
+}
