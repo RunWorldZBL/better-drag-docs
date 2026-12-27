@@ -214,6 +214,20 @@ try {
         layout.content <= layout.width + 1 && layout.height < 500 && layout.tools,
         lang + id + JSON.stringify(layout),
       )
+      if (lang === 'ko') {
+        // A keyboard hint used to tell readers to switch the shape off instead of dragging it.
+        if (id === 'group')
+          assert.match(
+            await page.locator('.bdx-piece').first().getAttribute('aria-description'),
+            /드래그.*Shift.*방향키만/,
+          )
+        if (id === 'resize')
+          assert.match(await page.locator('.bdx-hint').textContent(), /변.*모서리.*회전/)
+        if (id === 'transform') {
+          for (const hint of ['.bdx-touch', '.bdx-keys'])
+            assert.match(await page.locator(hint).textContent(), /확대.*축소/)
+        }
+      }
       if (id === 'resize') {
         const names = await page
           .locator('button[data-edge]')
