@@ -43,7 +43,7 @@ test('nine complete guides link to public, version-matched examples', () => {
   assert.equal(snippets.install?.source, 'npm install better-drag@{version}')
   assert.ok(
     snippets.script?.source.includes(
-      'https://cdn.jsdelivr.net/npm/better-drag@{version}/dist/better-drag.min.js',
+      'https://unpkg.com/better-drag@{version}/dist/better-drag.min.js',
     ),
   )
 })
