@@ -44,13 +44,36 @@ test('every migration guide covers a new press during release and listener order
   const notes = JSON.parse(readFileSync('src/content/versions.json', 'utf8'))
   const locales = JSON.parse(readFileSync('config/locales.json', 'utf8')).locales
   assert.deepEqual(Object.keys(notes), Object.keys(locales))
+  // Distinguish the order of participating bindings from the order of external listeners.
+  const order: Record<string, RegExp> = {
+    en: /creation order.*microtasks/,
+    'zh-CN': /按创建顺序.*微任务/,
+    'zh-TW': /依建立順序.*微任務/,
+    ja: /作成順.*マイクロタスク/,
+    ko: /생성된 순서.*마이크로태스크/,
+    de: /Reihenfolge ihrer Erstellung.*Microtasks/,
+    fr: /ordre de création.*microtâches/,
+    es: /orden de creación.*microtareas/,
+    'pt-BR': /ordem de criação.*microtarefas/,
+    ru: /порядке создания.*микрозадачи/,
+  }
   const translations = new Set()
   for (const locale of Object.keys(locales)) {
     const { releaseChanges, upgradeFromDev3 } = notes[locale]
     for (const term of ['gestures()', 'pointerup', 'pointercancel', 'A', 'B', 'pointerId'])
       assert.ok(releaseChanges?.includes(term), locale + ' ' + term)
-    for (const term of ['dev.3', 'window'])
+    for (const term of [
+      'dev.3',
+      'gestures()',
+      'pointermove',
+      'pointerup',
+      'pointercancel',
+      'window',
+    ])
       assert.ok(upgradeFromDev3?.includes(term), locale + ' ' + term)
+    const pattern = order[locale]
+    assert.ok(pattern, locale)
+    assert.match(upgradeFromDev3, pattern, locale)
     // The previous event cannot end B. A later release or cancellation of B still can.
     for (const event of ['pointerup', 'pointercancel'])
       assert.ok(
