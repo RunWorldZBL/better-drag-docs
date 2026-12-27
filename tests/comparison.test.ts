@@ -51,6 +51,12 @@ test('every migration guide covers a new press during release and listener order
       assert.ok(releaseChanges?.includes(term), locale + ' ' + term)
     for (const term of ['dev.3', 'window'])
       assert.ok(upgradeFromDev3?.includes(term), locale + ' ' + term)
+    // The previous event cannot end B. A later release or cancellation of B still can.
+    for (const event of ['pointerup', 'pointercancel'])
+      assert.ok(
+        releaseChanges.indexOf(event) < releaseChanges.lastIndexOf(event),
+        locale + ' ' + event,
+      )
     translations.add(upgradeFromDev3)
   }
   assert.equal(translations.size, 10)
