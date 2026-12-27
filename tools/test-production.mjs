@@ -113,7 +113,7 @@ async function firstPaint(create, origin) {
         assert.equal(new URL(page.url()).searchParams.get('threshold'), '12')
       }
     }
-    await page.close()
+    await page.context().close()
   }
 }
 
@@ -210,7 +210,7 @@ async function searchOpening(create, visit) {
   await field.fill('drag')
   await page.locator('[data-result]').first().waitFor()
   assert.equal(await position(), top, 'the input stays in place when results replace saved pages')
-  await page.close()
+  await page.context().close()
 }
 
 async function languageEntry(create, origin) {
@@ -223,14 +223,27 @@ async function languageEntry(create, origin) {
   const visit = async (path, locale) => {
     await page.goto(new URL(path, origin).href)
     await page.waitForSelector('html[data-ready]')
+    await page.bringToFront()
+    await page.evaluate(() => document.fonts.ready)
     assert.equal(await page.locator('html').getAttribute('lang'), locale, path)
   }
   await visit('?ref=docs#examples', 'zh-TW')
   assert.ok(page.url().endsWith('?ref=docs#examples'))
   const choose = async (selector, lang) => {
-    await page.locator('[data-action=language]').click()
-    await page.locator(selector).click()
-    await page.waitForSelector(`html[lang="${lang}"]`)
+    try {
+      await page.locator('[data-action=language]').click()
+      await page.locator(selector).click()
+      await page.waitForSelector(`html[lang="${lang}"]`)
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        path: location.pathname,
+        language: document.documentElement.lang,
+        visibility: document.visibilityState,
+        button: document.querySelector('[data-action=language]')?.getBoundingClientRect().toJSON(),
+        animations: document.getAnimations().map((a) => a.playState),
+      }))
+      throw new Error(`Selecting ${lang}: ${JSON.stringify(state)}`, { cause: error })
+    }
   }
   // An older archived translation still writes its language on every visit.
   await page.evaluate(() => localStorage.setItem('better-drag.locale', 'ja'))
@@ -242,7 +255,7 @@ async function languageEntry(create, origin) {
   await choose('[data-language-auto]', 'zh-TW')
   assert.ok(page.url().endsWith('/zh-TW/lab/free/?axis=x'))
   await visit(`v/${pin.version}/`, 'zh-TW')
-  await page.close()
+  await page.context().close()
 
   const blocked = await create({ locale: 'ja-JP' })
   await blocked.addInitScript(() => {
@@ -254,7 +267,7 @@ async function languageEntry(create, origin) {
   })
   await blocked.goto(origin)
   await blocked.waitForSelector('html[data-ready][lang=ja]')
-  await blocked.close()
+  await blocked.context().close()
 }
 
 async function offlineVersions(create, visit) {
@@ -275,14 +288,15 @@ async function offlineVersions(create, visit) {
   }
 }
 
-async function checkPerformanceFallback(create, visit) {
-  // The subsequent deep link to #soak must also be a fresh document request.
-  // Fragments do not distinguish entries in the browser's HTTP cache.
-  const page = await create({ locale: 'en-US', reducedMotion: 'reduce' })
-  try {
-    const prior = versions.slice(1).find((item) => item.version === '1.0.0-dev.3')
-    if (prior) {
-      for (const section of ['compare', 'local', 'display', 'peers']) {
+async function checkVersionFallback(create, visit) {
+  // A fragment-only goto reuses the current document and has no HTTP response.
+  // Open each deep link in its own context so visit can verify the real request.
+  const fresh = () => create({ locale: 'en-US', reducedMotion: 'reduce' })
+  const prior = versions.slice(1).find((item) => item.version === '1.0.0-dev.3')
+  if (prior) {
+    for (const section of ['compare', 'local', 'display', 'peers']) {
+      const page = await fresh()
+      try {
         const path = `zh-CN/performance/#${section}`
         await visit(page, path)
         for (const target of [prior, current]) {
@@ -295,8 +309,39 @@ async function checkPerformanceFallback(create, visit) {
           await page.locator(`#${section}`).waitFor()
           assert.equal(await page.locator('[data-missing-anchor]').count(), 0)
         }
+      } finally {
+        await page.context().close()
       }
     }
+    for (const section of ['changes', 'migration']) {
+      const page = await fresh()
+      try {
+        await visit(page, `zh-CN/versions/#${section}`)
+        await page.locator(`#${section}`).waitFor()
+        await page.locator('.header-version').click()
+        for (const target of versions) {
+          const link = page.locator(`dialog [data-version="${target.version}"]`)
+          const href = await link.getAttribute('href')
+          if (target === current) {
+            assert.ok(href.endsWith(`/zh-CN/versions/#${section}`))
+            assert.doesNotMatch(await link.innerText(), /此版本没有该章节/)
+          } else {
+            assert.ok(href.endsWith(`/v/${target.version}/zh-CN/versions/`))
+            assert.match(await link.innerText(), /此版本没有该章节.*版本历史/s)
+          }
+        }
+        await page.locator(`dialog [data-version="${prior.version}"]`).click()
+        await page.waitForURL(`**/v/${prior.version}/zh-CN/versions/`)
+        await page.locator('html[data-ready]').waitFor()
+        await page.locator('.version-list').waitFor()
+        assert.equal(await page.locator('[data-missing-anchor]').count(), 0)
+      } finally {
+        await page.context().close()
+      }
+    }
+  }
+  const page = await fresh()
+  try {
     await visit(page, 'zh-CN/performance/#compare')
     await page.locator('.header-version').click()
     const older = versions.filter((item) => /^1\.0\.0-dev\.[012]$/.test(item.version))
@@ -450,7 +495,7 @@ async function walk(engine) {
       }
     }
     if (versions.length > 1) {
-      await checkPerformanceFallback(create, visit)
+      await checkVersionFallback(create, visit)
       const downloaded = new Set()
       for (const path of [
         'zh-CN/lab/free/?axis=y&inertia=true',

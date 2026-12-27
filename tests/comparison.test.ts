@@ -69,6 +69,8 @@ test('every migration guide covers a new press during release and listener order
       'pointerup',
       'pointercancel',
       'window',
+      'visibilitychange',
+      'document',
     ])
       assert.ok(upgradeFromDev3?.includes(term), locale + ' ' + term)
     const pattern = order[locale]
