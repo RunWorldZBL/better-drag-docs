@@ -10,6 +10,7 @@
   "nav.search": "문서 검색",
   "nav.settings": "환경 설정",
   "nav.language": "언어",
+  "nav.autoLanguage": "브라우저 언어 사용",
   "nav.menu": "메뉴",
   "nav.skip": "본문으로 이동",
   "nav.github": "GitHub 저장소",

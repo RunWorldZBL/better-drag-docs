@@ -25,7 +25,7 @@ try {
     ['en/lab/free/', 335],
     ['en/examples/', 280],
   ]) {
-    const page = await create({ viewport: { width: 390, height: 844 } })
+    const page = await create({ locale: 'en-US', viewport: { width: 390, height: 844 } })
     const resources = []
     page.on('response', (response) => {
       if (response.status() !== 200 || !response.url().startsWith('http')) return

@@ -23,6 +23,7 @@ import {
   validVersion,
 } from './archives.mjs'
 import { articleFont, notices as fontNotices } from './fonts.mjs'
+import { inlineScript } from './inline.ts'
 
 const read = (file) => readFileSync(file, 'utf8')
 const write = (file, body) => {
@@ -338,7 +339,15 @@ async function prerender({ template, templateFor, assets }) {
         write(`${stage + target.slice(mount.length)}index.html`, html)
       }
     }
-    const home = read(`${dir}en/index.html`)
+    const language = await inlineScript('src/app/entry-language.ts', base)
+    const home = read(`${dir}en/index.html`).replace(
+      '<meta charset="utf-8">',
+      (charset) => `${charset}<script>${language}</script>`,
+    )
+    assert.ok(
+      language && home.includes(`<script>${language}</script>`),
+      'Missing language selector',
+    )
     write(`${dir}index.html`, home)
     write(`${stage}/index.html`, home)
     write(

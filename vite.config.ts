@@ -1,22 +1,6 @@
-import { build, defineConfig } from 'vite'
+import { defineConfig } from 'vite'
 import { iconStyles } from './tools/icons.ts'
-
-// Share the app's preference parser and contrast calculations with the first
-// paint. A classic inline script runs even if the main module is still in flight.
-async function firstPaintScript() {
-  const output = await build({
-    configFile: false,
-    publicDir: false,
-    logLevel: 'silent',
-    build: {
-      write: false,
-      lib: { entry: 'src/app/first-paint.ts', formats: ['iife'], name: 'firstPaint' },
-    },
-  })
-  const bundle = Array.isArray(output) ? output[0] : output
-  if (!bundle || !('output' in bundle)) throw Error('Missing initial preferences bundle')
-  return bundle.output[0].code
-}
+import { inlineScript } from './tools/inline.ts'
 
 export default defineConfig({
   publicDir: false,
@@ -42,7 +26,7 @@ export default defineConfig({
     {
       name: 'first-paint-preferences',
       async transformIndexHtml(html) {
-        const code = await firstPaintScript()
+        const code = await inlineScript('src/app/first-paint.ts')
         return html.replace('<!-- initial-preferences -->', () => `<script>${code}</script>`)
       },
     },
