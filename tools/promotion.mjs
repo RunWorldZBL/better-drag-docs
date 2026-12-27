@@ -57,6 +57,13 @@ function unpack(input) {
 
 export function verifyPromotion(pin, bytes) {
   assert.equal(pin.version, '1.0.0')
+  // v1.0.0 and the tarball downloaded from the public registry are immutable.
+  assert.equal(pin.name, 'better-drag')
+  assert.equal(pin.dirty, false)
+  assert.equal(pin.revision, '3a83b4722330d94fd7d9d54d7e7fe478898e961d')
+  assert.equal(pin.filename, 'better-drag-1.0.0.tgz')
+  assert.equal(pin.sha256, 'e450ee0bdd4485d7fa2dc14521d57f8485f8077e8950fa7e821023030510ca3e')
+  assert.equal(pin.packageBytes, bytes.length)
   assert.equal(sha(bytes), pin.sha256)
   const original = archivedPreview()
   for (const key of ['entries', 'sizes', 'measurement', 'soak', 'comparisons'])
