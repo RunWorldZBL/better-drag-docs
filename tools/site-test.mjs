@@ -2266,6 +2266,14 @@ test('switching language keeps the migration guide and archived versions open at
     )
   })
   assert.deepEqual(history, Array(2).fill('/v/1.0.0-dev.2/ja/versions/'))
+  const links = await page.evaluate(async () => {
+    const { href, versionTarget } = await import('/src/app/context.tsx')
+    const route = { page: 'performance', locale: 'ja', query: '?source=history', hash: '#local' }
+    const version = '1.0.0-dev.2'
+    return [href(route, version), versionTarget(route, version)]
+  })
+  const url = '/v/1.0.0-dev.2/ja/performance/?source=history#actual'
+  assert.deepEqual(links, [url, { hash: '#actual', url }])
 })
 
 test('localized version searches open the matching changes and private migration sections', async (t) => {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { href, publicPreview, release, siteMount, useSite } from '../app/context.tsx'
-import { isVersion, versionAnchor } from '../app/version.ts'
+import { publicPreview, release, siteMount, useSite, versionTarget } from '../app/context.tsx'
+import { isVersion } from '../app/version.ts'
 import { Icon } from './Icon.tsx'
 
 type Version = { version: string; revision: string }
@@ -72,9 +72,8 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
     <div className="version-list" aria-busy={!list && archives.length > 0}>
       {(list ?? [current]).map(({ version, revision }, i) => {
         const active = version === release.version
-        const hash = index || active ? route.hash : versionAnchor(route.page, version, route.hash)
-        const url = href(
-          index ? { page: 'guide', id: 'start', locale: route.locale } : { ...route, hash },
+        const { url, hash } = versionTarget(
+          index ? { page: 'guide', id: 'start', locale: route.locale } : route,
           version,
         )
         return (
@@ -90,7 +89,7 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
               <small>
                 {t(i === 0 ? 'versions.latest' : 'versions.archive')} · {revision.substring(0, 8)}
               </small>
-              {hash !== route.hash && (
+              {!index && hash !== route.hash && (
                 <small>
                   {t('versions.sectionMissing')} →{' '}
                   {t(

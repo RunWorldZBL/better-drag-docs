@@ -4,6 +4,7 @@ import { filename, revision, sha256, sizes, version } from '../../vendor/artifac
 import english from '../locales/en.json'
 import { initial, type Preferences } from './preferences.ts'
 import { slug, symbolId } from './slugs.ts'
+import { versionAnchor } from './version.ts'
 
 // Raw report digests and package entry maps belong to build verification.
 export const release = { filename, revision, sha256, sizes, version }
@@ -80,13 +81,21 @@ export function parseRoute(url: URL): Route {
     hash: url.hash,
   }
 }
-export function href(route: Partial<Route> = {}, version = release.version) {
+export function versionTarget(route: Partial<Route>, version: string) {
+  const requested = route.hash ?? ''
+  const hash =
+    version === release.version || !route.page
+      ? requested
+      : versionAnchor(route.page, version, requested)
   const parts = [
     route.locale ?? 'en',
     route.page !== 'home' ? route.page : undefined,
     slug(route.page, route.id),
   ].filter(Boolean)
-  return `${versionRoot(version)}${parts.join('/')}/${route.query ?? ''}${route.hash ?? ''}`
+  return { hash, url: `${versionRoot(version)}${parts.join('/')}/${route.query ?? ''}${hash}` }
+}
+export function href(route: Partial<Route> = {}, version = release.version) {
+  return versionTarget(route, version).url
 }
 export type ContextValue = {
   prefs: Preferences
