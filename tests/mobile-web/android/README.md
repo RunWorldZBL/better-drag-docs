@@ -22,10 +22,15 @@ adb -s "$serial" emu avd name
 adb -s "$serial" shell getprop sys.boot_completed  # 等到输出 1
 node tests/mobile-web/android/run.mjs "$serial" dist
 node tests/mobile-web/android/visual.mjs "$serial" dist
+node tests/mobile-web/android/performance.mjs "$serial" dist
 adb -s "$serial" emu kill
 ```
 
 最后一个参数是站点根目录，默认 `dist`。并行构建时请传入独立副本。脚本核对 `versions.json` 首条记录和该版 `release.json`。仅在专用模拟器上安装测试包 `org.betterdrag.mobileweb`，遇到同名包会停止。Vite 预览只监听回环地址，ADB 为该实例分配临时端口。正常退出或断言失败时会关闭调试连接、移除端口转发、卸载测试包和关闭预览服务。截图、测试 APK 和编译中间文件保存在被忽略的 `.local/mobile-web-android/`，重跑会覆盖同名截图。
+
+## 本机测试交互
+
+[性能页用例](performance.mjs)可在专用模拟器上单独运行。进入 `en/performance/#local`，通过 Android 系统触控点开始、停止、再开始，从界面读取结果。检查原生与库各 60 个样本，耗时非负，帧间隔中位数为正，两项 P95 均不低于中位数，位置误差为 0。此项[验收](https://github.com/RunWorldZBL/better-drag-docs/issues/56)不比较绝对耗时或判定真机表现。
 
 ## 中英文显示回归
 
@@ -36,6 +41,8 @@ adb -s "$serial" emu kill
 2026-12-27 在 Android 14、系统 WebView 113.0.5672.136 上复测 `1.0.0-dev.1`（库提交 `b0c2d2e`）。英文标题使用 BD Display，英文提示和卡片使用 BD Sans，简体汉字使用 BD SC，两种语言的角度读数均使用 BD Mono。十处抽检文字均由 Web 字体渲染。中英文工具按钮、六点手柄、角度变化及原有触摸回归均通过。
 
 ## 证据与边界
+
+2026-12-27 在 Android 14 的专用 Pixel 6 模拟器（1080 × 2400、系统 WebView 113.0.5672.136）上，对[官网 7ad2314](https://github.com/RunWorldZBL/better-drag-docs/commit/7ad23143c3402f5a885ba17578d5a4a50d0c63aa)绑定的 `1.0.0-dev.2` 单独运行 `performance.mjs`。成功停止、重测并看到完整结果，两组样本均为 60，分位数符合上述条件，位置误差均为 0。检查了已停止和已完成截图。测试应用和专用临时实例已清理。
 
 [驱动](webview.mjs)通过 WebView 调试协议打开实际路由、读取渲染后的 DOM 和样式、监听脚本异常。单指使用 Android 的 `input swipe` 和 `input tap`。双指由模拟器控制台向两个触点槽位发送按下、移动和抬起。屏幕坐标包含 WebView 实际偏移。手势不使用浏览器事件注入。
 
