@@ -148,7 +148,7 @@ function mount() {
   })
 }
 handle.onclick = (e) => {
-  if (latest && e.detail > 0) {
+  if (latest && e.isTrusted && e.detail > 0) {
     latest.clicks++
     render()
   }
@@ -165,6 +165,8 @@ for (const type of [
   'pointermove',
   'pointerup',
   'pointercancel',
+  'lostpointercapture',
+  'click',
   'keydown',
   'keyup',
   'wheel',
