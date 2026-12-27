@@ -13,14 +13,15 @@
 <label>测试项<select id="task">
 </select></label>
 <p id="help"></p>
-<div id="stage"><button type="button" id="handle" aria-label="拖动手柄" aria-describedby="help">拖动</button></div>
+<label hidden id="interrupt"><input type="checkbox" id="empty"> 越过 90 px 时空原因取消一次</label>
+<div id="stage"><span hidden id="target"></span><button type="button" id="handle" aria-label="拖动手柄" aria-describedby="help">拖动</button></div>
 <div class="actions"><button type="button" id="reset">回到中心</button><a href="http://127.0.0.1:4173/" rel="noreferrer" target="_blank" id="demo">打开官网示例 ↗</a></div>
 <section aria-labelledby="summary">
 <h2 id="summary">最近一次</h2>
 <div id="result" role="status"></div>
 <label>人工感受<select id="feel"><option>未评价</option><option>符合预期</option><option>有跳动</option><option>停点异常</option><option>误触</option><option>漏拖</option><option>操作困难</option></select></label>
 </section>
-<p id="total"></p>
+<p id="total"></p><p id="wheel"></p>
 </main>
 <script>/*js*/</script>
 </html>
