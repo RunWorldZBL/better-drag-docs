@@ -1,6 +1,6 @@
 import { catalog, ids } from '../examples/catalog.ts'
 import api from '../generated/api.json'
-import { type Locale, locales, release } from './context.tsx'
+import { type Locale, locales, versionRoot } from './context.tsx'
 
 export type SymbolNote = {
   text: string[]
@@ -24,7 +24,7 @@ export async function loadReference(locale: Locale, id?: string) {
   const item = id && symbolMap.get(id)
   const key = item ? `${locale}-${groupOf(item)}` : locale
   if (fetched.has(key)) return
-  const response = await fetch(`/v/${release.version}/reference/${key}.json`)
+  const response = await fetch(`${versionRoot()}reference/${key}.json`)
   if (!response.ok) throw Error('Reference unavailable')
   const data = await response.json()
   if (!data?.drag?.text?.length || (item && !data[item.name]?.example))

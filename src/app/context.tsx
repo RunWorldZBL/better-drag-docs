@@ -6,6 +6,10 @@ import { initial, type Preferences } from './preferences.ts'
 import { slug, symbolId } from './slugs.ts'
 
 export { release }
+// Vite's BASE_URL also contains the version. The version index and home are above it.
+export const siteMount: string = import.meta.env.SITE_MOUNT ?? ''
+export const publicPreview = siteMount !== ''
+export const versionRoot = (version = release.version) => `${siteMount}/v/${version}/`
 export const locales = languages.locales
 export type Locale = keyof typeof locales
 export const pages = [
@@ -49,7 +53,10 @@ export type Route = {
 export type Translate = (key: string) => string
 export const tEn: Translate = (key) => (english as Record<string, string>)[key] ?? key
 export function parseRoute(url: URL): Route {
-  const parts = url.pathname.split('/').filter(Boolean)
+  const pathname = url.pathname.startsWith(`${siteMount}/`)
+    ? url.pathname.slice(siteMount.length)
+    : url.pathname
+  const parts = pathname.split('/').filter(Boolean)
   if (parts.at(-1) === 'index.html') parts.pop()
   const invalidVersion = parts[0] === 'v' && parts[1] !== release.version
   if (parts[0] === 'v') parts.splice(0, 2)
@@ -78,7 +85,7 @@ export function href(route: Partial<Route> = {}, version = release.version) {
     route.page !== 'home' ? route.page : undefined,
     slug(route.page, route.id),
   ].filter(Boolean)
-  return `/v/${version}/${parts.join('/')}/${route.query ?? ''}${route.hash ?? ''}`
+  return `${versionRoot(version)}${parts.join('/')}/${route.query ?? ''}${route.hash ?? ''}`
 }
 export type ContextValue = {
   prefs: Preferences

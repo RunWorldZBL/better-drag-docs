@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { type Locale, release, type Translate, useSite } from '../app/context.tsx'
+import { type Locale, type Translate, useSite, versionRoot } from '../app/context.tsx'
 import { findEntries, itemKey, type SearchItem } from '../app/search-query.ts'
 import { Icon } from './Icon.tsx'
 import { bar } from './panelSkeleton.tsx'
@@ -25,7 +25,7 @@ async function fetchIndex(locale: Locale, t: Translate) {
     const { createIndex } = await import('../app/search.ts')
     return createIndex(locale, t)
   }
-  const response = await fetch(`/v/${release.version}/search/${locale}.json`)
+  const response = await fetch(`${versionRoot()}search/${locale}.json`)
   if (!response.ok) throw Error('Search unavailable')
   const data = await response.json()
   if (!Array.isArray(data) || !data.length) throw Error('Invalid index')

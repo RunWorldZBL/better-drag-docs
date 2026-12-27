@@ -147,12 +147,25 @@ async function searchOpening(create, visit) {
     localStorage.setItem('better-drag.saved', JSON.stringify(['lab/axis', 'lab/free', 'lab/board']))
     localStorage.setItem('better-drag.recent', JSON.stringify(['guide/start', 'api/DragOptions']))
   })
-  const gate = Promise.withResolvers()
-  await page.route('**/search/en.json', async (route) => {
-    await gate.promise
-    await route.continue()
-  })
   await visit(page, 'en/')
+  // Keep homepage painting and request interception out of the search measurement.
+  // The first visit can resolve with the introductory animations still running.
+  await page.waitForFunction(() => {
+    const hero = document.querySelector('.hero')
+    return (
+      hero?.querySelector('[data-shape="flower"][aria-busy="false"]') &&
+      !hero.getAnimations({ subtree: true }).some((animation) => animation.playState === 'running')
+    )
+  })
+  const gate = Promise.withResolvers()
+  await page.route(
+    '**/search/en.json',
+    async (route) => {
+      await gate.promise
+      await route.continue()
+    },
+    { times: 1 },
+  )
   const field = page.locator('dialog.search input')
   const position = () => field.evaluate((el) => el.offsetTop + el.closest('dialog').offsetTop)
   const height = () => page.locator('dialog.search').evaluate((el) => el.offsetHeight)
@@ -160,6 +173,7 @@ async function searchOpening(create, visit) {
   try {
     await page.locator('.search-trigger').click()
     assert.ok(await field.evaluate((el) => el.matches(':focus')))
+    assert.equal(await page.locator('.search-scroll').getAttribute('aria-busy'), 'true')
     top = await position()
     initialHeight = await height()
   } finally {

@@ -71,6 +71,7 @@ export async function archive(
   format: Format,
   locale: Locale,
 ): Promise<Blob> {
+  if (import.meta.env.SITE_MOUNT) throw Error('Downloads are unavailable in the public preview')
   await loadSource(id)
   const project = projectFor(id, settings, format, locale)
   const { pack } = await import('./archive.ts')
