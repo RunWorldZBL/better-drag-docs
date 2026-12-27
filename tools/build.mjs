@@ -239,7 +239,12 @@ async function prerender({ template, templateFor, assets }) {
         'src/examples/catalog.ts',
         'src/examples/option-map.ts',
       ),
-      performance: hashFiles('src/pages/{Performance,SoakTimeline}.tsx', 'vendor/*.json'),
+      performance: hashFiles(
+        'src/pages/{Performance,SoakTimeline,LocalPerformance}.tsx',
+        'src/pages/local-benchmark.ts',
+        'src/content/local-performance.json',
+        'vendor/*.json',
+      ),
     }
     const searchShape = hashFiles(
       'src/generated/api.json',
