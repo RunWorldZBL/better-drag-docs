@@ -186,7 +186,21 @@ export function createSummary({ scale, display, comparison, releases }: Evidence
     return { scenario, implementation, ...timing(group, times) }
   })
   assert.equal(tasks.length, 18)
-  assert.equal(scale.scenarios.length, 15)
+  const expected = {
+    drag: [1, 100, 1000, 10000],
+    pan: [1, 100, 1000, 10000],
+    list: [100, 1000, 10000],
+    grid: [1000],
+    cross: [1000],
+    virtual: [1000, 10000],
+  }
+  assert.deepEqual(
+    scale.scenarios.map(({ kind, count }) => `${kind}/${count}`).sort(),
+    Object.entries(expected)
+      .flatMap(([kind, sizes]) => sizes.map((count) => `${kind}/${count}`))
+      .sort(),
+    'Each scale comparison needs exactly one row per workload and size.',
+  )
   return {
     versions,
     releases: releases.results.map((row) => ({
