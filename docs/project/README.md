@@ -1,6 +1,6 @@
 # 官网项目索引
 
-**当前阶段**　[GitHub Pages 公开预览](https://runworldzbl.github.io/better-drag-site/)提供当前版本的文档与在线示例。[完整构建](../integration.md)保留开发包、示例下载与历史版本。本仓是官网源码，Pages 使用独立的[静态发布仓库](https://github.com/RunWorldZBL/better-drag-site)。九篇指南、公开 API 参考、27 个交互示例、调参和下载、开发工具、性能与版本页均可本地运行。无语言入口按浏览器偏好匹配十种语言，未匹配时回退英文。自动检查覆盖内容结构、技术示例和部分交互，仍需母语审校与真机验收。
+**当前阶段**　[GitHub Pages 官网](https://runworldzbl.github.io/better-drag-site/)提供 [1.0.0 正式版](https://www.npmjs.com/package/better-drag/v/1.0.0) 的文档与在线示例。[完整构建](../integration.md)保留对应安装包、示例下载与历史版本。本仓是官网源码，Pages 使用独立的[静态发布仓库](https://github.com/RunWorldZBL/better-drag-site)。九篇指南、公开 API 参考、27 个交互示例、调参和下载、开发工具、性能与版本页均可本地运行。无语言入口按浏览器偏好匹配十种语言，未匹配时回退英文。维护者已确认首发范围。自动检查覆盖内容结构、技术示例和部分交互，未覆盖的实机与母语审校项目见[验证记录](../verification.md)。
 
 | 想做什么 | 入口 |
 | --- | --- |
