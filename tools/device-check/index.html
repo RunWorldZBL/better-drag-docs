@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Better Drag · 真机复验</title>
+<style>/*css*/</style>
+<main>
+<header><div><small>BETTER DRAG　/　私有测试</small><h1>真机复验</h1></div><button type="button" id="save">下载记录</button></header>
+<details><summary id="version"></summary><p id="pin"></p></details>
+<p>仅保留本页本轮摘要，不上传。刷新前请下载。自动记录不代表验收通过。</p>
+<label>测试项<select id="task">
+</select></label>
+<p id="help"></p>
+<div id="stage"><button type="button" id="handle" aria-label="拖动手柄" aria-describedby="help">拖动</button></div>
+<div class="actions"><button type="button" id="reset">回到中心</button><a href="http://127.0.0.1:4173/" rel="noreferrer" target="_blank" id="demo">打开官网示例 ↗</a></div>
+<section aria-labelledby="summary">
+<h2 id="summary">最近一次</h2>
+<div id="result" role="status"></div>
+<label>人工感受<select id="feel"><option>未评价</option><option>符合预期</option><option>有跳动</option><option>停点异常</option><option>误触</option><option>漏拖</option><option>操作困难</option></select></label>
+</section>
+<p id="total"></p>
+</main>
+<script>/*js*/</script>
+</html>

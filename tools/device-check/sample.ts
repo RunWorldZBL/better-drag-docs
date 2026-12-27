@@ -1,0 +1,66 @@
+import type { DragEvent, DragInput, Point } from 'better-drag'
+
+export const round = (n: number) => +n.toFixed(2)
+export const point = ({ x, y }: Point) => `(${round(x)}, ${round(y)})`
+
+// Only aggregates survive a session. Browser callbacks are not display refresh measurements.
+function cadence() {
+  let count = 0,
+    previous = 0,
+    sum = 0,
+    max = 0
+  function frame(now: number) {
+    if (previous && now > previous) {
+      const elapsed = now - previous
+      sum += elapsed
+      max = Math.max(max, elapsed)
+      count++
+    }
+    previous = now
+    id = requestAnimationFrame(frame)
+  }
+  let id = requestAnimationFrame(frame)
+  return () => {
+    cancelAnimationFrame(id)
+    return count
+      ? `帧间隔 ${count} 次 · 平均 ${round(sum / count)} / 最长 ${round(max)} ms`
+      : '帧间隔样本不足'
+  }
+}
+
+type Raw = Pick<PointerEvent, 'pressure' | 'pointerType'>
+export function sample(start: DragEvent, initial?: Raw) {
+  const stop = cadence()
+  let peak = 0,
+    min = Infinity,
+    max = -Infinity,
+    mismatch = 0,
+    release = '—'
+  function observe(input: DragInput, event?: Raw) {
+    peak = Math.max(peak, Math.hypot(input.x - start.input.x, input.y - start.input.y))
+    if (input.pressure !== undefined) {
+      min = Math.min(min, input.pressure)
+      max = Math.max(max, input.pressure)
+    }
+    if (event && (input.pressure !== event.pressure || input.pointerType !== event.pointerType))
+      mismatch++
+  }
+  observe(start.input, initial)
+  return {
+    observe,
+    release(e: DragEvent) {
+      release = `${point(e)} · ${round(e.speed)} px/s`
+    },
+    finish(e: DragEvent) {
+      const reason = e.type === 'cancel' ? ` · ${JSON.stringify(e.reason) ?? '未提供'}` : ''
+      const pressure = min === Infinity ? '未提供' : `${min}–${max}`
+      return [
+        `${e.pointerType} · ${e.type}${reason}`,
+        `起点 ${point(e.initial)} · 松手 ${release}`,
+        `停点 ${point(e)} · 提交 ${Number(e.commit)}`,
+        `最大偏移 ${round(peak)} px · 压力 ${pressure} · 映射差异 ${initial ? mismatch : '不适用'}`,
+        stop(),
+      ].join('\n')
+    },
+  }
+}
