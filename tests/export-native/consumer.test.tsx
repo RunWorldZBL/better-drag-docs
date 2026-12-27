@@ -1,4 +1,5 @@
-import { StyleSheet } from 'react-native'
+import type { ComponentRef } from 'react'
+import { StyleSheet, View } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import examples from './examples'
 import titles from './titles.json'
@@ -61,3 +62,70 @@ test.each(Object.entries(examples))(
     }
   },
 )
+
+test.each(['free', 'controlled', 'inertia', 'snap', 'bounce', 'axis'] as const)(
+  'downloaded %s can drag when the initial layout notification is missing',
+  (id) => {
+    const Example = examples[id]
+    const measure = jest.mocked((View.prototype as ComponentRef<typeof View>).measure)
+    measure.mockImplementation((report) => report(0, 0, 360, 320, 0, 0))
+    let view!: ReturnType<typeof create>
+    try {
+      act(() => {
+        view = create(<Example />)
+      })
+      const responders = () =>
+        view.root.findAll(
+          (n) => n.props.accessibilityLabel === titles[id] && n.props.onResponderGrant,
+        )
+      expect(responders().length).toBeGreaterThan(0)
+      const binding = () => responders()[0].props
+      act(() => binding().onResponderGrant(event(1, 100, 100)))
+      act(() => binding().onResponderMove(event(1, 140, 120)))
+      const transform = Object.assign({}, ...StyleSheet.flatten(binding().style).transform)
+      const x = transform.translateX
+      expect(x.__getValue?.() ?? x).toBe(40)
+      act(() => binding().onResponderRelease(event(1, 140, 120)))
+    } finally {
+      measure.mockReset()
+      act(() => view.unmount())
+    }
+  },
+)
+
+test.each([0, 110])('a late mount measurement cannot override a layout width of %s', (width) => {
+  const Example = examples.controlled
+  const measure = jest.mocked((View.prototype as ComponentRef<typeof View>).measure)
+  let finish!: () => void
+  measure.mockImplementation((report) => {
+    finish = () => report(0, 0, 360, 320, 0, 0)
+  })
+  let view!: ReturnType<typeof create>
+  try {
+    act(() => {
+      view = create(<Example />)
+    })
+    const container = view.root.findAll((n) => n.props.onLayout && n.props.style?.height === 320)[0]
+    act(() => container.props.onLayout({ nativeEvent: { layout: { width, height: 320 } } }))
+    act(() => finish())
+    const responders = () =>
+      view.root.findAll(
+        (n) => n.props.accessibilityLabel === titles.controlled && n.props.onResponderGrant,
+      )
+    if (width === 0) {
+      expect(responders()).toHaveLength(0)
+      return
+    }
+    const binding = () => responders()[0].props
+    act(() => binding().onResponderGrant(event(1, 100, 100)))
+    act(() => binding().onResponderMove(event(1, 140, 120)))
+    expect(Object.assign({}, ...StyleSheet.flatten(binding().style).transform)).toMatchObject({
+      translateX: (width - 78) / 2,
+      translateY: 20,
+    })
+    act(() => binding().onResponderRelease(event(1, 140, 120)))
+  } finally {
+    measure.mockReset()
+    act(() => view.unmount())
+  }
+})

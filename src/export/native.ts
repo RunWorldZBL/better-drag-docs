@@ -18,8 +18,18 @@ function drag(settings: Settings) {
   const controlled = settings.mode === 'controlled',
     events = settings.mode === 'events'
   const extra = controlled || events
+  // Read the actual host on mount, even if the first onLayout event is lost.
+  // Once onLayout reports a width (including zero), it takes precedence.
   const setup = [
-    bounds ? 'const [width, setWidth] = useState(0)' : '',
+    bounds
+      ? `const stage = useRef<ComponentRef<typeof View>>(null)
+const [width = 0, setWidth] = useState<number>()
+useLayoutEffect(() => {
+  stage.current?.measure((_x, _y, measured) => {
+    if (measured > 0) setWidth(current => current ?? measured)
+  })
+}, [])`
+      : '',
     extra ? 'const [point, setPoint] = useState({ x: 0, y: 0 })' : '',
     bounds ? 'const half = Math.max(0, width - 78) / 2' : '',
     'const options: NativeDragOptions = {',
@@ -44,7 +54,7 @@ ${indent(handle)}
   return `function Example() {
 ${indent(setup)}
   return (
-    <View style={{ height: 320, alignItems: 'center', justifyContent: 'center' }}${bounds ? ' onLayout={e => setWidth(e.nativeEvent.layout.width)}' : ''}>
+    <View style={{ height: 320, alignItems: 'center', justifyContent: 'center' }}${bounds ? ' ref={stage} collapsable={false} onLayout={e => setWidth(e.nativeEvent.layout.width)}' : ''}>
 ${ready}${events ? '\n      <Text style={{ fontFamily, position: "absolute", bottom: 10 }}>X {Math.round(point.x)}   Y {Math.round(point.y)}</Text>' : ''}
     </View>
   )
@@ -168,7 +178,8 @@ export function nativeSource(id: DemoId, settings: Settings, title: string, loca
         : id === 'recognizers'
           ? recognizers(settings)
           : drag(settings)
-  const hooks = ['useRef', 'useState'].filter((name) => body.includes(name))
+  const hooks = ['useLayoutEffect', 'useRef', 'useState'].filter((name) => body.includes(name))
+  if (body.includes('ComponentRef<')) hooks.unshift('type ComponentRef')
   return `${hooks.length ? `import { ${hooks.join(', ')} } from 'react'\n` : ''}import { Text, View } from 'react-native'
 import { ${gesture ? 'NativeGestureView, type NativeGestureOptions' : 'NativeDragView, type NativeDragOptions'} } from 'better-drag/react-native'
 
