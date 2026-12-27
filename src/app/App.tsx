@@ -20,6 +20,7 @@ import {
   useSite,
   versionRoot,
 } from './context.tsx'
+import { browserLocale, preferredLocale } from './language.ts'
 import { dictionary } from './locales.ts'
 import { stopPageMotion } from './motion.ts'
 import { useNavigation } from './navigation.ts'
@@ -54,13 +55,13 @@ type Panel = 'versions' | 'language' | 'settings' | 'menu' | 'search'
 type HeaderProps = { languageOpen: boolean; open: (p: Panel | null) => void }
 
 function LanguagePicker({ languageOpen, open }: HeaderProps) {
-  const { route, t } = useSite()
+  const { route, t, navigate } = useSite()
   const trigger = useRef<HTMLButtonElement>(null)
   const attachList = useCallback(
     (choices: HTMLUListElement | null) => {
       const button = trigger.current
       if (!button || !choices) return
-      const links = Array.from(choices.querySelectorAll('a'))
+      const links = Array.from(choices.querySelectorAll<HTMLElement>('a,button'))
       const current = choices.querySelector<HTMLAnchorElement>('[aria-current]')
       current?.focus({ preventScroll: true })
       current?.scrollIntoView({ block: 'nearest' })
@@ -125,12 +126,30 @@ function LanguagePicker({ languageOpen, open }: HeaderProps) {
           id="languages"
           aria-label={t('nav.language')}
         >
+          <li>
+            <button
+              type="button"
+              data-language-auto
+              aria-pressed={!preferredLocale() && route.locale === browserLocale()}
+              onClick={() => {
+                saveSetting('language', 'auto')
+                navigate(href({ ...route, locale: browserLocale() }))
+              }}
+            >
+              <Icon name="translate-2" />
+              <span>{t('nav.autoLanguage')}</span>
+            </button>
+          </li>
           {(Object.keys(locales) as Locale[]).map((locale) => (
             <li key={locale}>
               <a
                 lang={locale}
                 href={href({ ...route, locale })}
                 data-language={locale}
+                onClick={(event) => {
+                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey)
+                    saveSetting('language', locale)
+                }}
                 aria-current={locale === route.locale ? 'page' : undefined}
               >
                 <LanguageFlags locale={locale} />
@@ -397,7 +416,6 @@ export function App({
     if (prerendered) return
     document.documentElement.lang = route.locale
     document.documentElement.dataset.ready = route.page
-    saveSetting('locale', route.locale)
     const heading = document.querySelector('main h1')?.textContent
     document.title =
       heading && heading !== 'Better Drag' ? `${heading} · Better Drag` : 'Better Drag'
