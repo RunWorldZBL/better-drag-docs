@@ -14,6 +14,17 @@ const versions = json(join(output, 'versions.json'))
 assert.equal(versions[0].version, pin.version)
 assert.equal(versions[0].revision, pin.revision)
 assert.equal(new Set(versions.map((v) => v.version)).size, versions.length)
+if (!mount) {
+  const { versions: sources, previousGzip } = json('vendor/summary.json')
+  const previous = versions[1]
+  assert.equal(previous.version, sources.before.version)
+  assert.equal(previous.revision, sources.before.revision)
+  const archive = json(join(output, 'v', previous.version, 'release.json'))
+  assert.deepEqual(
+    previousGzip,
+    Object.fromEntries(Object.entries(archive.sizes).map(([name, entry]) => [name, entry.gzip])),
+  )
+}
 if (mount) {
   assert.equal(versions.length, 1, 'Archives are private')
   for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {

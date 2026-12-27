@@ -57,7 +57,10 @@ test('the performance page always reflects the measured release and exact downlo
   assert.deepEqual(hashes, pin.comparisons)
   assert.deepEqual(summary, JSON.parse(readFileSync('vendor/summary.json', 'utf8')))
   assert.equal(summary.versions.after.version, pin.version)
-  assert.equal(summary.versions.before.version, '1.0.0-dev.2')
+  const baseline = pin.version === '1.0.0-dev.4' ? '1.0.0-dev.3' : '1.0.0-dev.2'
+  assert.equal(summary.versions.before.version, baseline)
+  const archive = JSON.parse(readFileSync(`archives/${baseline}.json`, 'utf8'))
+  assert.equal(summary.versions.before.revision, archive.revision)
   assert.equal(summary.scale.length, 15)
   assert.equal(summary.tasks.length, 18)
   assert.deepEqual(
@@ -71,8 +74,16 @@ test('the performance page always reflects the measured release and exact downlo
     comparison: read('comparison'),
     releases: read('release-cost'),
   }
-  assert.throws(() => createSummary(data, '1.0.0-dev.2'))
+  assert.throws(() => createSummary(data, baseline))
   for (const mutate of [
+    () => {
+      const p = structuredClone(data)
+      // Even if all four files agree, the baseline must be the preceding preview.
+      for (const report of [p.scale, p.releases, ...p.display])
+        report.sources.before.version = '1.0.0-dev.1'
+      p.comparison.subjects.baseline.version = '1.0.0-dev.1'
+      return p
+    },
     () => {
       const p = structuredClone(data)
       p.releases.results[0].before.rounds[1][0].duringRelease = false
@@ -106,9 +117,9 @@ test('the old gzip figures come from the archive matched by source and version',
   const { archivedSizes } = await import('../tools/report-data.ts')
   const { before } = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).sources
   const gzip = archivedSizes(before)
-  assert.equal(gzip['./core'], 5310)
-  assert.equal(gzip['./gestures'], 5570)
-  assert.equal(gzip['./dnd'], 7805)
+  const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
+  assert.deepEqual(Object.keys(gzip).sort(), Object.keys(pin.sizes).sort())
+  assert.throws(() => archivedSizes({ ...before, version: pin.version }))
   assert.throws(() => archivedSizes({ ...before, revision: 'a'.repeat(40) }))
 })
 

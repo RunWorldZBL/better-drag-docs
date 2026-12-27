@@ -148,6 +148,8 @@ export function createSummary({ scale, display, comparison, releases }: Evidence
   assert.equal(scale.steps, 96)
   assert.equal(versions.after.version, version)
   assert.notEqual(versions.before.version, version)
+  const preview = /^(.+-dev\.)([1-9]\d*)$/.exec(version)
+  if (preview) assert.equal(versions.before.version, preview[1] + String(Number(preview[2]) - 1))
   assert.equal(comparison.quick, false)
   assert.equal(comparison.status, 'passed')
   const peers = comparison.subjects
@@ -213,6 +215,7 @@ export function archivedSizes({ version, revision }: Version) {
   const path = join('archives', version)
   const meta = JSON.parse(readFileSync(`${path}.json`, 'utf8'))
   const file = `${path}.tar.gz`
+  assert.equal(meta.version, version)
   assert.equal(meta.revision, revision)
   assert.equal(meta.archiveSha256, createHash('sha256').update(readFileSync(file)).digest('hex'))
   const release = JSON.parse(
