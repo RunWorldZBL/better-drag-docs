@@ -112,3 +112,37 @@ test('portable site includes historical and current files, rejects stale or extr
   writeFileSync(join(dir, 'notes.txt'), 'not a site asset')
   assert.throws(() => zipSite(dir, digest), /changed after build/)
 })
+
+test('promoting dev.4 permits only the release version and the project homepage', async () => {
+  const { verifyManifest } = await import('./promotion.mjs')
+  const preview = { name: 'better-drag', version: '1.0.0-dev.4', exports: { '.': './index.js' } }
+  const stable = {
+    ...preview,
+    version: '1.0.0',
+    homepage: 'https://runworldzbl.github.io/better-drag-site/',
+  }
+  verifyManifest(preview, stable)
+  for (const change of [
+    { version: '1.0.1' },
+    { homepage: 'https://example.org' },
+    { exports: { '.': './other.js' } },
+    { scripts: { install: 'exit' } },
+  ])
+    assert.throws(() => verifyManifest(preview, { ...stable, ...change }))
+  assert.throws(() => verifyManifest({ ...preview, version: '1.0.0-dev.3' }, stable))
+})
+
+test('a stable package must preserve every tested file, size and raw report', async () => {
+  const { verifyPromotion } = await import('./promotion.mjs')
+  const { json } = await import('./archives.mjs')
+  const pin = json('vendor/artifact.json')
+  const bytes = readFileSync(json('package.json').devDependencies['better-drag'].slice(5))
+  verifyPromotion(pin, bytes)
+  for (const change of [
+    { sizes: {} },
+    { measurement: 'f'.repeat(64) },
+    { soak: 'f'.repeat(64) },
+    { comparisons: { ...pin.comparisons, display: 'f'.repeat(64) } },
+  ])
+    assert.throws(() => verifyPromotion({ ...pin, ...change }, bytes))
+})

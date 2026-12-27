@@ -1,10 +1,10 @@
 {
   "name": "better-drag",
-  "version": "1.0.0-dev.4",
-  "revision": "bbc750a49a5e5b1abfa0b5c9f56e50921c086c50",
+  "version": "1.0.0",
+  "revision": "3a83b4722330d94fd7d9d54d7e7fe478898e961d",
   "dirty": false,
-  "sha256": "d9c145a5e55d02d48e48a4374460099da4ff3e678373ac595dcd1fe91c851775",
-  "filename": "better-drag-1.0.0-dev.4.tgz",
+  "sha256": "e450ee0bdd4485d7fa2dc14521d57f8485f8077e8950fa7e821023030510ca3e",
+  "filename": "better-drag-1.0.0.tgz",
   "entries": {
     ".": "entry/src/index",
     "./core": "core/src/index",
@@ -77,7 +77,7 @@
       "gzip": 10074
     }
   },
-  "packageBytes": 134322,
+  "packageBytes": 136703,
   "measurement": "178593ce402a8ee7ae5aee03d1b792bded50d5c985c755fe3dbd50aa78020e1d",
   "soak": "848ca3016ea30bc785a47ca000695b3384dfb3734e99c76c95908187dd7ee8a1",
   "comparisons": {

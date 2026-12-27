@@ -5,10 +5,8 @@
     "sections": [
       {
         "id": "setup",
-        "title": "安裝目前的預覽版",
-        "text": [
-          "下載所選版本的壓縮檔，放到 `package.json` 所在的目錄，再於該目錄執行指令。預覽版使用本機套件檔。"
-        ],
+        "title": "使用 npm 安裝",
+        "text": ["在專案的 `package.json` 所在目錄執行下列指令，安裝與範例相同的版本。"],
         "code": "install"
       },
       {
@@ -24,7 +22,7 @@
         "id": "script",
         "title": "直接載入指令碼或使用 CDN",
         "text": [
-          "將套件中的 `dist/better-drag.min.js` 複製到網站的 `/assets` 目錄。載入後即可使用 `BetterDrag`。若使用 CDN，請將檔案上傳至含版本號的路徑，再將 `src` 指向該網址。"
+          "下方範例從指定版本的 CDN 網址載入 `BetterDrag`。若要自行提供檔案，請將 `dist/better-drag.min.js` 複製到 `/assets` 目錄，再將 `src` 改為本機路徑。"
         ],
         "code": "script"
       }
@@ -38,7 +36,7 @@
         "id": "ref",
         "title": "附加參照",
         "text": [
-          "在既有的 React 專案中安裝預覽套件，專案須符合 `react >=18.2.0`。",
+          "在既有的 React 專案中安裝 Better Drag，專案須符合 `react >=18.2.0`。",
           "每個元素呼叫一次 `useDrag`，將傳回的 `ref` 指派給要移動的節點。在事件處理函式或 Effect 中讀取 `current`。掛載前其值為 null，卸載時自動解除繫結。"
         ],
         "code": "react"
@@ -61,7 +59,7 @@
         "id": "view",
         "title": "提供輔助使用功能",
         "text": [
-          "在符合 `react-native >=0.76` 和 `react >=18.2.0` 的專案中安裝預覽套件。",
+          "在符合 `react-native >=0.76` 和 `react >=18.2.0` 的專案中安裝 Better Drag。",
           "使用與 React Native 專案相符的 React 版本。為 `NativeDragView` 設定尺寸與輔助使用標籤。每次增加或減少會移動一格。預設採用系統的減少動態效果設定。"
         ],
         "code": "native"

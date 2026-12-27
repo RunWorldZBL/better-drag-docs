@@ -36,14 +36,16 @@ test('nine complete guides link to public, version-matched examples', () => {
       const block = snippets[section.code]
       assert.ok(block, section.code)
       assert.match(block.language, /^(ts|tsx|js|sh|html)$/)
-      assert.doesNotMatch(
-        block.source,
-        /\.\.\/|packages\/|better-drag\/[^'"]*\/src|npm install better-drag/,
-      )
+      assert.doesNotMatch(block.source, /\.\.\/|packages\/|better-drag\/[^'"]*\/src/)
     }
   }
   assert.deepEqual([...used].sort(), Object.keys(snippets).sort())
-  assert.equal(snippets.install?.source, 'npm install ./better-drag-{version}.tgz')
+  assert.equal(snippets.install?.source, 'npm install better-drag@{version}')
+  assert.ok(
+    snippets.script?.source.includes(
+      'https://cdn.jsdelivr.net/npm/better-drag@{version}/dist/better-drag.min.js',
+    ),
+  )
 })
 
 test('setup explains browser module resolution and shows the adapter peer requirements', () => {
