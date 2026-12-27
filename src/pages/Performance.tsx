@@ -120,7 +120,7 @@ export function Performance() {
   const scenario = (key: string) =>
     (
       ({
-        blank: t('perf.base'),
+        blank: labels.control,
         native: 'Pointer Events',
         drag: 'drag()',
         many: 'drag() × 1,000',
