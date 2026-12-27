@@ -2,6 +2,8 @@
 
 [维护者看板（需权限）](https://github.com/users/RunWorldZBL/projects/4/views/2) · [库主规格](https://github.com/RunWorldZBL/better-drag/issues/1) · [官网主规格](https://github.com/RunWorldZBL/better-drag-docs/issues/1) · [验收方法](../verification.md)
 
+**2026-12-28 · 1.0.0**　[官网总规格](https://github.com/RunWorldZBL/better-drag-docs/issues/1)关联[首次稳定版](https://github.com/RunWorldZBL/better-drag/issues/45)。维护者接受当前交付范围，真机、辅助朗读及母语审校未覆盖的部分见原验收票。安装说明指向 npm，原始数据继续使用测量时的版本。
+
 **2026-12-27 · 开源与官网更新**　[Q8 的库源码与安装包](https://github.com/RunWorldZBL/better-drag/issues/70) · [官网源码与入口](https://github.com/RunWorldZBL/better-drag-docs/issues/64) · [GitHub Pages 发布](https://github.com/RunWorldZBL/better-drag-docs/issues/65)。两仓公开不等于完成 [Q41 的稳定版验收](https://github.com/RunWorldZBL/better-drag/issues/45)。外部读者可以直接通过上述公开工单查证。
 
 **2026-12-27 性能验收**　[库 Q34](https://github.com/RunWorldZBL/better-drag/issues/44) 关联[版本对照](https://github.com/RunWorldZBL/better-drag-docs/issues/55)与[本机测试](https://github.com/RunWorldZBL/better-drag-docs/issues/56)。[数据复核](../../tests/comparison.test.ts)验证图表可由已绑定的原始样本重算。浏览器回归另测切换、取消、后台中断与窄屏显示。

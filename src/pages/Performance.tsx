@@ -19,6 +19,7 @@ import { LocalPerformance, localTitle } from './LocalPerformance.tsx'
 import { SoakTimeline } from './SoakTimeline.tsx'
 import './reports.css'
 
+const measured = measures.versions.after
 const simulatorChecks: Record<string, string> = checks
 
 function Table({ name, head, rows }: { name: string; head: string[]; rows: ReactNode[][] }) {
@@ -291,7 +292,7 @@ export function Performance() {
                 'node tools/soak.mjs\nCHECK_SOAK_REPORT=1 node --test tests/performance/soak.test.mjs'
               }
             />
-            <a className="button small" href={soakUrl} download={`soak-${release.version}.json`}>
+            <a className="button small" href={soakUrl} download={`soak-${measured.version}.json`}>
               <Icon name="download-line" />
               {t('common.download')} · {t('perf.soak')} JSON
             </a>
@@ -367,7 +368,7 @@ export function Performance() {
                   key={name}
                   className="button small"
                   href={url}
-                  download={`${name}-${release.version}.json`}
+                  download={`${name}-${measured.version}.json`}
                   aria-label={`${labels.data} · ${title} · JSON`}
                 >
                   <Icon name="download-line" /> {title} · JSON
@@ -379,7 +380,7 @@ export function Performance() {
               <Code
                 language="sh"
                 source={[
-                  `test "$(git rev-parse HEAD)" = "${release.revision}"`,
+                  `test "$(git rev-parse HEAD)" = "${measured.revision}"`,
                   'git diff --quiet HEAD -- packages publish.json pnpm-lock.yaml',
                   './tools/dev install --frozen-lockfile',
                   `git worktree add --detach ../bd-baseline ${measures.versions.before.revision}`,
@@ -393,7 +394,7 @@ export function Performance() {
               <Code
                 language="sh"
                 source={[
-                  `test "$(git rev-parse HEAD)" = "${release.revision}"`,
+                  `test "$(git rev-parse HEAD)" = "${measured.revision}"`,
                   'git diff --quiet HEAD -- packages publish.json pnpm-lock.yaml',
                   'mkdir -p .artifacts',
                   'xcrun swiftc -O tools/performance/Screen.swift -o .artifacts/display-probe',
@@ -408,7 +409,7 @@ export function Performance() {
               <a
                 className="button small"
                 href={rawUrl}
-                download={`performance-${release.version}.json`}
+                download={`performance-${measured.version}.json`}
               >
                 <Icon name="download-line" />
                 {t('common.download')} JSON

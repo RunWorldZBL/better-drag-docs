@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, resolve } from 'node:path'
 
 import { validVersion } from './archives.mjs'
+import { previewRevision, verifyManifest, verifyPromotion } from './promotion.mjs'
 import { readComparisons } from './report-data.ts'
 
 const library = resolve(process.argv[2] ?? '../better-drag')
@@ -67,17 +68,35 @@ const { summary, hashes } = readComparisons(join(library, 'reports'), pin.versio
 const recorded = summary.versions.after.revision
 assert.match(recorded, /^[0-9a-f]{40}$/)
 project('merge-base', '--is-ancestor', recorded, pin.revision)
-project(
-  'diff',
-  '--exit-code',
-  recorded,
-  pin.revision,
-  '--',
-  'packages',
-  'publish.json',
-  'pnpm-lock.yaml',
-)
 pin.comparisons = hashes
+if (pin.version === '1.0.0') {
+  project('merge-base', '--is-ancestor', recorded, previewRevision)
+  project('merge-base', '--is-ancestor', previewRevision, pin.revision)
+  project(
+    'diff',
+    '--exit-code',
+    recorded,
+    previewRevision,
+    '--',
+    'packages',
+    'publish.json',
+    'pnpm-lock.yaml',
+  )
+  project('diff', '--exit-code', previewRevision, pin.revision, '--', 'packages', 'pnpm-lock.yaml')
+  verifyManifest(JSON.parse(project('show', recorded + ':publish.json')), descriptor)
+  verifyPromotion(pin, bytes)
+} else {
+  project(
+    'diff',
+    '--exit-code',
+    recorded,
+    pin.revision,
+    '--',
+    'packages',
+    'publish.json',
+    'pnpm-lock.yaml',
+  )
+}
 const reports = Object.entries(hashes).map(([name, expected]) => {
   const data = source(`reports/${name}.json`)
   assert.equal(hash(data), expected)

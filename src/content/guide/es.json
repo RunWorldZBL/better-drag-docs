@@ -5,9 +5,9 @@
     "sections": [
       {
         "id": "setup",
-        "title": "Instala la versión preliminar",
+        "title": "Instalar con npm",
         "text": [
-          "Descarga el archivo de la versión elegida. Colócalo junto a `package.json` y ejecuta el comando en esa carpeta. La instalación usa el archivo local."
+          "Ejecuta este comando en la carpeta que contiene el archivo `package.json` de tu proyecto para instalar la misma versión que usan los ejemplos."
         ],
         "code": "install"
       },
@@ -24,7 +24,7 @@
         "id": "script",
         "title": "Carga un script o usa una CDN",
         "text": [
-          "Copia `dist/better-drag.min.js` del paquete al directorio `/assets` del sitio. Espera a que se cargue para usar `BetterDrag`. Si utilizas una CDN, sube el archivo a una ruta con la versión e indica su URL en `src`."
+          "Este ejemplo carga `BetterDrag` desde una CDN con la versión fijada en la URL. Para alojar el archivo en tu sitio, copia `dist/better-drag.min.js` en `/assets` e indica la ruta local en `src`."
         ],
         "code": "script"
       }
@@ -38,7 +38,7 @@
         "id": "ref",
         "title": "Asocia una referencia",
         "text": [
-          "Instala la versión preliminar en un proyecto React existente con `react >=18.2.0`.",
+          "Instala Better Drag en un proyecto React existente con `react >=18.2.0`.",
           "Llama a `useDrag` una vez por elemento y pasa `ref` al nodo que quieras mover. Lee `current` en un controlador de eventos o un efecto. Antes del montaje vale null. El desmontaje elimina el vínculo."
         ],
         "code": "react"
@@ -61,7 +61,7 @@
         "id": "view",
         "title": "Haz accesible el control",
         "text": [
-          "Instala la versión preliminar en un proyecto con `react-native >=0.76` y `react >=18.2.0`.",
+          "Instala Better Drag en un proyecto con `react-native >=0.76` y `react >=18.2.0`.",
           "Usa la versión de React correspondiente a tu proyecto de React Native. Asigna un tamaño y una etiqueta a `NativeDragView`. Cada incremento o decremento mueve el control una celda. Por defecto se respeta la preferencia del sistema de reducir el movimiento."
         ],
         "code": "native"

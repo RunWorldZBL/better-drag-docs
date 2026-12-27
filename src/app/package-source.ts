@@ -1,6 +1,13 @@
-// The immutable docs commit that contains the public download. Pin its
-// digest as well so an upgrade cannot publish a link to an older payload.
-export const packageSource = {
-  revision: 'af3ff83daf217d8944dbb7f00aad2f0eb01d08da',
-  sha256: 'd9c145a5e55d02d48e48a4374460099da4ff3e678373ac595dcd1fe91c851775',
+import { release } from './context.tsx'
+
+export const packageName = `better-drag@${release.version}`
+export const npmPackage = {
+  href: `https://www.npmjs.com/package/better-drag/v/${release.version}`,
+  rel: 'noreferrer',
+}
+
+// A fixed official tarball remains available without loading the npm web UI.
+export const registryArchive = {
+  href: `https://registry.npmjs.org/better-drag/-/${release.filename}`,
+  rel: 'noreferrer',
 }
