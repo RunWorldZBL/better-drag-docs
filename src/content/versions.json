@@ -8,7 +8,7 @@
     "upgrade": "Replace the dev.0 package with the download above and reinstall. Existing calls keep their defaults. To opt in, add a grip inside each row and set touchHandle. Pass the same key to schedule, flush and whenIdle for each control.",
     "scaleChanges": "Idle gesture bindings do less work during movement. Sorting measures rows as needed and can reuse the default insertion marker. Drag defaults stay the same.",
     "upgradeFromDev2": "Replace dev.2 with this package and reinstall. If your app intercepts pointermove during window capture, register that listener before the first gestures() binding. Use accept to filter a press.",
-    "releaseChanges": "When gestures() first sees a release or cancellation event (pointerup or pointercancel), only gestures already active at that instant can receive it. If the end callback for A starts a new press on B, B waits for the next release, even if it reuses the same pointerId.",
+    "releaseChanges": "When gestures() first observes a pointerup or pointercancel event, only sessions already tracking that pointer can receive the event. If A’s end callback starts a new press on B, A’s event cannot end B’s new session, even if the new press reuses the same pointerId. B can still end on its own pointerup or pointercancel.",
     "upgradeFromDev3": "Replace the dev.3 package and reinstall. Check callbacks that start a new gesture. The old event no longer ends the new gesture. With nested gestures, do not rely on listener order. The order relative to external window listeners in the same phase is also unspecified."
   },
   "zh-CN": {
@@ -20,7 +20,7 @@
     "upgrade": "用上方安装包替换 dev.0 并重新安装。原有调用的默认行为不变。需要专用把手时，在每行放一个把手并设置 touchHandle。若要分控件刷新，请给同一控件的 schedule、flush 和 whenIdle 传入相同的键。",
     "scaleChanges": "移动时减少空闲手势绑定的处理。排序按需测量行位置，并在适用时复用默认插入标记。拖动默认参数保持不变。",
     "upgradeFromDev2": "替换 dev.2 的安装包并重新安装。如果应用在 window 捕获阶段拦截 pointermove，请在第一次调用 gestures() 前注册监听器。也可以用 accept 筛选按下事件。",
-    "releaseChanges": "gestures() 首次收到一次松手或取消事件（pointerup 或 pointercancel）时，只有当时已活动的手势能收到它。如果在 A 的结束回调中重新按下 B，即使复用同一 pointerId，B 也会等下一次松手。",
+    "releaseChanges": "gestures() 首次收到松手或取消事件（pointerup 或 pointercancel）时，只有当时正在跟踪该指针的会话能收到这个事件。若在 A 的结束回调中重新按下 B，即使复用同一 pointerId，A 的旧事件也不会结束 B 的新会话。B 自己的 pointerup 或 pointercancel 仍可结束这次按下。",
     "upgradeFromDev3": "替换 dev.3 的安装包并重新安装。检查会启动新手势的回调，旧事件不会再结束新手势。嵌套手势的处理顺序，以及与同一阶段的外部 window 监听器之间的先后顺序，都不作保证。"
   },
   "zh-TW": {
@@ -32,7 +32,7 @@
     "upgrade": "以上方安裝包取代 dev.0 並重新安裝。既有呼叫的預設行為不變。若要專用把手，在每列放入把手並設定 touchHandle。若要分別更新，請讓同一控制項的 schedule、flush 和 whenIdle 使用相同的鍵。",
     "scaleChanges": "移動時，閒置的手勢繫結只需執行較少的運算。排序時只在需要時測量列的位置，並盡可能重複使用預設的插入標記。拖曳的預設值維持不變。",
     "upgradeFromDev2": "以此套件取代 dev.2 並重新安裝。如果應用程式會在 window 的捕捉階段攔截 pointermove，請在第一次呼叫 gestures() 前註冊該事件監聽器。也可以用 accept 篩選按下事件。",
-    "releaseChanges": "gestures() 第一次收到放開或取消事件（pointerup 或 pointercancel）時，只有此時正在進行的手勢能收到該事件。如果在 A 的結束回呼中重新按下 B，即使沿用同一個 pointerId，B 也會等到下次放開。",
+    "releaseChanges": "gestures() 第一次收到放開或取消事件（pointerup 或 pointercancel）時，只有此時正在追蹤該指標的工作階段能收到這個事件。若在 A 的結束回呼中重新按下 B，即使沿用同一個 pointerId，A 的舊事件也不會結束 B 的新工作階段。B 自己的 pointerup 或 pointercancel 仍可結束這次按下。",
     "upgradeFromDev3": "請替換 dev.3 的套件並重新安裝。檢查會啟動新手勢的回呼，舊事件不會再結束新手勢。巢狀手勢的處理順序，以及與同一階段的外部 window 監聽器之間的先後順序，都不保證。"
   },
   "ja": {
@@ -44,7 +44,7 @@
     "upgrade": "上のパッケージで dev.0 を置き換えて再インストールします。既存の既定動作は変わりません。各行にハンドルを置き、touchHandle で指定します。個別に更新する場合は、同じ項目の schedule、flush、whenIdle に同じキーを渡します。",
     "scaleChanges": "移動時に、待機中のジェスチャーバインディングの処理を減らしました。並べ替えでは必要に応じて行の位置を測定し、可能な場合は既定の挿入マーカーを再利用します。ドラッグの既定値に変更はありません。",
     "upgradeFromDev2": "dev.2 をこのパッケージに差し替えて再インストールしてください。アプリが window のキャプチャフェーズで pointermove を横取りする場合は、最初に gestures() を呼び出す前にそのリスナーを登録してください。押下イベントの絞り込みには accept も使えます。",
-    "releaseChanges": "gestures() がボタンを離すイベントまたはキャンセルイベント（pointerup または pointercancel）を最初に検知した時点で、すでに進行中のジェスチャーだけがそのイベントを受け取れます。A の終了コールバックで B を押し直すと、同じ pointerId を再利用しても B は次にボタンを離すまで待ちます。",
+    "releaseChanges": "gestures() が pointerup または pointercancel イベントを最初に検知した時点で、そのポインターを追跡中のセッションだけがイベントを受け取れます。A の終了コールバックで B を押し直した場合、同じ pointerId を再利用しても、A のイベントで B の新しいセッションが終了することはありません。B 自身の pointerup または pointercancel で終了できます。",
     "upgradeFromDev3": "dev.3 のパッケージを差し替えて再インストールしてください。新しいジェスチャーを開始するコールバックを確認してください。直前のイベントでは新しいジェスチャーは終了しません。入れ子のジェスチャーの処理順や、同じフェーズの外部 window リスナーとの実行順は保証されません。"
   },
   "ko": {
@@ -56,7 +56,7 @@
     "upgrade": "위 패키지로 dev.0을 교체하고 다시 설치하세요. 기존 기본 동작은 그대로입니다. 각 행에 손잡이를 추가하고 touchHandle을 설정하세요. 컨트롤별로 업데이트하려면 같은 컨트롤의 schedule, flush, whenIdle에 동일한 키를 전달하세요.",
     "scaleChanges": "이동 중 사용하지 않는 제스처 바인딩의 처리량을 줄였습니다. 정렬할 때는 필요에 따라 행 위치를 측정하고 가능한 경우 기본 삽입 표시를 재사용합니다. 드래그 기본값은 그대로입니다.",
     "upgradeFromDev2": "dev.2를 이 패키지로 교체하고 다시 설치하세요. 앱이 window의 캡처 단계에서 pointermove를 가로채는 경우 gestures()를 처음 호출하기 전에 해당 리스너를 등록하세요. accept로 누름 이벤트를 필터링할 수도 있습니다.",
-    "releaseChanges": "gestures()가 놓기 또는 취소 이벤트(pointerup 또는 pointercancel)를 처음 감지하는 시점에 이미 진행 중인 제스처만 해당 이벤트를 받을 수 있습니다. A의 종료 콜백에서 B를 다시 누르면 같은 pointerId를 재사용해도 B는 다음에 놓을 때까지 기다립니다.",
+    "releaseChanges": "gestures()가 pointerup 또는 pointercancel 이벤트를 처음 감지한 시점에 해당 포인터를 추적 중인 세션만 그 이벤트를 받을 수 있습니다. A의 종료 콜백에서 B를 다시 누르면 같은 pointerId를 재사용하더라도 A의 이벤트로 B의 새 세션이 종료되지 않습니다. B 자체의 pointerup 또는 pointercancel로 새 세션을 종료할 수 있습니다.",
     "upgradeFromDev3": "dev.3 패키지를 교체하고 다시 설치하세요. 새 제스처를 시작하는 콜백을 확인하세요. 이전 이벤트는 새 제스처를 종료하지 않습니다. 중첩된 제스처의 처리 순서와 같은 단계의 외부 window 리스너에 대한 상대적인 실행 순서는 보장되지 않습니다."
   },
   "de": {
@@ -68,7 +68,7 @@
     "upgrade": "Ersetzen Sie dev.0 durch das Paket oben und installieren Sie es neu. Bestehende Aufrufe behalten ihre Standardwerte. Fügen Sie pro Zeile einen Griff hinzu und setzen Sie touchHandle. Verwenden Sie für schedule, flush und whenIdle denselben Schlüssel pro Regler.",
     "scaleChanges": "Bei Bewegungen fällt für inaktive Gestenbindungen weniger Arbeit an. Beim Sortieren werden Zeilenpositionen nach Bedarf gemessen. Die Standardmarkierung für die Einfügeposition lässt sich wiederverwenden. Die Standardwerte fürs Ziehen bleiben unverändert.",
     "upgradeFromDev2": "Ersetzen Sie dev.2 durch dieses Paket und installieren Sie es neu. Wenn Ihre App pointermove in der Capture-Phase an window abfängt, registrieren Sie den Listener vor dem ersten Aufruf von gestures(). Mit accept können Sie Ereignisse beim Drücken filtern.",
-    "releaseChanges": "Wenn gestures() ein Loslassen oder einen Abbruch (pointerup oder pointercancel) erstmals erkennt, können nur die in diesem Moment bereits aktiven Gesten das Ereignis empfangen. Wird im Abschluss-Callback von A erneut auf B gedrückt, wartet B auf das nächste Loslassen, auch bei derselben pointerId.",
+    "releaseChanges": "Wenn gestures() ein pointerup- oder pointercancel-Ereignis erstmals erkennt, können nur Sitzungen, die diesen Zeiger zu diesem Zeitpunkt bereits verfolgen, das Ereignis empfangen. Löst der Abschluss-Callback von A einen neuen Druck auf B aus, beendet das Ereignis von A die neue Sitzung von B auch dann nicht, wenn dieselbe pointerId verwendet wird. Ein eigenes pointerup oder pointercancel kann B weiterhin beenden.",
     "upgradeFromDev3": "Ersetzen Sie das Paket dev.3 und installieren Sie es neu. Prüfen Sie Callbacks, die eine neue Geste starten. Das alte Ereignis beendet diese Geste nicht mehr. Weder bei verschachtelten Gesten noch gegenüber externen Listenern an window in derselben Phase ist eine bestimmte Reihenfolge garantiert."
   },
   "fr": {
@@ -80,7 +80,7 @@
     "upgrade": "Remplacez dev.0 par le paquet ci-dessus et réinstallez-le. Les valeurs par défaut sont conservées. Ajoutez une poignée à chaque ligne et définissez touchHandle. Utilisez la même clé par commande pour schedule, flush et whenIdle.",
     "scaleChanges": "Les liaisons de gestes inactives demandent moins de travail pendant les mouvements. Le tri mesure la position des lignes à la demande et peut réutiliser le marqueur d’insertion par défaut. Les paramètres par défaut du glisser restent inchangés.",
     "upgradeFromDev2": "Remplacez dev.2 par ce paquet et relancez l’installation. Si votre application intercepte pointermove pendant la phase de capture sur window, enregistrez cet écouteur avant le premier appel à gestures(). Utilisez accept pour filtrer les événements d’appui.",
-    "releaseChanges": "Lorsque gestures() détecte pour la première fois un relâchement ou une annulation (pointerup ou pointercancel), seuls les gestes déjà actifs à cet instant peuvent recevoir cet événement. Si le rappel de fin de A déclenche un nouvel appui sur B, B attend le prochain relâchement, même avec le même pointerId.",
+    "releaseChanges": "Lorsque gestures() détecte pour la première fois un événement pointerup ou pointercancel, seules les sessions qui suivent déjà ce pointeur à cet instant peuvent recevoir l’événement. Si la fonction de rappel de fin de A déclenche un nouvel appui sur B, l’événement de A ne met pas fin à la nouvelle session de B, même si le même pointerId est réutilisé. La session de B peut toujours se terminer sur son propre événement pointerup ou pointercancel.",
     "upgradeFromDev3": "Remplacez le paquet dev.3 et relancez l’installation. Vérifiez les rappels qui démarrent un geste. L’événement précédent ne met plus fin au nouveau geste. L’ordre de traitement des gestes imbriqués et l’ordre relatif aux écouteurs externes de window dans la même phase ne sont pas garantis."
   },
   "es": {
@@ -92,7 +92,7 @@
     "upgrade": "Sustituye dev.0 por el paquete anterior y vuelve a instalarlo. Se conservan los valores predeterminados. Añade un asa a cada fila y configura touchHandle. Usa la misma clave por control al llamar a schedule, flush y whenIdle.",
     "scaleChanges": "Los enlaces de gestos inactivos requieren menos trabajo durante el movimiento. Al ordenar, se mide la posición de las filas según sea necesario y se puede reutilizar el marcador de inserción predeterminado. Los ajustes de arrastre predeterminados no cambian.",
     "upgradeFromDev2": "Sustituye dev.2 por este paquete y vuelve a instalarlo. Si tu aplicación intercepta pointermove durante la fase de captura en window, registra ese listener antes de la primera llamada a gestures(). Usa accept para filtrar los eventos de pulsación.",
-    "releaseChanges": "Cuando gestures() detecta por primera vez que se ha soltado el puntero o se ha cancelado la acción (pointerup o pointercancel), solo los gestos ya activos en ese momento pueden recibir el evento. Si la función de fin de A inicia otra pulsación en B, B espera a que se vuelva a soltar el puntero, aunque se reutilice el mismo pointerId.",
+    "releaseChanges": "Cuando gestures() detecta por primera vez un evento pointerup o pointercancel, solo las sesiones que ya siguen a ese puntero en ese instante pueden recibir el evento. Si la función de fin de A inicia otra pulsación en B, el evento de A no finaliza la nueva sesión de B, aunque se reutilice el mismo pointerId. La sesión de B sí puede terminar con su propio evento pointerup o pointercancel.",
     "upgradeFromDev3": "Sustituye el paquete dev.3 y vuelve a instalarlo. Revisa las funciones que inician otro gesto. El evento anterior ya no finaliza el gesto nuevo. No se garantiza el orden de los gestos anidados ni el orden respecto a los listeners externos de window en la misma fase."
   },
   "pt-BR": {
@@ -104,7 +104,7 @@
     "upgrade": "Substitua dev.0 pelo pacote acima e reinstale. Os padrões das chamadas existentes são mantidos. Adicione uma alça em cada linha e defina touchHandle. Para cada controle, use a mesma chave em schedule, flush e whenIdle.",
     "scaleChanges": "Os vínculos de gesto inativos exigem menos processamento durante o movimento. A ordenação mede a posição das linhas conforme necessário e pode reutilizar o marcador de inserção padrão. As configurações padrão de arraste continuam as mesmas.",
     "upgradeFromDev2": "Substitua dev.2 por este pacote e refaça a instalação. Se o aplicativo interceptar pointermove na fase de captura em window, registre esse listener antes da primeira chamada a gestures(). Use accept para filtrar os eventos de pressionamento.",
-    "releaseChanges": "Quando gestures() detecta pela primeira vez que o ponteiro foi solto ou que houve um cancelamento (pointerup ou pointercancel), apenas os gestos já ativos naquele momento podem receber o evento. Se o callback de fim de A iniciar outra pressão em B, B espera até que o ponteiro seja solto de novo, mesmo com o mesmo pointerId.",
+    "releaseChanges": "Quando gestures() detecta um evento pointerup ou pointercancel pela primeira vez, apenas as sessões que já acompanham esse ponteiro naquele momento podem receber o evento. Se o callback de término de A iniciar um novo pressionamento em B, o evento de A não encerra a nova sessão de B, mesmo que o pointerId seja reutilizado. A sessão de B ainda pode terminar com o próprio evento pointerup ou pointercancel.",
     "upgradeFromDev3": "Substitua o pacote dev.3 e reinstale. Revise os callbacks que iniciam um novo gesto. O evento anterior não encerra mais o novo gesto. Não há garantia da ordem de processamento dos gestos aninhados nem da ordem em relação aos listeners externos de window na mesma fase."
   },
   "ru": {
@@ -116,7 +116,7 @@
     "upgrade": "Замените dev.0 пакетом выше и установите его заново. Поведение по умолчанию сохраняется. Добавьте ручку в каждую строку и задайте touchHandle. Для каждого элемента управления используйте один и тот же ключ в schedule, flush и whenIdle.",
     "scaleChanges": "При движении неактивные привязки жестов требуют меньше обработки. Сортировка измеряет положение строк по мере необходимости и может повторно использовать стандартный маркер вставки. Настройки перетаскивания по умолчанию не изменились.",
     "upgradeFromDev2": "Замените dev.2 этим пакетом и повторите установку. Если приложение перехватывает pointermove на этапе захвата в window, зарегистрируйте этот обработчик до первого вызова gestures(). Для фильтрации событий нажатия используйте accept.",
-    "releaseChanges": "Когда gestures() впервые замечает отпускание или отмену (pointerup или pointercancel), событие могут получить только жесты, которые уже были активны в этот момент. Если обработчик завершения A запускает новое нажатие на B, то B ждёт следующего отпускания даже при повторном использовании того же pointerId.",
+    "releaseChanges": "Когда gestures() впервые обнаруживает событие pointerup или pointercancel, его могут получить только сеансы, которые в этот момент уже отслеживают данный указатель. Если обработчик завершения A запускает новое нажатие на B, событие A не завершит новый сеанс B, даже если используется тот же pointerId. Собственное событие pointerup или pointercancel по-прежнему может завершить сеанс B.",
     "upgradeFromDev3": "Замените пакет dev.3 и повторите установку. Проверьте обработчики, которые запускают новый жест. Предыдущее событие больше не завершает новый жест. Порядок обработки вложенных жестов и порядок вызова относительно внешних обработчиков на window в той же фазе не гарантируются."
   }
 }
