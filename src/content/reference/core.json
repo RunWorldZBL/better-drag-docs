@@ -538,16 +538,16 @@
   },
   "DragEvent.direction": {
     "text": [
-      "Dominant delta direction. Horizontal wins ties, zero gives none.",
-      "位移的主方向，分量相等时优先水平，零位移为 none。",
-      "位移的主要方向，分量相同時水平優先，零位移為 none。",
-      "移動量の主方向です。同じなら水平を優先し、移動なしなら none です。",
-      "이동의 주 방향입니다. 두 성분이 같으면 가로가 우선이며 이동이 없으면 none입니다.",
-      "Hauptrichtung der Bewegung. Bei Gleichstand gilt horizontal, ohne Bewegung none.",
-      "Direction dominante. Priorité à l’horizontale en cas d’égalité, none sans déplacement.",
-      "Dirección dominante del desplazamiento. En caso de empate prevalece la horizontal y sin movimiento se usa none.",
-      "Direção predominante. Em caso de empate, a horizontal tem prioridade. Sem movimento, vale none.",
-      "Основное направление смещения. При равенстве выбирается горизонталь, без движения — none."
+      "Direction of the larger absolute component of this update’s delta. Ties favor the horizontal axis. A zero vector gives none.",
+      "按本次增量 delta 中绝对值较大的分量判定方向。两者相等时优先水平，零向量为 none。",
+      "依這次增量 delta 中絕對值較大的分量判定方向。兩者相等時水平優先，零向量為 none。",
+      "今回の delta のうち絶対値が大きい成分で移動方向を判定します。同じ場合は水平方向が優先され、移動がなければ none です。",
+      "이번 delta에서 절댓값이 큰 성분으로 방향을 결정합니다. 두 절댓값이 같으면 가로가 우선이며 이동이 없으면 none입니다.",
+      "Die betragsmäßig größere Komponente des aktuellen delta bestimmt die Richtung. Bei Gleichstand hat die Horizontale Vorrang. Der Nullvektor ergibt none.",
+      "La composante de delta ayant la plus grande valeur absolue détermine la direction de ce déplacement. L’horizontale l’emporte en cas d’égalité. Un vecteur nul donne none.",
+      "La componente de delta con mayor valor absoluto determina la dirección de este movimiento. En caso de empate prevalece la horizontal. El vector cero da none.",
+      "A componente de delta com maior valor absoluto determina a direção deste movimento. Em caso de empate, a horizontal tem prioridade. O vetor nulo resulta em none.",
+      "Направление определяется большей по модулю компонентой текущего вектора delta. При равенстве приоритет у горизонтали. Для нулевого вектора возвращается none."
     ],
     "example": "import { type DragEvent, createDragSession } from 'better-drag/core'\n\nconst session = createDragSession({ axis: 'x' })\nsession.on('*', (e: DragEvent) => {\n  const horizontal = e.direction === 'left'\n  console.log(horizontal)\n})\nsession.down({ x: 20, y: 8, time: 0, id: 2 })\nsession.move({ x: 30, y: 10, time: 16, id: 2 })\nsession.up({ x: 34, y: 8, time: 32, id: 2 })",
     "range": "'left' | 'right' | 'up' | 'down' | 'none'",
@@ -845,8 +845,8 @@
   "DragOptions.resistance": {
     "text": [
       "Divide scaled movement by one plus this resistance.",
-      "缩放后的位移会除以 1 加上此阻力值。",
-      "將縮放後的位移除以 1 加上此阻力值。",
+      "将缩放后的位移除以（1 + 阻力值）。",
+      "將縮放後的位移除以（1 + 阻力值）。",
       "倍率を適用した移動量を 1 とこの抵抗値の和で割ります。",
       "배율을 적용한 이동량을 1과 이 저항값의 합으로 나눕니다.",
       "Teilt die skalierte Bewegung durch die Summe aus 1 und diesem Widerstand.",
@@ -1723,7 +1723,7 @@
   "InertiaOptions.deceleration": {
     "text": [
       "Additional constant braking in logical units per second squared.",
-      "额外恒定减速度，单位为逻辑单位每二次方秒。",
+      "额外的恒定减速度，单位为逻辑单位/秒²。",
       "額外的固定減速度，單位為邏輯單位／秒²。",
       "追加の一定減速度です。単位は論理単位毎秒毎秒です。",
       "일정하게 추가되는 감속도입니다. 단위는 논리 단위/초²입니다.",
@@ -2047,7 +2047,7 @@
   "SpringOptions.stiffness": {
     "text": [
       "Restoring stiffness in mass units per second squared.",
-      "回复刚度，单位为质量单位每二次方秒。",
+      "弹簧刚度，单位为质量单位/秒²。",
       "彈簧勁度，單位為質量單位／秒²。",
       "ばね定数です。単位は質量単位毎秒毎秒です。",
       "스프링 강성입니다. 단위는 질량 단위/초²입니다.",
