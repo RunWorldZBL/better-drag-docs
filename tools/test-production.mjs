@@ -147,16 +147,39 @@ async function searchOpening(create, visit) {
     localStorage.setItem('better-drag.saved', JSON.stringify(['lab/axis', 'lab/free', 'lab/board']))
     localStorage.setItem('better-drag.recent', JSON.stringify(['guide/start', 'api/DragOptions']))
   })
+  await page.bringToFront()
   await visit(page, 'en/')
-  // Keep homepage painting and request interception out of the search measurement.
-  // The first visit can resolve with the introductory animations still running.
-  await page.waitForFunction(() => {
+  // Observe the actual painted state independently of the display's frame callbacks.
+  // Keep the same action deadline and report which condition failed on headless runs.
+  const introduction = () => {
     const hero = document.querySelector('.hero')
-    return (
-      hero?.querySelector('[data-shape="flower"][aria-busy="false"]') &&
-      !hero.getAnimations({ subtree: true }).some((animation) => animation.playState === 'running')
+    return {
+      visible: document.visibilityState,
+      painted: !!hero?.querySelector('[data-shape="flower"][aria-busy="false"]'),
+      running: hero
+        ?.getAnimations({ subtree: true })
+        .filter((animation) => animation.playState === 'running')
+        .map((animation) => animation.animationName ?? animation.transitionProperty),
+    }
+  }
+  try {
+    await page.waitForFunction(
+      () => {
+        const hero = document.querySelector('.hero')
+        return (
+          hero?.querySelector('[data-shape="flower"][aria-busy="false"]') &&
+          !hero
+            .getAnimations({ subtree: true })
+            .some((animation) => animation.playState === 'running')
+        )
+      },
+      undefined,
+      { polling: 50 },
     )
-  })
+  } catch (error) {
+    console.error('Search opening before click', await page.evaluate(introduction))
+    throw error
+  }
   const gate = Promise.withResolvers()
   await page.route(
     '**/search/en.json',
@@ -235,9 +258,9 @@ async function languageEntry(create, origin) {
 async function walk(engine) {
   const { create, visit, close, version, origin } = await startBrowser(engine)
   try {
-    await searchOpening(create, visit)
     await firstPaint(create, origin)
     await languageEntry(create, origin)
+    await searchOpening(create, visit)
     const page = await create({ locale: 'en-US', reducedMotion: 'reduce' })
     await visit(page, '/')
     const grip = page.locator('[data-shape=grip]')
