@@ -18,10 +18,16 @@ const host = location.protocol === 'file:' ? '127.0.0.1' : location.hostname
 const site = `http://${host}:4173/v/${version}/zh-CN/lab/`
 byId<HTMLAnchorElement>('snap').href = site + 'snap/?grid=40'
 const notes = manual(byId('checks'))
-const records: { title: string; summary: string; feedback: string; clicks: number }[] = []
+const records: {
+  title: string
+  summary: string
+  feedback: string
+  clicks: number
+  pair?: string
+}[] = []
 let latest: (typeof records)[number] | undefined
 function detail(record: (typeof records)[number]) {
-  return `${record.summary} · 点击 ${record.clicks}`
+  return [`${record.summary} · 点击 ${record.clicks}`, record.pair].filter(Boolean).join('\n')
 }
 function render() {
   byId('result').textContent = latest ? detail(latest) : '待测'
@@ -48,14 +54,15 @@ function mount() {
   empty.checked = false
   target.hidden = byId('interrupt').hidden = !trial.transfer
   const nested = trial.transfer ? panel(target, trial.transfer) : undefined
-  let second = false
+  let owner: (typeof records)[number] | undefined
   handle.classList.toggle('wide', !!trial.options.secondPointer)
   const pair =
     trial.options.secondPointer === 'takeover'
       ? transform(handle, (summary) => {
-          if (!latest) return
-          latest.summary += '\n' + summary
-          render()
+          if (!owner) return
+          owner.pair = summary
+          if (owner === latest) render()
+          owner = undefined
         })
       : undefined
   const controller = drag(handle, {
@@ -64,11 +71,10 @@ function mount() {
     ...trial.options,
     ...nested?.options,
     mapInput(input, event) {
-      if (event.type === 'pointerdown' && event.pointerType === 'touch' && controller.active)
-        second = true
-      if (event.type === 'pointerdown')
+      if (event.type === 'pointerdown') {
+        current?.additional(input, controller.phase)
         initial = { pressure: event.pressure, pointerType: event.pointerType }
-      else current?.observe(input, event)
+      } else current?.observe(input, event)
       return input
     },
   })
@@ -78,7 +84,6 @@ function mount() {
     pair?.destroy()
   }
   controller.on('*', (e: DragEvent) => {
-    if (e.type === 'down') second = false
     if (e.type === 'down') current = sample(e, e.pointerType === 'keyboard' ? undefined : initial)
     if (!current) return
     if (e.type === 'dragMove' && e.pointerType === 'keyboard') current.observe(e.input)
@@ -91,7 +96,11 @@ function mount() {
     if (e.type !== 'settled' && e.type !== 'cancel' && e.type !== 'tap') return
     latest = { title: trial.label, summary: current.finish(e), feedback: '未评价', clicks: 0 }
     current = undefined
-    if (second) latest.summary += ' · 第二指已加入'
+    if (pair && e.type === 'cancel' && e.reason === 'takeover') {
+      // A keyboard gesture can finish while the same two touches still own the transform.
+      owner = latest
+      owner.pair = '双指操作尚未结束'
+    }
     records.push(latest)
     if (nested) {
       const record = latest

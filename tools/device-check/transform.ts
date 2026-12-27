@@ -35,8 +35,14 @@ export function transform(handle: HTMLElement, report: (summary: string) => void
         model.input({ ...input, id: input.id, type: 'down' })
       }
   }
+  // Reset before recognition has no active rule, so the model sends no terminal callback.
+  function finishPending(reason: string) {
+    if (!phases.size) report(`双指未激活 · ${reason}`)
+  }
   function cancel(reason: string) {
+    if (!ids.size) return
     model.cancel(reason)
+    finishPending(reason)
     ids.clear()
   }
   for (const type of ['pointermove', 'pointerup', 'pointercancel'] as const)
@@ -53,7 +59,10 @@ export function transform(handle: HTMLElement, report: (summary: string) => void
           time: e.timeStamp,
           pointerType: 'touch',
         })
-        if (type === 'pointerup') ids.delete(e.pointerId)
+        if (type === 'pointerup') {
+          ids.delete(e.pointerId)
+          if (!ids.size) finishPending(type)
+        }
       },
       options,
     )
@@ -83,8 +92,8 @@ export function transform(handle: HTMLElement, report: (summary: string) => void
     options: { onTakeover: take, handle: () => !ids.size },
     destroy() {
       abort.abort()
+      cancel('destroyed')
       model.destroy()
-      ids.clear()
       handle.style.transform = ''
     },
   }
