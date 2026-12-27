@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Better Drag · 真机复验</title>
+<style>/*css*/</style>
+<main>
+<header><div><small>BETTER DRAG　/　私有测试</small><h1>真机复验</h1></div><button type="button" id="save">下载记录</button></header>
+<details><summary id="version"></summary><p id="pin"></p></details>
+<p>仅保留本页本轮摘要，不上传。刷新前请下载。自动记录不代表验收通过。</p>
+<label>测试项<select id="task">
+</select></label>
+<p id="help"></p>
+<label hidden id="interrupt"><input type="checkbox" id="empty"> 越过 90 px 时空原因取消一次</label>
+<div id="stage"><span hidden id="target"></span><button type="button" id="handle" aria-describedby="help">拖动手柄</button></div>
+<div class="actions"><button type="button" id="reset">回到中心</button><a href="http://127.0.0.1:4173/" rel="noreferrer" target="_blank" id="demo">打开官网示例 ↗</a></div>
+<section aria-labelledby="summary">
+<h2 id="summary">最近一次</h2>
+<div id="result" role="status"></div>
+<label>人工感受<select id="feel"><option>未评价</option><option>符合预期</option><option>有跳动</option><option>停点异常</option><option>误触</option><option>漏拖</option><option>操作困难</option></select></label>
+</section>
+<p id="total"></p><p id="provenance">本轮未检测到合成事件。自动化也能生成可信事件，不能据此判定真机。</p><p id="wheel"></p>
+<details>
+<summary>专项待测</summary>
+<p>这里只核对是否触发指定操作。已记录的结果仍要人工判断。含合成事件的操作不会移除待测项。</p>
+<ul id="probes" aria-label="专项待测"></ul>
+</details>
+<details id="manual">
+<summary>读屏与分享复验</summary>
+<p>按本轮实际环境选填。页面不会判断是否是真机或是否听到朗读。不同环境请分开下载记录。</p>
+<p>Q35 · 在<a href="http://127.0.0.1:4173/" id="snap" rel="noreferrer" target="_blank">网格示例</a>中分享链接、下载同参数组件，比较网格间距和同向拖动停点。用实际原生应用增减，听读数是否一致。</p>
+<p>Q5 / Q38 · 切换语言，听参数名称与说明，复制后关闭弹层。核对焦点、提示和替代操作。再用触控板或笔试拖动。</p>
+<div id="checks"></div>
+</details>
+<p>官网示例需连接同一私网的 4173 端口。下载文件无需联网。</p>
+</main>
+<script>/*js*/</script>
+</html>
