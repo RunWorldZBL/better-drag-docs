@@ -1,10 +1,10 @@
 # 官网项目索引
 
-**当前阶段**　[GitHub Pages 公开预览](https://runworldzbl.github.io/better-drag-site/)提供当前版本的文档与在线示例。[完整私有预览](../integration.md)保留安装包、示例下载与历史版本。九篇指南、公开 API 参考、27 个交互示例、调参和下载、开发工具、性能与版本页均可本地运行。无语言入口按浏览器偏好匹配十种语言，未匹配时回退英文。自动检查覆盖内容结构、技术示例和部分交互，仍需母语审校与真机验收。
+**当前阶段**　[GitHub Pages 公开预览](https://runworldzbl.github.io/better-drag-site/)提供当前版本的文档与在线示例。[完整构建](../integration.md)保留开发包、示例下载与历史版本。本仓是官网源码，Pages 使用独立的[静态发布仓库](https://github.com/RunWorldZBL/better-drag-site)。九篇指南、公开 API 参考、27 个交互示例、调参和下载、开发工具、性能与版本页均可本地运行。无语言入口按浏览器偏好匹配十种语言，未匹配时回退英文。自动检查覆盖内容结构、技术示例和部分交互，仍需母语审校与真机验收。
 
 | 想做什么 | 入口 |
 | --- | --- |
-| 按需求查实现、工单和验收结果 | [需求索引](traceability.md) · [本仓主规格](https://github.com/RunWorldZBL/better-drag-docs/issues/1) · [统一看板](https://github.com/users/RunWorldZBL/projects/4/views/2) |
+| 按需求查实现、工单和验收结果 | [需求索引](traceability.md) · [本仓主规格](https://github.com/RunWorldZBL/better-drag-docs/issues/1) · [维护者看板（需权限）](https://github.com/users/RunWorldZBL/projects/4/views/2) |
 | 运行开发站和多版本静态站 | [中文说明](../../README.zh-CN.md)、[环境](../environment.md) |
 | 理解产品定位、Pure Admin 取舍和历次纠正 | [需求](requirements.md)、[库仓 Q1–Q43](https://github.com/RunWorldZBL/better-drag/blob/main/docs/project/decisions.md)、[调研](https://github.com/RunWorldZBL/better-drag/blob/main/docs/project/research.md) |
 | 设计页面或新增示例 | [视觉规范](../ui-spec.md)、[站点架构](../architecture.md)、[词汇表](../../GLOSSARY.md)、[决策](../adr/) |
