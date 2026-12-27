@@ -240,7 +240,12 @@ async function prerender({ template, templateFor, assets }) {
         'src/examples/catalog.ts',
         'src/examples/option-map.ts',
       ),
-      performance: hashFiles('src/pages/{Performance,SoakTimeline}.tsx', 'vendor/*.json'),
+      performance: hashFiles(
+        'src/pages/{Performance,SoakTimeline,LocalPerformance}.tsx',
+        'src/pages/local-benchmark.ts',
+        'src/content/local-performance.json',
+        'vendor/*.json',
+      ),
     }
     const searchShape = hashFiles(
       'src/generated/api.json',
@@ -308,8 +313,13 @@ async function prerender({ template, templateFor, assets }) {
             ssr.link({ ...route, locale: lang }) +
             '">',
         )
+        // Include the local test's progress and results before the user goes offline.
+        const extraText =
+          route.page === 'performance'
+            ? Object.values(json('src/content/local-performance.json')[locale]).join('')
+            : ''
         const initial = ['api', 'guide', 'performance', 'versions'].includes(route.page)
-          ? await articleFont(locale, markup, (name, bytes) => {
+          ? await articleFont(locale, markup + extraText, (name, bytes) => {
               write(dir + 'assets/' + name, bytes)
               return base + 'assets/' + name
             })

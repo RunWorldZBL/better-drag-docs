@@ -7,6 +7,7 @@ import { release, useSite } from '../app/context.tsx'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Revision } from '../ui/VersionLinks.tsx'
+import { LocalPerformance, localTitle } from './LocalPerformance.tsx'
 import { SoakTimeline } from './SoakTimeline.tsx'
 import './reports.css'
 
@@ -120,6 +121,7 @@ export function Performance() {
       </div>
       <div className="report-grid">
         <nav>
+          <a href="#local">{localTitle(route.locale)}</a>
           {[
             ['bundles', 'perf.size'],
             ['simulation', 'perf.simulation'],
@@ -135,6 +137,7 @@ export function Performance() {
           ))}
         </nav>
         <div className="report-main">
+          <LocalPerformance />
           <Bundles />
           <section id="simulation">
             <h2>{t('perf.simulation')}</h2>
