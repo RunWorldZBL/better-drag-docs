@@ -25,11 +25,9 @@ for (const [id, { source, language }] of Object.entries(blocks)) {
   let code = source
   if (language === 'html') {
     const url = source.replace('{version}', installed.version).match(/<script src="([^"]+)">/)?.[1]
-    assert.equal(installed.jsdelivr, './dist/better-drag.min.js')
-    assert.equal(
-      url,
-      `https://cdn.jsdelivr.net/npm/better-drag@${installed.version}/dist/better-drag.min.js`,
-    )
+    assert.equal(installed.unpkg, './dist/better-drag.min.js')
+    assert.equal(installed.jsdelivr, installed.unpkg)
+    assert.equal(url, `https://unpkg.com/better-drag@${installed.version}/dist/better-drag.min.js`)
     const browser = readFileSync(require.resolve('better-drag/dist/better-drag.min.js'), 'utf8')
     const global = new Script(`${browser}\n;BetterDrag`).runInNewContext({}, { timeout: 1000 })
     assert.equal(typeof global.drag, 'function')

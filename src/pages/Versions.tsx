@@ -1,6 +1,6 @@
 import { publicPreview, release, useSite } from '../app/context.tsx'
 import { localPackage } from '../app/data.ts'
-import { npmPackage, packageName } from '../app/package-source.ts'
+import { npmPackage, packageName, registryArchive } from '../app/package-source.ts'
 import { releaseNotes } from '../app/release-notes.ts'
 import { optionExample } from '../examples/option-map.ts'
 import { Code } from '../ui/Code.tsx'
@@ -42,7 +42,11 @@ export function Versions() {
                 {t('nav.performance')} <Icon name="arrow-right-line" />
               </a>
             </div>
-            {!publicPreview && (
+            {publicPreview ? (
+              <a className="text-link" {...registryArchive}>
+                <Icon name="download-line" /> {t('versions.package')}
+              </a>
+            ) : (
               <>
                 <p>{t('versions.local')}</p>
                 <a className="text-link" {...localPackage}>

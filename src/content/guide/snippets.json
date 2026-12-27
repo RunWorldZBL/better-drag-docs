@@ -9,7 +9,7 @@
   },
   "script": {
     "language": "html",
-    "source": "<button id=\"tile\">Move</button>\n<script src=\"https://cdn.jsdelivr.net/npm/better-drag@{version}/dist/better-drag.min.js\"></script>\n<script>\n  const tile = document.getElementById('tile')\n  if (tile) BetterDrag.drag(tile)\n</script>"
+    "source": "<button id=\"tile\">Move</button>\n<script src=\"https://unpkg.com/better-drag@{version}/dist/better-drag.min.js\"></script>\n<script>\n  const tile = document.getElementById('tile')\n  if (tile) BetterDrag.drag(tile)\n</script>"
   },
   "react": {
     "language": "tsx",

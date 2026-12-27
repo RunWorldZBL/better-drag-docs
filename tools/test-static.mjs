@@ -16,6 +16,7 @@ const pin = json('vendor/artifact.json')
 const library = 'https://github.com/RunWorldZBL/better-drag'
 const docs = library + '-docs'
 const packagePath = json('package.json').devDependencies['better-drag'].slice('file:'.length)
+const publicArchive = `https://registry.npmjs.org/better-drag/-/${pin.filename}`
 const publicPackage = `https://www.npmjs.com/package/better-drag/v/${pin.version}`
 assert.equal(packagePath, `vendor/${pin.sha256.slice(0, 16)}/${pin.filename}`)
 assert.equal(pin.version, json('package.json').version)
@@ -122,12 +123,11 @@ for (const version of versions) {
           `${locale}/${page} → ${publicPackage}`,
         )
         assert.ok(text.includes(`npm install better-drag@${pin.version}`), page)
-        if (!mount) assert.ok(source.includes(`download="${pin.filename}"`), page)
+        if (mount) assert.ok(source.includes(`href="${publicArchive}"`), page)
+        else assert.ok(source.includes(`download="${pin.filename}"`), page)
         if (page === 'guide/start/')
           assert.ok(
-            text.includes(
-              `https://cdn.jsdelivr.net/npm/better-drag@${pin.version}/dist/better-drag.min.js`,
-            ),
+            text.includes(`https://unpkg.com/better-drag@${pin.version}/dist/better-drag.min.js`),
           )
         else assert.equal(text.includes(`npm install ./${pin.filename}`), !mount, page)
       }
@@ -252,7 +252,10 @@ for (const path of outputFiles) {
   const source = read(`${output}${path}`)
   const current = path.startsWith(`/v/${pin.version}/`)
   const installation = current && /\/(guide(?:\/start)?|versions)\/index\.html$/.test(path)
-  if (mount) assert.doesNotMatch(source, /data-download=|\.tgz|\/vendor\/|\/Users\//, path)
+  if (mount) {
+    const checked = installation ? source.replace(`href="${publicArchive}"`, '') : source
+    assert.doesNotMatch(checked, /data-download=|\.tgz|\/vendor\/|\/Users\//, path)
+  }
   if (current) {
     assert.ok(source.includes(`href="${library}"`) && source.includes(`href="${docs}"`), path)
     const alphabet = alphabets.get(source.match(/<html lang="([^"]+)"/)?.[1])
@@ -274,7 +277,8 @@ for (const path of outputFiles) {
     if (attr === 'href' && target.startsWith('https://')) {
       // External navigation is opt-in. A script, preload or stylesheet may never use these URLs.
       assert.ok(source.startsWith('<a ', source.lastIndexOf('<', match.index)), path)
-      if (installation && target === publicPackage) continue
+      if (installation && (target === publicPackage || (mount && target === publicArchive)))
+        continue
       const archived =
         !mount &&
         !current &&
