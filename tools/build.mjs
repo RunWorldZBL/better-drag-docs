@@ -252,7 +252,6 @@ async function prerender({ template, templateFor, assets }) {
       versions: hashFiles(
         'archives/*.json',
         'src/pages/Versions.tsx',
-        'src/content/versions.json',
         'src/examples/catalog.ts',
         'src/examples/option-map.ts',
       ),
@@ -269,6 +268,7 @@ async function prerender({ template, templateFor, assets }) {
       'src/examples/catalog.ts',
       'src/content/guide/snippets.json',
     )
+    const changeNotes = json('src/content/versions.json')
     const comparisons = json('src/content/performance.json')
     const localTests = json('src/content/local-performance.json')
     const modules = new Map()
@@ -315,7 +315,9 @@ async function prerender({ template, templateFor, assets }) {
         const group =
           route.page === 'performance'
             ? [dependencies.performance, reportCopy]
-            : dependencies[route.page]
+            : route.page === 'versions'
+              ? [dependencies.versions, changeNotes[locale]]
+              : dependencies[route.page]
         assert.ok(group, route.page)
         const key = [common, labels, group, route, data, modules.get(module)]
         let markup = await cached(key, () => ssr.markup(route))
