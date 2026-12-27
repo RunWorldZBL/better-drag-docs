@@ -87,6 +87,21 @@ try {
     console.log(locale, fonts.size, 'font files', regional)
     await page.context().close()
   }
+  // Starting a run should never trigger network activity, even for text only visible in results.
+  for (const [locale, region] of Object.entries(regions)) {
+    const page = await create({ reducedMotion: 'reduce' })
+    const check = await inspect(page)
+    await visit(page, `${locale}/performance/#local`)
+    await page.waitForLoadState('networkidle')
+    const requests = []
+    page.on('request', (r) => requests.push(r.url()))
+    await page.context().setOffline(true)
+    await page.locator('#local button').click()
+    await page.locator('#local table').waitFor({ timeout: 10000 })
+    await check('#local tbody tr:nth-child(2) th', 'BD ' + region)
+    assert.deepEqual(requests, [], locale)
+    await page.context().close()
+  }
   const page = await create({ reducedMotion: 'reduce' })
   const check = await inspect(page)
   await visit(page, 'en/')
