@@ -172,7 +172,7 @@
   "versions.migration": "Migration guide",
   "versions.changes": "What changed",
   "versions.history": "Version history",
-  "versions.online": "Try the examples online and copy the code. Package downloads are not available in this preview.",
+  "versions.online": "Download the preview package from GitHub. Save it next to package.json and run the install command there.",
   "versions.local": "This preview ships with a local package. Use the archive below to run examples before publication.",
   "versions.preview": "Development build",
   "versions.other": "View another version",

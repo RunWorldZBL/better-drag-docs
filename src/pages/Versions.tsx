@@ -1,5 +1,5 @@
 import { publicPreview, release, useSite } from '../app/context.tsx'
-import { tarball } from '../app/data.ts'
+import { packageLink } from '../app/data.ts'
 import { releaseNotes } from '../app/release-notes.ts'
 import { optionExample } from '../examples/option-map.ts'
 import { Code } from '../ui/Code.tsx'
@@ -33,19 +33,15 @@ export function Versions() {
             <h2>v{release.version}</h2>
             <p>{t(publicPreview ? 'versions.online' : 'versions.local')}</p>
             <div className="button-row">
-              {!publicPreview ? (
-                <a className="button primary" href={tarball} download={release.filename}>
-                  <Icon name="download-line" />
-                  {t('versions.package')}
-                </a>
-              ) : null}
+              <a className="button primary" {...packageLink}>
+                <Icon name={publicPreview ? 'github-fill' : 'download-line'} />
+                {t('versions.package')}
+              </a>
               <a className="button" href={link('performance')}>
                 {t('nav.performance')} <Icon name="arrow-right-line" />
               </a>
             </div>
-            {!publicPreview ? (
-              <Code source={`npm install ./${release.filename}`} language="sh" />
-            ) : null}
+            <Code source={`npm install ./${release.filename}`} language="sh" />
             <p>
               {t('versions.source')} <Revision view="commit" />
             </p>

@@ -172,7 +172,7 @@
   "versions.migration": "移轉指南",
   "versions.changes": "更新內容",
   "versions.history": "版本紀錄",
-  "versions.online": "可線上體驗範例並複製程式碼。此預覽版暫不提供安裝套件下載。",
+  "versions.online": "從 GitHub 下載預覽版套件，放到 package.json 所在目錄後執行安裝指令。",
   "versions.local": "此預覽版隨附本機套件。正式發布前，可下載下方壓縮檔執行範例。",
   "versions.preview": "開發預覽版",
   "versions.other": "查看其他版本",

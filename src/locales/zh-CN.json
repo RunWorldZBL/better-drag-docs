@@ -172,7 +172,7 @@
   "versions.migration": "迁移指南",
   "versions.changes": "更新内容",
   "versions.history": "版本历史",
-  "versions.online": "可在线体验示例并复制代码。此预览版暂不提供安装包下载。",
+  "versions.online": "从 GitHub 下载预览版安装包，放到 package.json 所在目录后运行安装命令。",
   "versions.local": "此预览版附带本地安装包。正式发布前，可下载下方压缩包运行示例。",
   "versions.preview": "开发预览版",
   "versions.other": "查看其他版本",

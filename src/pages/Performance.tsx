@@ -8,7 +8,7 @@ import scaleUrl from '../../vendor/scale.json?url'
 import soak from '../../vendor/soak.json'
 import soakUrl from '../../vendor/soak.json?url'
 import measures from '../../vendor/summary.json'
-import { publicPreview, release, useSite } from '../app/context.tsx'
+import { libraryRepo, release, useSite } from '../app/context.tsx'
 import words from '../content/performance.json'
 import checks from '../content/simulator-checks.json'
 import { Code } from '../ui/Code.tsx'
@@ -339,21 +339,17 @@ export function Performance() {
               <strong>{labels.revisions}</strong>
               {(['before', 'after'] as const).map((key) => {
                 const source = measures.versions[key]
-                const id = <code>{source.revision.slice(0, 10)}</code>
                 return (
                   <span key={key} data-measured-source={key}>
                     {source.version} ·{' '}
-                    {publicPreview ? (
-                      id
-                    ) : (
-                      <a
-                        className="text-link"
-                        href={`https://github.com/RunWorldZBL/better-drag/commit/${source.revision}`}
-                      >
-                        {id}
-                        <Icon name="arrow-right-up-line" />
-                      </a>
-                    )}
+                    <a
+                      className="text-link"
+                      href={`${libraryRepo}/commit/${source.revision}`}
+                      rel="noreferrer"
+                    >
+                      <code>{source.revision.slice(0, 10)}</code>
+                      <Icon name="arrow-right-up-line" />
+                    </a>
                   </span>
                 )
               })}
