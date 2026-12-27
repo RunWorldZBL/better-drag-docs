@@ -153,7 +153,7 @@
         "title": "Send only the remaining distance",
         "text": [
           "Place the list inside the panel. Set `handle` to `() => false` and `keyboard` to `false` on the list so the panel receives the initial press, even over a row.",
-          "Handoff is opt-in. Drag up 200 units from zero. The panel stops at −160 and the list receives −40. Use `discrete` to require a fresh press in the same direction. A system cancellation ends the interaction."
+          "Handoff is opt-in. Drag up 200 units from zero. The panel stops at −160 and the list receives −40. With `discrete`, press again and drag in the same direction. A system cancellation ends the interaction."
         ],
         "code": "chain"
       },
