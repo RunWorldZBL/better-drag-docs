@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 type Quantiles = { samples: number; p50: number; p95: number; p99: number }
 
@@ -22,4 +26,192 @@ export function timing(summary: Quantiles, times: number[]) {
 export function observed(intervals: number[]) {
   assert.ok(intervals.length > 0 && intervals.every((n) => Number.isFinite(n) && n > 0))
   return Number(((1000 * intervals.length) / intervals.reduce((a, b) => a + b)).toFixed(2))
+}
+
+type Version = { version: string; revision: string }
+type Pair = { before: Version; after: Version }
+type Run = { work: number[] }
+type ScaleSide = Quantiles & {
+  rounds: (Run & { mountMs: number; startMs: number; destroyMs: number })[]
+}
+type ScreenRow = {
+  task: string
+  version: string
+  frames: Quantiles & { hz: number; late: number }
+  processing: Quantiles
+  age: Quantiles
+  runs: (Run & { age: number[]; intervalsMs: number[] })[]
+}
+type Native = { modeHz: number; intervalsMs: number[]; pixelsWide: number; pixelsHigh: number }
+type Labels = { scenario: string; implementation: string }
+type Evidence = {
+  scale: {
+    mode: string
+    rounds: number
+    steps: number
+    recordedAt: string
+    sources: Pair
+    scenarios: { kind: string; count: number; before: ScaleSide; after: ScaleSide }[]
+  }
+  display: {
+    hz: number
+    sources: Pair
+    screen: { before: Native; after: Native }
+    scenarios: ScreenRow[]
+  }[]
+  comparison: {
+    quick: boolean
+    status: string
+    subjects: {
+      baseline: Version
+      candidate: Version
+      interactjs: { version: string }
+      '@use-gesture/vanilla': { version: string }
+    }
+    summary: (Quantiles & Labels)[]
+    runs: (Labels & { samples: { ms: number }[] })[]
+  }
+}
+function displayRow(r: ScreenRow, hz: number) {
+  const intervals = r.runs.flatMap((run) => run.intervalsMs)
+  const frames = timing(r.frames, intervals)
+  assert.equal(frames.samples, 240)
+  assert.equal(r.frames.hz, observed(intervals))
+  assert.equal(r.frames.late, intervals.filter((ms) => ms > 1500 / hz).length)
+  const work = timing(
+    r.processing,
+    r.runs.flatMap((run) => run.work),
+  )
+  const age = timing(
+    r.age,
+    r.runs.flatMap((run) => run.age),
+  )
+  assert.equal(work.samples, 120)
+  assert.equal(age.samples, 120)
+  return {
+    task: r.task,
+    version: r.version,
+    hz: r.frames.hz,
+    interval: frames.p95,
+    late: r.frames.late,
+    work: work.p95,
+    age: age.p95,
+  }
+}
+export function phaseMedian(values: number[]) {
+  assert.equal(values.length, 4)
+  assert.ok(values.every((t) => Number.isFinite(t) && t >= 0))
+  const [, left = 0, right = 0] = [...values].sort((a, b) => a - b)
+  return Number(((left + right) / 2).toFixed(3))
+}
+
+function single(side: ScaleSide) {
+  const data = timing(
+    side,
+    side.rounds.flatMap((r) => r.work),
+  )
+  assert.equal(data.samples, 384)
+  return {
+    ...data,
+    mountMs: phaseMedian(side.rounds.map((r) => r.mountMs)),
+    startMs: phaseMedian(side.rounds.map((r) => r.startMs)),
+    destroyMs: phaseMedian(side.rounds.map((r) => r.destroyMs)),
+  }
+}
+
+export function createSummary({ scale, display, comparison }: Evidence, version: string) {
+  const versions = scale.sources
+  assert.equal(scale.mode, 'full')
+  assert.equal(scale.rounds, 4)
+  assert.equal(scale.steps, 96)
+  assert.equal(versions.after.version, version)
+  assert.notEqual(versions.before.version, version)
+  assert.equal(comparison.quick, false)
+  assert.equal(comparison.status, 'passed')
+  const peers = comparison.subjects
+  for (const [a, b] of [
+    [versions.before, peers.baseline],
+    [versions.after, peers.candidate],
+  ] as const) {
+    assert.equal(a.version, b.version)
+    assert.equal(a.revision, b.revision)
+  }
+  assert.deepEqual(
+    display.map((p) => p.hz),
+    [60, 120, 144],
+  )
+  const panels = display.map(({ hz, screen, scenarios, sources }) => {
+    assert.deepEqual(sources, versions)
+    assert.equal(screen.before.modeHz, hz)
+    assert.equal(screen.after.modeHz, hz)
+    assert.equal(scenarios.length, 8)
+    return {
+      hz,
+      resolution: [screen.before.pixelsWide, screen.before.pixelsHigh],
+      start: observed(screen.before.intervalsMs),
+      end: observed(screen.after.intervalsMs),
+      results: scenarios.map((row) => displayRow(row, hz)),
+    }
+  })
+  const tasks = comparison.summary.map((group) => {
+    const { scenario, implementation } = group
+    const times = comparison.runs
+      .filter((r) => r.scenario === scenario && r.implementation === implementation)
+      .flatMap((r) => r.samples.map((s) => s.ms))
+    assert.equal(times.length, scenario === 'pinch' ? 120 : 480)
+    return { scenario, implementation, ...timing(group, times) }
+  })
+  assert.equal(tasks.length, 18)
+  assert.equal(scale.scenarios.length, 15)
+  return {
+    versions,
+    panels,
+    tasks,
+    date: scale.recordedAt,
+    libraries: {
+      interactjs: peers.interactjs.version,
+      '@use-gesture/vanilla': peers['@use-gesture/vanilla'].version,
+    },
+    scale: scale.scenarios.map(({ kind, count, before, after }) => ({
+      kind,
+      count,
+      before: single(before),
+      after: single(after),
+    })),
+  }
+}
+
+export function archivedSizes({ version, revision }: Version) {
+  assert.match(version, /^\d+\.\d+\.\d+(?:-[a-z0-9.]+)?$/)
+  const path = join('archives', version)
+  const meta = JSON.parse(readFileSync(`${path}.json`, 'utf8'))
+  const file = `${path}.tar.gz`
+  assert.equal(meta.revision, revision)
+  assert.equal(meta.archiveSha256, createHash('sha256').update(readFileSync(file)).digest('hex'))
+  const release = JSON.parse(
+    execFileSync('tar', ['-xOf', file, 'release.json'], { encoding: 'utf8' }),
+  )
+  assert.equal(release.version, version)
+  assert.equal(release.revision, revision)
+  assert.equal(release.sha256, meta.sha256)
+  const result: Record<string, number> = {}
+  for (const [name, item] of Object.entries(release.sizes) as [string, { gzip: number }][]) {
+    assert.ok(Number.isSafeInteger(item.gzip) && item.gzip > 0)
+    result[name] = item.gzip
+  }
+  return result
+}
+
+export function readComparisons(directory: string, version: string) {
+  const hashes: Record<string, string> = {}
+  function load(name: string) {
+    const buffer = readFileSync(join(directory, `${name}.json`))
+    hashes[name] = createHash('sha256').update(buffer).digest('hex')
+    return JSON.parse(buffer.toString('utf8'))
+  }
+  const summary = createSummary(
+    { scale: load('scale'), display: load('display'), comparison: load('comparison') },
+    version,
+  )
+  return { summary: { ...summary, previousGzip: archivedSizes(summary.versions.before) }, hashes }
 }

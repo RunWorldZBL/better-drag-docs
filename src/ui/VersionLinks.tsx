@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { href, publicPreview, release, siteMount, useSite } from '../app/context.tsx'
-import { isVersion } from '../app/version.ts'
+import { isVersion, reportAnchor } from '../app/version.ts'
 import { Icon } from './Icon.tsx'
 
 type Version = { version: string; revision: string }
@@ -73,7 +73,11 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
       {(list ?? [current]).map(({ version, revision }, i) => {
         const active = version === release.version
         const url = href(
-          index ? { page: 'guide', id: 'start', locale: route.locale } : route,
+          index
+            ? { page: 'guide', id: 'start', locale: route.locale }
+            : route.page === 'performance'
+              ? { ...route, hash: reportAnchor(version, route.hash) }
+              : route,
           version,
         )
         return (
