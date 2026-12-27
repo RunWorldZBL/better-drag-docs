@@ -207,6 +207,7 @@ export function Slider({
   styleName?: string
 }) {
   const id = useId()
+  const { t } = useSite()
   const [draft, setDraft] = useState<string>()
   const number = useInitialInput((field) => {
     if (field === document.activeElement) setDraft(field.value)
@@ -232,7 +233,7 @@ export function Slider({
             min={min}
             max={max}
             step={step}
-            aria-label={`${label} (${unit || '0–9'})`}
+            aria-label={`${label} (${unit || `${t('ref.range')} ${min} – ${max}`})`}
             onChange={(event) => setDraft(event.currentTarget.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') event.currentTarget.blur()
