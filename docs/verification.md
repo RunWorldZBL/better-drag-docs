@@ -1,4 +1,4 @@
-# 私有站点预览验收
+# 官网预览验收
 
 2026-12-27 · [跨仓复验](integration.md) · [独立评审](review.md) · [原生下载](native-examples.md)
 
@@ -87,4 +87,4 @@ React Native 0.89.1 与 TypeScript 6.0.3 在只导入 peer 的独立程序中产
 
 [真机验收单](https://github.com/RunWorldZBL/better-drag/blob/main/docs/device-acceptance.md)按示例列出了触控、屏幕阅读器和高刷新率设备的检查步骤。
 
-十语内容已进行键、示例、结构和视口检查，未完成十种语言的母语逐句审校。桌面已验证实体显示器，手机高刷新率、触控板、压感笔、真机手势以及 VoiceOver、TalkBack 实际朗读还需实机检查。私有仓的 [PR 检查](../.github/workflows/verify.yml)只读取仓库并运行验证。公开站点和 npm 发布仍需单独确认。
+十语内容已进行键、示例、结构和视口检查，未完成十种语言的母语逐句审校。桌面已验证实体显示器，手机高刷新率、触控板、压感笔、真机手势以及 VoiceOver、TalkBack 实际朗读还需实机检查。本仓的 [PR 检查](../.github/workflows/verify.yml)只读取仓库并运行验证。源码已经公开。每次更新 Pages 和发布 npm 包分别授权。
