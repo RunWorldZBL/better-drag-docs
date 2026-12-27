@@ -402,7 +402,7 @@ function resizeDemo(ui: Scene, tools: Tools) {
     const knob = add(art, 'button', 'bdx-knob')
     knob.type = 'button'
     knob.dataset.edge = edge
-    knob.setAttribute('aria-label', `${t('handle')} ${edge.toUpperCase()}`)
+    knob.setAttribute('aria-label', `${t('handle')} · ${t(`edge.${edge}`)}`)
     knob.style.cursor = `${edge}-resize`
     knob.style.top = edge.includes('n') ? '0' : edge.includes('s') ? '100%' : '50%'
     knob.style.left = edge.includes('w') ? '0' : edge.includes('e') ? '100%' : '50%'
