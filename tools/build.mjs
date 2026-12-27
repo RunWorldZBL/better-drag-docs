@@ -281,6 +281,7 @@ async function prerender({ template, templateFor, assets }) {
       const localized = JSON.stringify(translation)
       const reportCopy = [comparisons[locale], localTests[locale]]
       const searchKeys = [
+        changeNotes[locale],
         reportCopy,
         common,
         locale,

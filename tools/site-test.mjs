@@ -2238,6 +2238,66 @@ test('all four comparison commands use the same baseline and the current checkou
   assert.equal(commands.match(/--baseline \.\.\/bd-baseline/g)?.length, 3)
 })
 
+test('switching language keeps the migration guide and archived versions open at a valid URL', async (t) => {
+  const page = await visit(t, route('en/versions/#migration'), 1280, 820)
+  for (const [width, height, locale] of [
+    [1280, 820, 'ja'],
+    [390, 844, 'de'],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.waitForSelector('html[data-ready=versions]')
+    await page.locator('#migration').evaluate((el) => el.scrollIntoView())
+    await page.locator('[data-action=language]').click()
+    await page.locator(`[data-language="${locale}"]`).click()
+    await page.waitForSelector(`html[lang="${locale}"]`)
+    assert.equal(new URL(page.url()).hash, '#migration')
+    assert.ok(
+      await page
+        .locator('#migration')
+        .evaluate((el) => el.getBoundingClientRect().top < innerHeight),
+    )
+  }
+  // The immutable archives predate changelog anchors. URL generation is shared
+  // by the version picker and the static site, even when dev mode has only one version.
+  const history = await page.evaluate(async () => {
+    const { href } = await import('/src/app/context.tsx')
+    return ['#changes', '#migration'].map((hash) =>
+      href({ locale: 'ja', page: 'versions', hash }, '1.0.0-dev.2'),
+    )
+  })
+  assert.deepEqual(history, Array(2).fill('/v/1.0.0-dev.2/ja/versions/'))
+})
+
+test('localized version searches open the matching changes and private migration sections', async (t) => {
+  const page = await visit(t, route('en/guide/start/'), 390, 844)
+  const notes = JSON.parse(readFileSync('src/content/versions.json', 'utf8'))
+  for (const [locale, copy] of Object.entries(notes)) {
+    await page.goto(new URL(route(`${locale}/guide/start/`), origin).href)
+    await page.waitForSelector('html[data-ready=guide]', { timeout: 3000 })
+    const labels = JSON.parse(readFileSync(`src/locales/${locale}.json`, 'utf8'))
+    const current = pin.version === '1.0.0-dev.4'
+    for (const [section, term, expected] of [
+      [
+        'changes',
+        current ? 'pointercancel' : labels['versions.changes'],
+        current ? copy.releaseChanges : copy.scaleChanges,
+      ],
+      [
+        'migration',
+        labels['versions.migration'],
+        current ? copy.upgradeFromDev3 : copy.upgradeFromDev2,
+      ],
+    ]) {
+      await page.keyboard.press('Control+k')
+      await page.locator('dialog.search input[type=search]').fill(term)
+      await page.locator(`dialog.search a[href$="/versions/#${section}"]`).click({ timeout: 3000 })
+      await page.waitForURL(`**/versions/#${section}`)
+      assert.ok((await page.locator(`#${section}`).textContent()).includes(expected), locale)
+      assert.equal(await page.locator('[data-missing-anchor]').count(), 0)
+    }
+  }
+})
+
 test('search can take a reader straight to the measured evidence or the local test', async (t) => {
   const page = await visit(t, route('zh-CN/guide/start/'), 390, 844)
   for (const [term, section] of [

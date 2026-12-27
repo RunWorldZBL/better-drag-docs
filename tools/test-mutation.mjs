@@ -71,7 +71,7 @@ try {
       (i) => i.label === reportMarker && i.anchor === 'compare',
     ),
   )
-  // A translated migration only affects that locale's version history.
+  // A migration edit refreshes only the affected page and its localized search index.
   const history = path('src/content/versions.json')
   const notes = json(history)
   const revision = 'Mise à jour locale.'
@@ -80,7 +80,15 @@ try {
   writeFileSync(history, JSON.stringify(notes))
   const migrated = run()
   assert.equal(migrated.rendered, 1, 'Only the French migration guide changed')
-  assert.equal(migrated.searchRendered, 0)
+  assert.equal(migrated.searchRendered, 1)
+  assert.ok(
+    json(join(dir, 'search/fr.json')).some(
+      (i) =>
+        i.page === 'versions' &&
+        i.anchor === 'migration' &&
+        i.content.includes('mise a jour locale.'),
+    ),
+  )
   assert.ok(readFileSync(join(dir, 'fr/versions/index.html'), 'utf8').includes(revision))
   // Without a matching package, simulator results must not carry forward.
   const checks = path('src/content/simulator-checks.json')
