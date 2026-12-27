@@ -1,7 +1,6 @@
 import english from '../content/guide/en.json'
 import snippets from '../content/guide/snippets.json'
-import { docsRepo, type Locale, publicPreview, release } from './context.tsx'
-import { packageSource } from './package-source.ts'
+import { type Locale, release } from './context.tsx'
 
 export type Topic = keyof typeof english
 export type Guide = {
@@ -60,11 +59,4 @@ const packages: Record<string, string> = import.meta.env.SITE_MOUNT
     })
 export const tarball =
   Object.entries(packages).find(([key]) => key.endsWith(`/${release.filename}`))?.[1] ?? ''
-// Keep the GitHub download separate from the local archive builder's fetch target.
-// Pin the file and the docs commit together when updating the preview.
-export const packageLink = publicPreview
-  ? {
-      href: `${docsRepo}/raw/${packageSource.revision}/vendor/${release.sha256.slice(0, 16)}/${release.filename}`,
-      rel: 'noreferrer',
-    }
-  : { href: tarball, download: release.filename }
+export const localPackage = { href: tarball, download: release.filename }

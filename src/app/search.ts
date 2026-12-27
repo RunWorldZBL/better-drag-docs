@@ -100,9 +100,16 @@ export function createIndex(locale: Locale, t: Translate) {
   }
   for (const page of pages) add(page, '', '', t(`nav.${page}`), 'Better Drag', page)
   const { history, migration } = releaseNotes(locale, release.version, publicPreview)
-  const preview = `v${release.version}`
-  add('versions', '', 'changes', t('versions.changes'), preview, history.join(' '))
-  if (migration) add('versions', '', 'migration', t('versions.migration'), preview, migration)
+  const version = `v${release.version}`
+  add(
+    'versions',
+    '',
+    'changes',
+    t('versions.changes'),
+    version,
+    [t('versions.stable'), ...history].join(' '),
+  )
+  if (migration) add('versions', '', 'migration', t('versions.migration'), version, migration)
   const stats = metrics[locale]
   const local = localPerformance[locale]
   add(
@@ -113,6 +120,7 @@ export function createIndex(locale: Locale, t: Translate) {
     stats.intro,
     [
       'P50 P95 P99',
+      stats.lead,
       stats.drag,
       stats.pan,
       stats.moveTime,

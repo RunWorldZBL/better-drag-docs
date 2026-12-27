@@ -5,9 +5,9 @@
     "sections": [
       {
         "id": "setup",
-        "title": "Install this preview",
+        "title": "Install with npm",
         "text": [
-          "Download the archive for the selected version. Put it beside `package.json` and run the command there. This preview uses a local package file."
+          "Run this command in the directory containing your project’s `package.json` to install the version used in these examples."
         ],
         "code": "install"
       },
@@ -24,7 +24,7 @@
         "id": "script",
         "title": "Load a script or use a CDN",
         "text": [
-          "Copy `dist/better-drag.min.js` from the package to your site's `/assets` directory. Load it before using `BetterDrag`. For a CDN, upload that file under a versioned path and use its URL in `src`."
+          "Load `BetterDrag` from the versioned CDN URL below. To host the script yourself, copy `dist/better-drag.min.js` to `/assets` and change `src` to the local path."
         ],
         "code": "script"
       }
@@ -38,7 +38,7 @@
         "id": "ref",
         "title": "Attach a ref",
         "text": [
-          "Install the preview in an existing React project with `react >=18.2.0`.",
+          "Install Better Drag in an existing React project with `react >=18.2.0`.",
           "Call `useDrag` once per element and pass its `ref` to the moving node. Read `current` inside an event handler or effect. It is null before mounting. Unmounting releases the binding."
         ],
         "code": "react"
@@ -61,7 +61,7 @@
         "id": "view",
         "title": "Make a handle accessible",
         "text": [
-          "Install the preview in a project with `react-native >=0.76` and `react >=18.2.0`.",
+          "Install Better Drag in a project with `react-native >=0.76` and `react >=18.2.0`.",
           "Use the React version paired with your React Native project. Give `NativeDragView` a size and label. Increment and decrement move this handle by one grid step. The system's reduced motion setting is respected by default."
         ],
         "code": "native"

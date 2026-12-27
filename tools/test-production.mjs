@@ -117,6 +117,11 @@ async function firstPaint(create, origin) {
   }
 }
 
+if (pin.version === '1.0.0')
+  assert.deepEqual(
+    versions.map((entry) => entry.version),
+    ['1.0.0', '1.0.0-dev.4', '1.0.0-dev.3', '1.0.0-dev.2', '1.0.0-dev.1', '1.0.0-dev.0'],
+  )
 const preview = /^1\.0\.0-dev\.(\d+)$/.exec(pin.version)
 if (preview) {
   const index = Number(preview[1])
@@ -322,8 +327,8 @@ async function checkVersionFallback(create, visit) {
         for (const target of versions) {
           const link = page.locator(`dialog [data-version="${target.version}"]`)
           const href = await link.getAttribute('href')
-          if (target === current) {
-            assert.ok(href.endsWith(`/zh-CN/versions/#${section}`))
+          if (target === current || target.version === '1.0.0-dev.4') {
+            assert.ok(href.endsWith(`/v/${target.version}/zh-CN/versions/#${section}`))
             assert.doesNotMatch(await link.innerText(), /此版本没有该章节/)
           } else {
             assert.ok(href.endsWith(`/v/${target.version}/zh-CN/versions/`))
@@ -414,6 +419,7 @@ async function walk(engine) {
     await page.keyboard.press('Escape')
     await iconCheck(page)
     for (const pin of versions) {
+      const stable = pin.version === '1.0.0'
       await visit(page, 'ja/versions/', pin)
       await page.locator(`[data-version="${current.version}"]`).waitFor()
       await page.waitForFunction(
@@ -440,11 +446,12 @@ async function walk(engine) {
         for (const term of ['lock', 'cancel("")', 'MIT', 'CDN'])
           assert.ok((await notes.innerText()).includes(term), term)
       }
-      if (pin.version === '1.0.0-dev.3' || pin.version === '1.0.0-dev.4') {
-        if (pin.version === '1.0.0-dev.4') {
-          assert.match(migration, /dev\.3.*window/s)
+      if (stable || pin.version === '1.0.0-dev.3' || pin.version === '1.0.0-dev.4') {
+        if (stable || pin.version === '1.0.0-dev.4') {
+          assert.match(migration, stable ? /dev\.4.*npm/s : /dev\.3.*window/s)
           const history = await notes.locator('h3').allTextContents()
           assert.deepEqual(history, [
+            ...(stable ? ['v1.0.0'] : []),
             'v1.0.0-dev.4',
             'v1.0.0-dev.3',
             'v1.0.0-dev.2',
@@ -478,9 +485,11 @@ async function walk(engine) {
         'checks',
         'features',
         'scaleChanges',
-        ...(current.version === '1.0.0-dev.4'
-          ? ['releaseChanges', 'upgradeFromDev3']
-          : ['upgradeFromDev2']),
+        ...(current.version === '1.0.0'
+          ? ['stableChanges', 'releaseChanges', 'upgradeFromDev4']
+          : current.version === '1.0.0-dev.4'
+            ? ['releaseChanges', 'upgradeFromDev3']
+            : ['upgradeFromDev2']),
       ]
       for (const locale of Object.keys(locales)) {
         await visit(page, `${locale}/versions/`)
@@ -586,6 +595,7 @@ async function walk(engine) {
       }),
     )
     await visit(page, 'zh-CN/performance/#soak')
+    const measured = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).sources.after.version
     for (const [name, digest] of [
       ['performance', pin.measurement],
       ['soak', pin.soak],
@@ -593,9 +603,9 @@ async function walk(engine) {
     ]) {
       assert.match(digest, /^[a-f0-9]{64}$/)
       const download = page.waitForEvent('download')
-      await page.locator(`a[download="${name}-${current.version}.json"]`).click()
+      await page.locator(`a[download="${name}-${measured}.json"]`).click()
       const file = await download
-      assert.equal(file.suggestedFilename(), `${name}-${current.version}.json`)
+      assert.equal(file.suggestedFilename(), `${name}-${measured}.json`)
       assert.equal(sha(readFileSync(await file.path())), digest)
     }
     await page.setViewportSize({ width: 390, height: 844 })

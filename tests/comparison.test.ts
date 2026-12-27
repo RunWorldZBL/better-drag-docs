@@ -131,8 +131,8 @@ test('the performance page always reflects the measured release and exact downlo
   const { summary, hashes } = readComparisons('vendor', pin.version)
   assert.deepEqual(hashes, pin.comparisons)
   assert.deepEqual(summary, JSON.parse(readFileSync('vendor/summary.json', 'utf8')))
-  assert.equal(summary.versions.after.version, pin.version)
-  const baseline = pin.version === '1.0.0-dev.4' ? '1.0.0-dev.3' : '1.0.0-dev.2'
+  assert.equal(summary.versions.after.version, '1.0.0-dev.4')
+  const baseline = '1.0.0-dev.3'
   assert.equal(summary.versions.before.version, baseline)
   const archive = JSON.parse(readFileSync(`archives/${baseline}.json`, 'utf8'))
   assert.equal(summary.versions.before.revision, archive.revision)
@@ -211,4 +211,47 @@ test('setup and teardown show the median of four trials rather than the move per
   assert.equal(phaseMedian([0, 0.1, 0.2, 0.4]), 0.15)
   for (const samples of [[], [1, 2, 3], [1, 2, 3, Number.NaN], [-1, 0, 1, 2]])
     assert.throws(() => phaseMedian(samples))
+})
+
+test('1.0.0 reuses the original dev.3 → dev.4 comparison without relabelling either side', async () => {
+  const { createSummary, readComparisons } = await import('../tools/report-data.ts')
+  const { summary } = readComparisons('vendor', '1.0.0')
+  assert.equal(summary.versions.before.version, '1.0.0-dev.3')
+  assert.equal(summary.versions.before.revision, 'd137f3b7ad88811d8c305665723cc8940c6c00f7')
+  assert.equal(summary.versions.after.version, '1.0.0-dev.4')
+  assert.equal(summary.versions.after.revision, '26f545c4ae2a96da646c486cb78a448e5ad3a916')
+  const read = (name: string) => JSON.parse(readFileSync(`vendor/${name}.json`, 'utf8'))
+  const inputs = {
+    scale: read('scale'),
+    display: read('display'),
+    comparison: read('comparison'),
+    releases: read('release-cost'),
+  }
+  for (const change of [{ version: '1.0.0' }, { revision: 'a'.repeat(40) }]) {
+    const data = structuredClone(inputs)
+    for (const report of [data.scale, data.releases, ...data.display])
+      Object.assign(report.sources.after, change)
+    Object.assign(data.comparison.subjects.candidate, change)
+    assert.throws(() => createSummary(data, '1.0.0'))
+  }
+  assert.throws(() => readComparisons('vendor', '1.0.1'))
+})
+
+test('ten locales distinguish the first stable release from the original performance runs', () => {
+  const read = (path: string) => JSON.parse(readFileSync(`src/${path}.json`, 'utf8'))
+  const releases = read('content/versions')
+  const reports = read('content/performance')
+  const messages = new Set()
+  for (const locale of Object.keys(releases)) {
+    const copy = releases[locale]
+    const labels = read(`locales/${locale}`)
+    for (const value of [copy.stableChanges, reports[locale].lead]) {
+      assert.ok(value?.includes('1.0.0') && value.includes('dev.4'), locale)
+      messages.add(value)
+    }
+    assert.ok(copy.upgradeFromDev4.includes('dev.4') && copy.upgradeFromDev4.includes('npm'))
+    assert.ok(labels['versions.stable'] && labels['versions.online'].includes('npm'), locale)
+    assert.ok(read(`content/guide/${locale}`).start.sections[0].title.includes('npm'), locale)
+  }
+  assert.equal(messages.size, 20)
 })

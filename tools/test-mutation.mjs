@@ -75,8 +75,7 @@ try {
   const history = path('src/content/versions.json')
   const notes = json(history)
   const revision = 'Mise à jour locale.'
-  const upgrade = warm.version === '1.0.0-dev.4' ? 'upgradeFromDev3' : 'upgradeFromDev2'
-  notes.fr[upgrade] += ' ' + revision
+  notes.fr.upgradeFromDev4 += ' ' + revision
   writeFileSync(history, JSON.stringify(notes))
   const migrated = run()
   assert.equal(migrated.rendered, 1, 'Only the French migration guide changed')

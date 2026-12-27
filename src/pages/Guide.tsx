@@ -1,5 +1,6 @@
 import { publicPreview, release, useSite } from '../app/context.tsx'
-import { articles, guideLinks, packageLink, snippet, topic, topics } from '../app/data.ts'
+import { articles, guideLinks, localPackage, snippet, topic, topics } from '../app/data.ts'
+import { npmPackage, packageName } from '../app/package-source.ts'
 import entries from '../generated/links.json'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
@@ -111,10 +112,16 @@ export function GuidePage() {
               <Text value={line} key={line} />
             ))}
             {current === 'start' && s.id === 'setup' ? (
-              <a className="text-link" {...packageLink}>
-                <Icon name={publicPreview ? 'github-fill' : 'download-line'} />
-                {release.filename}
-              </a>
+              <div className="button-row">
+                <a className="text-link" {...npmPackage}>
+                  npm · {packageName} <Icon name="arrow-right-up-line" />
+                </a>
+                {!publicPreview && (
+                  <a className="text-link" {...localPackage}>
+                    <Icon name="download-line" /> {release.filename}
+                  </a>
+                )}
+              </div>
             ) : null}
             {sample ? <Code {...sample} /> : null}
           </section>

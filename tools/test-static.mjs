@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
-import { packageSource } from '../src/app/package-source.ts'
 import { normalize } from '../src/app/search-query.ts'
 import { regions } from './font-text.mjs'
+import { verifyPromotion } from './promotion.mjs'
+import { readComparisons } from './report-data.ts'
 
 const output = process.argv[2] ?? 'dist'
 const mount = process.argv[3] ?? ''
@@ -15,7 +16,13 @@ const pin = json('vendor/artifact.json')
 const library = 'https://github.com/RunWorldZBL/better-drag'
 const docs = library + '-docs'
 const packagePath = json('package.json').devDependencies['better-drag'].slice('file:'.length)
-const publicPackage = `${docs}/raw/${packageSource.revision}/${packagePath}`
+const publicPackage = `https://www.npmjs.com/package/better-drag/v/${pin.version}`
+assert.equal(packagePath, `vendor/${pin.sha256.slice(0, 16)}/${pin.filename}`)
+assert.equal(pin.version, json('package.json').version)
+verifyPromotion(pin, readFileSync(packagePath))
+const { summary, hashes } = readComparisons('vendor', pin.version)
+assert.deepEqual(hashes, pin.comparisons)
+assert.deepEqual(summary, json('vendor/summary.json'))
 const { versions: measured, previousGzip } = json('vendor/summary.json')
 const sources = new Set([
   library,
@@ -32,7 +39,13 @@ assert.equal(versions[0].version, pin.version)
 assert.equal(versions[0].revision, pin.revision)
 assert.equal(new Set(versions.map((v) => v.version)).size, versions.length)
 if (!mount) {
-  const previous = versions[1]
+  assert.deepEqual(
+    versions.map((entry) => entry.version),
+    ['1.0.0', '1.0.0-dev.4', '1.0.0-dev.3', '1.0.0-dev.2', '1.0.0-dev.1', '1.0.0-dev.0'],
+  )
+  assert.equal(versions[1].version, measured.after.version)
+  const previous = versions.find((entry) => entry.version === measured.before.version)
+  assert.ok(previous)
   assert.equal(previous.version, measured.before.version)
   assert.equal(previous.revision, measured.before.revision)
   const archive = json(join(output, 'v', previous.version, 'release.json'))
@@ -43,9 +56,6 @@ if (!mount) {
 }
 if (mount) {
   assert.equal(versions.length, 1, 'Pages serves a single release')
-  assert.match(packageSource.revision, /^[0-9a-f]{40}$/)
-  assert.equal(packageSource.sha256, pin.sha256, 'Pin the docs commit that contains this package')
-  assert.equal(packagePath, `vendor/${pin.sha256.slice(0, 16)}/${pin.filename}`)
   for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
     const path = relative(output, join(file.parentPath, file.name))
     if (path === '.nojekyll' && file.isFile()) continue
@@ -101,17 +111,25 @@ for (const version of versions) {
       assert.ok(source.includes(`href="${base}${locale}/guide/`))
       assert.ok(source.includes(`src="${base}assets/`))
       assert.ok(source.includes('<h1'))
-      assert.doesNotMatch(
-        source.replace(publicPackage, ''),
-        /\/vendor\/|\/src\/main|\/Users\/|<template data-(?:msg|dgst)=/,
-      )
+      assert.doesNotMatch(source, /\/vendor\/|\/src\/main|\/Users\/|<template data-(?:msg|dgst)=/)
       assert.equal(source.includes('<title>'), true)
       if (!mount && page === 'guide/start/')
         assert.ok(source.includes(`better-drag-${version.version}.tgz`))
       if (version === versions[0] && ['guide/start/', 'versions/'].includes(page)) {
-        const target = mount ? `href="${publicPackage}"` : `download="${pin.filename}"`
-        assert.ok(source.includes(target), `${locale}/${page} → ${target}`)
-        assert.ok(source.replace(/<[^>]+>/g, '').includes(`npm install ./${pin.filename}`), page)
+        const text = source.replace(/<[^>]+>/g, '')
+        assert.ok(
+          source.includes(`href="${publicPackage}"`),
+          `${locale}/${page} → ${publicPackage}`,
+        )
+        assert.ok(text.includes(`npm install better-drag@${pin.version}`), page)
+        if (!mount) assert.ok(source.includes(`download="${pin.filename}"`), page)
+        if (page === 'guide/start/')
+          assert.ok(
+            text.includes(
+              `https://cdn.jsdelivr.net/npm/better-drag@${pin.version}/dist/better-drag.min.js`,
+            ),
+          )
+        else assert.equal(text.includes(`npm install ./${pin.filename}`), !mount, page)
       }
       if (mount && ['guide/react/', 'guide/native/', 'lab/free/'].includes(page))
         assert.ok(source.includes(`href="${base}${locale}/guide/start/#setup"`), page)
@@ -121,8 +139,8 @@ for (const version of versions) {
         assert.ok(source.includes(`href="${library}/tree/${pin.revision}"`), locale)
         for (const { revision } of Object.values(measured))
           assert.ok(source.includes(`href="${library}/commit/${revision}"`), revision)
-        if (pin.version === '1.0.0-dev.4')
-          assert.ok(source.includes(reports[locale].repeatNote), `${locale} repeated measurements`)
+        assert.ok(source.includes(reports[locale].lead), `${locale} measurement origin`)
+        assert.ok(source.includes(reports[locale].repeatNote), `${locale} repeated measurements`)
         assert.equal(
           source.includes(reports[locale].simulators),
           simulatorChecks[pin.version] === pin.sha256,
@@ -139,8 +157,15 @@ for (const version of versions) {
             source.includes(`data-case="${kind}"`),
             `${locale}: no static results for ${kind}`,
           )
-        for (const name of ['scale', 'display', 'comparison', 'release-cost'])
-          assert.ok(source.includes(`download="${name}-${pin.version}.json"`))
+        for (const name of [
+          'performance',
+          'soak',
+          'scale',
+          'display',
+          'comparison',
+          'release-cost',
+        ])
+          assert.ok(source.includes(`download="${name}-${measured.after.version}.json"`))
       }
       if (page === 'lab/free/') assert.ok(source.includes('class="sample-preview"'))
       if (page === 'api/DragOptions/')
@@ -162,14 +187,28 @@ for (const version of versions) {
         history.includes('id="changes"') && updates?.content.includes(normalize(note.scaleChanges)),
         locale,
       )
-      assert.equal(
-        updates.content.includes(normalize(note.releaseChanges)),
-        pin.version === '1.0.0-dev.4',
+      for (const value of [note.stableChanges, note.releaseChanges]) {
+        assert.ok(updates.content.includes(normalize(value)), locale)
+        assert.ok(history.includes(value), locale)
+      }
+      assert.ok(
+        results.some(
+          (item) =>
+            item.anchor === 'setup' &&
+            item.content.includes(`npm install better-drag@${pin.version}`),
+        ),
+        locale,
+      )
+      assert.ok(
+        results.some(
+          (item) =>
+            item.anchor === 'compare' && item.content.includes(normalize(reports[locale].lead)),
+        ),
         locale,
       )
       assert.equal(Boolean(migration), !mount, locale)
       assert.equal(history.includes('id="migration"'), !mount, locale)
-      const upgrade = pin.version === '1.0.0-dev.4' ? note.upgradeFromDev3 : note.upgradeFromDev2
+      const upgrade = note.upgradeFromDev4
       if (mount)
         assert.ok(!results.some((item) => item.content.includes(normalize(upgrade))), locale)
       else assert.ok(migration.content.includes(normalize(upgrade)), locale)
@@ -211,14 +250,9 @@ const targets = new Map()
 for (const path of outputFiles) {
   if (!path.endsWith('/index.html')) continue
   const source = read(`${output}${path}`)
-  const installation = mount && /\/(guide(?:\/start)?|versions)\/index\.html$/.test(path)
-  if (mount) {
-    const checked = installation
-      ? source.replace(publicPackage, '').replaceAll(pin.filename, '')
-      : source
-    assert.doesNotMatch(checked, /data-download=|\.tgz|\/vendor\/|\/Users\//, path)
-  }
   const current = path.startsWith(`/v/${pin.version}/`)
+  const installation = current && /\/(guide(?:\/start)?|versions)\/index\.html$/.test(path)
+  if (mount) assert.doesNotMatch(source, /data-download=|\.tgz|\/vendor\/|\/Users\//, path)
   if (current) {
     assert.ok(source.includes(`href="${library}"`) && source.includes(`href="${docs}"`), path)
     const alphabet = alphabets.get(source.match(/<html lang="([^"]+)"/)?.[1])
