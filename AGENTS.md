@@ -1,6 +1,6 @@
 # Better Drag Docs
 
-官网自建 UI，默认英文、十种语言、零遥测。示例可调参，代码只读。
+官网自建 UI，首页按浏览器偏好匹配十种语言，英文回退，零遥测。示例可调参，代码只读。
 开工读 [项目记录](docs/project/README.md)，按[工作流](docs/agents/workflow.md)选技能。交付前运行 `./tools/dev check`，报告未验证项。技能不代替用户授权。
 
 ## Agent skills

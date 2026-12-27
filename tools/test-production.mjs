@@ -62,7 +62,7 @@ async function firstPaint(create, origin) {
     try {
       const url = path ? new URL(`v/${pin.version}/en/${path}`, origin).href : origin
       await page.goto(url, { waitUntil: 'commit' })
-      await page.waitForSelector('main h1')
+      await page.waitForSelector(path ? 'main h1' : 'html[lang=zh-CN] main h1')
       initial = await palette()
       if (!path) title = await page.locator('.hero h1').elementHandle()
       if (path) {
@@ -147,16 +147,39 @@ async function searchOpening(create, visit) {
     localStorage.setItem('better-drag.saved', JSON.stringify(['lab/axis', 'lab/free', 'lab/board']))
     localStorage.setItem('better-drag.recent', JSON.stringify(['guide/start', 'api/DragOptions']))
   })
+  await page.bringToFront()
   await visit(page, 'en/')
-  // Keep homepage painting and request interception out of the search measurement.
-  // The first visit can resolve with the introductory animations still running.
-  await page.waitForFunction(() => {
+  // Observe the actual painted state independently of the display's frame callbacks.
+  // Keep the same action deadline and report which condition failed on headless runs.
+  const introduction = () => {
     const hero = document.querySelector('.hero')
-    return (
-      hero?.querySelector('[data-shape="flower"][aria-busy="false"]') &&
-      !hero.getAnimations({ subtree: true }).some((animation) => animation.playState === 'running')
+    return {
+      visible: document.visibilityState,
+      painted: !!hero?.querySelector('[data-shape="flower"][aria-busy="false"]'),
+      running: hero
+        ?.getAnimations({ subtree: true })
+        .filter((animation) => animation.playState === 'running')
+        .map((animation) => animation.animationName ?? animation.transitionProperty),
+    }
+  }
+  try {
+    await page.waitForFunction(
+      () => {
+        const hero = document.querySelector('.hero')
+        return (
+          hero?.querySelector('[data-shape="flower"][aria-busy="false"]') &&
+          !hero
+            .getAnimations({ subtree: true })
+            .some((animation) => animation.playState === 'running')
+        )
+      },
+      undefined,
+      { polling: 50 },
     )
-  })
+  } catch (error) {
+    console.error('Search opening before click', await page.evaluate(introduction))
+    throw error
+  }
   const gate = Promise.withResolvers()
   await page.route(
     '**/search/en.json',
@@ -188,12 +211,57 @@ async function searchOpening(create, visit) {
   await page.close()
 }
 
+async function languageEntry(create, origin) {
+  const page = await create({ locale: 'zh-HK', reducedMotion: 'reduce' })
+  // Simulate the old English landing page on an existing visitor's device.
+  await page.addInitScript(() => {
+    if (localStorage.getItem('better-drag.locale') === null)
+      localStorage.setItem('better-drag.locale', 'en')
+  })
+  const visit = async (path, locale) => {
+    await page.goto(new URL(path, origin).href)
+    await page.waitForSelector('html[data-ready]')
+    assert.equal(await page.locator('html').getAttribute('lang'), locale, path)
+  }
+  await visit('?ref=docs#examples', 'zh-TW')
+  assert.ok(page.url().endsWith('?ref=docs#examples'))
+  const choose = async (selector, lang) => {
+    await page.locator('[data-action=language]').click()
+    await page.locator(selector).click()
+    await page.waitForSelector(`html[lang="${lang}"]`)
+  }
+  // An older archived translation still writes its language on every visit.
+  await page.evaluate(() => localStorage.setItem('better-drag.locale', 'ja'))
+  await visit('', 'zh-TW')
+  await choose('[data-language=en]', 'en')
+  await visit(`v/${pin.version}/ja/lab/free/?axis=x`, 'ja')
+  await visit('index.html', 'en')
+  await visit(`v/${pin.version}/fr/lab/free/?axis=x`, 'fr')
+  await choose('[data-language-auto]', 'zh-TW')
+  assert.ok(page.url().endsWith('/zh-TW/lab/free/?axis=x'))
+  await visit(`v/${pin.version}/`, 'zh-TW')
+  await page.close()
+
+  const blocked = await create({ locale: 'ja-JP' })
+  await blocked.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw Error('Unavailable')
+      },
+    })
+  })
+  await blocked.goto(origin)
+  await blocked.waitForSelector('html[data-ready][lang=ja]')
+  await blocked.close()
+}
+
 async function walk(engine) {
   const { create, visit, close, version, origin } = await startBrowser(engine)
   try {
-    await searchOpening(create, visit)
     await firstPaint(create, origin)
-    const page = await create({ reducedMotion: 'reduce' })
+    await languageEntry(create, origin)
+    await searchOpening(create, visit)
+    const page = await create({ locale: 'en-US', reducedMotion: 'reduce' })
     await visit(page, '/')
     const grip = page.locator('[data-shape=grip]')
     const x = (await grip.boundingBox()).x

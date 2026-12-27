@@ -347,7 +347,7 @@ main [id] {
     0 12px 36px -12px #12152c38,
     0 3px 8px #12152c08;
 }
-.language-list a {
+.language-list :is(a, button) {
   display: grid;
   grid-template-columns: 32px 1fr auto;
   align-items: center;
@@ -393,14 +393,25 @@ main [id] {
     display: none;
   }
 }
-.language-list a:focus-visible {
+.language-list button {
+  width: 100%;
+  text-align: start;
+}
+.language-list button i {
+  justify-self: center;
+  font-size: 18px;
+}
+.language-list button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.language-list :is(a, button):focus-visible {
   outline-offset: -3px;
 }
-.language-list a:hover {
+.language-list :is(a, button):hover {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 @media (max-width: 940px), (pointer: coarse) {
-  .language-list a {
+  .language-list :is(a, button) {
     min-height: 44px;
   }
 }

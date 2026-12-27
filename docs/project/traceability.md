@@ -4,6 +4,8 @@
 
 官网负责 9 项。查看[两仓完整索引](https://github.com/RunWorldZBL/better-drag/blob/main/docs/project/traceability.md)及[异步协调 Q33](https://github.com/RunWorldZBL/better-drag/issues/43)。每个 Q 对应一张验收票，修复另行跟踪。**当前状态以 GitHub 工单为准。** 点击行为查看全部断言、关联缺陷及最新复验结果。
 
+**2026-12-27 修订**　[官网 #53](https://github.com/RunWorldZBL/better-drag-docs/issues/53) 更新 Q39 的首页语言选择规则。[语言匹配测试](../../tests/locales.test.ts)与[浏览器复验](../../tools/test-production.mjs)覆盖偏好顺序、手动选择、恢复自动和显式链接。下表保留原始验收基线。
+
 2026-12-27 对私有预览 `1.0.0-dev.1` 做事后核查。下表固定指向[库 b0c2d2e](https://github.com/RunWorldZBL/better-drag/commit/b0c2d2e988724a920f74725a5bc682a4494a9f49)和[官网 ee38f0d](https://github.com/RunWorldZBL/better-drag-docs/commit/ee38f0da086e43fb8fe129399f05bc6a4b221cca)，便于重现修复前的行为。历史没有逐票派工记录。补录日期不代表原实现或验收日期。
 
 | 决定 | 验收票与目标 | 原实现 | 验证入口 | 关联任务与边界 |

@@ -26,7 +26,7 @@ after(async () => {
   assert.deepEqual(errors, [])
 })
 async function visit(t, path = '/', width = 1440, height = 920, hasTouch = width < 700) {
-  const page = await browser.newPage({ viewport: { width, height }, hasTouch })
+  const page = await browser.newPage({ locale: 'en-US', viewport: { width, height }, hasTouch })
   t.after(() => page.close())
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (response) => {

@@ -6,8 +6,9 @@ import './ui/shared.css'
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { App } from './app/App.tsx'
-import { interactivePages, type Locale, locales, parseRoute, siteMount } from './app/context.tsx'
-import { readSetting } from './app/preferences.ts'
+import { href, interactivePages, parseRoute, versionRoot } from './app/context.tsx'
+import { browserLocale, preferredLocale } from './app/language.ts'
+import { readSetting, saveSetting } from './app/preferences.ts'
 import { loadRoute } from './app/views.tsx'
 import { captureInputEdits } from './ui/useInitialInput.ts'
 
@@ -17,12 +18,16 @@ async function start() {
   const url = new URL(location.href)
   const route = parseRoute(url)
   const htmlLocale = route.locale
-  const preferred = readSetting('locale')
+  // Migrate once. Visiting an archived version can still change the old key.
+  if (!readSetting('language')) saveSetting('language', preferredLocale() ?? 'auto')
+  // The dev server has no static home pages or early language script.
   if (
-    (url.pathname === `${siteMount}/` || url.pathname === `${siteMount}/index.html`) &&
-    Object.hasOwn(locales, preferred)
-  )
-    route.locale = preferred as Locale
+    import.meta.env.DEV &&
+    ['/', versionRoot()].includes(url.pathname.replace(/index\.html$/, ''))
+  ) {
+    route.locale = preferredLocale() ?? browserLocale()
+    if (route.locale !== 'en') history.replaceState(null, '', href(route))
+  }
   await loadRoute(route)
   const app = (
     <StrictMode>
