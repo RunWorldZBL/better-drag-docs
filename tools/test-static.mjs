@@ -11,6 +11,8 @@ const read = (file) => readFileSync(file, 'utf8')
 const json = (file) => JSON.parse(read(file))
 const pin = json('vendor/artifact.json')
 const versions = json(join(output, 'versions.json'))
+const simulatorChecks = json('src/content/simulator-checks.json')
+const reports = json('src/content/performance.json')
 assert.equal(versions[0].version, pin.version)
 assert.equal(versions[0].revision, pin.revision)
 assert.equal(new Set(versions.map((v) => v.version)).size, versions.length)
@@ -79,6 +81,11 @@ for (const version of versions) {
       if (!mount && page === 'guide/start/')
         assert.ok(source.includes(`better-drag-${version.version}.tgz`))
       if (version === versions[0] && page === 'performance/') {
+        assert.equal(
+          source.includes(reports[locale].simulators),
+          simulatorChecks[pin.version] === pin.sha256,
+          `${locale}: simulator results must match the installed package`,
+        )
         for (const id of ['compare', 'display', 'peers', 'local']) {
           assert.ok(
             source.includes(`id="${id}"`) && source.includes(`href="#${id}"`),

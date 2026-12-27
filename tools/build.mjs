@@ -260,6 +260,7 @@ async function prerender({ template, templateFor, assets }) {
         'src/pages/local-benchmark.ts',
         'src/pages/Comparison.tsx',
         'src/pages/performance-values.ts',
+        'src/content/simulator-checks.json',
         'vendor/*.json',
       ),
     }

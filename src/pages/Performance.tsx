@@ -10,6 +10,7 @@ import soakUrl from '../../vendor/soak.json?url'
 import measures from '../../vendor/summary.json'
 import { publicPreview, release, useSite } from '../app/context.tsx'
 import words from '../content/performance.json'
+import checks from '../content/simulator-checks.json'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Revision } from '../ui/VersionLinks.tsx'
@@ -17,6 +18,8 @@ import { PanLead, PeerComparison, RefreshComparison, VersionComparison } from '.
 import { LocalPerformance, localTitle } from './LocalPerformance.tsx'
 import { SoakTimeline } from './SoakTimeline.tsx'
 import './reports.css'
+
+const simulatorChecks: Record<string, string> = checks
 
 function Table({ name, head, rows }: { name: string; head: string[]; rows: ReactNode[][] }) {
   return (
@@ -310,7 +313,10 @@ export function Performance() {
             />
             <h3>{t('perf.native')}</h3>
             <p>
-              <code>{measures.versions.after.version}</code> · {labels.simulators}
+              <code>{release.version}</code> ·{' '}
+              {simulatorChecks[release.version] === release.sha256
+                ? labels.simulators
+                : t('perf.na')}
             </p>
             <p>
               <strong>{t('perf.real')}</strong> · {t('perf.na')}
