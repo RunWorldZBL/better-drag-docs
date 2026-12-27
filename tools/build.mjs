@@ -82,6 +82,20 @@ async function bundle() {
   await build({
     base,
     define,
+    plugins: [
+      pages && {
+        name: 'public-release-notes',
+        enforce: 'pre',
+        transform(source, id) {
+          if (!id.endsWith('/src/content/versions.json')) return
+          const notes = JSON.parse(source)
+          for (const locale of Object.values(notes))
+            for (const field of Object.keys(locale))
+              if (field.startsWith('upgrade')) delete locale[field]
+          return JSON.stringify(notes)
+        },
+      },
+    ],
     logLevel: 'warn',
     build: {
       outDir: dir,
