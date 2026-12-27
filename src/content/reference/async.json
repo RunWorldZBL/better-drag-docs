@@ -256,7 +256,7 @@
     "text": [
       "Skip debounce and throttle for the current pending job of key, then wait for that key to drain. Other keys still observe debounce and the shared throttle. Omit key to flush all. The concurrency limit always applies.",
       "让指定 key 当前排队的任务跳过防抖和节流，等待该键的任务全部结束。其他键仍受各自的防抖和全局节流约束。省略 key 则处理全部任务。始终遵守并发上限。",
-      "讓指定 key 目前排隊的工作略過防抖與節流，等候該鍵的所有工作結束。其他鍵仍受各自的防抖與全域節流限制。省略 key 會處理全部工作。始終遵守並行上限。",
+      "讓指定 key 目前排隊的工作略過防彈跳延遲與節流，等候該鍵的所有工作結束。其他鍵仍受各自的防彈跳延遲與全域節流限制。省略 key 會處理全部工作。始終遵守並行上限。",
       "指定した key の現在の待機ジョブだけデバウンスとスロットリングを省き、そのキーの処理終了を待ちます。他のキーには個別のデバウンスと全体の実行間隔が適用されます。key を省略すると全件が対象です。同時実行数の上限は常に守ります。",
       "지정한 key의 현재 대기 작업만 디바운스와 스로틀 지연을 건너뛰고 해당 키의 작업 종료를 기다립니다. 다른 키에는 개별 디바운스와 공통 스로틀이 적용됩니다. key를 생략하면 전체에 적용합니다. 동시 실행 제한은 항상 유지됩니다.",
       "Überspringt Debounce und Drosselung für den aktuell wartenden Auftrag von key und wartet, bis dieser Schlüssel frei ist. Für andere Schlüssel gelten ihr Debounce und das gemeinsame Startintervall. Ohne key gilt dies für alle. Das Parallelitätslimit bleibt bestehen.",

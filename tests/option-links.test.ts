@@ -71,3 +71,17 @@ test('the lab and exported readme explain which preview waits for its own releas
   assert.equal(message('?compareKeys=true'), 'hint.previewWait')
   assert.equal(message('?compareKeys=true&flushOnRelease=true'), 'hint.previewPair')
 })
+
+test('the two-key preview describes skipping timers without promising immediate work', () => {
+  for (const locale of Object.keys(languages.locales)) {
+    const words = JSON.parse(readFileSync(`src/locales/${locale}.json`, 'utf8'))
+    const help = words['help.preview.compareKeys']
+    for (const term of ['A', 'B', 'whenIdle(key)', '500']) assert.ok(help.includes(term), locale)
+    for (const key of ['p.flushOnRelease', 'help.preview.compareKeys', 'hint.previewWait'])
+      assert.doesNotMatch(
+        words[key],
+        /immediate|立即|即時|즉시|바로 실행|sofort|immédiat|inmediat|imediat|немедлен/iu,
+        `${locale} ${key}`,
+      )
+  }
+})
