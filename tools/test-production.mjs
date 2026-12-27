@@ -117,10 +117,12 @@ async function firstPaint(create, origin) {
   }
 }
 
-if (pin.version === '1.0.0-dev.3') {
+const preview = /^1\.0\.0-dev\.(\d+)$/.exec(pin.version)
+if (preview) {
+  const index = Number(preview[1])
   assert.deepEqual(
     versions.map((entry) => entry.version),
-    ['1.0.0-dev.3', '1.0.0-dev.2', '1.0.0-dev.1', '1.0.0-dev.0'],
+    Array.from({ length: index + 1 }, (_, i) => `1.0.0-dev.${index - i}`),
   )
 }
 // Walk adjacent versions in both directions, then jump directly between the endpoints.
@@ -255,20 +257,56 @@ async function languageEntry(create, origin) {
   await blocked.close()
 }
 
+async function offlineVersions(create, visit) {
+  const page = await create()
+  try {
+    await page.route('**/versions.json', (route) => route.abort())
+    await visit(page, 'en/versions/')
+    await page.locator('.version-list[aria-busy=false]').waitFor()
+    assert.deepEqual(
+      await page
+        .locator('[data-version]')
+        .evaluateAll((links) => links.map((a) => a.dataset.version)),
+      versions.map((item) => item.version),
+      'Preserve the current release and newest archives first without the network index',
+    )
+  } finally {
+    await page.context().close()
+  }
+}
+
 async function checkPerformanceFallback(create, visit) {
   // The subsequent deep link to #soak must also be a fresh document request.
   // Fragments do not distinguish entries in the browser's HTTP cache.
   const page = await create({ locale: 'en-US', reducedMotion: 'reduce' })
   try {
+    const prior = versions.slice(1).find((item) => item.version === '1.0.0-dev.3')
+    if (prior) {
+      for (const section of ['compare', 'local', 'display', 'peers']) {
+        const path = `zh-CN/performance/#${section}`
+        await visit(page, path)
+        for (const target of [prior, current]) {
+          await page.locator('.header-version').click()
+          const link = page.locator(`dialog [data-version="${target.version}"]`)
+          assert.doesNotMatch(await link.innerText(), /此版本没有该章节/)
+          await link.click()
+          await page.waitForURL((url) => url.href.endsWith(`/v/${target.version}/${path}`))
+          await page.locator('html[data-ready]').waitFor()
+          await page.locator(`#${section}`).waitFor()
+          assert.equal(await page.locator('[data-missing-anchor]').count(), 0)
+        }
+      }
+    }
     await visit(page, 'zh-CN/performance/#compare')
     await page.locator('.header-version').click()
-    for (const item of versions.slice(1)) {
-      const old = page.locator(`[data-version="${item.version}"]`)
+    const older = versions.filter((item) => /^1\.0\.0-dev\.[012]$/.test(item.version))
+    for (const item of older) {
+      const old = page.locator(`dialog [data-version="${item.version}"]`)
       await old.waitFor()
       assert.ok((await old.getAttribute('href')).endsWith('/zh-CN/performance/#actual'))
       assert.match(await old.innerText(), /此版本没有该章节.*浏览器实测/s)
     }
-    await page.locator(`[data-version="${versions[1].version}"]`).click()
+    await page.locator(`dialog [data-version="${older[0].version}"]`).click()
     await page.waitForURL('**/zh-CN/performance/#actual')
     await page.locator('#actual').waitFor()
     assert.equal(await page.locator('#compare').count(), 0)
@@ -280,6 +318,7 @@ async function checkPerformanceFallback(create, visit) {
 async function walk(engine) {
   const { create, visit, close, version, origin } = await startBrowser(engine)
   try {
+    if (engine === chromium) await offlineVersions(create, visit)
     await firstPaint(create, origin)
     await languageEntry(create, origin)
     await searchOpening(create, visit)
