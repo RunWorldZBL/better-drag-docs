@@ -187,6 +187,7 @@ try {
         '',
         'guide/movement/',
         'api/WebGestureOptions/',
+        'performance/',
         'lab/free/',
         'versions/',
       ]) {

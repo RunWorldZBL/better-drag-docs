@@ -1,12 +1,20 @@
 import type { ReactNode } from 'react'
+import comparisonUrl from '../../vendor/comparison.json?url'
+import displayUrl from '../../vendor/display.json?url'
 import report from '../../vendor/performance.json'
 import rawUrl from '../../vendor/performance.json?url'
+import releaseCostUrl from '../../vendor/release-cost.json?url'
+import scaleUrl from '../../vendor/scale.json?url'
 import soak from '../../vendor/soak.json'
 import soakUrl from '../../vendor/soak.json?url'
-import { release, useSite } from '../app/context.tsx'
+import measures from '../../vendor/summary.json'
+import { publicPreview, release, useSite } from '../app/context.tsx'
+import words from '../content/performance.json'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Revision } from '../ui/VersionLinks.tsx'
+import { PanLead, PeerComparison, RefreshComparison, VersionComparison } from './Comparison.tsx'
+import { LocalPerformance, localTitle } from './LocalPerformance.tsx'
 import { SoakTimeline } from './SoakTimeline.tsx'
 import './reports.css'
 
@@ -47,6 +55,10 @@ function Bundles() {
   const { route, t } = useSite()
   const list = Object.entries(release.sizes).sort((a, b) => a[1].gzip - b[1].gzip)
   const largest = Math.max(...list.map(([, s]) => s.gzip))
+  const label = words[route.locale].compare + ' · gzip (B)'
+  const { before, after } = measures.versions
+  const previous: Record<string, number> = measures.previousGzip
+  const bytes = (n: number) => n.toLocaleString(route.locale)
   const size = (bytes: number) =>
     (bytes / 1024).toLocaleString(route.locale, {
       minimumFractionDigits: 2,
@@ -55,7 +67,7 @@ function Bundles() {
   return (
     <section id="bundles">
       <h2>{t('perf.size')}</h2>
-      <p>{t('perf.sizeHint')}</p>
+      <p>{words[route.locale].sizeHint}</p>
       <div className="bundle-chart">
         <div className="bundle-columns">
           <span>KiB</span>
@@ -75,12 +87,30 @@ function Bundles() {
           </div>
         ))}
       </div>
+      <details className="compare-method">
+        <summary>{label}</summary>
+        <Table
+          name={label}
+          head={[t('perf.metrics'), before.version, after.version, 'Δ (B)']}
+          rows={list.map(([name, sizes]) => {
+            const old = previous[name]
+            const delta = old === undefined ? undefined : sizes.gzip - old
+            return [
+              name,
+              old === undefined ? '—' : bytes(old),
+              bytes(sizes.gzip),
+              delta === undefined ? '—' : (delta > 0 ? '+' : '') + bytes(delta),
+            ]
+          })}
+        />
+      </details>
     </section>
   )
 }
 
 export function Performance() {
   const { route, link, t } = useSite()
+  const labels = words[route.locale]
   const number = (value: number) => value.toLocaleString(route.locale, { maximumFractionDigits: 6 })
   const { environment: env, chrome, simulated, compatibility } = report
   const { memory, react } = chrome
@@ -102,24 +132,31 @@ export function Performance() {
   )
   return (
     <article className="report-page">
-      <div className="report-lead">
-        <a className="report-kicker" href={link('versions')}>
-          v{release.version} · {release.revision.slice(0, 10)} <Icon name="arrow-right-up-line" />
-        </a>
-        <h1>{t('perf.title')}</h1>
-        <p>{t('perf.lead')}</p>
-        <div className="report-meta">
-          <span>{report.recordedAt.substring(0, 10)} UTC</span>
-          <span>
-            {env.os} · {env.arch}
-          </span>
-          <span>{env.viewport.join(' × ')}</span>
-          <span>Chrome {chrome.version}</span>
-          <span>Node {env.node}</span>
+      <div className="report-lead compare-title">
+        <div>
+          <a className="report-kicker" href={link('versions')}>
+            v{release.version} · {release.revision.slice(0, 10)} <Icon name="arrow-right-up-line" />
+          </a>
+          <h1>{t('perf.title')}</h1>
+          <p>{labels.lead}</p>
+          <div className="report-meta">
+            <span>{report.recordedAt.substring(0, 10)} UTC</span>
+            <span>
+              {env.os} · {env.arch}
+            </span>
+
+            <span>Chrome {chrome.version}</span>
+            <span>Node {env.node}</span>
+          </div>
         </div>
+        <PanLead />
       </div>
       <div className="report-grid">
         <nav>
+          <a href="#compare">{labels.compare}</a>
+          <a href="#display">{labels.device}</a>
+          <a href="#peers">{labels.peers}</a>
+          <a href="#local">{localTitle(route.locale)}</a>
           {[
             ['bundles', 'perf.size'],
             ['simulation', 'perf.simulation'],
@@ -135,10 +172,14 @@ export function Performance() {
           ))}
         </nav>
         <div className="report-main">
+          <VersionComparison />
+          <RefreshComparison />
+          <PeerComparison />
+          <LocalPerformance />
           <Bundles />
           <section id="simulation">
             <h2>{t('perf.simulation')}</h2>
-            <p>{t('perf.summary')}</p>
+            <p>{labels.summary}</p>
             <Table
               name={t('perf.simulation')}
               head={[t('perf.frequency'), t('perf.samples'), t('perf.moves'), t('perf.error')]}
@@ -149,11 +190,14 @@ export function Performance() {
                 `${number(row.maxErrorPx)} px`,
               ])}
             />
-            <p className="report-aside">{t('perf.limits')}</p>
+            <p className="report-aside">{labels.limits}</p>
           </section>
           <section id="actual">
             <h2>{t('perf.actual')}</h2>
-            <p>{t('perf.reading')}</p>
+            <strong>
+              {labels.scope} · {env.viewport.join(' × ')}
+            </strong>
+            <p>{labels.reading}</p>
             <Table
               name={t('perf.actual')}
               head={[
@@ -194,7 +238,7 @@ export function Performance() {
           </section>
           <section id="soak">
             <h2>{t('perf.soak')}</h2>
-            <p>{t('perf.resident')}</p>
+            <p>{labels.resident}</p>
             <div className="report-meta">
               <span>{soak.startedAt.substring(0, 10)} UTC</span>
               <span>
@@ -237,7 +281,7 @@ export function Performance() {
               {metric('perf.listeners', soak.summary.library.disposedListenerDelta)}
               {metric('perf.nodes', soak.summary.library.disposedNodeDelta)}
             </dl>
-            <p className="report-aside">{t('perf.heapScope')}</p>
+            <p className="report-aside">{labels.heapScope}</p>
             <Code
               language="sh"
               source={
@@ -265,7 +309,9 @@ export function Performance() {
               ])}
             />
             <h3>{t('perf.native')}</h3>
-            <p>{t('perf.simulators')}</p>
+            <p>
+              <code>{measures.versions.after.version}</code> · {labels.simulators}
+            </p>
             <p>
               <strong>{t('perf.real')}</strong> · {t('perf.na')}
             </p>
@@ -281,6 +327,79 @@ export function Performance() {
                 './tools/dev install --frozen-lockfile\nnode tools/benchmark.mjs\nnode --test tests/performance/report.test.mjs'
               }
             />
+            <h3>{labels.details}</h3>
+            <p>{labels.notes}</p>
+            <div className="compare-sources">
+              <strong>{labels.revisions}</strong>
+              {(['before', 'after'] as const).map((key) => {
+                const source = measures.versions[key]
+                const id = <code>{source.revision.slice(0, 10)}</code>
+                return (
+                  <span key={key} data-measured-source={key}>
+                    {source.version} ·{' '}
+                    {publicPreview ? (
+                      id
+                    ) : (
+                      <a
+                        className="text-link"
+                        href={`https://github.com/RunWorldZBL/better-drag/commit/${source.revision}`}
+                      >
+                        {id}
+                        <Icon name="arrow-right-up-line" />
+                      </a>
+                    )}
+                  </span>
+                )
+              })}
+            </div>
+            <div className="button-row" data-reports="">
+              {(
+                [
+                  ['scale', scaleUrl, labels.compare],
+                  ['release-cost', releaseCostUrl, labels.releaseTime],
+                  ['display', displayUrl, labels.device],
+                  ['comparison', comparisonUrl, labels.peers],
+                ] as const
+              ).map(([name, url, title]) => (
+                <a
+                  key={name}
+                  className="button small"
+                  href={url}
+                  download={`${name}-${release.version}.json`}
+                  aria-label={`${labels.data} · ${title} · JSON`}
+                >
+                  <Icon name="download-line" /> {title} · JSON
+                </a>
+              ))}
+            </div>
+            <details className="compare-method">
+              <summary>{labels.reproduce}</summary>
+              <Code
+                language="sh"
+                source={[
+                  `test "$(git rev-parse HEAD)" = "${release.revision}"`,
+                  'git diff --quiet HEAD -- packages publish.json pnpm-lock.yaml',
+                  './tools/dev install --frozen-lockfile',
+                  `git worktree add --detach ../bd-baseline ${measures.versions.before.revision}`,
+                  './tools/dev exec node tools/performance/release-run.mjs ../bd-baseline . releases-local.json',
+                  './tools/dev exec node tools/performance/scale-run.mjs --baseline ../bd-baseline --output scale-local.json',
+                  './tools/dev exec npm ci --prefix tests/comparisons --ignore-scripts --no-audit --no-fund',
+                  './tools/dev exec node tests/comparisons/run.mjs --baseline ../bd-baseline --output comparison-local.json',
+                ].join(' &&\n')}
+              />
+              <p>macOS · {labels.selectMode}</p>
+              <Code
+                language="sh"
+                source={[
+                  `test "$(git rev-parse HEAD)" = "${release.revision}"`,
+                  'git diff --quiet HEAD -- packages publish.json pnpm-lock.yaml',
+                  'mkdir -p .artifacts',
+                  'xcrun swiftc -O tools/performance/Screen.swift -o .artifacts/display-probe',
+                  'HZ=120',
+                  './tools/dev exec node tools/performance/panel-run.mjs --hz "$HZ" --baseline ../bd-baseline --output "display-$HZ.json"',
+                ].join(' &&\n')}
+              />
+            </details>
             <p>{t('perf.identity')}</p>
             <code className="report-sha">{report.sourceDigest}</code>
             <div className="button-row">

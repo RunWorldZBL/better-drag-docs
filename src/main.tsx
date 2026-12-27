@@ -28,6 +28,8 @@ async function start() {
     route.locale = preferredLocale() ?? browserLocale()
     if (route.locale !== 'en') history.replaceState(null, '', href(route))
   }
+  // Native fragment handling can blur a field before the route module arrives.
+  const editing = route.hash && root.querySelector<HTMLElement>('input:focus, select:focus')
   await loadRoute(route)
   const app = (
     <StrictMode>
@@ -41,6 +43,7 @@ async function start() {
     !route.missing &&
     htmlLocale === document.documentElement.lang
   ) {
+    if (editing && document.activeElement === document.body) editing.focus({ preventScroll: true })
     captureInputEdits(root)
     hydrateRoot(root, app)
   } else createRoot(root).render(app)

@@ -46,7 +46,10 @@ export function corpus(locale) {
       words,
       /^(nav\.(skip|guide|examples|lab|api|inspector|performance|versions|search)|footer\..*|common\.(copy|menu))$/,
     ),
-    home: text(words, /^(home\.(?!grip|disc|flower)|demo\.(free|inertia|snap|board)$)/),
+    home: text(
+      words,
+      /^(nav\.performance$|home\.(?!grip|disc|flower)|demo\.(free|inertia|snap|board)$)/,
+    ),
     start:
       JSON.stringify(guide.start) +
       guide.react.title +
@@ -61,7 +64,11 @@ export function corpus(locale) {
     motion: demo + text(words, /^p\./) + labels.studio + labels.transform,
     guide: JSON.stringify(guide),
     api: notes + text(words, /^(ref\.|common\.)/),
-    ui: JSON.stringify(words) + JSON.stringify(json('src/content/versions.json')[locale]),
+    ui:
+      JSON.stringify(words) +
+      JSON.stringify(json('src/content/versions.json')[locale]) +
+      JSON.stringify(json('src/content/local-performance.json')[locale]) +
+      JSON.stringify(json('src/content/performance.json')[locale]),
   }
   const all = Object.values(groups).join('') + locales[locale]
   return {

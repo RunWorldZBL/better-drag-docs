@@ -13,6 +13,7 @@ import {
 import { join, resolve } from 'node:path'
 import { preview } from 'vite'
 
+const performanceOnly = process.argv[3] === '--performance'
 const output = resolve('.local/mobile-web-ios')
 const site = resolve(process.argv[2] ?? join(output, 'site'))
 const release = JSON.parse(readFileSync('vendor/artifact.json'))
@@ -77,6 +78,7 @@ try {
       'CODE_SIGNING_REQUIRED=NO',
       'ONLY_ACTIVE_ARCH=YES',
       'COMPILER_INDEX_STORE_ENABLE=NO',
+      ...(performanceOnly ? ['-only-testing:Smoke/Smoke/testLocalPerformance'] : []),
       'test',
     ],
     { cwd: work, stdio: 'inherit' },
@@ -86,7 +88,7 @@ try {
   const summary = JSON.parse(
     execFileSync('xcrun', ['xcresulttool', 'get', 'test-results', 'summary', '--path', result]),
   )
-  assert.equal(summary.passedTests, 8)
+  assert.equal(summary.passedTests, performanceOnly ? 1 : 9)
   assert.equal(summary.skippedTests, 0)
   console.log(`${summary.passedTests} WKWebView tests passed`)
 } finally {

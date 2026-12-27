@@ -81,7 +81,7 @@ def make(key, text, file, family, weight=None):
     print(file, len(COVERAGE[file]), (OUT/file).stat().st_size, flush=True)
 
 ascii_text = ''.join(map(chr,range(32,127)))
-latin = ascii_text + ' «°±²·¹»ÀÁÂÄÉÍÓÖ×ÚÜßàáâãäçèéêíîñóôõö÷úûüœ–—’…›←↑→↓−'
+latin = ascii_text + ' «°±²·¹»¿ÀÁÂÄÉÍÓÖ×ÚÜßàáâãäçèéêíîñóôõö÷úûüœ–—’…›←↑→↓−'
 make('sans', latin, 'sans.woff2', 'BD Sans')
 make('display', latin, 'display.woff2', 'BD Display')
 make('mono', ascii_text + '·°×…', 'mono.woff2', 'BD Mono')

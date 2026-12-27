@@ -10,7 +10,8 @@ import './reports.css'
 export function Versions() {
   const { t, link, route } = useSite()
   const notes = changes[route.locale]
-  const dev2 = release.version === '1.0.0-dev.2'
+  const dev3 = release.version === '1.0.0-dev.3'
+  const dev2 = release.version === '1.0.0-dev.2' || dev3
   return (
     <article className="report-page versions-page">
       <div className="report-lead">
@@ -51,9 +52,18 @@ export function Versions() {
           </section>
           <section>
             <h2>{t('versions.changes')}</h2>
-            {dev2 && (
+            {dev3 && (
               <>
                 <h3>v{release.version}</h3>
+                <p>{notes.scaleChanges}</p>
+                <a className="text-link" href={`${link('performance')}#compare`}>
+                  {t('nav.performance')} <Icon name="arrow-right-line" />
+                </a>
+              </>
+            )}
+            {dev2 && (
+              <>
+                <h3>v1.0.0-dev.2</h3>
                 <p>{notes.motionFixes}</p>
                 <p>{notes.gestureFixes}</p>
                 <div className="button-row">
@@ -105,7 +115,9 @@ export function Versions() {
           </section>
           <section>
             <h2>{t(publicPreview ? 'nav.guide' : 'versions.migration')}</h2>
-            {!publicPreview && <p>{dev2 ? notes.upgradeFromDev1 : notes.upgrade}</p>}
+            {!publicPreview && (
+              <p>{dev3 ? notes.upgradeFromDev2 : dev2 ? notes.upgradeFromDev1 : notes.upgrade}</p>
+            )}
             {dev2 && (
               <a className="text-link" href={link('inspector')}>
                 {t('nav.inspector')} <Icon name="arrow-right-line" />
