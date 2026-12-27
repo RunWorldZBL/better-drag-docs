@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { type Locale, release, useSite } from '../app/context.tsx'
+import { type Locale, release, usePrerenderedView, useSite } from '../app/context.tsx'
 import words from '../content/local-performance.json'
 import { Icon } from '../ui/Icon.tsx'
+import { useInitialInput } from '../ui/useInitialInput.ts'
 import { batches, benchmark, moves } from './local-benchmark.ts'
 import './soak.css'
 import './local-performance.css'
@@ -141,7 +142,9 @@ type State =
 export function LocalPerformance() {
   const { t, route } = useSite()
   const labels = words[route.locale]
+  const prerendered = usePrerenderedView()
   const [count, setCount] = useState(1)
+  const countField = useInitialInput<HTMLSelectElement>((field) => setCount(Number(field.value)))
   const [state, setState] = useState<State>({ phase: 'idle' })
   const [completed, setCompleted] = useState(0)
   const run = state.phase === 'busy' ? state.controller : undefined
@@ -199,6 +202,7 @@ export function LocalPerformance() {
           <label>
             {t('perf.bound')}
             <select
+              ref={countField}
               value={count}
               disabled={!!run}
               onChange={(event) => {
@@ -213,7 +217,7 @@ export function LocalPerformance() {
               ))}
             </select>
           </label>
-          <button className="button primary" type="button" onClick={start}>
+          <button className="button primary" type="button" disabled={prerendered} onClick={start}>
             <Icon name={run ? 'stop-fill' : done ? 'restart-line' : 'play-fill'} />
             {run ? labels.stop : done ? labels.again : labels.start}
           </button>
