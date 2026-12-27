@@ -35,6 +35,12 @@
 
 [模拟器标记](../src/content/simulator-checks.json)同时匹配版本与安装包摘要。两端在测量提交的源码上复验拖动、复位、捏合与旋转。对应候选包与官网包逐文件比对，除中英文 README 中的提交信息外，运行时、类型与清单未变。完整设备记录另见[库仓核验](https://github.com/RunWorldZBL/better-drag/blob/bbc750a49a5e5b1abfa0b5c9f56e50921c086c50/docs/verification.md)。
 
+### 从原始事件核对界面
+
+执行 `./tools/dev build` 后，可用 `./tools/dev exec node tools/verify-report-values.mjs` 独立复算。它读取与版本清单摘要匹配的[移动](../vendor/scale.json)、[松手](../vendor/release-cost.json)、[实屏](../vendor/display.json)和[同任务对照](../vendor/comparison.json)原件，使用最近秩计算百分位，取四轮中间两数的平均作为装卸中位数。校验程序不读取图表摘要。
+
+在 390 × 844 的 Chrome 触摸视口，每种语言核对 380 个可见读数，合计 3,800 个。逐项操作规模、P50 / P95 / P99、绑定阶段和任务选择器。在每个刷新率下分别选择五种指标，检查只显示对应的表头和数值列。仅检查隐藏表格里的文本可能漏掉切换失效。
+
 ## 移动浏览器
 
 - [iOS WKWebView](../tests/mobile-web/ios/README.md) 使用专用模拟器上的 XCUITest，验证斜向自由拖动、空白区滚动、连续和分段交接、看板把手、双指缩放和旋转。
