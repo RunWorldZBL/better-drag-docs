@@ -118,8 +118,11 @@ export async function open(test, { screenshots = work } = {}) {
     })),
   )
   const base = `http://127.0.0.1:${port}/v/${release.version}/`
-  async function visit(path, selector, query = '', locale = 'en') {
-    const url = `${base}${locale}/lab/${path}/${query}`
+  function visit(path, selector, query = '', locale = 'en') {
+    return visitPage(`${locale}/lab/${path}/${query}`, selector)
+  }
+  async function visitPage(path, selector) {
+    const url = base + path
     await navigate(url)
     for (let i = 0; i < 100; i++) {
       await wait(100)
@@ -199,5 +202,16 @@ export async function open(test, { screenshots = work } = {}) {
     writeFileSync(`${screenshots}/${name}.png`, png)
     return png
   }
-  await test({ visit, read, swipe, tap, pinch, center, screenshot, platformFonts, physical })
+  await test({
+    visit,
+    visitPage,
+    read,
+    swipe,
+    tap,
+    pinch,
+    center,
+    screenshot,
+    platformFonts,
+    physical,
+  })
 }
