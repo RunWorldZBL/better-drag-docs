@@ -143,3 +143,23 @@ select:disabled {
   height: 5rem;
   border-radius: 1.25rem;
 }
+#manual summary {
+  font-size: 1rem;
+  font-weight: 650;
+  color: #174eac;
+  min-height: 44px;
+  padding: 0.6rem 0;
+}
+#checks {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+#checks label {
+  min-width: 0;
+}
+#handle {
+  padding: 0.25rem 0.65rem;
+  line-height: 1.25;
+  font-weight: 650;
+}

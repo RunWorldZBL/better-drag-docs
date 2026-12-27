@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
+import { AxeBuilder } from '@axe-core/playwright'
 import { chromium } from 'playwright-core'
 import './device-check.mjs'
 
@@ -54,6 +55,9 @@ try {
       y = box.y + box.height / 2
     await page.mouse.move(x, y)
     await page.mouse.down()
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    )
     await page.mouse.move(x + distance, y, { steps: 4 })
     await page.mouse.up()
   }
@@ -157,7 +161,69 @@ try {
   await stage.dispatchEvent('wheel', { deltaY: 20, deltaMode: 0 })
   await stage.dispatchEvent('wheel', { deltaY: -10, deltaMode: 0, ctrlKey: true })
   assert.match(await report(), /Wheel 2 次 · 含 Ctrl 1 次/)
+  // Browser automation cannot claim actual reader speech or attribute a wheel to a trackpad.
+  const manual = page.getByText('读屏与分享复验', { exact: true })
+  await manual.click()
+  const voice = page.getByLabel('VoiceOver · 官方网站')
+  assert.equal(await voice.inputValue(), '待测')
+  await voice.selectOption({ label: '焦点异常' })
+  await page.getByLabel('本轮环境').selectOption({ label: '浏览器自动化' })
+  const annotated = await report()
+  assert.match(annotated, /本轮环境 · 浏览器自动化/)
+  assert.match(annotated, /VoiceOver · 官方网站 · 焦点异常/)
+  assert.match(annotated, /TalkBack · 官方网站 · 待测/)
+  assert.match(annotated, /分享与下载 · 待测/)
+  const snap = page.getByRole('link', { name: '网格示例' })
+  assert.equal(
+    await snap.getAttribute('href'),
+    `http://127.0.0.1:4173/v/${pin.version}/zh-CN/lab/snap/?grid=40`,
+  )
+  await task.selectOption('continuous')
+  await page.getByText('版本详情').click()
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  assert.deepEqual(
+    violations.map((v) => [v.id, v.nodes[0].target, v.nodes[0].failureSummary]),
+    [],
+  )
+  await page.reload()
+  assert.equal(await latest(), '待测')
+  await manual.click()
+  assert.equal(await voice.inputValue(), '待测')
+  assert.doesNotMatch(await report(), /keyboard ·|touch ·|pen ·|mouse ·|焦点异常/)
+  // No inference from a keyboard test or a single tap to unrelated hardware.
+  await task.selectOption('custom')
+  await slide(8)
+  assert.match(await latest(), /mouse · tap/)
+  await task.selectOption('zero')
+  await slide(2)
+  assert.match(await latest(), /mouse · settled/)
+  const pendingItems = await report()
+  assert.match(pendingItems, /待测 · Q4 · 滑行 glide/)
+  assert.doesNotMatch(pendingItems, /待测 · Q21 · 自定阈值/)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await task.selectOption('restore')
+  await stage.evaluate(async (el) => {
+    for (const [type, x] of [
+      ['pointerdown', 0],
+      ['pointermove', 28],
+      ['pointerup', 28],
+    ]) {
+      // Distinct input times are necessary for a release with nonzero velocity.
+      if (type === 'pointermove')
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      el.dispatchEvent(
+        new PointerEvent(type, { pointerId: 2, pointerType: 'touch', bubbles: true, clientX: x }),
+      )
+    }
+    window.dispatchEvent(new Event('pagehide'))
+  })
+  assert.match(await latest(), /cancel · "pagehide"[^#]*松手 \(28, 0\)[^#]*停点 \(0, 0\) · 提交 0/)
   assert.deepEqual(failures, [])
+  console.log(
+    'Offline interaction, export, privacy and accessibility checks passed',
+    browser.version(),
+  )
 } finally {
   await browser.close()
 }
