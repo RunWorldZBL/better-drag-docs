@@ -3,7 +3,10 @@ import { createGestures } from 'better-drag/gestures'
 import { round } from './sample.ts'
 
 // Contact identities are needed only while routing the current two-finger interaction.
-export function transform(handle: HTMLElement, report: (summary: string) => void) {
+export function transform(
+  handle: HTMLElement,
+  report: (summary: string, completed: boolean) => void,
+) {
   const ids = new Set<number>()
   const abort = new AbortController()
   const options = { capture: true, signal: abort.signal }
@@ -22,6 +25,7 @@ export function transform(handle: HTMLElement, report: (summary: string) => void
       if (e.phase === 'end' || e.phase === 'cancel')
         report(
           `双指 ${[...phases].join(' → ')} · ${round(e.scale)}× · ${round(e.rotation)}° · 中心位移 ${round(e.translation.x)}, ${round(e.translation.y)} px${e.reason ? ` · ${e.reason}` : ''}`,
+          e.phase === 'end',
         )
     },
   })
@@ -37,7 +41,7 @@ export function transform(handle: HTMLElement, report: (summary: string) => void
   }
   // Reset before recognition has no active rule, so the model sends no terminal callback.
   function finishPending(reason: string) {
-    if (!phases.size) report(`双指未激活 · ${reason}`)
+    if (!phases.size) report(`双指未激活 · ${reason}`, false)
   }
   function cancel(reason: string) {
     if (!ids.size) return

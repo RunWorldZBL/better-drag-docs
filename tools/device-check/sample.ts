@@ -31,6 +31,7 @@ function cadence() {
 type Raw = Pick<PointerEvent, 'pressure' | 'pointerType'>
 export function sample(start: DragEvent, initial?: Raw) {
   const stop = cadence()
+  let phase: DragPhase = 'pending'
   let second: 'pending' | 'dragging' | undefined
   let peak = 0,
     count = 0,
@@ -53,6 +54,11 @@ export function sample(start: DragEvent, initial?: Raw) {
   observe(start.input, initial)
   return {
     observe,
+    phase: () => phase,
+    activate(type: 'dragStart' | 'inertiaStart') {
+      phase = type === 'dragStart' ? 'dragging' : 'inertia'
+    },
+    addedWhileDragging: () => second === 'dragging',
     additional(input: DragInput, phase: DragPhase) {
       if (
         start.pointerType === 'touch' &&
