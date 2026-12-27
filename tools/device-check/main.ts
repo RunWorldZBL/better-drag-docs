@@ -1,6 +1,8 @@
-import { type DragController, type DragEvent, drag } from 'better-drag'
+import { type DragEvent, drag } from 'better-drag'
 import { trials } from './cases.ts'
+import { panel } from './handoff.ts'
 import { sample } from './sample.ts'
+import { transform } from './transform.ts'
 
 declare const __PIN__: { version: string; revision: string; sha256: string }
 const { version, revision, sha256 } = __PIN__
@@ -27,9 +29,9 @@ function render() {
 feel.onchange = () => {
   if (latest) latest.feedback = feel.value
 }
-let controller: DragController | undefined
+let dispose: (() => void) | undefined
 function mount() {
-  controller?.destroy()
+  dispose?.()
   latest = undefined
   render()
   const trial = trials[task.value]
@@ -38,25 +40,63 @@ function mount() {
   byId<HTMLAnchorElement>('demo').href = site + trial.path
   let current: ReturnType<typeof sample> | undefined
   let initial: Pick<PointerEvent, 'pressure' | 'pointerType'> | undefined
-  controller = drag(handle, {
+  const target = byId('target')
+  const empty = byId<HTMLInputElement>('empty')
+  empty.checked = false
+  target.hidden = byId('interrupt').hidden = !trial.transfer
+  const nested = trial.transfer ? panel(target, trial.transfer) : undefined
+  let second = false
+  handle.classList.toggle('wide', !!trial.options.secondPointer)
+  const pair =
+    trial.options.secondPointer === 'takeover'
+      ? transform(handle, (summary) => {
+          if (!latest) return
+          latest.summary += '\n' + summary
+          render()
+        })
+      : undefined
+  const controller = drag(handle, {
+    ...pair?.options,
     bounds: 'parent',
     ...trial.options,
+    ...nested?.options,
     mapInput(input, event) {
+      if (event.type === 'pointerdown' && event.pointerType === 'touch' && controller.active)
+        second = true
       if (event.type === 'pointerdown')
         initial = { pressure: event.pressure, pointerType: event.pointerType }
       else current?.observe(input, event)
       return input
     },
   })
+  dispose = () => {
+    controller.destroy()
+    nested?.destroy()
+    pair?.destroy()
+  }
   controller.on('*', (e: DragEvent) => {
+    if (e.type === 'down') second = false
     if (e.type === 'down') current = sample(e, e.pointerType === 'keyboard' ? undefined : initial)
     if (!current) return
     if (e.type === 'dragMove' && e.pointerType === 'keyboard') current.observe(e.input)
+    if (e.type === 'dragMove' && nested && empty.checked && e.remaining.y < 0) {
+      empty.checked = false
+      controller.cancel('')
+      return
+    }
     if (e.type === 'release') current.release(e)
     if (e.type !== 'settled' && e.type !== 'cancel' && e.type !== 'tap') return
     latest = { title: trial.label, summary: current.finish(e), feedback: '未评价', clicks: 0 }
     current = undefined
+    if (second) latest.summary += ' · 第二指已加入'
     records.push(latest)
+    if (nested) {
+      const record = latest
+      queueMicrotask(() => {
+        record.summary += '\n' + nested.summary()
+        if (record === latest) render()
+      })
+    }
     render()
   })
 }
@@ -66,6 +106,18 @@ handle.onclick = (e) => {
     render()
   }
 }
+// Hardware provenance cannot be inferred from WheelEvent.
+let turns = 0,
+  modified = 0
+byId('stage').addEventListener(
+  'wheel',
+  (event) => {
+    turns++
+    if (event.ctrlKey) modified++
+    byId('wheel').textContent = `Q5 · Wheel ${turns} 次 · 含 Ctrl ${modified} 次（本轮测试区累计）`
+  },
+  { passive: true },
+)
 byId('reset').onclick = mount
 task.onchange = mount
 mount()
@@ -75,6 +127,7 @@ byId('save').onclick = () => {
     byId('pin').textContent,
     '自动记录不代表人工验收。无记录的项目待测。',
   ]
+  if (turns) lines.push(byId('wheel').textContent)
   for (const [index, record] of records.entries())
     lines.push(`## ${index + 1} · ${record.title}`, detail(record), `人工 · ${record.feedback}`)
   const link = document.createElement('a')

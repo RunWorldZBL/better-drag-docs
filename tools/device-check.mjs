@@ -33,7 +33,13 @@ try {
     logLevel: 'error',
     publicDir: false,
     resolve: {
-      alias: [{ find: /^better-drag$/, replacement: join(cwd, pkg.exports['.'].import) }],
+      alias: [
+        { find: /^better-drag$/, replacement: join(cwd, pkg.exports['.'].import) },
+        {
+          find: /^better-drag\/gestures$/,
+          replacement: join(cwd, pkg.exports['./gestures'].import),
+        },
+      ],
     },
     define: { __PIN__: JSON.stringify({ version, revision, sha256 }) },
     build: {

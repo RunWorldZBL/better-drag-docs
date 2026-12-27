@@ -119,3 +119,27 @@ select:disabled {
   opacity: 1;
   background: #eef2fa;
 }
+#stage {
+  position: relative;
+  overflow: clip;
+}
+#stage:has(#target:not([hidden])) {
+  height: 18rem;
+}
+#target {
+  position: absolute;
+  bottom: 0.65rem;
+  padding: 0.2rem 0.4rem;
+  background: white;
+  font-size: 0.9rem;
+}
+#interrupt input {
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: middle;
+}
+#handle.wide {
+  width: 8rem;
+  height: 5rem;
+  border-radius: 1.25rem;
+}
