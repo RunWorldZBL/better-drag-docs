@@ -171,6 +171,7 @@
   "versions.migration": "Migrationsleitfaden",
   "versions.changes": "Änderungen",
   "versions.history": "Versionsverlauf",
+  "versions.online": "Probiere die Beispiele online aus und kopiere den Code. In dieser Vorschau steht das Paket nicht zum Download bereit.",
   "versions.local": "Diese Vorschau enthält ein lokales Paket. Mit dem Archiv unten kannst du die Beispiele vor der Veröffentlichung ausführen.",
   "versions.preview": "Entwicklungsversion",
   "versions.other": "Andere Version ansehen",

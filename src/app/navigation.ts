@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { parseRoute, type Route, release } from './context.tsx'
+import { parseRoute, type Route, versionRoot } from './context.tsx'
 import { changePage, motionReduced, revealContent } from './motion.ts'
 import { loadRoute } from './views.tsx'
 
@@ -207,7 +207,7 @@ export function useNavigation(initial: Route, close: () => void) {
         focus('content')
         return
       }
-      if (!url.pathname.startsWith(`/v/${release.version}/`)) return
+      if (!url.pathname.startsWith(versionRoot())) return
       e.preventDefault()
       navigate(anchor.href)
     }

@@ -12,11 +12,13 @@ import {
   locales,
   type Page,
   pages,
+  publicPreview,
   type Route,
   release,
   SiteContext,
   usePrerenderedView,
   useSite,
+  versionRoot,
 } from './context.tsx'
 import { dictionary } from './locales.ts'
 import { stopPageMotion } from './motion.ts'
@@ -199,15 +201,17 @@ function Header({ languageOpen, open }: HeaderProps) {
         >
           <Icon name="equalizer-2-line" />
         </button>
-        <a
-          className="icon-button github"
-          href="https://github.com/RunWorldZBL/better-drag"
-          target="_blank"
-          rel="noreferrer"
-          aria-label={t('nav.github')}
-        >
-          <Icon name="github-fill" />
-        </a>
+        {!publicPreview && (
+          <a
+            className="icon-button github"
+            href="https://github.com/RunWorldZBL/better-drag"
+            target="_blank"
+            rel="noreferrer"
+            aria-label={t('nav.github')}
+          >
+            <Icon name="github-fill" />
+          </a>
+        )}
         <button
           type="button"
           className="icon-button mobile"
@@ -256,10 +260,12 @@ function Menu({ open }: { open: (p: Panel) => void }) {
         {t('nav.settings')}
         <Icon name="equalizer-2-line" />
       </button>
-      <a href="https://github.com/RunWorldZBL/better-drag" rel="noreferrer">
-        {t('nav.github')}
-        <Icon name="github-fill" />
-      </a>
+      {!publicPreview && (
+        <a href="https://github.com/RunWorldZBL/better-drag" rel="noreferrer">
+          {t('nav.github')}
+          <Icon name="github-fill" />
+        </a>
+      )}
     </div>
   )
 }
@@ -281,15 +287,17 @@ function Footer({ pending }: { pending: boolean }) {
               {t(`nav.${page}`)}
             </a>
           ))}
-        <a href="https://github.com/RunWorldZBL/better-drag" rel="noreferrer">
-          {t('footer.source')} <Icon name="arrow-right-up-line" />
-        </a>
+        {!publicPreview && (
+          <a href="https://github.com/RunWorldZBL/better-drag" rel="noreferrer">
+            {t('footer.source')} <Icon name="arrow-right-up-line" />
+          </a>
+        )}
       </nav>
       <div className="footer-bottom">
         <div className="footer-notices">
           <span>MIT · {t('footer.privacy')}</span>
           {import.meta.env.PROD ? (
-            <a href={`/v/${release.version}/licenses/notice.txt`} target="_blank" rel="noreferrer">
+            <a href={`${versionRoot()}licenses/notice.txt`} target="_blank" rel="noreferrer">
               {t('footer.licenses')} <Icon name="arrow-right-up-line" />
             </a>
           ) : null}

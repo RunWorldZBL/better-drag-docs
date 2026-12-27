@@ -1,6 +1,7 @@
 import english from '../content/guide/en.json'
 import snippets from '../content/guide/snippets.json'
-import { type Locale, release } from './context.tsx'
+import { type Locale, publicPreview, release } from './context.tsx'
+import { dictionary } from './locales.ts'
 export type Topic = keyof typeof english
 export type Guide = {
   title: string
@@ -41,7 +42,15 @@ export async function loadArticle(locale: Locale) {
   guides[path] = await read()
 }
 export function articles(locale: Locale): Record<Topic, Guide> {
-  return guides[`../content/guide/${locale}.json`] ?? english
+  const docs = guides[`../content/guide/${locale}.json`] ?? english
+  if (!publicPreview) return docs
+  const t = dictionary(locale)
+  const sections = docs.start.sections.map((section) =>
+    section.id === 'setup'
+      ? { id: 'setup', title: t('versions.preview'), text: [t('versions.online')] }
+      : section,
+  )
+  return { ...docs, start: { ...docs.start, sections } }
 }
 export function snippet(id: string) {
   const item = snippets[id as keyof typeof snippets]
@@ -49,10 +58,12 @@ export function snippet(id: string) {
     ? { language: item.language, source: item.source.replaceAll('{version}', release.version) }
     : null
 }
-const packages = import.meta.glob<string>('../../vendor/**/*.tgz', {
-  query: '?url',
-  eager: true,
-  import: 'default',
-})
+const packages: Record<string, string> = import.meta.env.SITE_MOUNT
+  ? {}
+  : import.meta.glob<string>('../../vendor/**/*.tgz', {
+      query: '?url',
+      eager: true,
+      import: 'default',
+    })
 export const tarball =
   Object.entries(packages).find(([key]) => key.endsWith(`/${release.filename}`))?.[1] ?? ''

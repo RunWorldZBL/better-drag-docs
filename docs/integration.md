@@ -43,7 +43,7 @@
 
 ## 构建失败与回退
 
-静态编译、归档恢复和[链接检查](../tools/test-static.mjs) 在临时目录执行。全部通过后才交换 `dist`，交换失败时恢复原目录。若部署后发生异常，回退整组站点与版本索引。未配置部署凭据、生产域名或公共发布任务。
+静态编译、归档恢复和[链接检查](../tools/test-static.mjs) 在临时目录执行。全部通过后才交换 `dist`，交换失败时恢复原目录。若部署后发生异常，回退整组站点与版本索引。仓库中不存部署凭据。公开预览需单独构建并人工交付。
 
 ## 交付完整静态站
 
@@ -63,3 +63,11 @@ python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
 打开 [本机预览](http://127.0.0.1:4173/)。服务只供当前电脑访问。检查首页拖动、切换语言和历史版本、示例下载、性能页的原始报告。站点含私有库包、源代码和历史版本，请按私有项目管理。
+
+## GitHub Pages 公开预览
+
+[官网 #51](https://github.com/RunWorldZBL/better-drag-docs/issues/51) 使用 [Better Drag 公开预览](https://runworldzbl.github.io/better-drag-site/)。从核验过的干净提交运行 `./tools/dev build:pages`。仅把 `.artifacts/pages/` 内的静态文件和空的 `.nojekyll` 交给独立的 `RunWorldZBL/better-drag-site`。交付前核对 `.artifacts/pages.json` 中的 `clean`、官网提交和目录摘要。公开仓库不继承源码仓库的 Git 历史。
+
+项目路径为 `/better-drag-site/`。只展示当前开发版，保留十语文档、在线示例、复制、分享、性能数据与许可。包、示例 ZIP、历史归档和私有仓库链接仅在完整站点提供。不得上传 `dist/`、私有整站 ZIP 或整个工作目录。此流程不会发布 npm 或自动部署后续提交。
+
+发布后匿名检查首页、语言切换、搜索、参数分享、深链接刷新和 404 返回指南，核对线上 `versions.json` 与当前版本的 `release.json`。回退时将公开仓库恢复为上一个已验证的文件树并创建新提交。首次上线可停用该站点，已经公开的文件可能仍有副本。
