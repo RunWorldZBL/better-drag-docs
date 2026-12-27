@@ -152,6 +152,8 @@ export function useNavigation(initial: Route, close: () => void) {
       }
       if (typeof state.y === 'number') window.scrollTo(0, state.y)
       else if (route.hash) {
+        // The reader can be editing a prerendered field before the first anchor is applied.
+        if (from === route && document.activeElement?.matches('input, select')) return
         const jump = route.page === 'home' && state.focusPage === false && !motionReduced()
         focus(route.hash.slice(1), jump ? 'smooth' : 'instant')
       } else if (state.focusPage) {

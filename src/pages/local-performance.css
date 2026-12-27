@@ -1,0 +1,130 @@
+.local-panel {
+  width: 100%;
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: 0.9rem;
+}
+.local-form,
+.local-form label,
+.local-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+.local-form label {
+  font-weight: 650;
+}
+.local-panel select {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-height: 44px;
+  max-width: 100%;
+}
+.local-form select {
+  min-width: 96px;
+  font-family: var(--mono);
+}
+.local-form .button {
+  min-width: 152px;
+}
+.local-summary {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 18px;
+  gap: 6px 12px;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.local-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.local-status i {
+  font-size: 1.25rem;
+  color: var(--accent);
+}
+.local-summary .mono {
+  font-size: 0.76rem;
+}
+.local-panel progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--accent);
+  margin-top: 8px;
+}
+.local-panel .local-trace {
+  margin: 18px 0 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+.local-trace .soak-key {
+  font: 500 0.85rem var(--mono);
+  margin-top: 12px;
+}
+.local-trace .soak-plot {
+  height: clamp(90px, 12vw, 132px);
+}
+.local-panel table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.87rem;
+}
+.local-panel td {
+  font-family: var(--mono);
+}
+.local-panel th,
+.local-panel td {
+  padding: 9px 0 9px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.local-panel th {
+  font-weight: 630;
+  line-height: 1.45;
+}
+.local-panel th:first-child {
+  text-align: left;
+  width: 44%;
+  padding-left: 0;
+}
+.local-panel th span {
+  display: inline-block;
+  color: var(--muted);
+  font: 400 0.8rem var(--mono);
+  white-space: nowrap;
+}
+.local-panel thead {
+  color: var(--muted);
+}
+.local-panel td:last-child {
+  color: var(--accent);
+}
+.local-panel tr:last-child td,
+.local-panel tbody tr:last-child th {
+  border: 0;
+}
+.local-method {
+  font-size: 0.91rem;
+}
+@media (max-width: 600px) {
+  .local-form label,
+  .local-form .button {
+    width: 100%;
+  }
+  .local-panel table {
+    font-size: 0.8rem;
+  }
+  .local-panel th span {
+    font-size: 0.75rem;
+  }
+}

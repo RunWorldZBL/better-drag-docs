@@ -1927,3 +1927,152 @@ for (const supported of [true, false]) {
     assert.equal(await page.evaluate(() => document.body.style.overflow), '')
   })
 }
+
+test('local benchmark runs offline from the keyboard and compares equal samples', async (t) => {
+  const page = await visit(t, route('en/performance/#local'))
+  const lab = page.locator('#local')
+  await lab.waitFor({ timeout: 2000 })
+  const storage = () => page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))
+  const counts = await page.evaluateHandle(() => {
+    const totals = []
+    window.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!event.isTrusted) totals.push(0)
+      },
+      true,
+    )
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!event.isTrusted) totals[totals.length - 1]++
+      },
+      true,
+    )
+    return totals
+  })
+  await page.waitForLoadState('networkidle')
+  assert.equal(await lab.getByRole('table').count(), 0)
+  assert.deepEqual(await counts.jsonValue(), [])
+  const before = await storage()
+  const requests = []
+  page.on('request', (r) => requests.push(r.url()))
+  await page.context().setOffline(true)
+  await lab.getByLabel('Bound elements').selectOption('100')
+  const run = lab.getByRole('button', { name: 'Run test' })
+  await run.press('Enter')
+  await lab.getByRole('button', { name: 'Run again' }).waitFor({ timeout: 10000 })
+  const table = lab.getByRole('table')
+  assert.deepEqual(await table.locator('thead th').allInnerTexts(), [
+    'Metric',
+    'Pointer Events',
+    'Better Drag',
+  ])
+  for (const column of [2, 3]) {
+    const [samples, work50, work95, frame50, frame95, error] = await table
+      .locator(`td:nth-child(${column})`)
+      .allInnerTexts()
+    assert.equal(samples, '60')
+    assert.ok(Number(work50) >= 0 && Number(work95) >= Number(work50))
+    assert.ok(Number(frame50) > 0 && Number(frame95) >= Number(frame50))
+    assert.equal(error, '0')
+  }
+  const cursor = lab.getByRole('slider')
+  await cursor.waitFor({ timeout: 1500 })
+  await cursor.press('Home')
+  assert.match(
+    await cursor.getAttribute('aria-valuetext'),
+    /1 \/ 60.*Pointer Events .* ms.*Better Drag .* ms/,
+  )
+  await lab.getByLabel('Metric', { exact: true }).selectOption({ label: 'Frame interval' })
+  await cursor.press('End')
+  assert.match(
+    await cursor.getAttribute('aria-valuetext'),
+    /60 \/ 60.*Pointer Events .* ms.*Better Drag .* ms/,
+  )
+  assert.deepEqual(requests, [])
+  assert.equal(await storage(), before)
+  // One warm-up batch and 60 measured batches of 64 synthetic moves per run.
+  assert.deepEqual(await counts.jsonValue(), [3904, 3904])
+  await shot(page, 'local-benchmark')
+})
+
+test('local benchmark discards interrupted samples and stops replay when leaving', async (t) => {
+  const page = await visit(t, route('en/performance/#local'), 390, 844)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const lab = page.locator('#local')
+  const button = lab.getByRole('button')
+  await button.tap()
+  await lab.getByRole('button', { name: 'Stop test' }).waitFor({ timeout: 1000 })
+  await button.tap()
+  const stopped = lab.getByText('Test stopped.', { exact: true })
+  await stopped.waitFor({ timeout: 1000 })
+  assert.equal(await lab.getByRole('table').count(), 0)
+  await button.press('Enter')
+  await page.keyboard.press('Escape')
+  await stopped.waitFor({ timeout: 1000 })
+  assert.equal(await button.evaluate((element) => element === document.activeElement), true)
+  await button.tap()
+  await page.evaluate(() => {
+    // Headless tabs can remain visible when another tab opens.
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    Reflect.deleteProperty(document, 'hidden')
+  })
+  await stopped.waitFor({ timeout: 1000 })
+  await button.tap()
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
+  await stopped.waitFor({ timeout: 1000 })
+  await button.tap()
+  await lab.getByRole('table').waitFor({ timeout: 10000 })
+  await shot(page, 'local-benchmark-mobile')
+  await button.tap()
+  await lab.getByRole('progressbar').waitFor({ timeout: 1000 })
+  await page.locator('.report-kicker').tap()
+  await page.locator('h1:has-text("Versions")').waitFor({ timeout: 2000 })
+  const moves = await page.evaluate(async () => {
+    let replayed = 0
+    const count = (e) => {
+      if (!e.isTrusted) replayed++
+    }
+    window.addEventListener('pointermove', count, true)
+    for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame)
+    window.removeEventListener('pointermove', count, true)
+    return replayed
+  })
+  assert.equal(moves, 0)
+})
+
+test('local benchmark explains each phase in every locale on narrow screens', async (t) => {
+  const page = await visit(t, route('zh-CN/performance/#local'), 320, 780)
+  const titles = new Set()
+  const actions = new Set()
+  for (const locale of Object.keys(
+    JSON.parse(readFileSync('config/locales.json', 'utf8')).locales,
+  )) {
+    await page.goto(new URL(route(`${locale}/performance/#local`), origin).href)
+    const lab = page.locator('#local')
+    await lab.waitFor({ timeout: 2000 })
+    const title = await lab.getByRole('heading').innerText()
+    assert.equal(await page.locator('a[href="#local"]').innerText(), title)
+    titles.add(title)
+    const button = lab.getByRole('button')
+    actions.add(await button.innerText())
+    assert.doesNotMatch(await lab.innerText(), /undefined|\{\w+\}/)
+    await button.tap()
+    await lab.getByRole('progressbar').waitFor({ timeout: 1000 })
+    assert.match(await lab.getByRole('status').innerText(), /Pointer Events/)
+    assert.ok(
+      await lab.evaluate((section) => section.scrollWidth <= section.clientWidth + 1),
+      locale,
+    )
+    if (locale === 'zh-CN') {
+      await lab.getByRole('table').waitFor({ timeout: 10000 })
+      await shot(page, 'local-benchmark-chinese')
+    } else {
+      await button.tap()
+    }
+  }
+  assert.equal(titles.size, 10)
+  assert.equal(actions.size, 10)
+})
