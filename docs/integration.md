@@ -50,6 +50,14 @@
 - dev.3 和 dev.4 之间保留 `#compare`、`#display`、`#peers`、`#local`。切换到没有这些章节的 dev.0 至 dev.2 时，版本入口会注明缺失章节并定位到浏览器测量。切至不包含驻留报告的 dev.0 时定位到内存章节。dev.0 至 dev.3 不包含新版的 `#changes` 或 `#migration` 定位，选择版本前会提示改到版本历史页。
 - 仅改动某一种语言的[迁移文案](../src/content/versions.json)时，只重建该语言的版本页及搜索索引。版本变更可直接搜索，安装包迁移指南仅在完整多版本站点中提供。改动一种语言的性能文案时，同步刷新该语言的搜索和性能页。新增字符按[离线字体说明](../vendor/fonts/README.md)核对。先跑 `./tools/dev check`，再用 `./tools/dev exec node tools/test-mutation.mjs` 验证缓存。
 
+## 从 dev.4 升级到 1.0.0
+
+运行 `npm install better-drag@1.0.0`。此前按本地文件地址安装的项目可在安装后核对依赖锁，确认已经指向正式包。运行时、入口、声明、选项和默认手感与 dev.4 相同。
+
+- [正式包](https://www.npmjs.com/package/better-drag/v/1.0.0) 来自[干净的库提交](https://github.com/RunWorldZBL/better-drag/commit/3a83b4722330d94fd7d9d54d7e7fe478898e961d)。官网保留与注册表一致的原件，SHA-256 为 `e450ee0bdd4485d7fa2dc14521d57f8485f8077e8950fa7e821023030510ca3e`。
+- [晋级检查](../tools/promotion.mjs) 对照[已归档的 dev.4](../archives/1.0.0-dev.4.json) 检查文件清单、尺寸和六份证据。允许差异只有两篇 README 以及 package.json 的版本与 homepage。历史性能对照仍为 dev.3 和 dev.4，不能把 1.0.0 解读为又一次性能改进。
+- 完整站保留六个独立版本。Pages 提供当前正式版与固定的 npm 版本入口，完整站还提供对应的本地安装包、独立示例 ZIP 和历史文档。
+
 ## 从 dev.3 迁移到 dev.4
 
 替换安装包后重新安装，检查 `gestures()` 中会发起下一次按下的结束回调。库首次观察到本次松手或取消事件时，只有当时已在跟踪该指针的手势会话能收到该事件。例如 A 结束时立即按下 B，即便复用同一个 `pointerId`，旧事件也不会结束 B。B 自己的后续松手或取消事件仍可正常结束新会话。
@@ -87,9 +95,11 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 [官网 #51](https://github.com/RunWorldZBL/better-drag-docs/issues/51) 使用 [Better Drag 公开预览](https://runworldzbl.github.io/better-drag-site/)。从核验过的干净提交运行 `./tools/dev build:pages`。仅把 `.artifacts/pages/` 内的静态文件和空的 `.nojekyll` 交给独立的 `RunWorldZBL/better-drag-site`。交付前核对 `.artifacts/pages.json` 中的 `clean`、官网提交和目录摘要。[静态仓库](https://github.com/RunWorldZBL/better-drag-site)只保存发布产物，有独立的 Git 历史。
 
-项目路径为 `/better-drag-site/`。只展示当前开发版，保留十语文档、在线示例、复制、分享、性能数据与许可。源码、版本和测量提交链接可匿名打开。安装入口指向 GitHub 上已核验的版本包。Pages 目录不放安装包本体、示例 ZIP、历史归档、整站 `dist/` 或工作目录。站点发布不会发布 npm，也不会自动部署后续提交。
+项目路径为 `/better-drag-site/`。只展示当前发布版，保留十语文档、在线示例、复制、分享、性能数据与许可。源码、版本和测量提交链接可匿名打开。安装入口提供 npm 版本页和官方注册表中与版本清单逐字节匹配的 tarball 下载。指南里的浏览器脚本使用固定版本的 UNPKG 地址，站点本身不自动请求 CDN。Pages 目录不放安装包本体、示例 ZIP、历史归档、整站 `dist/` 或工作目录。站点发布不会发布 npm，也不会自动部署后续提交。
 
-升级开发包时，先确认新工件已经包含在官网源码仓的可访问提交中。在 [package-source.ts](../src/app/package-source.ts) 同时固定该提交和包的 SHA-256，检查链接能匿名下载，再与 `vendor/artifact.json` 比较。预览页从已绑定的版本计算文件名和摘要目录。[静态检查](../tools/test-static.mjs)会拒绝摘要漂移、未经允许的外链和意外打进 Pages 的包。只有完整站才直接提供安装包和示例 ZIP。
+更新版本后，[版本入口](../src/app/package-source.ts) 使用已绑定的版本生成 npm 地址。发布前检查 npm 清单、下载摘要和公开仓库链接，再执行[静态检查](../tools/test-static.mjs)。拒绝未受信任的外链、意外打进 Pages 的压缩包和版本不一致的测量报告。
+
+保留未改写的旧版归档时，dev.0 至 dev.4 自带的历史选择器仍可能把首项 1.0.0 称为“最新预览版”。该文字仅在归档界面出现，跳转目标和安装包都对应 1.0.0 正式版。当前站点以版本号、提交和摘要为准。
 
 旧版专用 URL 不自动切换运行时。当前 Pages 未保留该版本时，读者可从 404 页面转到新版指南。要复现旧 API 和示例，使用本仓的完整多版本构建。
 
