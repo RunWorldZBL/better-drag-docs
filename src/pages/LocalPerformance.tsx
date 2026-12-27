@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { type Locale, release, usePrerenderedView, useSite } from '../app/context.tsx'
 import words from '../content/local-performance.json'
 import { Icon } from '../ui/Icon.tsx'
@@ -148,7 +148,12 @@ export function LocalPerformance() {
   const [state, setState] = useState<State>({ phase: 'idle' })
   const [completed, setCompleted] = useState(0)
   const run = state.phase === 'busy' ? state.controller : undefined
-  useEffect(() => () => run?.abort(), [run])
+  // Slow navigation covers the current page before unmounting it. Cancel in
+  // the same commit that makes the form inert, before another replay frame.
+  useLayoutEffect(() => {
+    if (run && countField.current?.closest('[inert]')) run.abort()
+  })
+  useLayoutEffect(() => () => run?.abort(), [run])
   async function start() {
     if (run) {
       run.abort()

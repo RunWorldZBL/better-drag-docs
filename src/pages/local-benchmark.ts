@@ -129,8 +129,11 @@ async function sample(
     send('pointerup')
     return { samples: frames.length, frames: quantiles(frames), work: quantiles(work), error }
   } finally {
-    dispose?.()
-    host.remove()
+    try {
+      dispose?.()
+    } finally {
+      host.remove()
+    }
   }
 }
 
