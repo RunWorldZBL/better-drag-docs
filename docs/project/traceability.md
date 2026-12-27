@@ -4,6 +4,8 @@
 
 **2026-12-27 性能验收**　[库 Q34](https://github.com/RunWorldZBL/better-drag/issues/44) 关联[版本对照](https://github.com/RunWorldZBL/better-drag-docs/issues/55)与[本机测试](https://github.com/RunWorldZBL/better-drag-docs/issues/56)。[数据复核](../../tests/comparison.test.ts)验证图表可由已绑定的原始样本重算。浏览器回归另测切换、取消、后台中断与窄屏显示。
 
+**2026-12-27 dev.4**　[官网对照和版本迁移](https://github.com/RunWorldZBL/better-drag-docs/issues/58)依赖库的[松手修复](https://github.com/RunWorldZBL/better-drag/issues/66)和[六份实测](https://github.com/RunWorldZBL/better-drag/issues/68)。另有[手机复验](https://github.com/RunWorldZBL/better-drag-docs/issues/59)、[十语修订](https://github.com/RunWorldZBL/better-drag-docs/issues/60)与[读屏和操作修正](https://github.com/RunWorldZBL/better-drag-docs/issues/61)。[复验页](../device-check.md)只导出本机操作，不能代替验收人签字。
+
 官网负责 9 项。查看[两仓完整索引](https://github.com/RunWorldZBL/better-drag/blob/main/docs/project/traceability.md)及[异步协调 Q33](https://github.com/RunWorldZBL/better-drag/issues/43)。每个 Q 对应一张验收票，修复另行跟踪。**当前状态以 GitHub 工单为准。** 点击行为查看全部断言、关联缺陷及最新复验结果。
 
 **2026-12-27 修订**　[官网 #53](https://github.com/RunWorldZBL/better-drag-docs/issues/53) 更新 Q39 的首页语言选择规则。[语言匹配测试](../../tests/locales.test.ts)与[浏览器复验](../../tools/test-production.mjs)覆盖偏好顺序、手动选择、恢复自动和显式链接。下表保留原始验收基线。
