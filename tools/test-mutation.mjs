@@ -82,6 +82,16 @@ try {
   assert.equal(migrated.rendered, 1, 'Only the French migration guide changed')
   assert.equal(migrated.searchRendered, 0)
   assert.ok(readFileSync(join(dir, 'fr/versions/index.html'), 'utf8').includes(revision))
+  // Without a matching package, simulator results must not carry forward.
+  const checks = path('src/content/simulator-checks.json')
+  const verified = json(checks)
+  if (verified[warm.version]) {
+    delete verified[warm.version]
+    writeFileSync(checks, JSON.stringify(verified))
+    const unchecked = run()
+    assert.equal(unchecked.rendered, Object.keys(reportText).length)
+    assert.equal(unchecked.searchRendered, 0)
+  }
   // A change to the shared placeholder must invalidate the static gallery too.
   const gallery = path('src/pages/Gallery.tsx')
   writeFileSync(
