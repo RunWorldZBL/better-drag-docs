@@ -64,7 +64,8 @@ export function corpus(locale) {
     ui:
       JSON.stringify(words) +
       JSON.stringify(json('src/content/versions.json')[locale]) +
-      JSON.stringify(json('src/content/local-performance.json')[locale]),
+      JSON.stringify(json('src/content/local-performance.json')[locale]) +
+      JSON.stringify(json('src/content/performance.json')[locale]),
   }
   const all = Object.values(groups).join('') + locales[locale]
   return {

@@ -244,6 +244,7 @@ async function prerender({ template, templateFor, assets }) {
         'src/pages/{Performance,SoakTimeline,LocalPerformance}.tsx',
         'src/pages/local-benchmark.ts',
         'src/content/local-performance.json',
+        'src/content/performance.json',
         'vendor/*.json',
       ),
     }
@@ -316,7 +317,8 @@ async function prerender({ template, templateFor, assets }) {
         // Include the local test's progress and results before the user goes offline.
         const extraText =
           route.page === 'performance'
-            ? Object.values(json('src/content/local-performance.json')[locale]).join('')
+            ? Object.values(json('src/content/local-performance.json')[locale]).join('') +
+              Object.values(json('src/content/performance.json')[locale]).join('')
             : ''
         const initial = ['api', 'guide', 'performance', 'versions'].includes(route.page)
           ? await articleFont(locale, markup + extraText, (name, bytes) => {
