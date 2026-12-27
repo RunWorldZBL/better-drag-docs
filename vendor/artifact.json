@@ -1,10 +1,10 @@
 {
   "name": "better-drag",
-  "version": "1.0.0-dev.3",
-  "revision": "d137f3b7ad88811d8c305665723cc8940c6c00f7",
+  "version": "1.0.0-dev.4",
+  "revision": "bbc750a49a5e5b1abfa0b5c9f56e50921c086c50",
   "dirty": false,
-  "sha256": "84f5e220693a1bb7180a7f7dc583d1e4f13833be3aa73c0c07472d453e82bfb1",
-  "filename": "better-drag-1.0.0-dev.3.tgz",
+  "sha256": "d9c145a5e55d02d48e48a4374460099da4ff3e678373ac595dcd1fe91c851775",
+  "filename": "better-drag-1.0.0-dev.4.tgz",
   "entries": {
     ".": "entry/src/index",
     "./core": "core/src/index",
@@ -41,8 +41,8 @@
       "gzip": 8843
     },
     "./gestures": {
-      "bytes": 14833,
-      "gzip": 5951
+      "bytes": 16885,
+      "gzip": 6655
     },
     "./gestures/model": {
       "bytes": 11475,
@@ -65,25 +65,25 @@
       "gzip": 6242
     },
     "./full": {
-      "bytes": 66185,
-      "gzip": 24012
+      "bytes": 68251,
+      "gzip": 24742
     },
     "better-drag.full.min.js": {
-      "bytes": 66203,
-      "gzip": 23929
+      "bytes": 68294,
+      "gzip": 24667
     },
     "./react-native": {
       "bytes": 25743,
       "gzip": 10074
     }
   },
-  "packageBytes": 130961,
-  "measurement": "fd4383d07d78e25ddc4ad09e280457c531c79e5f9618edbdd4350b2e63fbb74c",
-  "soak": "f0aff63c18e7b3e4614c9f6070e47b80b4fd592d21c5c372fb445b4fa7b62339",
+  "packageBytes": 134322,
+  "measurement": "178593ce402a8ee7ae5aee03d1b792bded50d5c985c755fe3dbd50aa78020e1d",
+  "soak": "848ca3016ea30bc785a47ca000695b3384dfb3734e99c76c95908187dd7ee8a1",
   "comparisons": {
-    "scale": "7b5df394414b1c555ad8fadf773e95ff67ebfb15a5157e0ad762d5174f367906",
-    "display": "dfa4ee5a6d48816075c9f314cc6dc554c9df9f5e6ae661dc01fc6832f7bdea5e",
-    "comparison": "a54b879f423c2a6d66e23f7ce1ead9425f0d20e942de9e4008957962016b35a1",
-    "release-cost": "e8f8e7b627935a5e4522cfc925a7d4df5acd16a23cb1cc77eca708368d406c48"
+    "scale": "a889222ba035ca70a41bb00731097efe469860af88652a7dd568c70121ff084a",
+    "display": "01c8e22f1269122c4f9984702a34fdce77c37396a335e3e83d628649e664154c",
+    "comparison": "8e19b6c2b856fcfa07e48ffdcec464cc6e72116fbb5d23a1963e6b340a6c73f3",
+    "release-cost": "e8973b292b0fa0b06fc79473d852ffd005270b04fab5e1f6d206661ee9168e06"
   }
 }

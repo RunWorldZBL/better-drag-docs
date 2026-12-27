@@ -1,7 +1,7 @@
 {
   "mode": "full",
-  "recordedAt": "2026-12-27T08:12:34.625Z",
-  "sourceDigest": "3d67a0bbb0db87007c3b0ab5bb701640c172c26729c835ca662160a26334f7cf",
+  "recordedAt": "2026-12-27T12:53:10.058Z",
+  "sourceDigest": "539383af3a6eb12a18636efea5d2f3c608f621bcca42eba7d760b1207f9a2dcd",
   "environment": {
     "os": "darwin",
     "deviceClass": "desktop",
@@ -18,26 +18,26 @@
       "hz": 60,
       "samples": 120000,
       "maxErrorPx": 0,
-      "movesPerSecond": 2632794,
+      "movesPerSecond": 2639526,
       "rounds": [
-        2625892,
-        2632794,
-        2697740,
-        2599548,
-        2875744
+        2625916,
+        2583852,
+        2710831,
+        2639526,
+        2903650
       ]
     },
     {
       "hz": 120,
       "samples": 240000,
       "maxErrorPx": 0,
-      "movesPerSecond": 3220333,
+      "movesPerSecond": 3165757,
       "rounds": [
-        3122738,
-        3231135,
-        3220333,
-        3251362,
-        3170000
+        3060899,
+        3204032,
+        3190340,
+        3165757,
+        3164818
       ]
     }
   ],
@@ -87,7 +87,7 @@
       {
         "scenario": "native",
         "intervals": 120,
-        "hz": 60.01,
+        "hz": 60,
         "intervalMs": {
           "median": 16.7,
           "p95": 16.7,
@@ -116,7 +116,7 @@
           "p95": 0,
           "max": 0.1
         },
-        "meanMs": 0.00171
+        "meanMs": 0.00236
       },
       {
         "scenario": "native",
@@ -126,7 +126,7 @@
           "p95": 0,
           "max": 0.1
         },
-        "meanMs": 0.00179
+        "meanMs": 0.0019
       },
       {
         "scenario": "drag",
@@ -134,9 +134,9 @@
         "dispatchMs": {
           "median": 0,
           "p95": 0,
-          "max": 0.3
+          "max": 0.4
         },
-        "meanMs": 0.00487
+        "meanMs": 0.0049
       }
     ],
     "mouse": [
@@ -145,15 +145,15 @@
         "count": 1,
         "steps": 120,
         "trustedSamples": 120,
-        "mountMs": 0,
+        "mountMs": 0.1,
         "timeToBubbleMs": {
           "median": 15.5,
-          "p95": 16.6,
-          "max": 17.4
+          "p95": 16.2,
+          "max": 17.1
         },
         "captureToBubbleMs": {
           "median": 0,
-          "p95": 0.1,
+          "p95": 0,
           "max": 0.1
         },
         "errorPx": 0,
@@ -165,11 +165,11 @@
         "count": 1,
         "steps": 120,
         "trustedSamples": 120,
-        "mountMs": 0,
+        "mountMs": 0.1,
         "timeToBubbleMs": {
-          "median": 15.3,
-          "p95": 16.5,
-          "max": 17.5
+          "median": 15.2,
+          "p95": 16,
+          "max": 16.4
         },
         "captureToBubbleMs": {
           "median": 0,
@@ -185,11 +185,11 @@
         "count": 1,
         "steps": 120,
         "trustedSamples": 120,
-        "mountMs": 0.1,
+        "mountMs": 0.2,
         "timeToBubbleMs": {
-          "median": 15.2,
-          "p95": 16.2,
-          "max": 16.8
+          "median": 15,
+          "p95": 16,
+          "max": 17
         },
         "captureToBubbleMs": {
           "median": 0.1,
@@ -205,11 +205,11 @@
         "count": 1000,
         "steps": 120,
         "trustedSamples": 120,
-        "mountMs": 14.3,
+        "mountMs": 13,
         "timeToBubbleMs": {
-          "median": 15.1,
-          "p95": 16.5,
-          "max": 17.5
+          "median": 15.3,
+          "p95": 16.1,
+          "max": 17.4
         },
         "captureToBubbleMs": {
           "median": 0.1,
@@ -226,11 +226,11 @@
       "count": 1,
       "steps": 120,
       "trustedSamples": 120,
-      "mountMs": 3.2,
+      "mountMs": 3.5,
       "timeToBubbleMs": {
-        "median": 15.2,
-        "p95": 16.4,
-        "max": 16.7
+        "median": 15.4,
+        "p95": 16,
+        "max": 16.5
       },
       "captureToBubbleMs": {
         "median": 0.1,
@@ -246,72 +246,72 @@
       "samples": [
         {
           "cycles": 0,
-          "heapBytes": 2087260,
+          "heapBytes": 2089800,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 1500,
-          "heapBytes": 2113892,
+          "heapBytes": 2115384,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 3000,
-          "heapBytes": 2139920,
+          "heapBytes": 2142416,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 4500,
-          "heapBytes": 2141412,
+          "heapBytes": 2143908,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 6000,
-          "heapBytes": 2141500,
+          "heapBytes": 2143960,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 7500,
-          "heapBytes": 2142148,
+          "heapBytes": 2144608,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 9000,
-          "heapBytes": 2142148,
+          "heapBytes": 2144608,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 10500,
-          "heapBytes": 2161436,
+          "heapBytes": 2163916,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 12000,
-          "heapBytes": 2161408,
+          "heapBytes": 2163888,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 13500,
-          "heapBytes": 2161744,
+          "heapBytes": 2164224,
           "listeners": 17,
           "nodes": 12
         },
         {
           "cycles": 15000,
-          "heapBytes": 2162076,
+          "heapBytes": 2164536,
           "listeners": 17,
           "nodes": 12
         }
       ],
-      "heapDeltaBytes": 74816,
+      "heapDeltaBytes": 74736,
       "listenerDelta": 0,
       "nodeDelta": 0
     }
