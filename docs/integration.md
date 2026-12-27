@@ -48,7 +48,7 @@
 - `vendor/artifact.json` 的 `comparisons` 记录规模、松手、屏幕和开源对照的 SHA-256。原始 JSON 由用户点击下载。Gzip 历史数据取自经过摘要校验的上一版归档，构建时还会逐项对照解压出的 `release.json`。
 - [图表提取](../tools/report-data.ts)从每轮样本重算分位数、回调频率和长间隔数，生成 `vendor/summary.json`。不要手填图表读数。首页上方的核心体积入口可打开性能页。
 - dev.3 和 dev.4 之间保留 `#compare`、`#display`、`#peers`、`#local`。切换到没有这些章节的 dev.0 至 dev.2 时，版本入口会注明缺失章节并定位到浏览器测量。切至不包含驻留报告的 dev.0 时定位到内存章节。
-- 仅改动某一种语言的[迁移文案](../src/content/versions.json)时，只重建该语言的版本页。改动一种语言的性能文案时，同步刷新该语言的搜索和性能页。新增字符按[离线字体说明](../vendor/fonts/README.md)核对。先跑 `./tools/dev check`，再用 `./tools/dev exec node tools/test-mutation.mjs` 验证缓存。
+- 仅改动某一种语言的[迁移文案](../src/content/versions.json)时，只重建该语言的版本页及搜索索引。版本变更可直接搜索，安装包迁移指南仅在完整私有预览中提供。改动一种语言的性能文案时，同步刷新该语言的搜索和性能页。新增字符按[离线字体说明](../vendor/fonts/README.md)核对。先跑 `./tools/dev check`，再用 `./tools/dev exec node tools/test-mutation.mjs` 验证缓存。
 
 ## 从 dev.3 迁移到 dev.4
 

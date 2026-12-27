@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
+import { normalize } from '../src/app/search-query.ts'
 import { regions } from './font-text.mjs'
 
 const output = process.argv[2] ?? 'dist'
@@ -13,6 +14,7 @@ const pin = json('vendor/artifact.json')
 const versions = json(join(output, 'versions.json'))
 const simulatorChecks = json('src/content/simulator-checks.json')
 const reports = json('src/content/performance.json')
+const versionNotes = json('src/content/versions.json')
 assert.equal(versions[0].version, pin.version)
 assert.equal(versions[0].revision, pin.revision)
 assert.equal(new Set(versions.map((v) => v.version)).size, versions.length)
@@ -110,6 +112,27 @@ for (const version of versions) {
     assert.ok(results.some((x) => x.anchor === 'DragOptions.axis'))
     assert.ok(results.some((x) => x.id === 'free'))
     if (version === versions[0]) {
+      const history = read(`${dir}/${locale}/versions/index.html`)
+      const note = versionNotes[locale]
+      const updates = results.find((item) => item.page === 'versions' && item.anchor === 'changes')
+      const migration = results.find(
+        (item) => item.page === 'versions' && item.anchor === 'migration',
+      )
+      assert.ok(
+        history.includes('id="changes"') && updates?.content.includes(normalize(note.scaleChanges)),
+        locale,
+      )
+      assert.equal(
+        updates.content.includes(normalize(note.releaseChanges)),
+        pin.version === '1.0.0-dev.4',
+        locale,
+      )
+      assert.equal(Boolean(migration), !mount, locale)
+      assert.equal(history.includes('id="migration"'), !mount, locale)
+      const upgrade = pin.version === '1.0.0-dev.4' ? note.upgradeFromDev3 : note.upgradeFromDev2
+      if (mount)
+        assert.ok(!results.some((item) => item.content.includes(normalize(upgrade))), locale)
+      else assert.ok(migration.content.includes(normalize(upgrade)), locale)
       for (const anchor of ['compare', 'local', 'peers', 'display']) {
         assert.ok(
           results.some((item) => item.page === 'performance' && item.anchor === anchor),

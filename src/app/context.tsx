@@ -86,7 +86,13 @@ export function href(route: Partial<Route> = {}, version = release.version) {
     route.page !== 'home' ? route.page : undefined,
     slug(route.page, route.id),
   ].filter(Boolean)
-  return `${versionRoot(version)}${parts.join('/')}/${route.query ?? ''}${route.hash ?? ''}`
+  // The archived version pages through dev.3 have no changelog section IDs.
+  const legacyHistory =
+    route.page === 'versions' &&
+    version !== release.version &&
+    /^1\.0\.0-dev\.[0-3]$/.test(version) &&
+    (route.hash === '#changes' || route.hash === '#migration')
+  return `${versionRoot(version)}${parts.join('/')}/${route.query ?? ''}${legacyHistory ? '' : (route.hash ?? '')}`
 }
 export type ContextValue = {
   prefs: Preferences
