@@ -97,6 +97,8 @@ test('translated guidance keeps the identifiers needed to configure related opti
     'DragOptions.velocity': ['100', '16'],
     'DragOptions.cancelBehavior': ['restore', 'keep', 'commit', 'cancel()', 'interruptible'],
     'DragOptions.onRelease': ['onSettled'],
+    'DragEvent.direction': ['delta', 'none'],
+    'GestureFrame.pairRotation': ['0°'],
     'GestureFrame.direction': ['wheel', 'delta', 'translation', 'flick', 'null'],
     'GestureRule.threshold': ['pinch', 'rotate', 'transform', 'tap', 'doubleTap', 'longPress'],
     'GestureRule.direction': ['pan', 'swipe', 'edge', 'pinch', 'rotate', 'transform', 'flick'],

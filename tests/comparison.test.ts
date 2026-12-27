@@ -25,6 +25,13 @@ test('development and public previews keep short, complete controls in all ten l
     assert.deepEqual(Object.keys(fields), Object.keys(langs.en), locale)
     for (const value of Object.values(fields)) assert.ok(value.trim(), locale)
     assert.match(fields.definition ?? '', /P95/)
+    assert.match(fields.releaseMethod ?? '', /pointerup/, locale)
+    assert.match(fields.repeatNote ?? '', /9[,.]30/, locale)
+    assert.match(fields.repeatNote ?? '', /9[,.]2625/, locale)
+    const caption = fields.panThousand ?? ''
+    assert.match(caption, /1[.,\s]?000/, locale)
+    assert.match(caption.replace(/1[.,\s]?000/, ''), /(?:^|\D)1(?:$|\D)/, locale)
+    assert.ok(fields.panThousand?.startsWith(fields.pan ?? ''), locale)
     for (const name of ['dev.2', 'pointermove', 'window', 'gestures()', 'accept'])
       assert.ok(
         JSON.parse(readFileSync('src/content/versions.json', 'utf8'))[
@@ -35,15 +42,83 @@ test('development and public previews keep short, complete controls in all ten l
   }
 })
 
-test('offline type includes the words revealed by measurement controls', () => {
+test('every migration guide covers a new press during release and listener ordering', () => {
+  const notes = JSON.parse(readFileSync('src/content/versions.json', 'utf8'))
+  const locales = JSON.parse(readFileSync('config/locales.json', 'utf8')).locales
+  assert.deepEqual(Object.keys(notes), Object.keys(locales))
+  // Distinguish the order of participating bindings from the order of external listeners.
+  const order: Record<string, RegExp> = {
+    en: /creation order.*microtasks/,
+    'zh-CN': /按创建顺序.*微任务/,
+    'zh-TW': /依建立順序.*微任務/,
+    ja: /作成順.*マイクロタスク/,
+    ko: /생성된 순서.*마이크로태스크/,
+    de: /Reihenfolge ihrer Erstellung.*Microtasks/,
+    fr: /ordre de création.*microtâches/,
+    es: /orden de creación.*microtareas/,
+    'pt-BR': /ordem de criação.*microtarefas/,
+    ru: /порядке создания.*микрозадачи/,
+  }
+  const translations = new Set()
+  for (const locale of Object.keys(locales)) {
+    const { releaseChanges, upgradeFromDev3 } = notes[locale]
+    for (const term of ['gestures()', 'pointerup', 'pointercancel', 'A', 'B', 'pointerId'])
+      assert.ok(releaseChanges?.includes(term), locale + ' ' + term)
+    for (const term of [
+      'dev.3',
+      'gestures()',
+      'pointermove',
+      'pointerup',
+      'pointercancel',
+      'window',
+      'visibilitychange',
+      'document',
+    ])
+      assert.ok(upgradeFromDev3?.includes(term), locale + ' ' + term)
+    const pattern = order[locale]
+    assert.ok(pattern, locale)
+    assert.match(upgradeFromDev3, pattern, locale)
+    // The previous event cannot end B. A later release or cancellation of B still can.
+    for (const event of ['pointerup', 'pointercancel'])
+      assert.ok(
+        releaseChanges.indexOf(event) < releaseChanges.lastIndexOf(event),
+        locale + ' ' + event,
+      )
+    translations.add(upgradeFromDev3)
+  }
+  assert.equal(translations.size, 10)
+})
+
+test('release timing and both pointer intervals end at the bubbling phase', () => {
+  const labels = JSON.parse(readFileSync('src/content/performance.json', 'utf8'))
+  for (const [locale, phase] of Object.entries({
+    es: /fase de burbujeo/,
+    'pt-BR': /fase de propagação ascendente/,
+  })) {
+    for (const field of ['releaseMethod', 'reading'])
+      assert.match(labels[locale][field], phase, `${locale} ${field}`)
+  }
+})
+
+test('the German performance report and migration guide address readers informally', () => {
+  const { de } = JSON.parse(readFileSync('src/content/performance.json', 'utf8'))
+  const { upgradeFromDev3 } = JSON.parse(readFileSync('src/content/versions.json', 'utf8')).de
+  for (const entry of [de.peerMethod, de.notes, de.boundary, upgradeFromDev3])
+    assert.doesNotMatch(entry, /\b(?:Sie|Ihnen|Ihre)\b/)
+})
+
+test('offline fonts cover the measurement controls and migration guides', () => {
   const cover = JSON.parse(readFileSync('vendor/fonts/coverage.json', 'utf8'))
   const words = JSON.parse(readFileSync('src/content/performance.json', 'utf8'))
+  const versions = JSON.parse(readFileSync('src/content/versions.json', 'utf8'))
   const regions: Record<string, string> = { 'zh-CN': 'SC', 'zh-TW': 'TC', ja: 'JP', ko: 'KR' }
   for (const [locale, labels] of Object.entries(words) as [string, Record<string, string>][]) {
     const fonts = ['sans', 'display', 'mono', 'math', 'indices', 'cyrillic', regions[locale]]
     const glyphs = new Set(fonts.map((name) => cover[`${name}.woff2`]).join(''))
     assert.deepEqual(
-      [...new Set(Object.values(labels).join(''))].filter((c) => !glyphs.has(c)),
+      [...new Set(Object.values({ ...labels, ...versions[locale] }).join(''))].filter(
+        (c) => !glyphs.has(c),
+      ),
       [],
       locale,
     )
@@ -57,7 +132,10 @@ test('the performance page always reflects the measured release and exact downlo
   assert.deepEqual(hashes, pin.comparisons)
   assert.deepEqual(summary, JSON.parse(readFileSync('vendor/summary.json', 'utf8')))
   assert.equal(summary.versions.after.version, pin.version)
-  assert.equal(summary.versions.before.version, '1.0.0-dev.2')
+  const baseline = pin.version === '1.0.0-dev.4' ? '1.0.0-dev.3' : '1.0.0-dev.2'
+  assert.equal(summary.versions.before.version, baseline)
+  const archive = JSON.parse(readFileSync(`archives/${baseline}.json`, 'utf8'))
+  assert.equal(summary.versions.before.revision, archive.revision)
   assert.equal(summary.scale.length, 15)
   assert.equal(summary.tasks.length, 18)
   assert.deepEqual(
@@ -71,11 +149,26 @@ test('the performance page always reflects the measured release and exact downlo
     comparison: read('comparison'),
     releases: read('release-cost'),
   }
-  assert.throws(() => createSummary(data, '1.0.0-dev.2'))
+  assert.throws(() => createSummary(data, baseline))
   for (const mutate of [
     () => {
       const p = structuredClone(data)
+      // Even if all four files agree, the baseline must be the preceding preview.
+      for (const report of [p.scale, p.releases, ...p.display])
+        report.sources.before.version = '1.0.0-dev.1'
+      p.comparison.subjects.baseline.version = '1.0.0-dev.1'
+      return p
+    },
+    () => {
+      const p = structuredClone(data)
       p.releases.results[0].before.rounds[1][0].duringRelease = false
+      return p
+    },
+    () => {
+      const p = structuredClone(data)
+      // A duplicated row must not hide a missing scale from the selector.
+      const first = p.scale.scenarios.find((r: { kind: string }) => r.kind === 'pan')
+      first.count = 10000
       return p
     },
     () => {
@@ -106,9 +199,9 @@ test('the old gzip figures come from the archive matched by source and version',
   const { archivedSizes } = await import('../tools/report-data.ts')
   const { before } = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).sources
   const gzip = archivedSizes(before)
-  assert.equal(gzip['./core'], 5310)
-  assert.equal(gzip['./gestures'], 5570)
-  assert.equal(gzip['./dnd'], 7805)
+  const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
+  assert.deepEqual(Object.keys(gzip).sort(), Object.keys(pin.sizes).sort())
+  assert.throws(() => archivedSizes({ ...before, version: pin.version }))
   assert.throws(() => archivedSizes({ ...before, revision: 'a'.repeat(40) }))
 })
 

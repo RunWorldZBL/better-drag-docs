@@ -82,6 +82,20 @@ async function bundle() {
   await build({
     base,
     define,
+    plugins: [
+      pages && {
+        name: 'public-release-notes',
+        enforce: 'pre',
+        transform(source, id) {
+          if (!id.endsWith('/src/content/versions.json')) return
+          const notes = JSON.parse(source)
+          for (const locale of Object.values(notes))
+            for (const field of Object.keys(locale))
+              if (field.startsWith('upgrade')) delete locale[field]
+          return JSON.stringify(notes)
+        },
+      },
+    ],
     logLevel: 'warn',
     build: {
       outDir: dir,
@@ -252,7 +266,6 @@ async function prerender({ template, templateFor, assets }) {
       versions: hashFiles(
         'archives/*.json',
         'src/pages/Versions.tsx',
-        'src/content/versions.json',
         'src/examples/catalog.ts',
         'src/examples/option-map.ts',
       ),
@@ -261,6 +274,7 @@ async function prerender({ template, templateFor, assets }) {
         'src/pages/local-benchmark.ts',
         'src/pages/Comparison.tsx',
         'src/pages/performance-values.ts',
+        'src/content/simulator-checks.json',
         'vendor/*.json',
       ),
     }
@@ -269,6 +283,7 @@ async function prerender({ template, templateFor, assets }) {
       'src/examples/catalog.ts',
       'src/content/guide/snippets.json',
     )
+    const changeNotes = json('src/content/versions.json')
     const comparisons = json('src/content/performance.json')
     const localTests = json('src/content/local-performance.json')
     const modules = new Map()
@@ -280,6 +295,7 @@ async function prerender({ template, templateFor, assets }) {
       const localized = JSON.stringify(translation)
       const reportCopy = [comparisons[locale], localTests[locale]]
       const searchKeys = [
+        changeNotes[locale],
         reportCopy,
         common,
         locale,
@@ -315,7 +331,9 @@ async function prerender({ template, templateFor, assets }) {
         const group =
           route.page === 'performance'
             ? [dependencies.performance, reportCopy]
-            : dependencies[route.page]
+            : route.page === 'versions'
+              ? [dependencies.versions, changeNotes[locale]]
+              : dependencies[route.page]
         assert.ok(group, route.page)
         const key = [common, labels, group, route, data, modules.get(module)]
         let markup = await cached(key, () => ssr.markup(route))

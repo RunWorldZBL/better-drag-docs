@@ -2077,6 +2077,37 @@ test('local benchmark explains each phase in every locale on narrow screens', as
   assert.equal(actions.size, 10)
 })
 
+test('the first screen separates move and release P95 for one active pan at the same scale', async (t) => {
+  const page = await visit(t, route('en/performance/'), 320, 740)
+  const words = JSON.parse(readFileSync('src/content/performance.json', 'utf8'))
+  const scale = JSON.parse(readFileSync('vendor/scale.json', 'utf8'))
+  const stroke = JSON.parse(readFileSync('vendor/release-cost.json', 'utf8'))
+  const move = scale.scenarios.find((s) => s.kind === 'pan' && s.count === 1000)
+  const release = stroke.results.find((s) => s.count === 1000)
+  for (const [locale, labels] of Object.entries(words)) {
+    await page.goto(new URL(route(`${locale}/performance/`), origin).href)
+    const lead = page.locator('[data-pan-lead]')
+    await lead.waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    const title = await lead.innerText()
+    assert.ok(title.includes(labels.panThousand) && title.includes('P95'), locale)
+    assert.ok(title.includes(`${scale.sources.before.version} → ${scale.sources.after.version}`))
+    assert.equal(await lead.locator('dt').count(), 2)
+    assert.deepEqual(await lead.locator('dt').allInnerTexts(), [
+      labels.moveTime,
+      labels.releaseTime,
+    ])
+    const values = await lead.locator('dd').allTextContents()
+    for (const [index, sample] of [move, release].entries()) {
+      const expected = ['before', 'after'].map((side) => sample[side].p95.toLocaleString(locale))
+      assert.equal(values[index], expected.join(' → ') + ' ms', locale)
+    }
+    assert.ok(await lead.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight), locale)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), locale)
+    if (locale === 'zh-CN') await shot(page, 'release-p95-mobile')
+  }
+})
+
 test('performance shows the measured pan change at entry and narrows the display table by metric', async (t) => {
   const page = await visit(t, route('zh-CN/performance/'), 390, 844)
   const measured = JSON.parse(readFileSync('vendor/summary.json', 'utf8'))
@@ -2207,10 +2238,81 @@ test('all four comparison commands use the same baseline and the current checkou
   assert.equal(commands.match(/--baseline \.\.\/bd-baseline/g)?.length, 3)
 })
 
+test('switching language keeps the migration guide and archived versions open at a valid URL', async (t) => {
+  const page = await visit(t, route('en/versions/#migration'), 1280, 820)
+  for (const [width, height, locale] of [
+    [1280, 820, 'ja'],
+    [390, 844, 'de'],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.waitForSelector('html[data-ready=versions]')
+    await page.locator('#migration').evaluate((el) => el.scrollIntoView())
+    await page.locator('[data-action=language]').click()
+    await page.locator(`[data-language="${locale}"]`).click()
+    await page.waitForSelector(`html[lang="${locale}"]`)
+    assert.equal(new URL(page.url()).hash, '#migration')
+    assert.ok(
+      await page
+        .locator('#migration')
+        .evaluate((el) => el.getBoundingClientRect().top < innerHeight),
+    )
+  }
+  // The immutable archives predate changelog anchors. URL generation is shared
+  // by the version picker and the static site, even when dev mode has only one version.
+  const history = await page.evaluate(async () => {
+    const { href } = await import('/src/app/context.tsx')
+    return ['#changes', '#migration'].map((hash) =>
+      href({ locale: 'ja', page: 'versions', hash }, '1.0.0-dev.2'),
+    )
+  })
+  assert.deepEqual(history, Array(2).fill('/v/1.0.0-dev.2/ja/versions/'))
+  const links = await page.evaluate(async () => {
+    const { href, versionTarget } = await import('/src/app/context.tsx')
+    const route = { page: 'performance', locale: 'ja', query: '?source=history', hash: '#local' }
+    const version = '1.0.0-dev.2'
+    return [href(route, version), versionTarget(route, version)]
+  })
+  const url = '/v/1.0.0-dev.2/ja/performance/?source=history#actual'
+  assert.deepEqual(links, [url, { hash: '#actual', url }])
+})
+
+test('localized version searches open the matching changes and private migration sections', async (t) => {
+  const page = await visit(t, route('en/guide/start/'), 390, 844)
+  const notes = JSON.parse(readFileSync('src/content/versions.json', 'utf8'))
+  for (const [locale, copy] of Object.entries(notes)) {
+    await page.goto(new URL(route(`${locale}/guide/start/`), origin).href)
+    await page.waitForSelector('html[data-ready=guide]', { timeout: 3000 })
+    const labels = JSON.parse(readFileSync(`src/locales/${locale}.json`, 'utf8'))
+    const current = pin.version === '1.0.0-dev.4'
+    for (const [section, term, expected] of [
+      [
+        'changes',
+        current ? 'pointercancel' : labels['versions.changes'],
+        current ? copy.releaseChanges : copy.scaleChanges,
+      ],
+      [
+        'migration',
+        labels['versions.migration'],
+        current ? copy.upgradeFromDev3 : copy.upgradeFromDev2,
+      ],
+    ]) {
+      await page.keyboard.press('Control+k')
+      await page.locator('dialog.search input[type=search]').fill(term)
+      await page.locator(`dialog.search a[href$="/versions/#${section}"]`).click({ timeout: 3000 })
+      await page.waitForURL(`**/versions/#${section}`)
+      assert.ok((await page.locator(`#${section}`).textContent()).includes(expected), locale)
+      assert.equal(await page.locator('[data-missing-anchor]').count(), 0)
+    }
+  }
+})
+
 test('search can take a reader straight to the measured evidence or the local test', async (t) => {
   const page = await visit(t, route('zh-CN/guide/start/'), 390, 844)
   for (const [term, section] of [
     ['P95', 'compare'],
+    ['手势松手', 'compare'],
+    ['绑定整组', 'compare'],
+    ['销毁整组', 'compare'],
     ['120 Hz', 'display'],
     ['interactjs', 'peers'],
     ['本机测试', 'local'],
@@ -2251,6 +2353,45 @@ test('setup medians and individual press timing use the selected scale on a narr
   assert.equal(await detail.locator('[data-phase-case]').count(), 3)
 })
 
+test('the pan summary keeps whole-group medians separate from release percentiles', async (t) => {
+  const page = await visit(t, route('en/performance/#compare'), 320, 740)
+  const card = page.locator('#compare')
+  const summary = card.locator('details summary')
+  const raw = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).scenarios
+  const strokes = JSON.parse(readFileSync('vendor/release-cost.json', 'utf8')).results
+  for (const row of raw.filter((r) => r.kind === 'pan')) {
+    await card.getByRole('button', { name: row.count.toLocaleString('en'), exact: true }).tap()
+    const stroke = strokes.find((sample) => sample.count === row.count)
+    for (const p of ['p95', 'p99']) {
+      await card.getByRole('button', { name: p.toUpperCase(), exact: true }).tap()
+      const text = await summary.innerText()
+      assert.ok(text.includes('Pan gesture'), text)
+      assert.ok(
+        text.includes(`${p.toUpperCase()} · ${stroke.before[p]} → ${stroke.after[p]} ms`),
+        text,
+      )
+      for (const field of ['mountMs', 'destroyMs']) {
+        const pair = ['before', 'after'].map((side) => {
+          const runs = row[side].rounds.map((r) => r[field]).sort((a, b) => a - b)
+          return ((runs[1] + runs[2]) / 2).toLocaleString('en')
+        })
+        assert.ok(text.includes(`Median · ${pair.join(' → ')} ms`), text)
+      }
+      assert.ok(await summary.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+      // A lone percentage below a timing row can look like the next metric's change.
+      const separated = await summary.locator('.compare-release').evaluateAll(
+        (rows) =>
+          rows.filter((metric) => {
+            const title = metric.firstElementChild.getBoundingClientRect()
+            const change = metric.lastElementChild.getBoundingClientRect()
+            return change.top >= title.bottom
+          }).length,
+      )
+      assert.equal(separated, 0, text)
+    }
+  }
+})
+
 test('the closed disclosure shows release timings even when movement improves', async (t) => {
   const page = await visit(t, route('en/performance/#compare'), 320, 740)
   const card = page.locator('#compare')
@@ -2288,4 +2429,109 @@ test('release figures are separate from the move trace and use all eighty comple
       }
     }
   }
+})
+
+test('number fields distinguish their actual limits from the associated sliders', async (t) => {
+  for (const [demo, key, label, limits, value] of [
+    ['virtual', 'count', 'Items', '100 – 10000', '10000'],
+    ['photo', 'warmth', 'Warmth', '-100 – 100', '-40'],
+    ['transform', 'sensitivity', 'Sensitivity', '0.001 – 0.01', '0.006'],
+  ]) {
+    const page = await visit(t, route(`en/lab/${demo}/`))
+    const row = page.locator(`.param-${key}`)
+    await row.waitFor({ timeout: 3000 })
+    const number = row.getByRole('spinbutton', { name: `${label} (Range ${limits})`, exact: true })
+    assert.equal(await number.count(), 1, await row.ariaSnapshot())
+    const slider = row.getByRole('slider', { name: label, exact: true })
+    await number.fill(value)
+    await number.press('Enter')
+    assert.equal(await slider.inputValue(), value)
+    if (demo === 'virtual')
+      assert.equal(
+        await page.getByRole('spinbutton', { name: 'Speed (px/s)', exact: true }).count(),
+        1,
+      )
+  }
+})
+
+test('search announces the active link and the current Escape action without taking IME keys', async (t) => {
+  const page = await visit(t, route('zh-CN/'))
+  await page.keyboard.press('Control+k')
+  const dialog = page.locator('dialog.search')
+  const field = dialog.getByRole('searchbox')
+  const picked = dialog.getByRole('link').and(dialog.locator('[aria-current=true]'))
+  await field.fill('drag')
+  await dialog.locator('[data-result]').first().waitFor({ timeout: 3000 })
+  const check = async (position) => {
+    assert.equal(await picked.count(), 1)
+    const label = await picked.locator('b').innerText()
+    assert.equal(await picked.getAttribute('data-picked'), 'true')
+    const status = await dialog.getByRole('status').innerText()
+    assert.ok(status.includes(label) && status.includes(`${position} /`), status)
+    assert.ok(await field.evaluate((el) => el === document.activeElement))
+  }
+  await check(1)
+  await field.press('ArrowDown')
+  await check(2)
+  const target = await picked.getAttribute('href')
+  for (const key of ['ArrowDown', 'ArrowUp', 'Enter', 'Escape']) {
+    assert.equal(
+      await field.evaluate(
+        (el, key) =>
+          el.dispatchEvent(
+            new KeyboardEvent('keydown', {
+              key,
+              isComposing: true,
+              bubbles: true,
+              cancelable: true,
+            }),
+          ),
+        key,
+      ),
+      true,
+    )
+  }
+  await check(2)
+  assert.equal(await field.inputValue(), 'drag')
+  await field.press('ArrowUp')
+  await check(1)
+  const hint = async (label) => {
+    assert.ok((await dialog.locator('.search-keys').innerText()).includes(label))
+    assert.ok(
+      (
+        await field.evaluate(
+          (el) => document.getElementById(el.getAttribute('aria-describedby')).textContent,
+        )
+      ).includes('Esc ' + label),
+    )
+  }
+  await hint('清空')
+  await field.press('Escape')
+  assert.equal(await field.inputValue(), '')
+  await hint('关闭')
+  assert.equal(await picked.count(), 0)
+  await field.fill('no-match-987654321')
+  assert.equal(await picked.count(), 0)
+  assert.ok((await dialog.getByRole('status').innerText()).includes('没有'))
+  await field.fill('drag')
+  await field.press('ArrowDown')
+  await field.press('Enter')
+  await page.waitForURL(new URL(target, origin).href, { timeout: 3000 })
+})
+
+test('Escape clears a non-empty search when focus has moved to its results', async (t) => {
+  const page = await visit(t, route('de/'))
+  await page.keyboard.press('Control+k')
+  const dialog = page.locator('dialog.search')
+  const field = dialog.getByRole('searchbox')
+  await field.fill('drag')
+  await dialog.locator('[data-result]').first().waitFor({ timeout: 3000 })
+  await field.press('Tab')
+  assert.ok(await page.locator('dialog.search a:focus').count())
+  await page.keyboard.press('Escape')
+  assert.ok(await dialog.isVisible())
+  assert.equal(await field.inputValue({ timeout: 1000 }), '')
+  assert.ok(await field.evaluate((el) => document.activeElement === el))
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden', timeout: 2000 })
 })

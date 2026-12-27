@@ -2,9 +2,17 @@ import { pinyin } from 'pinyin-pro'
 import localPerformance from '../content/local-performance.json'
 import metrics from '../content/performance.json'
 import { catalog, ids } from '../examples/catalog.ts'
-import { type Locale, type Page, pages, type Translate } from './context.tsx'
+import {
+  type Locale,
+  type Page,
+  pages,
+  publicPreview,
+  release,
+  type Translate,
+} from './context.tsx'
 import { articles, snippet, topics } from './data.ts'
 import { describe, notes, symbols } from './reference.ts'
+import { releaseNotes } from './release-notes.ts'
 
 import { normalize, type SearchItem } from './search-query.ts'
 
@@ -91,6 +99,10 @@ export function createIndex(locale: Locale, t: Translate) {
     }
   }
   for (const page of pages) add(page, '', '', t(`nav.${page}`), 'Better Drag', page)
+  const { history, migration } = releaseNotes(locale, release.version, publicPreview)
+  const preview = `v${release.version}`
+  add('versions', '', 'changes', t('versions.changes'), preview, history.join(' '))
+  if (migration) add('versions', '', 'migration', t('versions.migration'), preview, migration)
   const stats = metrics[locale]
   const local = localPerformance[locale]
   add(
@@ -103,6 +115,14 @@ export function createIndex(locale: Locale, t: Translate) {
       'P50 P95 P99',
       stats.drag,
       stats.pan,
+      stats.moveTime,
+      stats.releaseTime,
+      stats.mountMs,
+      stats.startMs,
+      stats.destroyMs,
+      stats.phases,
+      stats.phaseMethod,
+      stats.releaseMethod,
       stats.list,
       stats.grid,
       stats.cross,

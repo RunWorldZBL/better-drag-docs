@@ -12,8 +12,16 @@ import { changePage, motionReduced, revealContent } from './motion.ts'
 import { loadRoute } from './views.tsx'
 
 type Offset = { top: number; id: string }
-function nearTop(): Offset | undefined {
+function nearTop(route?: Route): Offset | undefined {
   const top = (document.querySelector('.main-header')?.clientHeight ?? 0) + 44
+  // A short final section may never scroll as high as the sticky header.
+  // Keep its explicit anchor while the reader can still see that heading.
+  if (route?.page === 'versions' && route.hash) {
+    const section = document.getElementById(route.hash.slice(1))
+    const y = section?.getBoundingClientRect().top
+    if (section && y !== undefined && y > top && y < window.innerHeight)
+      return { top: y, id: section.id }
+  }
   const article = document.querySelectorAll<HTMLElement>(
     '.reading-pane [id], .report-main section[id], .home-demos[id]',
   )
@@ -97,7 +105,7 @@ export function useNavigation(initial: Route, close: () => void) {
           : null
       const commit = () => {
         if (ticket !== sequence.current) return
-        const offset = translate ? nearTop() : undefined
+        const offset = translate ? nearTop(route) : undefined
         if (offset && next.hash) next.hash = url.hash = `#${offset.id}`
         const y = window.scrollY
         if (replace) history.replaceState({ y }, '', url)

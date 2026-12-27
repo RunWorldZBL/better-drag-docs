@@ -74,8 +74,8 @@ await open(
         ),
         buttons,
       )
-      const controls = await checkIcons(read, '.bdx-tool', 'path', 1, 5)
-      await capture(() => screenshot(`${locale}-transform`), controls, physical)
+      const controls = () => checkIcons(read, '.bdx-tool', 'path', 1, 5)
+      await capture(read, () => screenshot(`${locale}-transform`), controls, physical)
       for (const [index, degrees] of [
         [2, -15],
         [4, 0],
@@ -96,8 +96,8 @@ await open(
       await visit('board', '.bd-sort-card', '?gripOnly=true', locale)
       await checkText('.bd-sort-scroll-tip', grip, body)
       await checkText('.bd-sort-title', card, body)
-      const handles = await checkIcons(read, '.bd-sort-board-grip', 'circle', 6, 6)
-      await capture(() => screenshot(`${locale}-board`), handles, physical)
+      const handles = () => checkIcons(read, '.bd-sort-board-grip', 'circle', 6, 6)
+      await capture(read, () => screenshot(`${locale}-board`), handles, physical)
     }
   },
   { screenshots },
@@ -124,10 +124,35 @@ async function checkIcons(read, selector, shape, count, expected) {
   return visible
 }
 
+// Text can be opaque while the entire demo is fading in. Sample the stage
+// and its SVGs across two polls before taking fresh hit-test coordinates.
+function stageLayout() {
+  const stage = document.querySelector('.lab-stage[aria-busy=false]')
+  if (!stage) return null
+  for (let node = stage; node; node = node.parentElement) {
+    const style = getComputedStyle(node)
+    if (style.visibility !== 'visible' || style.opacity !== '1') return null
+    if (node.getAnimations().some((a) => a.pending || a.playState === 'running')) return null
+  }
+  const boxes = [stage, ...stage.querySelectorAll('svg')].map((node) =>
+    node.getBoundingClientRect(),
+  )
+  if (!boxes[0].width || !boxes[0].height || document.fonts.status !== 'loaded') return null
+  return JSON.stringify(boxes)
+}
+
 // A cold WebView can report loaded fonts and hit targets before the compositor
 // presents its first frame. Require visible ink in each icon on the device.
-async function capture(screenshot, icons, physical) {
+async function capture(read, screenshot, getIcons, physical) {
+  let previous
   for (let attempt = 0; attempt < 10; attempt++) {
+    const layout = await read(stageLayout)
+    if (!layout || layout !== previous) {
+      previous = layout
+      await wait(200)
+      continue
+    }
+    const icons = await getIcons()
     const png = PNG.sync.read(screenshot())
     const painted = icons.every(({ x, y, width, height }) => {
       const [left, top] = physical({ x, y })
@@ -146,5 +171,5 @@ async function capture(screenshot, icons, physical) {
     if (painted) return
     await wait(200)
   }
-  assert.fail('Device screenshot has blank icon regions')
+  assert.fail('Demo did not settle or device screenshot has blank icon regions')
 }

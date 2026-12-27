@@ -51,6 +51,16 @@ xcrun simctl shutdown "$sim"
 
 [触摸测试](../tests/export-native/ios-gallery.swift) 逐页切换入口、拖动、捏合、旋转、点击及长按。仅在辅助动作测试中，临时外壳显示[两个测试按钮](../tests/export-native/ios-actions.swift)，通过 UIKit 向具有可调整特征的原生视图发送增加和减少动作。断言读取屏幕上可访问视图的位置。双指检查从 XCUITest 截图核对面积及方向变化，方块朝向以 90° 为周期，不能据此推断连续旋转的完整角度。测试结果包和导出的截图保存在本页前述结果目录中。
 
+## 2026-12-27 · dev.4
+
+基于[五版私有站点](https://github.com/RunWorldZBL/better-drag-docs/commit/ecf9791f8691343c8a1106810a4be1ca9ad176bf)和[库 bbc750a](https://github.com/RunWorldZBL/better-drag/commit/bbc750a49a5e5b1abfa0b5c9f56e50921c086c50)。Chrome 从冻结页面实际下载九份默认英文示例，逐一核对 63 个 ZIP 成员。每份解压到独立空目录，使用存有依赖的 npm 缓存离线安装。核对安装清单、模块解析与本地库包的 96 个文件，再检查各自的原始 tsconfig。九份均通过。
+
+在另一个共享消费工程运行九个组件。React Native 0.89.1、React 19.3.1、TypeScript 6.0.3。两套类型检查、9 项 Jest、iOS 和 Android 的 Metro 与 Release 构建通过。通过源码映射核对各组件和安装后的模块。Android APK 包含的 Hermes 字节码与构建输出一致，iOS 应用中的字节码与独立重编的结果一致。
+
+- iPhone 17 模拟器，iOS 27.0。辅助增减、拖动、手势识别和双指变换共 4 项 XCUITest 通过，无跳过。辅助增减检查目标响应，不判断 VoiceOver 实际朗读。
+- Android API 34 模拟器。九个入口通过。自由拖动和受控拖动均移动 170 × 81 像素，水平限制为 170 × 0，网格吸附为 210 × 105，双指放大至约 1.70 倍并旋转约 28.1°。
+- 两端按顺序测试，保留截图和构建证据。独立安装和类型检查覆盖每个 ZIP，原生交互通过同一个消费工程执行，未覆盖全部参数组合或实体设备。
+
 ## 2026-12-27 · dev.3
 
 从[官网构建](https://github.com/RunWorldZBL/better-drag-docs/commit/9971e643256dd4fd6718a61508863e411f048511)的离线页面下载九个使用英文默认值的 React Native 项目。对照独立执行打包逻辑生成的 ZIP，逐一核对 63 个文件。[库 d137f3b](https://github.com/RunWorldZBL/better-drag/commit/d137f3b7ad88811d8c305665723cc8940c6c00f7) 的安装包 SHA-256 为 `84f5e220693a1bb7180a7f7dc583d1e4f13833be3aa73c0c07472d453e82bfb1`。

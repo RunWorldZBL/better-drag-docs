@@ -43,12 +43,22 @@
 
 ## 对照数据的来源
 
-同步 dev.3 时保留 dev.2 的归档与 Git 历史。库仓先验证长期驻留、[性能证据和门槛](https://github.com/RunWorldZBL/better-drag/blob/main/docs/performance-gates.md)。同步程序会验证受测代码是打包提交的祖先，核对两者的包源码、版本描述和依赖锁，拒绝缺少原始数据、旧版驻留证据或不一致的采样。测完以后提交的报告和说明可以使两个提交号不同。
+同步 dev.4 时保留 [dev.3 归档](../archives/1.0.0-dev.3.json)及更早的历史版本。开发预览直接对比相邻版本，避免跨过出现退化的版本。库仓先验证长期驻留、[性能证据和门槛](https://github.com/RunWorldZBL/better-drag/blob/main/docs/performance-gates.md)。同步程序会验证受测代码是打包提交的祖先，核对两者的包源码、版本描述和依赖锁，拒绝缺少原始数据、旧版驻留证据或不一致的采样。测完以后提交的报告和说明可以使两个提交号不同。
 
-- `vendor/artifact.json` 的 `comparisons` 记录规模、松手、屏幕和开源对照的 SHA-256。原始 JSON 由用户点击下载。Gzip 历史数据取自经过摘要校验的 dev.2 归档。
+- `vendor/artifact.json` 的 `comparisons` 记录规模、松手、屏幕和开源对照的 SHA-256。原始 JSON 由用户点击下载。Gzip 历史数据取自经过摘要校验的上一版归档，构建时还会逐项对照解压出的 `release.json`。
 - [图表提取](../tools/report-data.ts)从每轮样本重算分位数、回调频率和长间隔数，生成 `vendor/summary.json`。不要手填图表读数。首页上方的核心体积入口可打开性能页。
-- 旧版本没有新增的四个章节。切换前会在对应版本的入口提示缺失章节，列出替代入口并定位到浏览器测量。切换已存在的章节仍保留原锚点。切至不包含驻留报告的 dev.0 时定位到内存章节。
-- 改动某一种语言的性能文案时，同步刷新该语言的搜索和性能页。新增字符按[离线字体说明](../vendor/fonts/README.md)核对。先跑 `./tools/dev check`，再用 `./tools/dev exec node tools/test-mutation.mjs` 验证缓存。
+- dev.3 和 dev.4 之间保留 `#compare`、`#display`、`#peers`、`#local`。切换到没有这些章节的 dev.0 至 dev.2 时，版本入口会注明缺失章节并定位到浏览器测量。切至不包含驻留报告的 dev.0 时定位到内存章节。dev.0 至 dev.3 不包含新版的 `#changes` 或 `#migration` 定位，选择版本前会提示改到版本历史页。
+- 仅改动某一种语言的[迁移文案](../src/content/versions.json)时，只重建该语言的版本页及搜索索引。版本变更可直接搜索，安装包迁移指南仅在完整私有预览中提供。改动一种语言的性能文案时，同步刷新该语言的搜索和性能页。新增字符按[离线字体说明](../vendor/fonts/README.md)核对。先跑 `./tools/dev check`，再用 `./tools/dev exec node tools/test-mutation.mjs` 验证缓存。
+
+## 从 dev.3 迁移到 dev.4
+
+替换安装包后重新安装，检查 `gestures()` 中会发起下一次按下的结束回调。库首次观察到本次松手或取消事件时，只有当时已在跟踪该指针的手势会话能收到该事件。例如 A 结束时立即按下 B，即便复用同一个 `pointerId`，旧事件也不会结束 B。B 自己的后续松手或取消事件仍可正常结束新会话。
+
+对同一次原生 `pointermove`、`pointerup` 或 `pointercancel`，处理该触点的 `gestures()` 绑定按创建顺序执行。即使在嵌套元素中子元素先收到按下，先创建的父绑定也会先处理该事件。浏览器可在原生回调之间执行微任务。若应用在创建各绑定之间穿插注册同阶段的 `window` 监听器，库不保证与这些监听器的相对顺序。页面隐藏时只为活动会话注册通知。应用也不应依赖 `document` 的 `visibilitychange` 监听器与手势取消回调的先后关系。
+
+对照页首屏在 1,000 个绑定中只激活一个平移手势，分别显示移动与松手的 P95。切换规模后，移动采用每版四轮、每轮 96 次移动的样本。松手使用独立鼠标测试，每版四轮、每轮 20 次。绑定和销毁按整组计时，首次按下只操作一个元素，三者均取四轮中位数。切换百分位不改变这三个中位数。
+
+模拟器验收与报告同步分开。用当前包在 iOS 模拟器和 Android 模拟器复测拖动、复位、缩放和旋转并记录结果后，将 `vendor/artifact.json` 中的版本和安装包 SHA-256 加入[模拟器验收记录](../src/content/simulator-checks.json)。只有版本和摘要都匹配，性能页才显示双端测试结果。真机结论另行记录。
 
 ## 构建失败与回退
 
