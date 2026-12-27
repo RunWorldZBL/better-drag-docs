@@ -69,6 +69,21 @@ export async function checkContacts({ page, stage, task, report, latest }) {
 // A recorded tap or keyboard session does not exercise a two-touch, overflow or interruption case.
 export async function checkSpecificActions({ page, stage, task, report, latest }) {
   await page.reload()
+  await task.selectOption('keep')
+  await stage.tap()
+  const tap = await latest()
+  assert.match(tap, /touch · tap[^#]*点击 1/)
+  await stage.dispatchEvent('click', { detail: 1 })
+  assert.equal(await latest(), tap)
+  assert.equal(await page.getByLabel('人工感受').inputValue(), '未评价')
+  assert.ok(await page.getByText(/本轮检测到合成事件/).isVisible())
+  await page.getByText('专项待测', { exact: true }).click()
+  assert.match(
+    await page.getByRole('list', { name: '专项待测' }).innerText(),
+    /取消后保留 · 手指拖动中取消/,
+  )
+
+  await page.reload()
   for (const choice of ['takeover', 'continuous', 'keep']) {
     await task.selectOption(choice)
     await stage.press('ArrowRight')
@@ -79,11 +94,8 @@ export async function checkSpecificActions({ page, stage, task, report, latest }
   for (const label of ['双指接管', '连续交接', '取消后保留'])
     assert.ok((await pending()).includes(label))
 
-  // A previous scripted event must neither qualify by itself nor disqualify later gestures.
-  await stage.dispatchEvent('wheel', { deltaY: 3 })
-  // Feed two contacts through the isolated browser's touch emulator.
   const cdp = await page.context().newCDPSession(page)
-  await task.selectOption('takeover')
+  await task.selectOption('restore')
   await stage.scrollIntoViewIfNeeded()
   let box = await stage.boundingBox()
   const touch = (type, offsets) =>
@@ -91,6 +103,36 @@ export async function checkSpecificActions({ page, stage, task, report, latest }
       type,
       touchPoints: offsets.map((x, id) => ({ x: box.x + x, y: box.y + box.height / 2, id })),
     })
+  // Interrupt a browser-originated active drag with an untrusted event. Resolve the
+  // live contact only inside its event listener, never persist its identifier.
+  await stage.evaluate((el) => {
+    el.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!event.isTrusted || !el.hasPointerCapture(event.pointerId)) return
+        el.dispatchEvent(
+          new PointerEvent('lostpointercapture', {
+            pointerId: event.pointerId,
+            pointerType: 'touch',
+            bubbles: true,
+          }),
+        )
+      },
+      { once: true },
+    )
+  })
+  await touch('touchStart', [30])
+  await touch('touchMove', [55])
+  await touch('touchEnd', [])
+  assert.match(await latest(), /touch · cancel · "lostcapture"[^#]*最大偏移 25 px/)
+  assert.match(await pending(), /取消后复位 · 手指拖动中取消/)
+  assert.ok(await page.getByText(/本轮检测到合成事件/).isVisible())
+
+  // A previous scripted event must neither qualify by itself nor disqualify later gestures.
+  await stage.dispatchEvent('wheel', { deltaY: 3 })
+  await task.selectOption('takeover')
+  await stage.scrollIntoViewIfNeeded()
+  box = await stage.boundingBox()
   await touch('touchStart', [30])
   await touch('touchMove', [45])
   await touch('touchStart', [45, 85])
@@ -155,6 +197,7 @@ export async function checkSpecificActions({ page, stage, task, report, latest }
   })
   const markdown = await report()
   assert.match(markdown, /连续交接\n\ntouch · settled[^#]*内容 40 px · settled · 提交 1/)
+  assert.match(markdown, /专项待测[^#]*取消后复位 · 手指拖动中取消/)
   assert.match(markdown, /专项待测[^#]*连续交接/)
   assert.match(markdown, /专项待测[^#]*取消后保留/)
   assert.doesNotMatch(markdown, /专项待测[^#]*双指接管/)
