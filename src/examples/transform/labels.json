@@ -160,13 +160,13 @@
     "transform.touchMove": "1 本指で移動、ピンチで拡大・縮小。"
   },
   "ko": {
-    "transform.transform": "끌어서 이동하고 두 손가락이나 휠로 확대하세요.",
+    "transform.transform": "끌어서 이동하고 두 손가락이나 휠로 확대하거나 축소하세요.",
     "transform.zoomIn": "확대",
     "transform.zoomOut": "축소",
     "transform.clockwise": "오른쪽 회전",
     "transform.counter": "왼쪽 회전",
     "transform.fit": "보기 초기화",
-    "transform.resize": "모서리를 끌어 크기를 조절하고 슬라이더로 회전하세요.",
+    "transform.resize": "변이나 모서리를 끌어 크기를 조절하고 슬라이더로 회전하세요.",
     "transform.angle": "각도",
     "transform.handle": "크기 조절 핸들",
     "transform.edge.nw": "왼쪽 위 모서리",
@@ -194,10 +194,10 @@
     "transform.flick": "튕기기",
     "transform.edge": "가장자리 스와이프",
     "transform.cancel": "취소됨",
-    "transform.keyboardAlign": "도형을 선택해 끄세요. Shift + 방향키로 맞추고 방향키로 미세 조정하세요.",
+    "transform.keyboardAlign": "도형을 선택한 뒤 드래그하세요. Shift + 방향키로 맞추고 방향키만 눌러 미세 조정하세요.",
     "transform.touchSplit": "구분선을 끌어 양쪽 너비를 조절하세요.",
     "transform.touchSequence": "길게 누른 뒤 손을 떼지 않고 끌어 보세요.",
-    "transform.touchMove": "한 손가락으로 끌고 두 손가락으로 확대하세요."
+    "transform.touchMove": "한 손가락으로 끌고 두 손가락으로 확대하거나 축소하세요."
   },
   "de": {
     "transform.transform": "Ziehen zum Verschieben. Mit zwei Fingern oder Mausrad zoomen.",
