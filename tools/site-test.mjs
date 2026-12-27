@@ -2310,6 +2310,16 @@ test('the pan summary keeps whole-group medians separate from release percentile
         assert.ok(text.includes(`Median · ${pair.join(' → ')} ms`), text)
       }
       assert.ok(await summary.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+      // A lone percentage below a timing row can look like the next metric's change.
+      const separated = await summary.locator('.compare-release').evaluateAll(
+        (rows) =>
+          rows.filter((metric) => {
+            const title = metric.firstElementChild.getBoundingClientRect()
+            const change = metric.lastElementChild.getBoundingClientRect()
+            return change.top >= title.bottom
+          }).length,
+      )
+      assert.equal(separated, 0, text)
     }
   }
 })
