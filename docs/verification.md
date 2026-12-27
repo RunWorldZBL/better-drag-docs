@@ -9,7 +9,7 @@
 | 检查 | 观察结果与证据 |
 | --- | --- |
 | 完整性 | [声明提取](../tools/reference.mjs)从 12 个入口建立 124 个唯一符号及其成员。每个参考项有十语说明和可检查代码。通过[安装包内容对照](../tests/release.test.ts)核对锁文件、实际运行时和类型。 |
-| 指南与参考 | [指南](../tools/check-guide.mjs)使用实际工件检查 Web 与 React Native 片段。[参考](../tools/check-reference.mjs)逐条编译。开发版 dev.3 的 124 个符号与 382 个成员共有 506 个示例。325 个共享模块在 Node 执行，141 个 Web 模块在 Chrome 执行，40 个原生模块进行类型检查。运行还覆盖七个 React 挂载和拖动源与投放区的组合。 |
+| 指南与参考 | [指南](../tools/check-guide.mjs)使用实际工件检查 Web 与 React Native 片段。[参考](../tools/check-reference.mjs)逐条编译。开发版 dev.4 的 124 个符号与 382 个成员共有 506 个示例。325 个共享模块在 Node 执行，141 个 Web 模块在 Chrome 执行，40 个原生模块进行类型检查。运行还覆盖七个 React 挂载和拖动源与投放区的组合。 |
 | 用户路径 | [浏览器回归](../tools/site-test.mjs)验证主页方向、焦点、窄屏设置、历史记录、分享、搜索、拼音、收藏、开发工具及参数跳转。[交互测试](../tools/test-demo-access.mjs)检查全部 27 个示例，覆盖亮暗、键盘、触摸和 axe。 |
 | 曲线与事件 | [曲线回归](../tools/test-trace.mjs)覆盖 27 种示例、十语 320 px 视口、单点和双点、按键超过 480 次后的时间窗与复位。 |
 | 下载 | [下载复验](../tools/test-downloads.mjs)生成 81 个 Web 项目与 9 个原生项目。验证同一包、源码、语言和 README。Web 入口断网打开。核对实际解包安装、项目编译、浏览器组件和损坏包拦截。 |
@@ -19,15 +19,21 @@
 
 ## 版本与原始数据
 
-当前 [dev.3 绑定](../vendor/artifact.json) 记录打包提交和六份原始报告的摘要。[dev.2](../archives/1.0.0-dev.2.json)、[dev.1](../archives/1.0.0-dev.1.json) 和 [dev.0](../archives/1.0.0-dev.0.json) 的历史代码和下载仍相互独立。dev.2 采用官网 [9e807ab](https://github.com/RunWorldZBL/better-drag-docs/commit/9e807ab76f16179c15eda982fedf5680db6066ce) 归档，配套库为 [70fe998](https://github.com/RunWorldZBL/better-drag/commit/70fe998110c56749c3f7ea56e57d14ad4f3e3f13)。
+当前 [dev.4 绑定](../vendor/artifact.json) 记录打包提交和六份原始报告的摘要。[dev.3 归档](../archives/1.0.0-dev.3.json)固定在官网提交 [0b484fd](https://github.com/RunWorldZBL/better-drag-docs/commit/0b484fd408d6b186b07ef704d9927f3193ad8530)。[dev.2](../archives/1.0.0-dev.2.json)、[dev.1](../archives/1.0.0-dev.1.json) 和 [dev.0](../archives/1.0.0-dev.0.json) 的历史代码和下载仍相互独立。dev.2 采用官网 [9e807ab](https://github.com/RunWorldZBL/better-drag-docs/commit/9e807ab76f16179c15eda982fedf5680db6066ce) 归档，配套库为 [70fe998](https://github.com/RunWorldZBL/better-drag/commit/70fe998110c56749c3f7ea56e57d14ad4f3e3f13)。
 
-[规模对照](../vendor/scale.json)含 15 组，每版每组 4 × 96 个移动样本。切换规模和百分位时用实际数据复算。绑定、按下和销毁另取四轮中位数。[独立松手测试](../vendor/release-cost.json)覆盖四种手势绑定规模，每版每组有 4 × 20 次可信松手事件。手势结束回调必须在对应的松手事件分发期间触发且只触发一次。移动加快的同时，万绑定的松手 P95 从 4.6 毫秒增加到 11.5 毫秒。[前台 Chrome](../vendor/display.json) 在同一显示器上验证 60、120 和 144 Hz。浏览器间隔与处理耗时来自两次独立的操作。[开源对照](../vendor/comparison.json)按每种任务显示实际参加的实现，双触点仅对照两版 Better Drag。点击下载后按文件校验 SHA-256。
+[规模对照](../vendor/scale.json)含 15 组，每版每组 4 × 96 个移动样本。切换规模和百分位时用实际数据复算。绑定、按下和销毁另取四轮中位数。[独立松手测试](../vendor/release-cost.json)覆盖四种手势绑定规模，每版每组有 4 × 20 次可信松手事件。手势结束回调必须在对应的松手事件分发期间触发且只触发一次。上版与 dev.2 比较时，万绑定松手 P95 从 4.6 增至 11.5 毫秒。本次直接比较 dev.3 和 dev.4，千绑定从 1.2 降到 0.2 毫秒，万绑定从 11.1 降到 0.2 毫秒。单个绑定仍为 0.2 毫秒。两次追加测量都通过原门槛，展示组按千绑定整组销毁中位数选择。[三组原始数据和未通过的读数](https://github.com/RunWorldZBL/better-drag/blob/bbc750a49a5e5b1abfa0b5c9f56e50921c086c50/docs/performance-evidence/README.md)均保留。[前台 Chrome](../vendor/display.json) 在同一显示器上验证 60、120 和 144 Hz。浏览器间隔与处理耗时来自两次独立的操作。[开源对照](../vendor/comparison.json)按每种任务显示实际参加的实现，双触点仅对照两版 Better Drag。点击下载后按文件校验 SHA-256。
 
 本机测试只在读者操作后运行。两条路径分别向隐藏元素派发 60 批、每批 64 个合成移动，另预热一批。它包含构造事件和更新样式的时间。离开、页面失焦、按 Escape、中途取消和清理失败均有检查。不要与实体显示器实验的输入计时混为一谈。另提供 [Android WebView](../tests/mobile-web/android/README.md) 及 [iOS WKWebView](../tests/mobile-web/ios/README.md) 的系统触控复验。
 
-[性能基准](../vendor/performance.json)及[两小时对照实验](../vendor/soak.json)与库仓原始数据逐字节一致。浏览器从性能页下载后复核对应的 SHA-256。核对时间轴时，每种语言都用键盘依次选择 25 个样本，读数按相同区域设置与原始字节数对照。两条曲线以预热后的驻留起点为基准，每个时间点表达强制回收后的 JS 堆差值。更多边界和方法见[库仓测量说明](https://github.com/RunWorldZBL/better-drag/blob/d137f3b7ad88811d8c305665723cc8940c6c00f7/docs/performance.md)。
+[性能基准](../vendor/performance.json)及[两小时对照实验](../vendor/soak.json)与库仓原始数据逐字节一致。浏览器从性能页下载后复核对应的 SHA-256。核对时间轴时，每种语言都用键盘依次选择 25 个样本，读数按相同区域设置与原始字节数对照。两条曲线以预热后的驻留起点为基准，每个时间点表达强制回收后的 JS 堆差值。更多边界和方法见[库仓测量说明](https://github.com/RunWorldZBL/better-drag/blob/bbc750a49a5e5b1abfa0b5c9f56e50921c086c50/docs/performance.md)。
 
 通过两端预览测试时额外设置 `PREVIEW_TEST_LAN` 为本机私网地址，再运行 `./tools/dev exec node --test tools/test-preview-pair.mjs`。10 项均通过，包含占用端口时的清理，以及两端校验失败保留原版本。
+
+### dev.4 的数据来源
+
+当前十语版本把松手和移动分列，装卸时间使用四轮中位数。基线保留[原版 dev.3 的统计](https://github.com/RunWorldZBL/better-drag/blob/d137f3b7ad88811d8c305665723cc8940c6c00f7/docs/performance.md)。[当前包](https://github.com/RunWorldZBL/better-drag/blob/bbc750a49a5e5b1abfa0b5c9f56e50921c086c50/publish.json)与[实际测量提交](https://github.com/RunWorldZBL/better-drag/blob/26f545c4ae2a96da646c486cb78a448e5ad3a916/publish.json)的包源码、版本定义及锁文件一致。安装包 SHA-256 为 `d9c145a5e55d02d48e48a4374460099da4ff3e678373ac595dcd1fe91c851775`。
+
+[模拟器标记](../src/content/simulator-checks.json)同时匹配版本与安装包摘要。两端在测量提交的源码上复验拖动、复位、捏合与旋转。对应候选包与官网包逐文件比对，除中英文 README 中的提交信息外，运行时、类型与清单未变。完整设备记录另见[库仓核验](https://github.com/RunWorldZBL/better-drag/blob/bbc750a49a5e5b1abfa0b5c9f56e50921c086c50/docs/verification.md)。
 
 ## 移动浏览器
 
