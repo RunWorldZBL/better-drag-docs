@@ -214,6 +214,34 @@ try {
         layout.content <= layout.width + 1 && layout.height < 500 && layout.tools,
         lang + id + JSON.stringify(layout),
       )
+      if (id === 'resize') {
+        const names = await page
+          .locator('button[data-edge]')
+          .evaluateAll((buttons) => buttons.map((btn) => btn.getAttribute('aria-label')))
+        assert.equal(new Set(names).size, 8, lang)
+        for (const name of names) {
+          assert.ok(name?.includes(labels[lang]['transform.handle']), lang)
+          assert.doesNotMatch(name, /\b(?:N|NE|E|SE|S|SW|W|NW)$/, lang)
+          assert.equal(await page.getByRole('button', { name, exact: true }).count(), 1, lang)
+        }
+        if (lang === 'zh-CN') {
+          for (const [edge, direction] of Object.entries({
+            nw: '左上角',
+            n: '上边',
+            ne: '右上角',
+            e: '右边',
+            se: '右下角',
+            s: '下边',
+            sw: '左下角',
+            w: '左边',
+          }))
+            assert.ok(
+              (await page.locator(`[data-edge=${edge}]`).getAttribute('aria-label')).includes(
+                direction,
+              ),
+            )
+        }
+      }
       if (lang === 'zh-CN') await shot(`${id}-portrait`)
     }
   }
