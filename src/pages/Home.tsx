@@ -14,7 +14,8 @@ export function Home() {
         <div className="hero-copy">
           <a className="version-note" href={link('performance')}>
             <span />
-            {t('home.core')} · {(release.sizes['./core'].gzip / 1024).toFixed(2)} KiB{' '}
+            {t('home.core')} · {(release.sizes['./core'].gzip / 1024).toFixed(2)} KiB ·{' '}
+            {t('nav.performance')}
             <Icon name="arrow-right-s-line" />
           </a>
           <h1>Better Drag</h1>

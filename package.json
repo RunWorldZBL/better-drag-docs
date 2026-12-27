@@ -1,7 +1,7 @@
 {
   "name": "better-drag-docs",
   "private": true,
-  "version": "1.0.0-dev.2",
+  "version": "1.0.0-dev.3",
   "type": "module",
   "license": "MIT",
   "packageManager": "pnpm@10.33.1",
@@ -42,7 +42,7 @@
     "@types/qrcode": "1.5.6",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "better-drag": "file:vendor/1cf13c4e52c11937/better-drag-1.0.0-dev.2.tgz",
+    "better-drag": "file:vendor/84f5e220693a1bb7/better-drag-1.0.0-dev.3.tgz",
     "country-flag-icons": "1.6.20",
     "fflate": "0.8.4",
     "jsqr": "1.4.0",

@@ -46,7 +46,10 @@ export function corpus(locale) {
       words,
       /^(nav\.(skip|guide|examples|lab|api|inspector|performance|versions|search)|footer\..*|common\.(copy|menu))$/,
     ),
-    home: text(words, /^(home\.(?!grip|disc|flower)|demo\.(free|inertia|snap|board)$)/),
+    home: text(
+      words,
+      /^(nav\.performance$|home\.(?!grip|disc|flower)|demo\.(free|inertia|snap|board)$)/,
+    ),
     start:
       JSON.stringify(guide.start) +
       guide.react.title +

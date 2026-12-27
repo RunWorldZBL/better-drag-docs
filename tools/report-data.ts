@@ -44,7 +44,11 @@ type ScreenRow = {
 }
 type Native = { modeHz: number; intervalsMs: number[]; pixelsWide: number; pixelsHigh: number }
 type Labels = { scenario: string; implementation: string }
+type ReleaseSide = Quantiles & {
+  rounds: { ms: number; duringRelease: boolean; mouseup: boolean; end: number[] }[][]
+}
 type Evidence = {
+  releases: { sources: Pair; results: { count: number; before: ReleaseSide; after: ReleaseSide }[] }
   scale: {
     mode: string
     rounds: number
@@ -119,8 +123,26 @@ function single(side: ScaleSide) {
   }
 }
 
-export function createSummary({ scale, display, comparison }: Evidence, version: string) {
+function releaseTime(side: ReleaseSide) {
+  assert.equal(side.rounds.length, 4)
+  const times = side.rounds.flatMap((round) => {
+    assert.equal(round.length, 20)
+    return round.map((s) => {
+      assert.ok(s.duringRelease && s.mouseup)
+      assert.deepEqual(s.end, [120])
+      return s.ms
+    })
+  })
+  return timing(side, times)
+}
+
+export function createSummary({ scale, display, comparison, releases }: Evidence, version: string) {
   const versions = scale.sources
+  assert.deepEqual(releases.sources, versions)
+  assert.deepEqual(
+    releases.results.map((r) => r.count),
+    [1, 100, 1000, 10000],
+  )
   assert.equal(scale.mode, 'full')
   assert.equal(scale.rounds, 4)
   assert.equal(scale.steps, 96)
@@ -165,6 +187,11 @@ export function createSummary({ scale, display, comparison }: Evidence, version:
   assert.equal(scale.scenarios.length, 15)
   return {
     versions,
+    releases: releases.results.map((row) => ({
+      count: row.count,
+      before: releaseTime(row.before),
+      after: releaseTime(row.after),
+    })),
     panels,
     tasks,
     date: scale.recordedAt,
@@ -210,7 +237,12 @@ export function readComparisons(directory: string, version: string) {
     return JSON.parse(buffer.toString('utf8'))
   }
   const summary = createSummary(
-    { scale: load('scale'), display: load('display'), comparison: load('comparison') },
+    {
+      scale: load('scale'),
+      display: load('display'),
+      comparison: load('comparison'),
+      releases: load('release-cost'),
+    },
     version,
   )
   return { summary: { ...summary, previousGzip: archivedSizes(summary.versions.before) }, hashes }

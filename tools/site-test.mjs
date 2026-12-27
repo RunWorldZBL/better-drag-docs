@@ -2076,3 +2076,216 @@ test('local benchmark explains each phase in every locale on narrow screens', as
   assert.equal(titles.size, 10)
   assert.equal(actions.size, 10)
 })
+
+test('performance shows the measured pan change at entry and narrows the display table by metric', async (t) => {
+  const page = await visit(t, route('zh-CN/performance/'), 390, 844)
+  const measured = JSON.parse(readFileSync('vendor/summary.json', 'utf8'))
+  const pan = measured.scale.find((item) => item.kind === 'pan' && item.count === 1000)
+  const lead = page.locator('[data-pan-lead]')
+  assert.equal(await lead.count(), 1)
+  const text = await lead.innerText()
+  for (const name of ['before', 'after']) assert.ok(text.includes(String(pan[name].p95)))
+  assert.ok((await lead.boundingBox()).y < 400)
+  const panel = page.locator('#display')
+  const first = panel.locator('[data-readout=drag][data-release=after]')
+  for (const hz of [60, 120, 144]) {
+    await panel.getByRole('button', { name: hz + ' Hz', exact: true }).click()
+    const records = measured.panels.find((p) => p.hz === hz).results
+    const row = records.find((r) => r.task === 'drag' && r.version === 'after')
+    for (const field of ['hz', 'age', 'work', 'late', 'interval']) {
+      await panel.locator('select').selectOption(field)
+      const cell = first.locator('td:visible')
+      assert.equal(await cell.count(), 1)
+      assert.ok((await cell.innerText()).includes(String(row[field])))
+      assert.ok(
+        await panel.locator('table').evaluate((t) => t.getBoundingClientRect().right <= innerWidth),
+      )
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 920 })
+  assert.equal(await first.locator('td:visible').count(), 5)
+  assert.equal(await panel.locator('select').isVisible(), false)
+})
+
+test('the home page names its performance link and opens the paired results', async (t) => {
+  const page = await visit(t, route('zh-CN/'), 390, 844)
+  const note = page.locator('.version-note')
+  assert.match(await note.innerText(), /性能/)
+  await note.tap()
+  await page.locator('#compare [data-case=pan]').waitFor()
+  assert.match(page.url(), /zh-CN\/performance\//)
+})
+
+test('all paired charts follow the chosen percentile, scale and workload', async (t) => {
+  const page = await visit(t, route('en/performance/'))
+  const summary = JSON.parse(readFileSync('vendor/summary.json', 'utf8'))
+  const chart = page.locator('#compare')
+  const formatter = new Intl.NumberFormat('en', { maximumFractionDigits: 3 })
+  for (const size of [1, 100, 1000, 10000]) {
+    const button = chart.getByRole('button', { name: formatter.format(size), exact: true })
+    await button.press('Enter')
+    assert.equal(await button.getAttribute('aria-pressed'), 'true')
+    const rows = summary.scale.filter((r) => r.count === size)
+    assert.equal(await chart.locator('[data-case]').count(), rows.length)
+    for (const metric of ['p50', 'p95', 'p99']) {
+      await chart.getByRole('button', { name: metric.toUpperCase(), exact: true }).press('Space')
+      for (const row of rows) {
+        const entry = chart.locator(`[data-case=${row.kind}]`)
+        const texts = await entry.locator('.compare-value').allTextContents()
+        assert.deepEqual(
+          texts.map((x) => x.trim()),
+          ['before', 'after'].map(
+            (key) => `${summary.versions[key].version} ${formatter.format(row[key][metric])} ms`,
+          ),
+        )
+      }
+    }
+  }
+  const peers = page.locator('#peers')
+  for (const scenario of new Set(summary.tasks.map((x) => x.scenario))) {
+    await peers.locator('select').selectOption(scenario)
+    const group = summary.tasks.filter((x) => x.scenario === scenario)
+    assert.equal(await peers.locator('[data-implementation]').count(), group.length)
+    for (const metric of ['p50', 'p95', 'p99']) {
+      await peers.getByRole('button', { name: metric.toUpperCase(), exact: true }).click()
+      const texts = await peers.locator('.compare-value').allTextContents()
+      assert.deepEqual(
+        texts.map((t) => t.trim()),
+        group.map((r) => formatter.format(r[metric]) + ' ms'),
+      )
+    }
+    if (scenario === 'pinch')
+      assert.doesNotMatch(await peers.innerText(), /interactjs|use-gesture/i)
+  }
+})
+
+test('bundle comparison includes the size cost of the two changes', async (t) => {
+  const page = await visit(t, route('en/performance/#bundles'), 390, 844)
+  const data = JSON.parse(readFileSync('vendor/summary.json', 'utf8'))
+  const panel = page.locator('#bundles details')
+  assert.equal(await panel.count(), 1)
+  await panel.locator('summary').tap()
+  for (const name of ['./gestures', './dnd', './core']) {
+    const cells = await panel
+      .locator('tr')
+      .filter({ has: page.getByRole('rowheader', { name, exact: true }) })
+      .locator('td')
+      .allTextContents()
+    const before = data.previousGzip[name],
+      after = pin.sizes[name].gzip
+    assert.deepEqual(
+      cells.map((cell) => Number(cell.replace(/[,+]/g, ''))),
+      [before, after, after - before],
+    )
+  }
+})
+
+test('the comparison traces point to the exact two tested sources', async (t) => {
+  const page = await visit(t, route('en/performance/#method'))
+  const versions = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).sources
+  const references = page.locator('#method [data-measured-source]')
+  assert.equal(await references.count(), 2)
+  for (const key of ['before', 'after']) {
+    const cell = page.locator(`[data-measured-source="${key}"]`)
+    assert.ok((await cell.innerText()).includes(versions[key].version))
+    assert.equal(
+      await cell.locator('a').getAttribute('href'),
+      `https://github.com/RunWorldZBL/better-drag/commit/${versions[key].revision}`,
+    )
+  }
+})
+
+test('all four comparison commands use the same baseline and the current checkout', async (t) => {
+  const page = await visit(t, route('en/performance/#method'))
+  const baseline = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).sources.before
+  const commands = (await page.locator('#method details pre code').allTextContents()).join('\n')
+  assert.ok(commands.includes(`git worktree add --detach ../bd-baseline ${baseline.revision}`))
+  assert.equal(commands.match(/git worktree add/g)?.length, 1)
+  const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
+  assert.equal(commands.split(`test "$(git rev-parse HEAD)" = "${pin.revision}" &&`).length, 3)
+  assert.ok(commands.includes('release-run.mjs ../bd-baseline . releases-local.json'))
+  assert.equal(commands.match(/--baseline \.\.\/bd-baseline/g)?.length, 3)
+})
+
+test('search can take a reader straight to the measured evidence or the local test', async (t) => {
+  const page = await visit(t, route('zh-CN/guide/start/'), 390, 844)
+  for (const [term, section] of [
+    ['P95', 'compare'],
+    ['120 Hz', 'display'],
+    ['interactjs', 'peers'],
+    ['本机测试', 'local'],
+  ]) {
+    await page.keyboard.press('Control+k')
+    await page.locator('dialog.search input[type=search]').fill(term)
+    await page.locator(`dialog.search a[href$="/performance/#${section}"]`).click({ timeout: 3000 })
+    await page.waitForURL(`**/performance/#${section}`)
+    await page.locator('dialog[open]').waitFor({ state: 'hidden' })
+    await page.waitForFunction((id) => document.activeElement?.id === id, section, {
+      timeout: 2500,
+    })
+  }
+})
+
+test('setup medians and individual press timing use the selected scale on a narrow screen', async (t) => {
+  const page = await visit(t, route('en/performance/'), 360, 790)
+  const card = page.locator('#compare')
+  const detail = card.locator('details')
+  assert.equal(await detail.count(), 1)
+  await card.getByRole('button', { name: '10,000', exact: true }).tap()
+  await detail.locator('summary').tap()
+  const series = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).scenarios.find(
+    (s) => s.kind === 'pan' && s.count === 10000,
+  )
+  for (const metric of ['mountMs', 'startMs', 'destroyMs']) {
+    await detail.locator('select').selectOption(metric)
+    const values = await detail.locator('[data-phase-case=pan] .compare-value').allInnerTexts()
+    for (const [i, tag] of ['before', 'after'].entries()) {
+      const timings = series[tag].rounds.map((r) => r[metric]).sort((a, b) => a - b)
+      const expected = ((timings[1] + timings[2]) / 2).toLocaleString('en', {
+        maximumFractionDigits: 3,
+      })
+      assert.ok(values[i].includes(expected), expected)
+    }
+  }
+  await card.getByRole('button', { name: '100', exact: true }).click()
+  assert.equal(await detail.locator('[data-phase-case]').count(), 3)
+})
+
+test('the closed disclosure shows release timings even when movement improves', async (t) => {
+  const page = await visit(t, route('en/performance/#compare'), 320, 740)
+  const card = page.locator('#compare')
+  const detail = card.locator('details')
+  const raw = JSON.parse(readFileSync('vendor/release-cost.json', 'utf8')).results
+  for (const count of [1000, 10000, 100, 1]) {
+    await card.getByRole('button', { name: count.toLocaleString('en'), exact: true }).tap()
+    const row = raw.find((r) => r.count === count)
+    assert.equal(await detail.getAttribute('open'), null)
+    const caption = await detail.locator('summary').innerText()
+    assert.ok(caption.includes(`P95 · ${row.before.p95} → ${row.after.p95} ms`), caption)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+})
+
+test('release figures are separate from the move trace and use all eighty completed strokes', async (t) => {
+  const page = await visit(t, route('en/performance/#compare'), 390, 844)
+  const card = page.locator('#compare')
+  await card.locator('details summary').tap()
+  const sample = card.locator('[data-release-cost]')
+  assert.equal(await sample.count(), 1)
+  const report = JSON.parse(readFileSync('vendor/release-cost.json', 'utf8'))
+  for (const row of report.results) {
+    await card.getByRole('button', { name: row.count.toLocaleString('en'), exact: true }).click()
+    for (const field of ['p50', 'p95', 'p99']) {
+      await card.getByRole('button', { name: field.toUpperCase(), exact: true }).click()
+      const vals = await sample.locator('.compare-value').allTextContents()
+      for (const [i, key] of ['before', 'after'].entries()) {
+        const data = row[key].rounds
+          .flat()
+          .map((v) => v.ms)
+          .sort((a, b) => a - b)
+        assert.equal(data.length, 80)
+        assert.ok(vals[i].endsWith(data[Math.ceil(Number(field.slice(1)) * 0.8) - 1] + ' ms'))
+      }
+    }
+  }
+})

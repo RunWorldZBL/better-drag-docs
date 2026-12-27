@@ -56,6 +56,21 @@ try {
   const dir = path('dist/v', warm.version)
   assert.ok(!existsSync(join(dir, 'local-only.txt')))
   assert.ok(readFileSync(join(dir, 'fr/guide/movement/index.html'), 'utf8').includes(marker))
+  // Localized performance copy is shared by this one report and its search index.
+  const labels = path('src/content/performance.json')
+  const reportText = json(labels)
+  const reportMarker = 'Mesures locales'
+  reportText.fr.compare = reportMarker
+  writeFileSync(labels, JSON.stringify(reportText))
+  const comparison = run()
+  assert.equal(comparison.rendered, 1)
+  assert.equal(comparison.searchRendered, 1)
+  assert.ok(readFileSync(join(dir, 'fr/performance/index.html'), 'utf8').includes(reportMarker))
+  assert.ok(
+    json(join(dir, 'search/fr.json')).some(
+      (i) => i.label === reportMarker && i.anchor === 'compare',
+    ),
+  )
   // A change to the shared placeholder must invalidate the static gallery too.
   const gallery = path('src/pages/Gallery.tsx')
   writeFileSync(
@@ -84,7 +99,7 @@ try {
   assert.equal(treeDigest(path('dist')), good, 'The last good version must survive a broken link')
   assert.deepEqual(json(path('.artifacts/built.json')), full)
   console.log(
-    'Guide and gallery edits updated only their pages and affected indexes. A broken link preserved the previous build.',
+    'Guide, report and gallery edits updated only their pages and affected indexes. A broken link preserved the previous build.',
   )
 } finally {
   rmSync(copy, { force: true, recursive: true })
