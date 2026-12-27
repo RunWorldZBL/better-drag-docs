@@ -172,7 +172,7 @@
   "versions.migration": "Guía de migración",
   "versions.changes": "Cambios",
   "versions.history": "Historial de versiones",
-  "versions.online": "Prueba los ejemplos en línea y copia el código. El paquete no está disponible para descargar en esta vista previa.",
+  "versions.online": "Descarga el paquete de prueba de GitHub. Guárdalo junto a package.json y ejecuta allí el comando de instalación.",
   "versions.local": "Esta versión preliminar incluye un paquete local. Usa el archivo de abajo para ejecutar los ejemplos antes de la publicación.",
   "versions.preview": "Versión de desarrollo",
   "versions.other": "Ver otra versión",

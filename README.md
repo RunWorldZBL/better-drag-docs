@@ -1,12 +1,29 @@
-![Better Drag](docs/brand/cover.png)
+[![Better Drag Docs · 27 live demos. Take one for a spin.](docs/brand/readme.png)](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/en/)
 
-# Better Drag Docs
+<p align="center">
+  <a href="https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/en/">⚡ <strong>Open the site</strong></a> &nbsp; · &nbsp;
+  <a href="https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/en/examples/">Examples</a> &nbsp; · &nbsp;
+  <a href="https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/en/api/">API reference</a> &nbsp; · &nbsp;
+  <a href="https://github.com/RunWorldZBL/better-drag">Library</a> &nbsp; · &nbsp;
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-[简体中文](README.zh-CN.md) · [Library](https://github.com/RunWorldZBL/better-drag) · [Architecture](docs/architecture.md) · [Verification](docs/verification.md) · [MIT](LICENSE) · [Acceptance tracker](docs/project/traceability.md)
+## Documentation you can throw across the screen
 
-Try a gesture, change its behavior and take the working code into your own editor. This is the independent documentation site for Better Drag. Its React UI uses a local icon font and its own components. The library stays headless.
+Send a tile flying. Twist a poster. Drag three cards into the next column. Then change one setting and watch what happens to the motion, the events and the code.
 
-## Run the private preview
+**27 interactive examples　·　9 guides　·　10 languages**
+
+| Start here | Get your hands on it |
+| --- | --- |
+| [First drag](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/en/guide/start/) | Get the matching build and move an element with a few lines of TypeScript. |
+| [Pinch and rotate](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/en/lab/transform/) | Pinch and rotate a poster. Watch the scale and angle change. |
+| [Sortable board](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/en/lab/board/?gripOnly=true&capacity=6) | Grab a six-dot handle and move a selection across columns. |
+| [Performance](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/en/performance/#compare) | Set the scale to 10,000 bindings and compare dev.3 and dev.4 release times. |
+
+**This is the website source.** [better-drag](https://github.com/RunWorldZBL/better-drag) powers the gestures and physics. This repository contains the React site, UI components, translations and demos. [better-drag-site](https://github.com/RunWorldZBL/better-drag-site) hosts the static output built for GitHub Pages.
+
+## Run the full site locally
 
 Use Node.js 24.21.0 and pnpm 10.33.1. The locked dependency is a local archive of the library. A separate library checkout is only needed when updating that archive.
 
@@ -29,11 +46,11 @@ To serve the same verified snapshot on a computer and phone, build the site and 
 
 Open **Performance** from the home page or search for `P95`. Compare movement and release costs for dev.3 and dev.4 at the same scale. Expand the timings to see how long it takes to create and tear down a group of bindings. Check the [raw movement samples](vendor/scale.json), [release timings](vendor/release-cost.json), [display measurements](vendor/display.json) and [same-task comparisons](vendor/comparison.json). **Test this device** only runs on request. It uses simulated input in the current tab and does not upload results.
 
-Open **Versions** to compare previews. In dev.4, a gesture started inside a release callback keeps running even if it reuses the previous pointer ID. See the [migration guide](docs/integration.md#从-dev3-迁移到-dev4). In the board demo, drag the grip to move a card and swipe the title to scroll an overflowing column. In the preview demo, release the slider to start A while B still waits. The graph tracks each result separately.
+Open **Versions** to compare previews. In dev.4, a gesture started inside a release callback keeps running even if it reuses the previous pointer ID. See the [migration guide](docs/integration.md#从-dev3-迁移到-dev4). In the [board demo](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/en/lab/board/?gripOnly=true&capacity=6), drag a handle to move a card. When a column overflows, swipe a card title to scroll. In the [paired preview](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/en/lab/preview/?compareKeys=true&flushOnRelease=true&debounce=500&latency=120), release the slider to start A while B still waits. The graph tracks each result separately.
 
 The site covers nine guides, 27 examples and ten languages. The home page uses the first supported language in your browser preferences and falls back to English. The language menu remembers your choice. Select “Use browser language” to resume automatic matching. Links that specify a language keep it without changing your preference. Appearance, accessibility preferences, saved pages and reading history stay in the browser.
 
-To move a verified build to another machine, run `./tools/dev package:site` after a clean build and checks. Extract the ZIP under `.artifacts/` into an empty folder and serve that folder at the root of a private HTTP server. The package includes dev.4, dev.3, dev.2, dev.1 and dev.0 and works without a connection to the registry.
+To move a verified build to another machine, run `./tools/dev package:site` after a clean build and checks. Extract the ZIP under `.artifacts/` into an empty folder and serve that folder at the root of a local HTTP server. The package includes dev.4, dev.3, dev.2, dev.1 and dev.0 and works without a connection to the registry.
 
 ## Work on the site
 
@@ -50,4 +67,6 @@ To move a verified build to another machine, run `./tools/dev package:site` afte
 - [Glossary](GLOSSARY.md) · [Workflow](docs/agents/workflow.md) · [GitHub Issues](https://github.com/RunWorldZBL/better-drag-docs/issues)
 - [Third-party notices](THIRD_PARTY.md) · [Skills license](.agents/skills/LICENSE)
 
-This checkout contains private development previews. No public deployment or registry publication is required to use it.
+The [live site](https://runworldzbl.github.io/better-drag-site/) serves the current development preview. The full build includes older versions and downloadable examples. The source is [MIT licensed](LICENSE). Fonts, icons and third-party components keep their own licenses.
+
+[Architecture](docs/architecture.md) · [Verification](docs/verification.md) · [Acceptance tracker](docs/project/traceability.md)

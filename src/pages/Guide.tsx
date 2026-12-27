@@ -1,5 +1,5 @@
 import { publicPreview, release, useSite } from '../app/context.tsx'
-import { articles, guideLinks, snippet, tarball, topic, topics } from '../app/data.ts'
+import { articles, guideLinks, packageLink, snippet, topic, topics } from '../app/data.ts'
 import entries from '../generated/links.json'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
@@ -86,7 +86,9 @@ export function GuidePage() {
     <Reading nav={nav} contents={toc} activeId={current}>
       <PageTitle section={t('nav.guide')} title={article.title} summary={article.summary} />
       {publicPreview && (current === 'react' || current === 'native') && (
-        <p>{t('versions.online')}</p>
+        <a className="text-link" href={`${link('guide', 'start')}#setup`}>
+          {t('guide.start')} · v{release.version} <Icon name="arrow-right-line" />
+        </a>
       )}
       <div className="button-row guide-next">
         <a className="button small" href={link('lab', related.id)}>
@@ -108,9 +110,9 @@ export function GuidePage() {
             {s.text.map((line) => (
               <Text value={line} key={line} />
             ))}
-            {!publicPreview && current === 'start' && s.id === 'setup' ? (
-              <a className="text-link" href={tarball} download={release.filename}>
-                <Icon name="download-line" />
+            {current === 'start' && s.id === 'setup' ? (
+              <a className="text-link" {...packageLink}>
+                <Icon name={publicPreview ? 'github-fill' : 'download-line'} />
                 {release.filename}
               </a>
             ) : null}

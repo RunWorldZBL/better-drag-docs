@@ -8,6 +8,8 @@ import { versionAnchor } from './version.ts'
 
 // Raw report digests and package entry maps belong to build verification.
 export const release = { filename, revision, sha256, sizes, version }
+export const libraryRepo = 'https://github.com/RunWorldZBL/better-drag'
+export const docsRepo = libraryRepo + '-docs'
 // Vite's BASE_URL also contains the version. The version index and home are above it.
 export const siteMount: string = import.meta.env.SITE_MOUNT ?? ''
 export const publicPreview = siteMount !== ''
