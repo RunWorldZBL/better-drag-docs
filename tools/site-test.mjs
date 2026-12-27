@@ -2077,6 +2077,37 @@ test('local benchmark explains each phase in every locale on narrow screens', as
   assert.equal(actions.size, 10)
 })
 
+test('the first screen separates move and release P95 for one active pan at the same scale', async (t) => {
+  const page = await visit(t, route('en/performance/'), 320, 740)
+  const words = JSON.parse(readFileSync('src/content/performance.json', 'utf8'))
+  const scale = JSON.parse(readFileSync('vendor/scale.json', 'utf8'))
+  const stroke = JSON.parse(readFileSync('vendor/release-cost.json', 'utf8'))
+  const move = scale.scenarios.find((s) => s.kind === 'pan' && s.count === 1000)
+  const release = stroke.results.find((s) => s.count === 1000)
+  for (const [locale, labels] of Object.entries(words)) {
+    await page.goto(new URL(route(`${locale}/performance/`), origin).href)
+    const lead = page.locator('[data-pan-lead]')
+    await lead.waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    const title = await lead.innerText()
+    assert.ok(title.includes(labels.panThousand) && title.includes('P95'), locale)
+    assert.ok(title.includes(`${scale.sources.before.version} → ${scale.sources.after.version}`))
+    assert.equal(await lead.locator('dt').count(), 2)
+    assert.deepEqual(await lead.locator('dt').allInnerTexts(), [
+      labels.moveTime,
+      labels.releaseTime,
+    ])
+    const values = await lead.locator('dd').allTextContents()
+    for (const [index, sample] of [move, release].entries()) {
+      const expected = ['before', 'after'].map((side) => sample[side].p95.toLocaleString(locale))
+      assert.equal(values[index], expected.join(' → ') + ' ms', locale)
+    }
+    assert.ok(await lead.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight), locale)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), locale)
+    if (locale === 'zh-CN') await shot(page, 'release-p95-mobile')
+  }
+})
+
 test('performance shows the measured pan change at entry and narrows the display table by metric', async (t) => {
   const page = await visit(t, route('zh-CN/performance/'), 390, 844)
   const measured = JSON.parse(readFileSync('vendor/summary.json', 'utf8'))
