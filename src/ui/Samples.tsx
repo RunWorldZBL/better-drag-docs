@@ -71,7 +71,13 @@ export default function Samples({ id, settings }: { id: DemoId; settings: Settin
           {expanded ? <Code source={data.full} language={data.language} /> : null}
         </details>
       ) : null}
-      <p className="quiet">{t(publicPreview ? 'versions.online' : 'lab.explain')}</p>
+      {publicPreview ? (
+        <a className="text-link" href={`${link('guide', 'start')}#setup`}>
+          {t('guide.start')} · v{release.version} <Icon name="arrow-right-line" />
+        </a>
+      ) : (
+        <p className="quiet">{t('lab.explain')}</p>
+      )}
       {!available.includes('native') ? (
         <a href={link('guide', 'native')} className="quiet native-note">
           {t('lab.noNative')} <Icon name="arrow-right-up-line" />

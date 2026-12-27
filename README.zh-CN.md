@@ -1,10 +1,25 @@
-![Better Drag](docs/brand/cover.png)
+[![Better Drag 官网 · 27 个示例。上手就能拖。](docs/brand/readme-zh.png)](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/zh-CN/)
 
-# Better Drag 官网
+<p align="center">
+  <a href="https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/zh-CN/">⚡ <strong>打开官网</strong></a> &nbsp; · &nbsp;
+  <a href="https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/zh-CN/examples/">交互示例</a> &nbsp; · &nbsp;
+  <a href="https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/zh-CN/api/">API 参考</a> &nbsp; · &nbsp;
+  <a href="https://github.com/RunWorldZBL/better-drag">拖拽库</a> &nbsp; · &nbsp;
+  <a href="README.md">English</a>
+</p>
 
-[English](README.md) · [拖拽库](https://github.com/RunWorldZBL/better-drag) · [站点架构](docs/architecture.md) · [验收记录](docs/verification.md) · [MIT 许可](LICENSE) · [需求验收](docs/project/traceability.md)
+## 文档也能上手玩
 
-先拖动，再调手感，最后把可以运行的代码带回自己的 IDE。本站独立维护文档、交互示例和安装包。官网用 React、图标字体和自建组件实现界面，拖拽库保持无样式。
+把滑块拨到极端，双指旋转一张海报，再把三张卡片一口气甩进隔壁列。**27 个交互示例、9 篇指南、10 种语言**。你每改一次参数，都能看到它怎样改变手感、事件和代码。
+
+| 从这里开始 | 动手试 |
+| --- | --- |
+| [第一次拖动](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/zh-CN/guide/start/) | 下载匹配版本，用几行 TypeScript 拖动自己的元素。 |
+| [双指变换](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/zh-CN/lab/transform/) | 在手机上捏合、旋转海报，观察缩放比例和角度。 |
+| [跨列排序](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/zh-CN/lab/board/?gripOnly=true&capacity=6) | 拖动六点把手，试试把整组选中的卡片移到另一列。 |
+| [实测数据](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/zh-CN/performance/#compare) | 切换到 10,000 个绑定，对比 dev.3 和 dev.4 的松手 P95。 |
+
+**你正在读官网源码仓。** [better-drag](https://github.com/RunWorldZBL/better-drag) 实现手势和物理模型。这里用 React 和自建 UI 编写官网、翻译与示例，再把 Pages 专用静态文件交给 [better-drag-site](https://github.com/RunWorldZBL/better-drag-site)。浏览官网无需账号。
 
 ## 本地运行
 
@@ -29,11 +44,11 @@
 
 从首页打开**性能**，或搜索 `P95`。选择同一规模查看 dev.3 和 dev.4 的[移动处理](vendor/scale.json)、[松手耗时](vendor/release-cost.json)、[实屏刷新](vendor/display.json)和[同任务对照](vendor/comparison.json)。展开各阶段耗时，可分别查看整组创建、按下和整组销毁。**本机测试**需要主动启动，在当前页使用合成输入，结果留在内存中。
 
-版本页列出各版改动。在 dev.4 的松手回调中按下另一手势，即便复用指针编号，新手势也不会被旧松手事件结束。详见[迁移说明](docs/integration.md#从-dev3-迁移到-dev4)。进入看板示例，用把手跨列移动卡片，列表溢出时滑动标题即可滚动。进入双预览示例，松开滑块先刷新 A，观察 B 如何等待，在运动曲线里对照两项结果。
+版本页列出各版改动。在 dev.4 的松手回调中按下另一手势，即便复用指针编号，新手势也不会被旧松手事件结束。详见[迁移说明](docs/integration.md#从-dev3-迁移到-dev4)。进入[看板示例](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/zh-CN/lab/board/?gripOnly=true&capacity=6)，用把手跨列移动卡片，列表溢出时滑动卡片标题即可滚动。在[双预览示例](https://runworldzbl.github.io/better-drag-site/v/1.0.0-dev.4/zh-CN/lab/preview/?compareKeys=true&flushOnRelease=true&debounce=500&latency=120)中松开滑块，A 先开始处理，B 继续等待。可在运动曲线里对照两项结果。
 
 官网提供九篇指南、27 个示例和十种语言。首页按浏览器偏好选择语言，没有匹配时使用英文。手动选择会保留，可从语言菜单恢复「跟随浏览器」。带语言的链接按指定语言打开，不影响你的偏好。主题、无障碍偏好、收藏和浏览历史保存在浏览器中。
 
-在干净检出中构建并通过检查后，可用 `./tools/dev package:site` 生成完整站点。把 `.artifacts/` 中的 ZIP 解压到空目录，从私有 HTTP 服务的根路径打开，无需联网安装依赖即可切换 dev.4、dev.3、dev.2、dev.1 和 dev.0 五个版本。
+在干净检出中构建并通过检查后，可用 `./tools/dev package:site` 生成完整站点。把 `.artifacts/` 中的 ZIP 解压到空目录，从本地 HTTP 服务的根路径打开，无需联网安装依赖即可切换 dev.4、dev.3、dev.2、dev.1 和 dev.0 五个版本。
 
 ## 开发和复验
 
@@ -50,4 +65,6 @@
 - [词汇表](GLOSSARY.md) · [开发流程](docs/agents/workflow.md) · [本仓 Issues](https://github.com/RunWorldZBL/better-drag-docs/issues)
 - [第三方声明](THIRD_PARTY.md) · [技能许可](.agents/skills/LICENSE)
 
-当前提供私有开发预览，可直接在本机运行。尚未公开部署或发布到 npm。
+[在线预览](https://runworldzbl.github.io/better-drag-site/) 提供当前开发版。完整构建保留多版本和示例下载。源码采用 [MIT 许可](LICENSE)，字体、图标和第三方组件保留各自的许可。
+
+[站点架构](docs/architecture.md) · [复验结果](docs/verification.md) · [验收索引](docs/project/traceability.md)

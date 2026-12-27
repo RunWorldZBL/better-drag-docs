@@ -48,7 +48,7 @@
 - `vendor/artifact.json` 的 `comparisons` 记录规模、松手、屏幕和开源对照的 SHA-256。原始 JSON 由用户点击下载。Gzip 历史数据取自经过摘要校验的上一版归档，构建时还会逐项对照解压出的 `release.json`。
 - [图表提取](../tools/report-data.ts)从每轮样本重算分位数、回调频率和长间隔数，生成 `vendor/summary.json`。不要手填图表读数。首页上方的核心体积入口可打开性能页。
 - dev.3 和 dev.4 之间保留 `#compare`、`#display`、`#peers`、`#local`。切换到没有这些章节的 dev.0 至 dev.2 时，版本入口会注明缺失章节并定位到浏览器测量。切至不包含驻留报告的 dev.0 时定位到内存章节。dev.0 至 dev.3 不包含新版的 `#changes` 或 `#migration` 定位，选择版本前会提示改到版本历史页。
-- 仅改动某一种语言的[迁移文案](../src/content/versions.json)时，只重建该语言的版本页及搜索索引。版本变更可直接搜索，安装包迁移指南仅在完整私有预览中提供。改动一种语言的性能文案时，同步刷新该语言的搜索和性能页。新增字符按[离线字体说明](../vendor/fonts/README.md)核对。先跑 `./tools/dev check`，再用 `./tools/dev exec node tools/test-mutation.mjs` 验证缓存。
+- 仅改动某一种语言的[迁移文案](../src/content/versions.json)时，只重建该语言的版本页及搜索索引。版本变更可直接搜索，安装包迁移指南仅在完整多版本站点中提供。改动一种语言的性能文案时，同步刷新该语言的搜索和性能页。新增字符按[离线字体说明](../vendor/fonts/README.md)核对。先跑 `./tools/dev check`，再用 `./tools/dev exec node tools/test-mutation.mjs` 验证缓存。
 
 ## 从 dev.3 迁移到 dev.4
 
@@ -73,7 +73,7 @@ REQUIRE_ALL_BROWSERS=1 ./tools/dev check:all
 ./tools/dev package:site
 ```
 
-[打包程序](../tools/package-site.mjs)核对站点提交、构建标记、库绑定和整个 `dist` 的目录摘要。ZIP 根目录含 `index.html`、`404.html`、`versions.json` 和各版本的 `v/` 子目录。文件按路径排序并使用固定时间。输出为 `.artifacts/better-drag-docs-<版本>.zip` 和同名 `.sha256` 校验文件。单版历史归档用于下一次构建，整站 ZIP 用于移交一套已经构建的私有站点。
+[打包程序](../tools/package-site.mjs)核对站点提交、构建标记、库绑定和整个 `dist` 的目录摘要。ZIP 根目录含 `index.html`、`404.html`、`versions.json` 和各版本的 `v/` 子目录。文件按路径排序并使用固定时间。输出为 `.artifacts/better-drag-docs-<版本>.zip` 和同名 `.sha256` 校验文件。单版历史归档用于下一次构建，整站 ZIP 用于移交一套已经构建的完整站点。
 
 解压到空目录，在该目录下用任意静态 HTTP 服务从根路径提供文件。若本机有 Python 3，可在解压后的目录执行下面的命令。直接双击 HTML 无法解析根路径和模块。
 
@@ -81,12 +81,16 @@ REQUIRE_ALL_BROWSERS=1 ./tools/dev check:all
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-打开 [本机预览](http://127.0.0.1:4173/)。服务只供当前电脑访问。检查首页拖动、切换语言和历史版本、示例下载、性能页的原始报告。站点含私有库包、源代码和历史版本，请按私有项目管理。
+打开 [本机预览](http://127.0.0.1:4173/)。服务只供当前电脑访问。检查首页拖动、切换语言和历史版本、示例下载、性能页的原始报告。完整站点含开发包、源码示例与历史版本。需要跨设备体验时请使用受控私网。
 
 ## GitHub Pages 公开预览
 
-[官网 #51](https://github.com/RunWorldZBL/better-drag-docs/issues/51) 使用 [Better Drag 公开预览](https://runworldzbl.github.io/better-drag-site/)。从核验过的干净提交运行 `./tools/dev build:pages`。仅把 `.artifacts/pages/` 内的静态文件和空的 `.nojekyll` 交给独立的 `RunWorldZBL/better-drag-site`。交付前核对 `.artifacts/pages.json` 中的 `clean`、官网提交和目录摘要。公开仓库不继承源码仓库的 Git 历史。
+[官网 #51](https://github.com/RunWorldZBL/better-drag-docs/issues/51) 使用 [Better Drag 公开预览](https://runworldzbl.github.io/better-drag-site/)。从核验过的干净提交运行 `./tools/dev build:pages`。仅把 `.artifacts/pages/` 内的静态文件和空的 `.nojekyll` 交给独立的 `RunWorldZBL/better-drag-site`。交付前核对 `.artifacts/pages.json` 中的 `clean`、官网提交和目录摘要。[静态仓库](https://github.com/RunWorldZBL/better-drag-site)只保存发布产物，有独立的 Git 历史。
 
-项目路径为 `/better-drag-site/`。只展示当前开发版，保留十语文档、在线示例、复制、分享、性能数据与许可。包、示例 ZIP、历史归档和私有仓库链接仅在完整站点提供。不得上传 `dist/`、私有整站 ZIP 或整个工作目录。此流程不会发布 npm 或自动部署后续提交。
+项目路径为 `/better-drag-site/`。只展示当前开发版，保留十语文档、在线示例、复制、分享、性能数据与许可。源码、版本和测量提交链接可匿名打开。安装入口指向 GitHub 上已核验的版本包。Pages 目录不放安装包本体、示例 ZIP、历史归档、整站 `dist/` 或工作目录。站点发布不会发布 npm，也不会自动部署后续提交。
+
+升级开发包时，先确认新工件已经包含在官网源码仓的可访问提交中。在 [package-source.ts](../src/app/package-source.ts) 同时固定该提交和包的 SHA-256，检查链接能匿名下载，再与 `vendor/artifact.json` 比较。预览页从已绑定的版本计算文件名和摘要目录。[静态检查](../tools/test-static.mjs)会拒绝摘要漂移、未经允许的外链和意外打进 Pages 的包。只有完整站才直接提供安装包和示例 ZIP。
+
+旧版专用 URL 不自动切换运行时。当前 Pages 未保留该版本时，读者可从 404 页面转到新版指南。要复现旧 API 和示例，使用本仓的完整多版本构建。
 
 发布后匿名检查首页、语言切换、搜索、参数分享、深链接刷新和 404 返回指南，核对线上 `versions.json` 与当前版本的 `release.json`。回退时将公开仓库恢复为上一个已验证的文件树并创建新提交。首次上线可停用该站点，已经公开的文件可能仍有副本。
