@@ -22,6 +22,45 @@ final class Smoke: XCTestCase {
     center.press(forDuration: 0.15, thenDragTo: center.withOffset(CGVector(dx: dx, dy: dy)))
   }
 
+  func testLocalPerformance() throws {
+    continueAfterFailure = false
+    app.launchEnvironment["EXAMPLE"] = "en/performance/#local"
+    app.launch()
+    let start = app.buttons["Run test"]
+    XCTAssertTrue(start.wait(for: \.isHittable, toEqual: true, timeout: 12))
+    XCTAssertTrue(start.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+    start.tap()
+    app.buttons["Stop test"].tap()
+    XCTAssertTrue(app.staticTexts["Test stopped."].waitForExistence(timeout: 3))
+    snapshot("local-stopped")
+    start.tap()
+    XCTAssertTrue(app.buttons["Run again"].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.staticTexts["Test complete"].exists)
+    snapshot("local-complete")
+    // WKWebView exposes this HTML table as a group, separate from the same-named heading.
+    let results = app.otherElements.matching(identifier: "Test this device")
+      .containing(.staticText, identifier: "Maximum error").firstMatch
+    let rows = try results.snapshot().children.map { row in
+      row.children.map { cell in cell.children.map(\.label).joined(separator: " ") }
+    }
+    XCTAssertEqual(rows.count, 7)
+    XCTAssertEqual(rows[0], ["Metric", "Pointer Events", "Better Drag"])
+    for column in 1...2 {
+      let values = try rows.dropFirst().map { row in
+        XCTAssertEqual(row.count, 3)
+        return try XCTUnwrap(Double(row[column]))
+      }
+      XCTAssertTrue(values.allSatisfy { $0.isFinite && $0 >= 0 })
+      XCTAssertEqual(values[0], 60)
+      XCTAssertGreaterThanOrEqual(values[2], values[1])
+      XCTAssertGreaterThan(values[3], 0)
+      XCTAssertGreaterThanOrEqual(values[4], values[3])
+      XCTAssertEqual(values[5], 0)
+    }
+    app.swipeUp(velocity: .slow)
+    snapshot("local-results")
+  }
+
   func testFreeDrag() {
     open("free/")
     let grip = app.buttons["Move grip"]
