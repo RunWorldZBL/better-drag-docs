@@ -35,15 +35,34 @@ test('development and public previews keep short, complete controls in all ten l
   }
 })
 
-test('offline type includes the words revealed by measurement controls', () => {
+test('every migration guide covers a new press during release and listener ordering', () => {
+  const notes = JSON.parse(readFileSync('src/content/versions.json', 'utf8'))
+  const locales = JSON.parse(readFileSync('config/locales.json', 'utf8')).locales
+  assert.deepEqual(Object.keys(notes), Object.keys(locales))
+  const translations = new Set()
+  for (const locale of Object.keys(locales)) {
+    const { releaseChanges, upgradeFromDev3 } = notes[locale]
+    for (const term of ['gestures()', 'pointerup', 'pointercancel', 'A', 'B', 'pointerId'])
+      assert.ok(releaseChanges?.includes(term), locale + ' ' + term)
+    for (const term of ['dev.3', 'window'])
+      assert.ok(upgradeFromDev3?.includes(term), locale + ' ' + term)
+    translations.add(upgradeFromDev3)
+  }
+  assert.equal(translations.size, 10)
+})
+
+test('offline fonts cover the measurement controls and migration guides', () => {
   const cover = JSON.parse(readFileSync('vendor/fonts/coverage.json', 'utf8'))
   const words = JSON.parse(readFileSync('src/content/performance.json', 'utf8'))
+  const versions = JSON.parse(readFileSync('src/content/versions.json', 'utf8'))
   const regions: Record<string, string> = { 'zh-CN': 'SC', 'zh-TW': 'TC', ja: 'JP', ko: 'KR' }
   for (const [locale, labels] of Object.entries(words) as [string, Record<string, string>][]) {
     const fonts = ['sans', 'display', 'mono', 'math', 'indices', 'cyrillic', regions[locale]]
     const glyphs = new Set(fonts.map((name) => cover[`${name}.woff2`]).join(''))
     assert.deepEqual(
-      [...new Set(Object.values(labels).join(''))].filter((c) => !glyphs.has(c)),
+      [...new Set(Object.values({ ...labels, ...versions[locale] }).join(''))].filter(
+        (c) => !glyphs.has(c),
+      ),
       [],
       locale,
     )

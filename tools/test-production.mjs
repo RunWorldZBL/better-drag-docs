@@ -395,10 +395,25 @@ async function walk(engine) {
         for (const term of ['lock', 'cancel("")', 'MIT', 'CDN'])
           assert.ok((await notes.innerText()).includes(term), term)
       }
-      if (pin.version === '1.0.0-dev.3') {
-        assert.match(migration, /dev\.2/)
-        for (const name of ['window', 'pointermove', 'gestures()', 'accept'])
-          assert.ok(migration.includes(name))
+      if (pin.version === '1.0.0-dev.3' || pin.version === '1.0.0-dev.4') {
+        if (pin.version === '1.0.0-dev.4') {
+          assert.match(migration, /dev\.3.*window/s)
+          const history = await notes.locator('h3').allTextContents()
+          assert.deepEqual(history, [
+            'v1.0.0-dev.4',
+            'v1.0.0-dev.3',
+            'v1.0.0-dev.2',
+            'v1.0.0-dev.1',
+          ])
+          const changes = await notes.innerText()
+          for (const name of ['gestures()', 'pointerup', 'pointercancel', 'pointerId'])
+            assert.ok(changes.includes(name))
+        } else {
+          assert.match(migration, /dev\.2/)
+          for (const name of ['window', 'pointermove', 'gestures()', 'accept'])
+            assert.ok(migration.includes(name))
+          assert.ok(!(await notes.innerText()).includes('pointercancel'))
+        }
         for (const id of ['axis', 'bounce', 'transform', 'nested', 'board', 'preview'])
           assert.ok(links.includes(`${labs}${id}/`), id)
         await notes.locator('a[href$="/performance/#compare"]').waitFor()
@@ -418,7 +433,9 @@ async function walk(engine) {
         'checks',
         'features',
         'scaleChanges',
-        'upgradeFromDev2',
+        ...(current.version === '1.0.0-dev.4'
+          ? ['releaseChanges', 'upgradeFromDev3']
+          : ['upgradeFromDev2']),
       ]
       for (const locale of Object.keys(locales)) {
         await visit(page, `${locale}/versions/`)
