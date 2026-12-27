@@ -139,6 +139,10 @@ test('a stable package must preserve every tested file, size and raw report', as
   const bytes = readFileSync(json('package.json').devDependencies['better-drag'].slice(5))
   verifyPromotion(pin, bytes)
   for (const change of [
+    { revision: '0'.repeat(40) },
+    { name: 'different-project' },
+    { filename: 'better-drag-1.0.1.tgz' },
+    { dirty: true },
     { sizes: {} },
     { measurement: 'f'.repeat(64) },
     { soak: 'f'.repeat(64) },
