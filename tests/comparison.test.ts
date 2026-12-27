@@ -85,6 +85,24 @@ test('every migration guide covers a new press during release and listener order
   assert.equal(translations.size, 10)
 })
 
+test('release timing and both pointer intervals end at the bubbling phase', () => {
+  const labels = JSON.parse(readFileSync('src/content/performance.json', 'utf8'))
+  for (const [locale, phase] of Object.entries({
+    es: /fase de burbujeo/,
+    'pt-BR': /fase de propagação ascendente/,
+  })) {
+    for (const field of ['releaseMethod', 'reading'])
+      assert.match(labels[locale][field], phase, `${locale} ${field}`)
+  }
+})
+
+test('the German performance report and migration guide address readers informally', () => {
+  const { de } = JSON.parse(readFileSync('src/content/performance.json', 'utf8'))
+  const { upgradeFromDev3 } = JSON.parse(readFileSync('src/content/versions.json', 'utf8')).de
+  for (const entry of [de.peerMethod, de.notes, de.boundary, upgradeFromDev3])
+    assert.doesNotMatch(entry, /\b(?:Sie|Ihnen|Ihre)\b/)
+})
+
 test('offline fonts cover the measurement controls and migration guides', () => {
   const cover = JSON.parse(readFileSync('vendor/fonts/coverage.json', 'utf8'))
   const words = JSON.parse(readFileSync('src/content/performance.json', 'utf8'))
