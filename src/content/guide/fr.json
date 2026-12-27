@@ -153,7 +153,7 @@
         "title": "Transmettre la distance restante",
         "text": [
           "Placez la liste dans le panneau. Sur la liste, réglez `handle` sur `() => false` et `keyboard` sur `false`. Ainsi, le panneau reçoit le premier appui même sur une ligne.",
-          "Activez explicitement le relais. En remontant de 200 unités depuis zéro, le panneau s’arrête à −160 et la liste reçoit −40. Avec `discrete`, il faut appuyer de nouveau dans le même sens. Une annulation par le système met fin au geste."
+          "Activez explicitement le relais. En remontant de 200 unités depuis zéro, le panneau s’arrête à −160 et la liste reçoit −40. Avec `discrete`, appuyez de nouveau puis faites glisser dans le même sens. Une annulation par le système met fin au geste."
         ],
         "code": "chain"
       },

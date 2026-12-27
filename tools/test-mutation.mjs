@@ -71,6 +71,35 @@ try {
       (i) => i.label === reportMarker && i.anchor === 'compare',
     ),
   )
+  // A migration edit refreshes only the affected page and its localized search index.
+  const history = path('src/content/versions.json')
+  const notes = json(history)
+  const revision = 'Mise à jour locale.'
+  const upgrade = warm.version === '1.0.0-dev.4' ? 'upgradeFromDev3' : 'upgradeFromDev2'
+  notes.fr[upgrade] += ' ' + revision
+  writeFileSync(history, JSON.stringify(notes))
+  const migrated = run()
+  assert.equal(migrated.rendered, 1, 'Only the French migration guide changed')
+  assert.equal(migrated.searchRendered, 1)
+  assert.ok(
+    json(join(dir, 'search/fr.json')).some(
+      (i) =>
+        i.page === 'versions' &&
+        i.anchor === 'migration' &&
+        i.content.includes('mise a jour locale.'),
+    ),
+  )
+  assert.ok(readFileSync(join(dir, 'fr/versions/index.html'), 'utf8').includes(revision))
+  // Without a matching package, simulator results must not carry forward.
+  const checks = path('src/content/simulator-checks.json')
+  const verified = json(checks)
+  if (verified[warm.version]) {
+    delete verified[warm.version]
+    writeFileSync(checks, JSON.stringify(verified))
+    const unchecked = run()
+    assert.equal(unchecked.rendered, Object.keys(reportText).length)
+    assert.equal(unchecked.searchRendered, 0)
+  }
   // A change to the shared placeholder must invalidate the static gallery too.
   const gallery = path('src/pages/Gallery.tsx')
   writeFileSync(
@@ -99,7 +128,7 @@ try {
   assert.equal(treeDigest(path('dist')), good, 'The last good version must survive a broken link')
   assert.deepEqual(json(path('.artifacts/built.json')), full)
   console.log(
-    'Guide, report and gallery edits updated only their pages and affected indexes. A broken link preserved the previous build.',
+    'Guide, report, migration and gallery edits updated only their pages and affected indexes. A broken link preserved the previous build.',
   )
 } finally {
   rmSync(copy, { force: true, recursive: true })

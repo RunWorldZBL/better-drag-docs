@@ -113,14 +113,16 @@ async function firstPaint(create, origin) {
         assert.equal(new URL(page.url()).searchParams.get('threshold'), '12')
       }
     }
-    await page.close()
+    await page.context().close()
   }
 }
 
-if (pin.version === '1.0.0-dev.3') {
+const preview = /^1\.0\.0-dev\.(\d+)$/.exec(pin.version)
+if (preview) {
+  const index = Number(preview[1])
   assert.deepEqual(
     versions.map((entry) => entry.version),
-    ['1.0.0-dev.3', '1.0.0-dev.2', '1.0.0-dev.1', '1.0.0-dev.0'],
+    Array.from({ length: index + 1 }, (_, i) => `1.0.0-dev.${index - i}`),
   )
 }
 // Walk adjacent versions in both directions, then jump directly between the endpoints.
@@ -208,7 +210,7 @@ async function searchOpening(create, visit) {
   await field.fill('drag')
   await page.locator('[data-result]').first().waitFor()
   assert.equal(await position(), top, 'the input stays in place when results replace saved pages')
-  await page.close()
+  await page.context().close()
 }
 
 async function languageEntry(create, origin) {
@@ -221,14 +223,27 @@ async function languageEntry(create, origin) {
   const visit = async (path, locale) => {
     await page.goto(new URL(path, origin).href)
     await page.waitForSelector('html[data-ready]')
+    await page.bringToFront()
+    await page.evaluate(() => document.fonts.ready)
     assert.equal(await page.locator('html').getAttribute('lang'), locale, path)
   }
   await visit('?ref=docs#examples', 'zh-TW')
   assert.ok(page.url().endsWith('?ref=docs#examples'))
   const choose = async (selector, lang) => {
-    await page.locator('[data-action=language]').click()
-    await page.locator(selector).click()
-    await page.waitForSelector(`html[lang="${lang}"]`)
+    try {
+      await page.locator('[data-action=language]').click()
+      await page.locator(selector).click()
+      await page.waitForSelector(`html[lang="${lang}"]`)
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        path: location.pathname,
+        language: document.documentElement.lang,
+        visibility: document.visibilityState,
+        button: document.querySelector('[data-action=language]')?.getBoundingClientRect().toJSON(),
+        animations: document.getAnimations().map((a) => a.playState),
+      }))
+      throw new Error(`Selecting ${lang}: ${JSON.stringify(state)}`, { cause: error })
+    }
   }
   // An older archived translation still writes its language on every visit.
   await page.evaluate(() => localStorage.setItem('better-drag.locale', 'ja'))
@@ -240,7 +255,7 @@ async function languageEntry(create, origin) {
   await choose('[data-language-auto]', 'zh-TW')
   assert.ok(page.url().endsWith('/zh-TW/lab/free/?axis=x'))
   await visit(`v/${pin.version}/`, 'zh-TW')
-  await page.close()
+  await page.context().close()
 
   const blocked = await create({ locale: 'ja-JP' })
   await blocked.addInitScript(() => {
@@ -252,23 +267,91 @@ async function languageEntry(create, origin) {
   })
   await blocked.goto(origin)
   await blocked.waitForSelector('html[data-ready][lang=ja]')
-  await blocked.close()
+  await blocked.context().close()
 }
 
-async function checkPerformanceFallback(create, visit) {
-  // The subsequent deep link to #soak must also be a fresh document request.
-  // Fragments do not distinguish entries in the browser's HTTP cache.
-  const page = await create({ locale: 'en-US', reducedMotion: 'reduce' })
+async function offlineVersions(create, visit) {
+  const page = await create()
+  try {
+    await page.route('**/versions.json', (route) => route.abort())
+    await visit(page, 'en/versions/')
+    await page.locator('.version-list[aria-busy=false]').waitFor()
+    assert.deepEqual(
+      await page
+        .locator('[data-version]')
+        .evaluateAll((links) => links.map((a) => a.dataset.version)),
+      versions.map((item) => item.version),
+      'Preserve the current release and newest archives first without the network index',
+    )
+  } finally {
+    await page.context().close()
+  }
+}
+
+async function checkVersionFallback(create, visit) {
+  // A fragment-only goto reuses the current document and has no HTTP response.
+  // Open each deep link in its own context so visit can verify the real request.
+  const fresh = () => create({ locale: 'en-US', reducedMotion: 'reduce' })
+  const prior = versions.slice(1).find((item) => item.version === '1.0.0-dev.3')
+  if (prior) {
+    for (const section of ['compare', 'local', 'display', 'peers']) {
+      const page = await fresh()
+      try {
+        const path = `zh-CN/performance/#${section}`
+        await visit(page, path)
+        for (const target of [prior, current]) {
+          await page.locator('.header-version').click()
+          const link = page.locator(`dialog [data-version="${target.version}"]`)
+          assert.doesNotMatch(await link.innerText(), /此版本没有该章节/)
+          await link.click()
+          await page.waitForURL((url) => url.href.endsWith(`/v/${target.version}/${path}`))
+          await page.locator('html[data-ready]').waitFor()
+          await page.locator(`#${section}`).waitFor()
+          assert.equal(await page.locator('[data-missing-anchor]').count(), 0)
+        }
+      } finally {
+        await page.context().close()
+      }
+    }
+    for (const section of ['changes', 'migration']) {
+      const page = await fresh()
+      try {
+        await visit(page, `zh-CN/versions/#${section}`)
+        await page.locator(`#${section}`).waitFor()
+        await page.locator('.header-version').click()
+        for (const target of versions) {
+          const link = page.locator(`dialog [data-version="${target.version}"]`)
+          const href = await link.getAttribute('href')
+          if (target === current) {
+            assert.ok(href.endsWith(`/zh-CN/versions/#${section}`))
+            assert.doesNotMatch(await link.innerText(), /此版本没有该章节/)
+          } else {
+            assert.ok(href.endsWith(`/v/${target.version}/zh-CN/versions/`))
+            assert.match(await link.innerText(), /此版本没有该章节.*版本历史/s)
+          }
+        }
+        await page.locator(`dialog [data-version="${prior.version}"]`).click()
+        await page.waitForURL(`**/v/${prior.version}/zh-CN/versions/`)
+        await page.locator('html[data-ready]').waitFor()
+        await page.locator('.version-list').waitFor()
+        assert.equal(await page.locator('[data-missing-anchor]').count(), 0)
+      } finally {
+        await page.context().close()
+      }
+    }
+  }
+  const page = await fresh()
   try {
     await visit(page, 'zh-CN/performance/#compare')
     await page.locator('.header-version').click()
-    for (const item of versions.slice(1)) {
-      const old = page.locator(`[data-version="${item.version}"]`)
+    const older = versions.filter((item) => /^1\.0\.0-dev\.[012]$/.test(item.version))
+    for (const item of older) {
+      const old = page.locator(`dialog [data-version="${item.version}"]`)
       await old.waitFor()
       assert.ok((await old.getAttribute('href')).endsWith('/zh-CN/performance/#actual'))
       assert.match(await old.innerText(), /此版本没有该章节.*浏览器实测/s)
     }
-    await page.locator(`[data-version="${versions[1].version}"]`).click()
+    await page.locator(`dialog [data-version="${older[0].version}"]`).click()
     await page.waitForURL('**/zh-CN/performance/#actual')
     await page.locator('#actual').waitFor()
     assert.equal(await page.locator('#compare').count(), 0)
@@ -280,6 +363,7 @@ async function checkPerformanceFallback(create, visit) {
 async function walk(engine) {
   const { create, visit, close, version, origin } = await startBrowser(engine)
   try {
+    if (engine === chromium) await offlineVersions(create, visit)
     await firstPaint(create, origin)
     await languageEntry(create, origin)
     await searchOpening(create, visit)
@@ -356,10 +440,25 @@ async function walk(engine) {
         for (const term of ['lock', 'cancel("")', 'MIT', 'CDN'])
           assert.ok((await notes.innerText()).includes(term), term)
       }
-      if (pin.version === '1.0.0-dev.3') {
-        assert.match(migration, /dev\.2/)
-        for (const name of ['window', 'pointermove', 'gestures()', 'accept'])
-          assert.ok(migration.includes(name))
+      if (pin.version === '1.0.0-dev.3' || pin.version === '1.0.0-dev.4') {
+        if (pin.version === '1.0.0-dev.4') {
+          assert.match(migration, /dev\.3.*window/s)
+          const history = await notes.locator('h3').allTextContents()
+          assert.deepEqual(history, [
+            'v1.0.0-dev.4',
+            'v1.0.0-dev.3',
+            'v1.0.0-dev.2',
+            'v1.0.0-dev.1',
+          ])
+          const changes = await notes.innerText()
+          for (const name of ['gestures()', 'pointerup', 'pointercancel', 'pointerId'])
+            assert.ok(changes.includes(name))
+        } else {
+          assert.match(migration, /dev\.2/)
+          for (const name of ['window', 'pointermove', 'gestures()', 'accept'])
+            assert.ok(migration.includes(name))
+          assert.ok(!(await notes.innerText()).includes('pointercancel'))
+        }
         for (const id of ['axis', 'bounce', 'transform', 'nested', 'board', 'preview'])
           assert.ok(links.includes(`${labs}${id}/`), id)
         await notes.locator('a[href$="/performance/#compare"]').waitFor()
@@ -379,7 +478,9 @@ async function walk(engine) {
         'checks',
         'features',
         'scaleChanges',
-        'upgradeFromDev2',
+        ...(current.version === '1.0.0-dev.4'
+          ? ['releaseChanges', 'upgradeFromDev3']
+          : ['upgradeFromDev2']),
       ]
       for (const locale of Object.keys(locales)) {
         await visit(page, `${locale}/versions/`)
@@ -394,7 +495,7 @@ async function walk(engine) {
       }
     }
     if (versions.length > 1) {
-      await checkPerformanceFallback(create, visit)
+      await checkVersionFallback(create, visit)
       const downloaded = new Set()
       for (const path of [
         'zh-CN/lab/free/?axis=y&inertia=true',
@@ -503,7 +604,15 @@ async function walk(engine) {
     await timeline.press('Home')
     assert.match(await timeline.getAttribute('aria-valuetext'), /^0 min, Better Drag 0 KiB/)
     await timeline.press('End')
-    assert.match(await timeline.getAttribute('aria-valuetext'), /^120 min, Better Drag [0-9.]+ KiB/)
+    const { samples } = JSON.parse(readFileSync('vendor/soak.json', 'utf8'))
+    const last = samples.at(-1)
+    const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 })
+    const base = JSON.parse(readFileSync('src/locales/zh-CN.json', 'utf8'))['perf.base']
+    const end = (key) => format.format((last[key].heapBytes - samples[0][key].heapBytes) / 1024)
+    assert.equal(
+      await timeline.getAttribute('aria-valuetext'),
+      `${format.format(last.elapsedMs / 60000)} min, Better Drag ${end('library')} KiB, ${base} ${end('control')} KiB`,
+    )
     for (const [width, scale] of [
       [390, 100],
       [320, 130],

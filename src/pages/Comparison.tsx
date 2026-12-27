@@ -109,18 +109,30 @@ export function PanLead() {
     route: { locale },
   } = useSite()
   const w = words[locale]
-  const sample = measures.scale.find((r) => r.kind === 'pan' && r.count === 1000)
-  if (!sample) throw new Error('No pan measurement')
+  const move = measures.scale.find((r) => r.kind === 'pan' && r.count === 1000)
+  const release = measures.releases.find((r) => r.count === 1000)
+  if (!move || !release) throw new Error('Missing pan measurements')
   return (
     <div className="compare-lead" data-pan-lead="">
       <span>{w.panThousand} · P95</span>
-      <div>
-        <span>{sample.before.p95.toLocaleString(locale)}</span>
-        <span className="compare-arrow">→</span>
-        <strong>
-          {sample.after.p95.toLocaleString(locale)} <small>ms</small>
-        </strong>
-      </div>
+      <dl>
+        {(
+          [
+            [w.moveTime, move],
+            [w.releaseTime, release],
+          ] as const
+        ).map(([label, sample]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              {sample.before.p95.toLocaleString(locale)} →{' '}
+              <strong>
+                {sample.after.p95.toLocaleString(locale)} <small>ms</small>
+              </strong>
+            </dd>
+          </div>
+        ))}
+      </dl>
       <small>
         {before.version} → {after.version}
       </small>
@@ -154,7 +166,7 @@ function Rows({ rows, metric }: { rows: ScaleRow[]; metric: Level | Phase }) {
       <div aria-live="polite" aria-atomic="true" className="compare-results">
         <div className="compare-head">
           <span>{w.task}</span>
-          <span>{phase ? 'P50' : metric.toUpperCase()} · ms</span>
+          <span>{phase ? w.median : metric.toUpperCase()} · ms</span>
           <span>{w.change}</span>
         </div>
         {rows.map((r) => {
@@ -192,8 +204,14 @@ function SetupTime({ rows, metric }: { rows: ScaleRow[]; metric: Level }) {
     route: { locale },
   } = useSite()
   const w = words[locale]
-  const event = measures.releases.find((item) => item.count === rows[0]?.count)
-  if (!event) throw new Error('Missing release data')
+  const pan = rows.find((row) => row.kind === 'pan')
+  const event = measures.releases.find((item) => item.count === pan?.count)
+  if (!pan || !event) throw new Error('Missing pan data')
+  const timings = [
+    [w.releaseTime, metric.toUpperCase(), event.before[metric], event.after[metric]],
+    [w.mountMs, w.median, pan.before.mountMs, pan.after.mountMs],
+    [w.destroyMs, w.median, pan.before.destroyMs, pan.after.destroyMs],
+  ] as const
   const ceiling = Math.max(event.before[metric], event.after[metric])
   const [phase, setPhase] = useState<Phase>('mountMs')
   const select = (field: HTMLSelectElement) => {
@@ -205,19 +223,18 @@ function SetupTime({ rows, metric }: { rows: ScaleRow[]; metric: Level }) {
     <details className="compare-method compare-phases">
       <summary>
         {w.phases}
-        <span className="compare-release">
-          <span>{w.releaseTime}</span>
-          <span>
-            {metric.toUpperCase()} · {event.before[metric].toLocaleString(locale)} →{' '}
-            {event.after[metric].toLocaleString(locale)} ms
-          </span>
-          <Delta
-            oldValue={event.before[metric]}
-            newValue={event.after[metric]}
-            locale={locale}
-            w={w}
-          />
+        <span className="compare-subtitle">
+          {w.pan} · {pan.count.toLocaleString(locale)}
         </span>
+        {timings.map(([title, stat, oldValue, newValue]) => (
+          <span className="compare-release" key={title}>
+            <span>{title}</span>
+            <span>
+              {stat} · {oldValue.toLocaleString(locale)} → {newValue.toLocaleString(locale)} ms
+            </span>
+            <Delta oldValue={oldValue} newValue={newValue} locale={locale} w={w} />
+          </span>
+        ))}
       </summary>
       <p>{w.phaseMethod}</p>
       <div className="compare-tools">
@@ -314,6 +331,11 @@ export function VersionComparison() {
       <p className="compare-explanation">
         {w.definition} {w.scaleMethod}
       </p>
+      {after.version === '1.0.0-dev.4' && (
+        <p className="compare-explanation" data-repeat-note="">
+          {w.repeatNote}
+        </p>
+      )}
     </section>
   )
 }

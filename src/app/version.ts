@@ -18,3 +18,15 @@ export function reportAnchor(version: string, hash: string) {
     return '#actual'
   return hash
 }
+
+/** Keep the requested section whenever it exists in the destination archive. */
+export function versionAnchor(page: string, version: string, hash: string) {
+  if (page === 'performance') return reportAnchor(version, hash)
+  if (
+    page === 'versions' &&
+    /^1\.0\.0-dev\.[0-3]$/.test(version) &&
+    (hash === '#changes' || hash === '#migration')
+  )
+    return ''
+  return hash
+}

@@ -702,16 +702,16 @@
   },
   "GestureFrame.pairScale": {
     "text": [
-      "Scale since the current pair formed. Resets to 1 on a new second contact.",
-      "当前双指形成后的缩放倍数，第二指重新加入时重置为 1。",
-      "目前雙指形成後的縮放倍數，第二指重新加入時重設為 1。",
-      "二本指になってからの倍率。二本目が再び触れると 1 に戻ります。",
-      "두 접점이 형성된 후의 배율입니다. 두 번째 접점이 다시 닿으면 1로 초기화됩니다.",
-      "Skalierung des Kontaktpaars. Ein neuer zweiter Kontakt setzt sie auf 1 zurück.",
-      "Échelle depuis la formation de la paire. Un nouveau second contact la ramène à 1.",
-      "Escala desde que se formó el par. Se reinicia a 1 con un nuevo segundo contacto.",
-      "Escala desde a formação do par. Um novo segundo contato reinicia o valor em 1.",
-      "Масштаб с момента образования пары. Новый второй контакт сбрасывает его до 1."
+      "Scale since the current pair formed. Every new pair starts at 1, even if a third contact was already down.",
+      "当前触点对形成以来的缩放倍数。换成新的一对时从 1 重新计算，包括已按下的第三个触点补位时。",
+      "目前這對觸點形成以來的縮放倍率。每次更換觸點對都從 1 重新計算，即使是由已按下的第三個觸點接替。",
+      "現在のペアが成立してからの倍率です。すでに触れている 3 本目の指が加わる場合も、新しいペアは 1 から始まります。",
+      "현재 접점 쌍이 형성된 이후의 배율입니다. 이미 닿아 있던 세 번째 접점이 참여해도 새 쌍의 배율은 1부터 시작합니다.",
+      "Skalierung seit der Bildung des aktuellen Paars. Jedes neue Paar beginnt bei 1, auch wenn der dritte Kontakt bereits bestand.",
+      "Échelle depuis la formation de la paire actuelle. Chaque nouvelle paire repart de 1, même si un troisième contact était déjà présent.",
+      "Escala desde que se formó el par actual. Cada nuevo par empieza en 1, incluso si ya había un tercer contacto.",
+      "Escala desde a formação do par atual. Cada novo par começa em 1, mesmo que já houvesse um terceiro contato.",
+      "Масштаб с момента образования текущей пары. Для каждой новой пары отсчёт начинается с 1, даже если третий контакт уже был на экране."
     ],
     "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.pairScale > 1)\n  },\n}",
     "range": "×",
@@ -719,16 +719,16 @@
   },
   "GestureFrame.pairRotation": {
     "text": [
-      "Clockwise angle accumulated since the second contact joined.",
-      "第二指加入以来累计的顺时针角度。",
-      "第二指加入以來累計的順時針角度。",
-      "二本目が触れてからの時計回りの累積角度。",
-      "두 번째 접점 이후 누적된 시계 방향 각도입니다.",
-      "Winkel im Uhrzeigersinn seit dem zweiten Kontakt.",
-      "Angle horaire cumulé depuis le deuxième contact.",
-      "Ángulo horario acumulado desde el segundo contacto.",
-      "Ângulo horário acumulado desde o segundo contato.",
-      "Накопленный угол по часовой стрелке с появления второго контакта."
+      "Clockwise rotation in degrees since the current pair formed. The next pair starts at 0°.",
+      "当前触点对形成以来累计的顺时针角度。换成新的一对时从 0° 重新计算。",
+      "目前這對觸點形成以來累計的順時針角度。更換觸點對時從 0° 重新計算。",
+      "現在のペアが成立してからの時計回りの累積角度です。ペアが変わると 0° から計算し直します。",
+      "현재 접점 쌍이 형성된 이후 누적된 시계 방향 각도입니다. 접점 쌍이 바뀌면 0°부터 다시 계산합니다.",
+      "Seit der Bildung des aktuellen Kontaktpaars aufsummierter Winkel im Uhrzeigersinn in Grad. Ein neues Paar beginnt bei 0°.",
+      "Rotation cumulée en degrés dans le sens horaire depuis la formation de la paire actuelle. Chaque nouvelle paire repart de 0°.",
+      "Rotación acumulada en grados en sentido horario desde que se formó el par actual. Cada nuevo par parte de 0°.",
+      "Rotação acumulada em graus no sentido horário desde a formação do par atual. Cada novo par começa em 0°.",
+      "Суммарный угол поворота по часовой стрелке в градусах с момента образования текущей пары. Для новой пары отсчёт начинается с 0°."
     ],
     "example": "import { type GestureFrame, type GestureOptions } from 'better-drag/gestures/model'\n\nexport const options: GestureOptions = {\n  recognizers: ['transform'],\n  onGesture: (frame: GestureFrame) => {\n    console.log(frame.pairRotation)\n  },\n}",
     "range": "°",

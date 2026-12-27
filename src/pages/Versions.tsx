@@ -1,6 +1,6 @@
 import { publicPreview, release, useSite } from '../app/context.tsx'
 import { tarball } from '../app/data.ts'
-import changes from '../content/versions.json'
+import { releaseNotes } from '../app/release-notes.ts'
 import { optionExample } from '../examples/option-map.ts'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
@@ -9,9 +9,11 @@ import './reports.css'
 
 export function Versions() {
   const { t, link, route } = useSite()
-  const notes = changes[route.locale]
-  const dev3 = release.version === '1.0.0-dev.3'
-  const dev2 = release.version === '1.0.0-dev.2' || dev3
+  const { notes, dev4, dev3, dev2, migration } = releaseNotes(
+    route.locale,
+    release.version,
+    publicPreview,
+  )
   return (
     <article className="report-page versions-page">
       <div className="report-lead">
@@ -50,15 +52,21 @@ export function Versions() {
             <p>SHA-256</p>
             <code className="report-sha">{release.sha256}</code>
           </section>
-          <section>
+          <section id="changes">
             <h2>{t('versions.changes')}</h2>
             {dev3 && (
               <>
                 <h3>v{release.version}</h3>
-                <p>{notes.scaleChanges}</p>
+                <p>{dev4 ? notes.releaseChanges : notes.scaleChanges}</p>
                 <a className="text-link" href={`${link('performance')}#compare`}>
                   {t('nav.performance')} <Icon name="arrow-right-line" />
                 </a>
+              </>
+            )}
+            {dev4 && (
+              <>
+                <h3>v1.0.0-dev.3</h3>
+                <p>{notes.scaleChanges}</p>
               </>
             )}
             {dev2 && (
@@ -113,11 +121,9 @@ export function Versions() {
               </a>
             </div>
           </section>
-          <section>
+          <section id={migration ? 'migration' : undefined}>
             <h2>{t(publicPreview ? 'nav.guide' : 'versions.migration')}</h2>
-            {!publicPreview && (
-              <p>{dev3 ? notes.upgradeFromDev2 : dev2 ? notes.upgradeFromDev1 : notes.upgrade}</p>
-            )}
+            {migration && <p>{migration}</p>}
             {dev2 && (
               <a className="text-link" href={link('inspector')}>
                 {t('nav.inspector')} <Icon name="arrow-right-line" />
