@@ -12,7 +12,16 @@ import {
 } from 'node:fs'
 import { dirname } from 'node:path'
 import { build, createServer } from 'vite'
-import { fileHash, json, restoreArchives, sha, treeDigest, validVersion } from './archives.mjs'
+import {
+  entries,
+  fileHash,
+  filesDigest,
+  json,
+  restoreArchives,
+  sha,
+  treeDigest,
+  validVersion,
+} from './archives.mjs'
 import { articleFont, notices as fontNotices } from './fonts.mjs'
 
 const read = (file) => readFileSync(file, 'utf8')
@@ -26,11 +35,16 @@ const siteRevision = existsSync('.git') ? git('rev-parse', 'HEAD') : null
 const clean = !!siteRevision && !git('status', '--porcelain')
 const full = process.argv.includes('--full')
 const version = validVersion(pin.version)
-const base = `/v/${version}/`
-const cache = '.artifacts/page-cache'
+const pages = process.argv.includes('--pages')
+const mount = pages ? '/better-drag-site' : ''
+const define = { 'import.meta.env.SITE_MOUNT': JSON.stringify(mount) }
+const versionPath = `/v/${version}/`
+const base = mount + versionPath
+const output = pages ? '.artifacts/pages' : 'dist'
+const cache = pages ? '.artifacts/pages-cache' : '.artifacts/page-cache'
 mkdirSync(cache, { recursive: true })
 const stage = mkdtempSync('.artifacts/site-')
-const dir = stage + base
+const dir = stage + versionPath
 const renderCount = { rendered: 0, reused: 0, searchRendered: 0, searchReused: 0 }
 const retained = new Set()
 async function cached(key, compute, kind = 'html') {
@@ -66,6 +80,7 @@ const attribute = (value) =>
 async function bundle() {
   await build({
     base,
+    define,
     logLevel: 'warn',
     build: {
       outDir: dir,
@@ -81,19 +96,26 @@ async function bundle() {
     assert.ok(match, `Missing bundled asset ${extension}`)
     return base + match.file
   }
-  const tarball = asset('.tgz')
+  // Vite can emit a globbed asset even when the download UI is tree-shaken.
+  if (pages) {
+    for (const file of globSync(`${dir}assets/*.tgz`)) {
+      assert.equal(fileHash(file), pin.sha256)
+      rmSync(file)
+    }
+  }
+  const tarball = pages ? undefined : asset('.tgz')
   function evidence(name, digest) {
     const entry = Object.values(manifest).find(
       (item) => item.file.includes(`/${name}-`) && item.file.endsWith('.json'),
     )
     assert.ok(entry, `Missing ${name} evidence`)
     const url = base + entry.file
-    assert.equal(fileHash(stage + url), digest, `Mismatched ${name} data`)
+    assert.equal(fileHash(dir + entry.file), digest, `Mismatched ${name} data`)
     return url
   }
   const performanceUrl = evidence('performance', pin.measurement)
   const soakUrl = evidence('soak', pin.soak)
-  assert.equal(fileHash(stage + tarball), pin.sha256)
+  if (tarball) assert.equal(fileHash(stage + tarball.slice(mount.length)), pin.sha256)
   const template = read(`${dir}index.html`)
   // Vite imports styles on navigation. The initial pre-render must have the
   // same styles before the browser paints, even if JavaScript is disabled.
@@ -171,6 +193,7 @@ async function bundle() {
 async function prerender({ template, templateFor, assets }) {
   const server = await createServer({
     appType: 'custom',
+    define,
     logLevel: 'error',
     server: { middlewareMode: true, hmr: false, watch: null },
   })
@@ -273,7 +296,7 @@ async function prerender({ template, templateFor, assets }) {
           target,
         )
         for (const [key, url] of Object.entries(assets))
-          markup = markup.replaceAll(ssr.sourceAssets[key], () => url)
+          if (url) markup = markup.replaceAll(ssr.sourceAssets[key], () => url)
         const title = textOnly(markup.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? 'Better Drag')
         const description = textOnly(markup.match(/<h1[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '')
         const alternates = ssr.languages.map(
@@ -312,7 +335,7 @@ async function prerender({ template, templateFor, assets }) {
               '">',
           )
           .replace('<div id="root"></div>', () => `<div id="root">${markup}</div>`)
-        write(`${stage + target}index.html`, html)
+        write(`${stage + target.slice(mount.length)}index.html`, html)
       }
     }
     const home = read(`${dir}en/index.html`)
@@ -329,29 +352,37 @@ async function prerender({ template, templateFor, assets }) {
 
 try {
   await prerender(await bundle())
-  const versions = restoreArchives(stage, pin)
+  const versions = pages
+    ? [{ version, revision: pin.revision, sha256: pin.sha256 }]
+    : restoreArchives(stage, pin)
+  if (pages) write(`${stage}/.nojekyll`, '')
   write(`${stage}/versions.json`, `${JSON.stringify(versions, null, 2)}\n`)
-  execFileSync(process.execPath, ['tools/test-static.mjs', stage], { stdio: 'inherit' })
+  execFileSync(process.execPath, ['tools/test-static.mjs', stage, mount], { stdio: 'inherit' })
   const treeSha256 = treeDigest(dir.slice(0, -1))
   const summary = {
     version,
     siteRevision,
     clean,
     treeSha256,
-    siteSha256: treeDigest(stage),
+    siteSha256: pages
+      ? filesDigest(['.nojekyll', ...entries(stage)], (file) => readFileSync(`${stage}/${file}`))
+      : treeDigest(stage),
     ...renderCount,
     versions: versions.length,
   }
   if (clean) assert.equal(git('status', '--porcelain'), '', 'Source changed during build')
-  if (existsSync('dist')) renameSync('dist', `${stage}-old`)
+  if (existsSync(output)) renameSync(output, `${stage}-old`)
   try {
-    renameSync(stage, 'dist')
+    renameSync(stage, output)
   } catch (error) {
-    if (existsSync(`${stage}-old`)) renameSync(`${stage}-old`, 'dist')
+    if (existsSync(`${stage}-old`)) renameSync(`${stage}-old`, output)
     throw error
   }
   rmSync(`${stage}-old`, { recursive: true, force: true })
-  write('.artifacts/built.json', `${JSON.stringify(summary, null, 2)}\n`)
+  write(
+    pages ? '.artifacts/pages.json' : '.artifacts/built.json',
+    `${JSON.stringify(summary, null, 2)}\n`,
+  )
   for (const file of globSync(`${cache}/*.{html,json}`)) {
     if (!retained.has(file)) rmSync(file, { force: true })
   }

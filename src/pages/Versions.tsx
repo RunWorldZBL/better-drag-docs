@@ -1,10 +1,10 @@
-import { release, useSite } from '../app/context.tsx'
+import { publicPreview, release, useSite } from '../app/context.tsx'
 import { tarball } from '../app/data.ts'
 import changes from '../content/versions.json'
 import { optionExample } from '../examples/option-map.ts'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
-import { VersionLinks } from '../ui/VersionLinks.tsx'
+import { Revision, VersionLinks } from '../ui/VersionLinks.tsx'
 import './reports.css'
 
 export function Versions() {
@@ -28,25 +28,23 @@ export function Versions() {
         <div className="report-main">
           <section>
             <h2>v{release.version}</h2>
-            <p>{t('versions.local')}</p>
+            <p>{t(publicPreview ? 'versions.online' : 'versions.local')}</p>
             <div className="button-row">
-              <a className="button primary" href={tarball} download={release.filename}>
-                <Icon name="download-line" />
-                {t('versions.package')}
-              </a>
+              {!publicPreview ? (
+                <a className="button primary" href={tarball} download={release.filename}>
+                  <Icon name="download-line" />
+                  {t('versions.package')}
+                </a>
+              ) : null}
               <a className="button" href={link('performance')}>
                 {t('nav.performance')} <Icon name="arrow-right-line" />
               </a>
             </div>
-            <Code source={`npm install ./${release.filename}`} language="sh" />
+            {!publicPreview ? (
+              <Code source={`npm install ./${release.filename}`} language="sh" />
+            ) : null}
             <p>
-              {t('versions.source')}{' '}
-              <a
-                className="text-link"
-                href={`https://github.com/RunWorldZBL/better-drag/commit/${release.revision}`}
-              >
-                {release.revision.slice(0, 10)} <Icon name="arrow-right-up-line" />
-              </a>
+              {t('versions.source')} <Revision view="commit" />
             </p>
             <p>SHA-256</p>
             <code className="report-sha">{release.sha256}</code>
@@ -106,8 +104,8 @@ export function Versions() {
             </div>
           </section>
           <section>
-            <h2>{t('versions.migration')}</h2>
-            <p>{dev2 ? notes.upgradeFromDev1 : notes.upgrade}</p>
+            <h2>{t(publicPreview ? 'nav.guide' : 'versions.migration')}</h2>
+            {!publicPreview && <p>{dev2 ? notes.upgradeFromDev1 : notes.upgrade}</p>}
             {dev2 && (
               <a className="text-link" href={link('inspector')}>
                 {t('nav.inspector')} <Icon name="arrow-right-line" />

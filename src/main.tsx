@@ -6,7 +6,7 @@ import './ui/shared.css'
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { App } from './app/App.tsx'
-import { interactivePages, type Locale, locales, parseRoute } from './app/context.tsx'
+import { interactivePages, type Locale, locales, parseRoute, siteMount } from './app/context.tsx'
 import { readSetting } from './app/preferences.ts'
 import { loadRoute } from './app/views.tsx'
 import { captureInputEdits } from './ui/useInitialInput.ts'
@@ -18,7 +18,10 @@ async function start() {
   const route = parseRoute(url)
   const htmlLocale = route.locale
   const preferred = readSetting('locale')
-  if ((url.pathname === '/' || url.pathname === '/index.html') && Object.hasOwn(locales, preferred))
+  if (
+    (url.pathname === `${siteMount}/` || url.pathname === `${siteMount}/index.html`) &&
+    Object.hasOwn(locales, preferred)
+  )
     route.locale = preferred as Locale
   await loadRoute(route)
   const app = (

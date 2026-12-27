@@ -6,6 +6,7 @@ import soakUrl from '../../vendor/soak.json?url'
 import { release, useSite } from '../app/context.tsx'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { Revision } from '../ui/VersionLinks.tsx'
 import { SoakTimeline } from './SoakTimeline.tsx'
 import './reports.css'
 
@@ -272,13 +273,7 @@ export function Performance() {
           <section id="method">
             <h2>{t('perf.command')}</h2>
             <p>
-              {t('versions.source')}{' '}
-              <a
-                className="text-link"
-                href={`https://github.com/RunWorldZBL/better-drag/tree/${release.revision}`}
-              >
-                {release.revision.slice(0, 10)} <Icon name="arrow-right-up-line" />
-              </a>
+              {t('versions.source')} <Revision view="tree" />
             </p>
             <Code
               language="sh"
