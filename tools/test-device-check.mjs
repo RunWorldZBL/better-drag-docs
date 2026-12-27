@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { AxeBuilder } from '@axe-core/playwright'
 import { chromium } from 'playwright-core'
-import { checkContacts } from '../tests/device-check/contacts.mjs'
+import { checkContacts, checkSpecificActions } from '../tests/device-check/contacts.mjs'
 import './device-check.mjs'
 
 const pin = JSON.parse(await readFile('vendor/artifact.json', 'utf8'))
@@ -227,6 +227,7 @@ try {
   })
   assert.match(await latest(), /cancel · "pagehide"[^#]*松手 \(28, 0\)[^#]*停点 \(0, 0\) · 提交 0/)
   await checkContacts({ page, stage, task, report, latest })
+  await checkSpecificActions({ page, stage, task, report, latest })
   assert.deepEqual(failures, [])
   console.log(
     'Offline interaction, export, privacy and accessibility checks passed',

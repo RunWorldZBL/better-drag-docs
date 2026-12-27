@@ -4,6 +4,8 @@ import { round } from './sample.ts'
 export type Transfer = 'off' | 'discrete' | 'continuous'
 
 export function panel(display: HTMLElement, mode: Transfer) {
+  let afterCancel: (() => void) | undefined
+  let received = false
   let panelY = 0,
     recipient = '未接收',
     overflow = 0
@@ -19,10 +21,13 @@ export function panel(display: HTMLElement, mode: Transfer) {
     bounds: { top: -1000, bottom: 0, left: 0, right: 0 },
     onChange: paint,
     onSettled: (e) => {
+      received = e.changed
       recipient = `settled · 提交 ${Number(e.commit)}`
     },
     onCancel: (e) => {
       recipient = `cancel · ${JSON.stringify(e.reason)} · 提交 ${Number(e.commit)}`
+      afterCancel?.()
+      afterCancel = undefined
     },
   })
   paint()
@@ -32,6 +37,7 @@ export function panel(display: HTMLElement, mode: Transfer) {
     handoff: mode === 'off' ? false : { axis: 'y', target, mode },
     onDown() {
       recipient = '未接收'
+      received = false
       overflow = 0
     },
     onChange(e) {
@@ -44,8 +50,18 @@ export function panel(display: HTMLElement, mode: Transfer) {
   }
   return {
     options,
+
     destroy: () => target.destroy(),
-    // The receiving session cancels after the source callback has returned.
-    summary: () => `${display.textContent} · ${recipient} · 上行净余量 ${round(overflow)} px`,
+    // Normal release already settled the recipient. Cancellation runs just after the
+    // source callback, before another press can replace the current reading.
+    finish(save: (summary: string, observed: boolean) => void) {
+      const capture = () =>
+        save(
+          `${display.textContent} · ${recipient} · 上行净余量 ${round(overflow)} px`,
+          overflow > 0 && (mode === 'off' || received),
+        )
+      if (target.active || target.phase === 'pending') afterCancel = capture
+      else capture()
+    },
   }
 }

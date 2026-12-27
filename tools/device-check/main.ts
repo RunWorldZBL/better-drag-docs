@@ -2,6 +2,7 @@ import { type DragEvent, drag } from 'better-drag'
 import { trials } from './cases.ts'
 import { panel } from './handoff.ts'
 import { manual } from './manual.ts'
+import { probes } from './probes.ts'
 import { sample } from './sample.ts'
 import { transform } from './transform.ts'
 
@@ -18,6 +19,8 @@ const host = location.protocol === 'file:' ? '127.0.0.1' : location.hostname
 const site = `http://${host}:4173/v/${version}/zh-CN/lab/`
 byId<HTMLAnchorElement>('snap').href = site + 'snap/?grid=40'
 const notes = manual(byId('checks'))
+const required = probes(byId('probes'))
+let syntheticEvents = 0
 const records: {
   title: string
   summary: string
@@ -43,24 +46,28 @@ function mount() {
   dispose?.()
   latest = undefined
   render()
-  const trial = trials[task.value]
+  const key = task.value
+  const trial = trials[key]
   if (!trial) throw Error('Unknown trial')
   byId('help').textContent = trial.help
   byId<HTMLAnchorElement>('demo').href = site + trial.path
   let current: ReturnType<typeof sample> | undefined
-  let initial: Pick<PointerEvent, 'pressure' | 'pointerType'> | undefined
+  let initial: Pick<PointerEvent, 'pressure' | 'pointerType' | 'isTrusted'> | undefined
   const target = byId('target')
   const empty = byId<HTMLInputElement>('empty')
   empty.checked = false
   target.hidden = byId('interrupt').hidden = !trial.transfer
   const nested = trial.transfer ? panel(target, trial.transfer) : undefined
+  let startedAt = -1
+  let afterDrag: number | undefined
   let owner: (typeof records)[number] | undefined
   handle.classList.toggle('wide', !!trial.options.secondPointer)
   const pair =
     trial.options.secondPointer === 'takeover'
-      ? transform(handle, (summary) => {
+      ? transform(handle, (summary, completed) => {
           if (!owner) return
           owner.pair = summary
+          if (completed && afterDrag === syntheticEvents) required.observed(key)
           if (owner === latest) render()
           owner = undefined
         })
@@ -73,7 +80,11 @@ function mount() {
     mapInput(input, event) {
       if (event.type === 'pointerdown') {
         current?.additional(input, controller.phase)
-        initial = { pressure: event.pressure, pointerType: event.pointerType }
+        initial = {
+          isTrusted: event.isTrusted,
+          pressure: event.pressure,
+          pointerType: event.pointerType,
+        }
       } else current?.observe(input, event)
       return input
     },
@@ -84,8 +95,12 @@ function mount() {
     pair?.destroy()
   }
   controller.on('*', (e: DragEvent) => {
-    if (e.type === 'down') current = sample(e, e.pointerType === 'keyboard' ? undefined : initial)
+    if (e.type === 'down') {
+      startedAt = initial?.isTrusted ? syntheticEvents : -1
+      current = sample(e, e.pointerType === 'keyboard' ? undefined : initial)
+    }
     if (!current) return
+    if (e.type === 'dragStart' || e.type === 'inertiaStart') current.activate(e.type)
     if (e.type === 'dragMove' && e.pointerType === 'keyboard') current.observe(e.input)
     if (e.type === 'dragMove' && nested && empty.checked && e.remaining.y < 0) {
       empty.checked = false
@@ -95,21 +110,41 @@ function mount() {
     if (e.type === 'release') current.release(e)
     if (e.type !== 'settled' && e.type !== 'cancel' && e.type !== 'tap') return
     latest = { title: trial.label, summary: current.finish(e), feedback: '未评价', clicks: 0 }
+    const second = current.addedWhileDragging()
+    const touch = e.pointerType === 'touch' && startedAt === syntheticEvents
+    if (touch) {
+      if (
+        second &&
+        ((key === 'ignore' && e.type === 'settled') ||
+          (key === 'cancel' && e.reason === 'second-pointer'))
+      )
+        required.observed(key)
+      if (
+        trial.options.cancelBehavior &&
+        e.type === 'cancel' &&
+        ['blur', 'hidden', 'pagehide', 'pointercancel', 'lostcapture', 'escape'].includes(
+          e.reason ?? '',
+        )
+      ) {
+        required.observed(key + '-' + current.phase())
+      }
+    }
     current = undefined
     if (pair && e.type === 'cancel' && e.reason === 'takeover') {
       // A keyboard gesture can finish while the same two touches still own the transform.
+      afterDrag = second ? startedAt : undefined
       owner = latest
       owner.pair = '双指操作尚未结束'
     }
     records.push(latest)
     if (nested) {
       const record = latest
-      queueMicrotask(() => {
-        record.summary += '\n' + nested.summary()
+      nested.finish((summary, observed) => {
+        record.summary += '\n' + summary
+        if (touch && e.type === 'settled' && observed) required.observed(key)
         if (record === latest) render()
       })
-    }
-    render()
+    } else render()
   })
 }
 handle.onclick = (e) => {
@@ -121,10 +156,8 @@ handle.onclick = (e) => {
 // Browser automation can dispatch trusted events. An observed untrusted event is only a
 // one-way signal, and no event contents or identifiers are retained for this audit.
 const provenance = byId('provenance')
-let syntheticSeen = false
 const synthetic = () => {
-  if (syntheticSeen) return
-  syntheticSeen = true
+  if (++syntheticEvents > 1) return
   provenance.textContent = '本轮检测到合成事件。自动化也能生成可信事件，不能据此判定真机。'
 }
 for (const type of [
@@ -171,6 +204,7 @@ byId('save').onclick = () => {
   ]
   lines.push('## 人工核对', notes())
   if (turns) lines.push(byId('wheel').textContent)
+  if (required.text()) lines.push('## 专项待测', required.text())
   const sampled = new Set(records.map((record) => record.title))
   const pending = Object.values(trials).filter((trial) => !sampled.has(trial.label))
   if (pending.length)
