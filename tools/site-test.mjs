@@ -426,6 +426,19 @@ test('the language picker opens by its button and leaves the page interactive', 
   }
 })
 
+test('the source repositories are reachable from the desktop and mobile site', async (t) => {
+  const library = 'https://github.com/RunWorldZBL/better-drag'
+  const desktop = await visit(t, route('en/'))
+  const phone = await visit(t, route('zh-CN/'), 390, 844)
+  await phone.locator('.main-header .mobile').tap()
+  await phone.locator('dialog .link-list').waitFor()
+  assert.ok(await desktop.locator(`header a[href="${library}"]`).isVisible())
+  for (const url of [library, library + '-docs']) {
+    assert.ok(await phone.locator(`dialog a[href="${url}"]`).isVisible(), url)
+    assert.ok(await desktop.locator(`footer a[href="${url}"]`).isVisible(), url)
+  }
+})
+
 test('footer links align in two columns and return to the top on desktop and phone', async (t) => {
   for (const width of [1440, 390]) {
     const page = await visit(t, route('zh-CN/'), width, 844)

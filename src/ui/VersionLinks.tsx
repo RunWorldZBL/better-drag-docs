@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
-import { publicPreview, release, siteMount, useSite, versionTarget } from '../app/context.tsx'
+import {
+  libraryRepo,
+  publicPreview,
+  release,
+  siteMount,
+  useSite,
+  versionTarget,
+} from '../app/context.tsx'
 import { isVersion } from '../app/version.ts'
 import { Icon } from './Icon.tsx'
 
@@ -45,12 +52,8 @@ function getVersions() {
 
 export function Revision({ view }: { view: 'tree' | 'commit' }) {
   const label = release.revision.slice(0, 10)
-  if (publicPreview) return <code>{label}</code>
   return (
-    <a
-      className="text-link"
-      href={`https://github.com/RunWorldZBL/better-drag/${view}/${release.revision}`}
-    >
+    <a className="text-link" href={`${libraryRepo}/${view}/${release.revision}`} rel="noreferrer">
       {label} <Icon name="arrow-right-up-line" />
     </a>
   )

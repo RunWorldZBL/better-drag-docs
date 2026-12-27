@@ -172,7 +172,7 @@
   "versions.migration": "移行ガイド",
   "versions.changes": "変更点",
   "versions.history": "バージョン履歴",
-  "versions.online": "ブラウザーでサンプルを試してコードをコピーできます。このプレビューではパッケージをダウンロードできません。",
+  "versions.online": "GitHub からプレビュー版のパッケージをダウンロードし、package.json と同じディレクトリに置いて、そこでインストールコマンドを実行します。",
   "versions.local": "このプレビューにはローカルパッケージが同梱されています。公開前にサンプルを実行するには、以下のアーカイブを使ってください。",
   "versions.preview": "開発ビルド",
   "versions.other": "別のバージョンを見る",

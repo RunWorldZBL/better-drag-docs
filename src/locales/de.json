@@ -172,7 +172,7 @@
   "versions.migration": "Migrationsleitfaden",
   "versions.changes": "Änderungen",
   "versions.history": "Versionsverlauf",
-  "versions.online": "Probiere die Beispiele online aus und kopiere den Code. In dieser Vorschau steht das Paket nicht zum Download bereit.",
+  "versions.online": "Lade das Vorschaupaket von GitHub herunter. Speichere es neben package.json und führe dort den Installationsbefehl aus.",
   "versions.local": "Diese Vorschau enthält ein lokales Paket. Mit dem Archiv unten kannst du die Beispiele vor der Veröffentlichung ausführen.",
   "versions.preview": "Entwicklungsversion",
   "versions.other": "Andere Version ansehen",

@@ -7,12 +7,13 @@ import { PreferencesPreview } from '../ui/PreferencesPreview.tsx'
 import Search, { prepareSearch } from '../ui/Search.tsx'
 import { VersionLinks } from '../ui/VersionLinks.tsx'
 import {
+  docsRepo,
   href,
   type Locale,
+  libraryRepo,
   locales,
   type Page,
   pages,
-  publicPreview,
   type Route,
   release,
   SiteContext,
@@ -220,17 +221,15 @@ function Header({ languageOpen, open }: HeaderProps) {
         >
           <Icon name="equalizer-2-line" />
         </button>
-        {!publicPreview && (
-          <a
-            className="icon-button github"
-            href="https://github.com/RunWorldZBL/better-drag"
-            target="_blank"
-            rel="noreferrer"
-            aria-label={t('nav.github')}
-          >
-            <Icon name="github-fill" />
-          </a>
-        )}
+        <a
+          className="icon-button github"
+          href={libraryRepo}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={t('nav.github')}
+        >
+          <Icon name="github-fill" />
+        </a>
         <button
           type="button"
           className="icon-button mobile"
@@ -279,12 +278,14 @@ function Menu({ open }: { open: (p: Panel) => void }) {
         {t('nav.settings')}
         <Icon name="equalizer-2-line" />
       </button>
-      {!publicPreview && (
-        <a href="https://github.com/RunWorldZBL/better-drag" rel="noreferrer">
-          {t('nav.github')}
-          <Icon name="github-fill" />
-        </a>
-      )}
+      <a href={libraryRepo} rel="noreferrer">
+        better-drag
+        <Icon name="github-fill" />
+      </a>
+      <a href={docsRepo} rel="noreferrer">
+        better-drag-docs
+        <Icon name="github-fill" />
+      </a>
     </div>
   )
 }
@@ -306,15 +307,16 @@ function Footer({ pending }: { pending: boolean }) {
               {t(`nav.${page}`)}
             </a>
           ))}
-        {!publicPreview && (
-          <a href="https://github.com/RunWorldZBL/better-drag" rel="noreferrer">
-            {t('footer.source')} <Icon name="arrow-right-up-line" />
-          </a>
-        )}
+        <a href={libraryRepo} rel="noreferrer">
+          {t('footer.source')} <Icon name="arrow-right-up-line" />
+        </a>
       </nav>
       <div className="footer-bottom">
         <div className="footer-notices">
           <span>MIT · {t('footer.privacy')}</span>
+          <a href={docsRepo} rel="noreferrer">
+            better-drag-docs <Icon name="arrow-right-up-line" />
+          </a>
           {import.meta.env.PROD ? (
             <a href={`${versionRoot()}licenses/notice.txt`} target="_blank" rel="noreferrer">
               {t('footer.licenses')} <Icon name="arrow-right-up-line" />
