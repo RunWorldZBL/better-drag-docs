@@ -559,7 +559,15 @@ async function walk(engine) {
     await timeline.press('Home')
     assert.match(await timeline.getAttribute('aria-valuetext'), /^0 min, Better Drag 0 KiB/)
     await timeline.press('End')
-    assert.match(await timeline.getAttribute('aria-valuetext'), /^120 min, Better Drag [0-9.]+ KiB/)
+    const { samples } = JSON.parse(readFileSync('vendor/soak.json', 'utf8'))
+    const last = samples.at(-1)
+    const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 })
+    const base = JSON.parse(readFileSync('src/locales/zh-CN.json', 'utf8'))['perf.base']
+    const end = (key) => format.format((last[key].heapBytes - samples[0][key].heapBytes) / 1024)
+    assert.equal(
+      await timeline.getAttribute('aria-valuetext'),
+      `${format.format(last.elapsedMs / 60000)} min, Better Drag ${end('library')} KiB, ${base} ${end('control')} KiB`,
+    )
     for (const [width, scale] of [
       [390, 100],
       [320, 130],

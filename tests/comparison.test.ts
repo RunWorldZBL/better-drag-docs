@@ -110,6 +110,13 @@ test('the performance page always reflects the measured release and exact downlo
     },
     () => {
       const p = structuredClone(data)
+      // A duplicated row must not hide a missing scale from the selector.
+      const first = p.scale.scenarios.find((r: { kind: string }) => r.kind === 'pan')
+      first.count = 10000
+      return p
+    },
+    () => {
+      const p = structuredClone(data)
       p.scale.scenarios[0].after.p95 = 80
       return p
     },
