@@ -1,11 +1,12 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import languages from '../../config/locales.json'
-import release from '../../vendor/artifact.json'
+import { filename, revision, sha256, sizes, version } from '../../vendor/artifact.json'
 import english from '../locales/en.json'
 import { initial, type Preferences } from './preferences.ts'
 import { slug, symbolId } from './slugs.ts'
 
-export { release }
+// Raw report digests and package entry maps belong to build verification.
+export const release = { filename, revision, sha256, sizes, version }
 // Vite's BASE_URL also contains the version. The version index and home are above it.
 export const siteMount: string = import.meta.env.SITE_MOUNT ?? ''
 export const publicPreview = siteMount !== ''
