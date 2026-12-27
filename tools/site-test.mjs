@@ -2362,3 +2362,26 @@ test('release figures are separate from the move trace and use all eighty comple
     }
   }
 })
+
+test('number fields distinguish their actual limits from the associated sliders', async (t) => {
+  for (const [demo, key, label, limits, value] of [
+    ['virtual', 'count', 'Items', '100 – 10000', '10000'],
+    ['photo', 'warmth', 'Warmth', '-100 – 100', '-40'],
+    ['transform', 'sensitivity', 'Sensitivity', '0.001 – 0.01', '0.006'],
+  ]) {
+    const page = await visit(t, route(`en/lab/${demo}/`))
+    const row = page.locator(`.param-${key}`)
+    await row.waitFor({ timeout: 3000 })
+    const number = row.getByRole('spinbutton', { name: `${label} (Range ${limits})`, exact: true })
+    assert.equal(await number.count(), 1, await row.ariaSnapshot())
+    const slider = row.getByRole('slider', { name: label, exact: true })
+    await number.fill(value)
+    await number.press('Enter')
+    assert.equal(await slider.inputValue(), value)
+    if (demo === 'virtual')
+      assert.equal(
+        await page.getByRole('spinbutton', { name: 'Speed (px/s)', exact: true }).count(),
+        1,
+      )
+  }
+})
