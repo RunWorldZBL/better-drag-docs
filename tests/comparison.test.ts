@@ -26,6 +26,8 @@ test('development and public previews keep short, complete controls in all ten l
     for (const value of Object.values(fields)) assert.ok(value.trim(), locale)
     assert.match(fields.definition ?? '', /P95/)
     assert.match(fields.releaseMethod ?? '', /pointerup/, locale)
+    assert.match(fields.repeatNote ?? '', /9[,.]30/, locale)
+    assert.match(fields.repeatNote ?? '', /9[,.]2625/, locale)
     const caption = fields.panThousand ?? ''
     assert.match(caption, /1[.,\s]?000/, locale)
     assert.match(caption.replace(/1[.,\s]?000/, ''), /(?:^|\D)1(?:$|\D)/, locale)
