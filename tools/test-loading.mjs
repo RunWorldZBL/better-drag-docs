@@ -247,8 +247,52 @@ async function initialBenchmarkChoice() {
   }
 }
 
+async function interruptedBenchmark() {
+  const page = await create({ reducedMotion: 'reduce' })
+  await visit(page, 'en/performance/#local')
+  const release = await hold(page, '**/Versions-*.js')
+  try {
+    const replay = await page.evaluateHandle(() => {
+      const counts = { total: 0, covered: 0 }
+      const main = document.querySelector('main')
+      window.addEventListener(
+        'pointermove',
+        (event) => {
+          if (event.isTrusted) return
+          counts.total++
+          if (main.inert) counts.covered++
+        },
+        true,
+      )
+      return counts
+    })
+    const start = page.locator('#local button')
+    await start.click()
+    await page.locator('#local progress').waitFor()
+    await page.locator('.report-kicker').click()
+    await page.locator('main[inert]').waitFor()
+    await painted(page)
+    const before = await replay.jsonValue()
+    assert.ok(before.total > 0)
+    assert.equal(before.covered, 0, 'No synthetic moves behind the destination preview')
+    await page.locator('[data-action=language]').click()
+    await page.locator('[data-language=zh-CN]').click()
+    await page.waitForSelector('html[lang=zh-CN]')
+    release()
+    await page.waitForLoadState('networkidle')
+    assert.deepEqual(await replay.jsonValue(), before, 'Returning does not restart the test')
+    assert.equal(await page.locator('#local progress, #local table').count(), 0)
+    await start.click()
+    await page.locator('#local table').waitFor({ timeout: 10000 })
+  } finally {
+    release()
+    await page.close()
+  }
+}
+
 try {
   await initialBenchmarkChoice()
+  await interruptedBenchmark()
   await interruptNavigation()
   await interruptNavigation(true)
   await finishNavigation()
