@@ -2422,3 +2422,108 @@ test('release figures are separate from the move trace and use all eighty comple
     }
   }
 })
+
+test('number fields distinguish their actual limits from the associated sliders', async (t) => {
+  for (const [demo, key, label, limits, value] of [
+    ['virtual', 'count', 'Items', '100 – 10000', '10000'],
+    ['photo', 'warmth', 'Warmth', '-100 – 100', '-40'],
+    ['transform', 'sensitivity', 'Sensitivity', '0.001 – 0.01', '0.006'],
+  ]) {
+    const page = await visit(t, route(`en/lab/${demo}/`))
+    const row = page.locator(`.param-${key}`)
+    await row.waitFor({ timeout: 3000 })
+    const number = row.getByRole('spinbutton', { name: `${label} (Range ${limits})`, exact: true })
+    assert.equal(await number.count(), 1, await row.ariaSnapshot())
+    const slider = row.getByRole('slider', { name: label, exact: true })
+    await number.fill(value)
+    await number.press('Enter')
+    assert.equal(await slider.inputValue(), value)
+    if (demo === 'virtual')
+      assert.equal(
+        await page.getByRole('spinbutton', { name: 'Speed (px/s)', exact: true }).count(),
+        1,
+      )
+  }
+})
+
+test('search announces the active link and the current Escape action without taking IME keys', async (t) => {
+  const page = await visit(t, route('zh-CN/'))
+  await page.keyboard.press('Control+k')
+  const dialog = page.locator('dialog.search')
+  const field = dialog.getByRole('searchbox')
+  const picked = dialog.getByRole('link').and(dialog.locator('[aria-current=true]'))
+  await field.fill('drag')
+  await dialog.locator('[data-result]').first().waitFor({ timeout: 3000 })
+  const check = async (position) => {
+    assert.equal(await picked.count(), 1)
+    const label = await picked.locator('b').innerText()
+    assert.equal(await picked.getAttribute('data-picked'), 'true')
+    const status = await dialog.getByRole('status').innerText()
+    assert.ok(status.includes(label) && status.includes(`${position} /`), status)
+    assert.ok(await field.evaluate((el) => el === document.activeElement))
+  }
+  await check(1)
+  await field.press('ArrowDown')
+  await check(2)
+  const target = await picked.getAttribute('href')
+  for (const key of ['ArrowDown', 'ArrowUp', 'Enter', 'Escape']) {
+    assert.equal(
+      await field.evaluate(
+        (el, key) =>
+          el.dispatchEvent(
+            new KeyboardEvent('keydown', {
+              key,
+              isComposing: true,
+              bubbles: true,
+              cancelable: true,
+            }),
+          ),
+        key,
+      ),
+      true,
+    )
+  }
+  await check(2)
+  assert.equal(await field.inputValue(), 'drag')
+  await field.press('ArrowUp')
+  await check(1)
+  const hint = async (label) => {
+    assert.ok((await dialog.locator('.search-keys').innerText()).includes(label))
+    assert.ok(
+      (
+        await field.evaluate(
+          (el) => document.getElementById(el.getAttribute('aria-describedby')).textContent,
+        )
+      ).includes('Esc ' + label),
+    )
+  }
+  await hint('清空')
+  await field.press('Escape')
+  assert.equal(await field.inputValue(), '')
+  await hint('关闭')
+  assert.equal(await picked.count(), 0)
+  await field.fill('no-match-987654321')
+  assert.equal(await picked.count(), 0)
+  assert.ok((await dialog.getByRole('status').innerText()).includes('没有'))
+  await field.fill('drag')
+  await field.press('ArrowDown')
+  await field.press('Enter')
+  await page.waitForURL(new URL(target, origin).href, { timeout: 3000 })
+})
+
+test('Escape clears a non-empty search when focus has moved to its results', async (t) => {
+  const page = await visit(t, route('de/'))
+  await page.keyboard.press('Control+k')
+  const dialog = page.locator('dialog.search')
+  const field = dialog.getByRole('searchbox')
+  await field.fill('drag')
+  await dialog.locator('[data-result]').first().waitFor({ timeout: 3000 })
+  await field.press('Tab')
+  assert.ok(await page.locator('dialog.search a:focus').count())
+  await page.keyboard.press('Escape')
+  assert.ok(await dialog.isVisible())
+  assert.equal(await field.inputValue({ timeout: 1000 }), '')
+  assert.ok(await field.evaluate((el) => document.activeElement === el))
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden', timeout: 2000 })
+})
