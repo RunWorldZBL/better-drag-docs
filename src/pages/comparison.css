@@ -428,6 +428,11 @@
 .compare-phases {
   container: comparison / inline-size;
 }
+.compare-subtitle {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
 .compare-release {
   display: flex;
   flex-wrap: wrap;

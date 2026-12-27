@@ -2242,6 +2242,9 @@ test('search can take a reader straight to the measured evidence or the local te
   const page = await visit(t, route('zh-CN/guide/start/'), 390, 844)
   for (const [term, section] of [
     ['P95', 'compare'],
+    ['手势松手', 'compare'],
+    ['绑定整组', 'compare'],
+    ['销毁整组', 'compare'],
     ['120 Hz', 'display'],
     ['interactjs', 'peers'],
     ['本机测试', 'local'],
@@ -2280,6 +2283,35 @@ test('setup medians and individual press timing use the selected scale on a narr
   }
   await card.getByRole('button', { name: '100', exact: true }).click()
   assert.equal(await detail.locator('[data-phase-case]').count(), 3)
+})
+
+test('the pan summary keeps whole-group medians separate from release percentiles', async (t) => {
+  const page = await visit(t, route('en/performance/#compare'), 320, 740)
+  const card = page.locator('#compare')
+  const summary = card.locator('details summary')
+  const raw = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).scenarios
+  const strokes = JSON.parse(readFileSync('vendor/release-cost.json', 'utf8')).results
+  for (const row of raw.filter((r) => r.kind === 'pan')) {
+    await card.getByRole('button', { name: row.count.toLocaleString('en'), exact: true }).tap()
+    const stroke = strokes.find((sample) => sample.count === row.count)
+    for (const p of ['p95', 'p99']) {
+      await card.getByRole('button', { name: p.toUpperCase(), exact: true }).tap()
+      const text = await summary.innerText()
+      assert.ok(text.includes('Pan gesture'), text)
+      assert.ok(
+        text.includes(`${p.toUpperCase()} · ${stroke.before[p]} → ${stroke.after[p]} ms`),
+        text,
+      )
+      for (const field of ['mountMs', 'destroyMs']) {
+        const pair = ['before', 'after'].map((side) => {
+          const runs = row[side].rounds.map((r) => r[field]).sort((a, b) => a - b)
+          return ((runs[1] + runs[2]) / 2).toLocaleString('en')
+        })
+        assert.ok(text.includes(`Median · ${pair.join(' → ')} ms`), text)
+      }
+      assert.ok(await summary.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+    }
+  }
 })
 
 test('the closed disclosure shows release timings even when movement improves', async (t) => {
