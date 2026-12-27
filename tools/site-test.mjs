@@ -1932,8 +1932,29 @@ test('local benchmark runs offline from the keyboard and compares equal samples'
   const page = await visit(t, route('en/performance/#local'))
   const lab = page.locator('#local')
   await lab.waitFor({ timeout: 2000 })
+  const storage = () => page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))
+  const counts = await page.evaluateHandle(() => {
+    const totals = []
+    window.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!event.isTrusted) totals.push(0)
+      },
+      true,
+    )
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!event.isTrusted) totals[totals.length - 1]++
+      },
+      true,
+    )
+    return totals
+  })
   await page.waitForLoadState('networkidle')
   assert.equal(await lab.getByRole('table').count(), 0)
+  assert.deepEqual(await counts.jsonValue(), [])
+  const before = await storage()
   const requests = []
   page.on('request', (r) => requests.push(r.url()))
   await page.context().setOffline(true)
@@ -1956,7 +1977,23 @@ test('local benchmark runs offline from the keyboard and compares equal samples'
     assert.ok(Number(frame50) > 0 && Number(frame95) >= Number(frame50))
     assert.equal(error, '0')
   }
+  const cursor = lab.getByRole('slider')
+  await cursor.waitFor({ timeout: 1500 })
+  await cursor.press('Home')
+  assert.match(
+    await cursor.getAttribute('aria-valuetext'),
+    /1 \/ 60.*Pointer Events .* ms.*Better Drag .* ms/,
+  )
+  await lab.getByLabel('Metric', { exact: true }).selectOption({ label: 'Frame interval' })
+  await cursor.press('End')
+  assert.match(
+    await cursor.getAttribute('aria-valuetext'),
+    /60 \/ 60.*Pointer Events .* ms.*Better Drag .* ms/,
+  )
   assert.deepEqual(requests, [])
+  assert.equal(await storage(), before)
+  // One warm-up batch and 60 measured batches of 64 synthetic moves per run.
+  assert.deepEqual(await counts.jsonValue(), [3904, 3904])
   await shot(page, 'local-benchmark')
 })
 
@@ -1975,6 +2012,14 @@ test('local benchmark discards interrupted samples and stops replay when leaving
   await page.keyboard.press('Escape')
   await stopped.waitFor({ timeout: 1000 })
   assert.equal(await button.evaluate((element) => element === document.activeElement), true)
+  await button.tap()
+  await page.evaluate(() => {
+    // Headless tabs can remain visible when another tab opens.
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    Reflect.deleteProperty(document, 'hidden')
+  })
+  await stopped.waitFor({ timeout: 1000 })
   await button.tap()
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
   await stopped.waitFor({ timeout: 1000 })
