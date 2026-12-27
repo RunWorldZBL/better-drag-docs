@@ -1,6 +1,7 @@
 import { type DragEvent, drag } from 'better-drag'
 import { trials } from './cases.ts'
 import { panel } from './handoff.ts'
+import { manual } from './manual.ts'
 import { sample } from './sample.ts'
 import { transform } from './transform.ts'
 
@@ -15,6 +16,8 @@ byId('pin').textContent = `库提交 ${revision}\nSHA-256 ${sha256}`
 for (const [key, trial] of Object.entries(trials)) task.add(new Option(trial.label, key))
 const host = location.protocol === 'file:' ? '127.0.0.1' : location.hostname
 const site = `http://${host}:4173/v/${version}/zh-CN/lab/`
+byId<HTMLAnchorElement>('snap').href = site + 'snap/?grid=40'
+const notes = manual(byId('checks'))
 const records: { title: string; summary: string; feedback: string; clicks: number }[] = []
 let latest: (typeof records)[number] | undefined
 function detail(record: (typeof records)[number]) {
@@ -127,7 +130,12 @@ byId('save').onclick = () => {
     byId('pin').textContent,
     '自动记录不代表人工验收。无记录的项目待测。',
   ]
+  lines.push('## 人工核对', notes())
   if (turns) lines.push(byId('wheel').textContent)
+  const sampled = new Set(records.map((record) => record.title))
+  const pending = Object.values(trials).filter((trial) => !sampled.has(trial.label))
+  if (pending.length)
+    lines.push('## 未记录操作', pending.map((trial) => `- 待测 · ${trial.label}`).join('\n'))
   for (const [index, record] of records.entries())
     lines.push(`## ${index + 1} · ${record.title}`, detail(record), `人工 · ${record.feedback}`)
   const link = document.createElement('a')
