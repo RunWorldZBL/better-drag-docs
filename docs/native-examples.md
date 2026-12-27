@@ -51,6 +51,34 @@ xcrun simctl shutdown "$sim"
 
 [触摸测试](../tests/export-native/ios-gallery.swift) 逐页切换入口、拖动、捏合、旋转、点击及长按。仅在辅助动作测试中，临时外壳显示[两个测试按钮](../tests/export-native/ios-actions.swift)，通过 UIKit 向具有可调整特征的原生视图发送增加和减少动作。断言读取屏幕上可访问视图的位置。双指检查从 XCUITest 截图核对面积及方向变化，方块朝向以 90° 为周期，不能据此推断连续旋转的完整角度。测试结果包和导出的截图保存在本页前述结果目录中。
 
+## 2026-12-28 · npm 1.0.0
+
+本轮使用[库 v1.0.0](https://github.com/RunWorldZBL/better-drag/tree/v1.0.0) 的[正式包](https://registry.npmjs.org/better-drag/-/better-drag-1.0.0.tgz)，SHA-256 为 `e450ee0bdd4485d7fa2dc14521d57f8485f8077e8950fa7e821023030510ca3e`。从[官网模板](https://github.com/RunWorldZBL/better-drag-docs/commit/8e589674329c881180faddce532139c5790a87d2)生成九份英文默认配置 ZIP，逐项核对 63 个成员。每份独立离线安装、复核 96 个包文件并按原配置检查类型，均通过。另用 React Native 0.89.1、React 19.3.1 和 TypeScript 6.0.3 的共享工程逐一运行九个入口。
+
+### 首次布局与输入
+
+六个有边界的示例曾用手柄自身宽度作为容器初值，导致测量前的横向范围为零。回放位移 (40, 20) 时只保留了纵向 20。第一轮修正为等到布局报告正宽才显示手柄。六次 Android 冷启动中两次在触摸前没有手柄，其中一次连续取样五秒仍未出现。
+
+最终模板在挂载时读取容器的实际宽度，也监听后续的 `onLayout`。即使首个通知没有到达，也能使用正宽测量值。收到布局通知后以该值为准，明确的零宽不会被迟到的测量覆盖。两条路径都没有正宽时不接受拖动。约束取自容器，嵌入窄屏面板时也不用屏幕宽度猜测可用空间。
+
+保持 npm 包不变，只有六份 ZIP 中的 `App.tsx` 发生变化。[消费测试](../tests/export-native/consumer.test.tsx)在第一轮模板上 8 项失败、9 项通过，最终模板 17 项全部通过。另用未布局、零宽、宽度 360 三种输入验证六个示例，共 18 项通过。
+
+### 双端模拟器
+
+- iPhone 17 模拟器、iOS 27.0。4 项 XCUITest 全部通过。自由与受控拖动各移动 76 × 38 点，限制水平时为 76 × 0，网格吸附为 80 × 40。三者反向拖回和辅助增减均回到原位。双指捏合、旋转和重新挂载复位已检查。
+- Android API 34 模拟器。首次运行九个入口通过，自由与受控拖动各移动 170 × 81 像素，限制水平时为 170 × 0，吸附为 210 × 105。三者反向拖回偏差为零。双指缩放约 1.70 倍，旋转约 28.1°，重新挂载后恢复初值。
+- 两端的 Release 构建和源码映射都已检查，受测模块与各自的 ZIP 和 npm 包文件一致。这里的复位指反向拖回或重新挂载。模拟器辅助操作不代表读屏软件实际朗读。
+
+### Android 冷启动记录
+
+同一 APK 用原有的 900 毫秒启动等待，在六次独立开机的模拟器中各测一次首拖。第一轮还包括全部九个入口。第 1、2、4、5 轮均移动 170 × 81 像素。第 3、6 轮只测到 0 × −1 像素，保留为失败。六轮都出现了手柄。
+
+第 6 轮的系统输入记录显示松手点已达到目标，随后应用窗口在取样前销毁并重建。Android 14 把[重建原因写成十六进制](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-14.0.0_r1/services/core/java/com/android/server/wm/ActivityRecord.java#L9112-L9118)，此次的 `80000000` 表示[资源路径变化](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-14.0.0_r1/core/java/android/content/pm/ActivityInfo.java#L915)。新页面的初始位置无法用来推断前一页面的拖动结果。第 4、5 轮无重建事件，第 3 轮没有同等系统记录，原因未定。
+
+另在同一个已启动的模拟器上以同一 APK 做七轮独立应用启动。四轮沿用原流程，一轮选受控拖动，一轮直接触摸默认手柄，一轮把应用启动等待改为五秒。七轮的首次位移均为 170 × 81 像素。每轮只测一次首拖，均未记录到页面重建。这组结果和前述六次重新开机分别统计。
+
+为分开验证开机阶段与应用启动阶段，复验时可先用 `adb -s emulator-5554 shell cat /proc/uptime` 查看专用模拟器的开机时长。另组实验先等设备运行满 60 秒再安装同一 APK，保留应用启动等待 900 毫秒和原位移断言。60 秒只用于这组对照。应用代码没有增加启动延迟。遇到重建时，保留失败截图、触点终点、应用生命周期和最终窗口记录。追加样本单独登记在[官网验收工单](https://github.com/RunWorldZBL/better-drag-docs/issues/1)，不覆盖初测。
+
 ## 2026-12-27 · dev.4
 
 基于[五版私有站点](https://github.com/RunWorldZBL/better-drag-docs/commit/ecf9791f8691343c8a1106810a4be1ca9ad176bf)和[库 bbc750a](https://github.com/RunWorldZBL/better-drag/commit/bbc750a49a5e5b1abfa0b5c9f56e50921c086c50)。Chrome 从冻结页面实际下载九份默认英文示例，逐一核对 63 个 ZIP 成员。每份解压到独立空目录，使用存有依赖的 npm 缓存离线安装。核对安装清单、模块解析与本地库包的 96 个文件，再检查各自的原始 tsconfig。九份均通过。
