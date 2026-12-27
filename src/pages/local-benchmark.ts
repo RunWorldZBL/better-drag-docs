@@ -52,13 +52,13 @@ function bindNative(elements: HTMLElement[], draw: (x: number, y: number) => voi
 }
 
 function quantiles(values: number[]) {
-  const sorted = values.sort((a, b) => a - b)
+  const sorted = [...values].sort((a, b) => a - b)
   const middle = (sorted.length - 1) / 2
   const lower = sorted[Math.floor(middle)]
   const upper = sorted[Math.ceil(middle)]
   const p95 = sorted[Math.ceil(0.95 * sorted.length) - 1]
   if (lower === undefined || upper === undefined || p95 === undefined) throw Error('No samples')
-  return { p50: (lower + upper) / 2, p95 }
+  return { p50: (lower + upper) / 2, p95, trace: values }
 }
 
 async function sample(
