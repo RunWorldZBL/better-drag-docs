@@ -7,3 +7,14 @@ export function isVersion(value: unknown): value is string {
     )
   return !!parsed && !parsed[1]?.split('.').some((part) => /^0\d+$/.test(part))
 }
+
+/** Route newer performance sections to measurements present in the immutable archives. */
+export function reportAnchor(version: string, hash: string) {
+  if (version === '1.0.0-dev.0' && hash === '#soak') return '#memory'
+  if (
+    /^1\.0\.0-dev\.[012]$/.test(version) &&
+    ['#compare', '#display', '#peers', '#local'].includes(hash)
+  )
+    return '#actual'
+  return hash
+}

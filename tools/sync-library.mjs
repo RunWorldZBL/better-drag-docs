@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, resolve } from 'node:path'
 
 import { validVersion } from './archives.mjs'
+import { readComparisons } from './report-data.ts'
 
 const library = resolve(process.argv[2] ?? '../better-drag')
 const source = (path) => readFileSync(join(library, path))
@@ -56,6 +57,33 @@ execFileSync(
   },
 )
 pin.soak = hash(soak)
+// The library validates the measured code, workload fingerprints and both
+// control paths before this site copies any part of the candidate.
+execFileSync(process.execPath, ['tools/performance/evidence.mjs'], {
+  cwd: library,
+  stdio: 'inherit',
+})
+const { summary, hashes } = readComparisons(join(library, 'reports'), pin.version)
+const recorded = summary.versions.after.revision
+assert.match(recorded, /^[0-9a-f]{40}$/)
+project('merge-base', '--is-ancestor', recorded, pin.revision)
+project(
+  'diff',
+  '--exit-code',
+  recorded,
+  pin.revision,
+  '--',
+  'packages',
+  'publish.json',
+  'pnpm-lock.yaml',
+)
+pin.comparisons = hashes
+const reports = Object.entries(hashes).map(([name, expected]) => {
+  const data = source(`reports/${name}.json`)
+  assert.equal(hash(data), expected)
+  return { name, data }
+})
+
 if (existsSync(`archives/${pin.version}.json`))
   throw Error('Archived previews are immutable. Choose a new package version.')
 const dest = `vendor/${pin.sha256.slice(0, 16)}/${pin.filename}`
@@ -74,6 +102,8 @@ mkdirSync(dirname(dest), { recursive: true })
 writeFileSync(dest, bytes)
 writeFileSync('vendor/performance.json', performance)
 writeFileSync('vendor/soak.json', soak)
+for (const { name, data } of reports) writeFileSync(`vendor/${name}.json`, data)
+write('vendor/summary.json', summary)
 write('vendor/artifact.json', pin)
 pkg.devDependencies['better-drag'] = `file:${dest}`
 pkg.version = pin.version
