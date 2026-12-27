@@ -118,6 +118,35 @@ handle.onclick = (e) => {
     render()
   }
 }
+// Browser automation can dispatch trusted events. An observed untrusted event is only a
+// one-way signal, and no event contents or identifiers are retained for this audit.
+const provenance = byId('provenance')
+let syntheticSeen = false
+const synthetic = () => {
+  if (syntheticSeen) return
+  syntheticSeen = true
+  provenance.textContent = '本轮检测到合成事件。自动化也能生成可信事件，不能据此判定真机。'
+}
+for (const type of [
+  'pointerdown',
+  'pointermove',
+  'pointerup',
+  'pointercancel',
+  'keydown',
+  'keyup',
+  'wheel',
+  'blur',
+  'pagehide',
+  'visibilitychange',
+]) {
+  window.addEventListener(
+    type,
+    (event) => {
+      if (!event.isTrusted) synthetic()
+    },
+    { capture: true, passive: true },
+  )
+}
 // Hardware provenance cannot be inferred from WheelEvent.
 let turns = 0,
   modified = 0
@@ -138,6 +167,7 @@ byId('save').onclick = () => {
     `# Better Drag · ${version}`,
     byId('pin').textContent,
     '自动记录不代表人工验收。无记录的项目待测。',
+    provenance.textContent,
   ]
   lines.push('## 人工核对', notes())
   if (turns) lines.push(byId('wheel').textContent)

@@ -46,6 +46,7 @@ try {
     '人工 · 未评价',
   ])
     assert.ok(text.includes(value), value)
+  assert.match(text, /本轮未检测到合成事件/)
   assert.doesNotMatch(text, /file:|https?:|userAgent|pointerId|通过/)
   const task = page.getByLabel('测试项')
   await page.getByLabel('人工感受').selectOption({ label: '符合预期' })
@@ -71,24 +72,28 @@ try {
   assert.match(threshold, /mouse · settled[^#]*最大偏移 4 px[^#]*点击 0/)
   assert.match(threshold, /帧间隔 [1-9]/)
   assert.match(threshold, /touch · tap/)
-  await stage.evaluate((el) => {
-    for (const [type, x, pressure] of [
-      ['pointerdown', 0, 0.25],
-      ['pointermove', 15, 0.75],
-      ['pointerup', 15, 0],
-    ]) {
-      el.dispatchEvent(
-        new PointerEvent(type, {
-          pointerId: 35,
-          pointerType: 'pen',
-          bubbles: true,
-          clientX: x,
-          pressure,
-        }),
-      )
-    }
-  })
-  assert.match(await latest(), /pen · settled[^#]*压力 0–0.75[^#]*映射差异 0/)
+  const pen = (heavy) =>
+    stage.evaluate((el, heavy) => {
+      for (const [type, x, pressure] of [
+        ['pointerdown', 0, 0.25],
+        ['pointermove', 15, heavy],
+        ['pointerup', 15, 0],
+      ]) {
+        el.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: 35,
+            pointerType: 'pen',
+            bubbles: true,
+            clientX: x,
+            pressure,
+          }),
+        )
+      }
+    }, heavy)
+  await pen(0.25)
+  assert.match(await latest(), /pen · settled[^#]*接触压力 0.25（恒定） · 抬起压力 0/)
+  await pen(0.75)
+  assert.match(await latest(), /pen · settled[^#]*接触压力 0.25–0.75 · 抬起压力 0[^#]*映射差异 0/)
   await task.selectOption('commit')
   await stage.focus()
   await page.keyboard.down('ArrowRight')
@@ -170,6 +175,7 @@ try {
   await voice.selectOption({ label: '焦点异常' })
   await page.getByLabel('本轮环境').selectOption({ label: '浏览器自动化' })
   const annotated = await report()
+  assert.match(annotated, /本轮检测到合成事件/)
   assert.match(annotated, /本轮环境 · 浏览器自动化/)
   assert.match(annotated, /VoiceOver · 官方网站 · 焦点异常/)
   assert.match(annotated, /TalkBack · 官方网站 · 待测/)

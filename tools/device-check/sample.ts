@@ -33,13 +33,17 @@ export function sample(start: DragEvent, initial?: Raw) {
   const stop = cadence()
   let second: 'pending' | 'dragging' | undefined
   let peak = 0,
+    count = 0,
+    up: number | undefined,
     min = Infinity,
     max = -Infinity,
     mismatch = 0,
     release = '—'
-  function observe(input: DragInput, event?: Raw) {
+  function observe(input: DragInput, event?: Raw & { type?: string }) {
     peak = Math.max(peak, Math.hypot(input.x - start.input.x, input.y - start.input.y))
-    if (input.pressure !== undefined) {
+    if (event?.type === 'pointerup') up = input.pressure
+    else if (input.pressure !== undefined) {
+      count++
       min = Math.min(min, input.pressure)
       max = Math.max(max, input.pressure)
     }
@@ -63,12 +67,16 @@ export function sample(start: DragEvent, initial?: Raw) {
     },
     finish(e: DragEvent) {
       const reason = e.type === 'cancel' ? ` · ${JSON.stringify(e.reason) ?? '未提供'}` : ''
-      const pressure = min === Infinity ? '未提供' : `${min}–${max}`
+      const pressure = !count
+        ? '未提供'
+        : min === max
+          ? `${min}（${count === 1 ? '单次' : '恒定'}）`
+          : `${min}–${max}`
       return [
         `${e.pointerType} · ${e.type}${reason}`,
         `起点 ${point(e.initial)} · 松手 ${release}`,
         `停点 ${point(e)} · 提交 ${Number(e.commit)}`,
-        `最大偏移 ${round(peak)} px · 压力 ${pressure} · 映射差异 ${initial ? mismatch : '不适用'}`,
+        `最大偏移 ${round(peak)} px · 接触压力 ${pressure} · 抬起压力 ${up ?? '—'} · 映射差异 ${initial ? mismatch : '不适用'}`,
         stop(),
         ...(second ? [`第二指已加入 · ${second}`] : []),
       ].join('\n')
