@@ -225,7 +225,30 @@ async function loadingWithMotionDisabled() {
   }
 }
 
+async function initialBenchmarkChoice() {
+  const page = await create()
+  const release = await hold(page, '**/assets/index-*.js')
+  try {
+    await page.goto(new URL(`v/${current.version}/en/performance/#local`, origin).href, {
+      waitUntil: 'commit',
+    })
+    const field = page.locator('#local select')
+    await field.focus()
+    await field.selectOption('1000')
+    assert.ok(await field.evaluate((el) => document.activeElement === el))
+    release()
+    await page.waitForSelector('html[data-ready=performance]')
+    await painted(page)
+    assert.equal(await field.inputValue(), '1000')
+    assert.ok(await field.evaluate((el) => document.activeElement === el))
+  } finally {
+    release()
+    await page.close()
+  }
+}
+
 try {
+  await initialBenchmarkChoice()
   await interruptNavigation()
   await interruptNavigation(true)
   await finishNavigation()
