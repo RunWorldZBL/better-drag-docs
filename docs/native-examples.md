@@ -79,6 +79,20 @@ xcrun simctl shutdown "$sim"
 
 为分开验证开机阶段与应用启动阶段，复验时可先用 `adb -s emulator-5554 shell cat /proc/uptime` 查看专用模拟器的开机时长。另组实验先等设备运行满 60 秒再安装同一 APK，保留应用启动等待 900 毫秒和原位移断言。60 秒只用于这组对照。应用代码没有增加启动延迟。遇到重建时，保留失败截图、触点终点、应用生命周期和最终窗口记录。追加样本单独登记在[官网验收工单](https://github.com/RunWorldZBL/better-drag-docs/issues/1)，不覆盖初测。
 
+### 如何区分窗口重建与位移不足
+
+[后续排查](https://github.com/RunWorldZBL/better-drag/issues/73)使用相同的 1.0.0 安装包和九份示例。重建测试 APK 时换了临时测试签名，应用实际执行的 Hermes 字节码与原轮次 SHA-256 相同。每轮只拖一次，在松手后立即请求一帧，并保留原始 1,200 毫秒的末帧检查。
+
+| Android API 34 对照 | 观察 |
+| --- | --- |
+| 原示例重新开机 8 次 | 8 次首拖达到目标。3 次窗口在拖动前已经重建，重建后方块的初始画面与原第 3 轮末帧逐像素相同。 |
+| 原示例在松手后触发资源变化 | 两次均先移动 170 × 81 像素，随后系统记录到重建，末帧读到 0 × −1。两次末帧 PNG 均和第 3 轮一致。 |
+| 诊断工程使用 Better Drag 或直接使用 React Native 响应事件 | 在松手后约 270 或 450 毫秒主动重建 Activity，两种实现各三次都先移动，随后返回初始画面。没有重建的对照组保持位移。 |
+
+在附有回调记录的资源变化实验中，`onRelease` 和 `onSettled` 已返回等效的 170 × 81 像素，`commit` 为真。旧页面销毁后，新示例从默认位置挂载。若产品需要在重建后恢复位置，可在 `onSettled` 确认提交时由宿主保存 `position`，重新创建组件时传回 `options.position`。保存位置的状态应能跨越对应的[系统重建](https://developer.android.com/guide/topics/resources/runtime-changes)。受控实验能复现第 3 轮的现象，无法补回当时缺失的日志。
+
+[验收脚本](../tools/verify-native-android.mjs)在取样前后读取 `dumpsys window displays` 的当前焦点，只在同一个示例窗口内比较位移和变换。窗口变化时报告 `Android window changed` 和两帧差值，无法确认唯一窗口时报告 `window unavailable`。两种情况都使本轮失败，需检查窗口生命周期。同一窗口的位移不足仍由原断言拦截。脚本不自动重试，不上传或保存系统窗口清单。
+
 ## 2026-12-27 · dev.4
 
 基于[五版私有站点](https://github.com/RunWorldZBL/better-drag-docs/commit/ecf9791f8691343c8a1106810a4be1ca9ad176bf)和[库 bbc750a](https://github.com/RunWorldZBL/better-drag/commit/bbc750a49a5e5b1abfa0b5c9f56e50921c086c50)。Chrome 从冻结页面实际下载九份默认英文示例，逐一核对 63 个 ZIP 成员。每份解压到独立空目录，使用存有依赖的 npm 缓存离线安装。核对安装清单、模块解析与本地库包的 96 个文件，再检查各自的原始 tsconfig。九份均通过。
