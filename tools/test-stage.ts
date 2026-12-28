@@ -44,6 +44,17 @@ try {
   assert.ok(Math.abs((await center(disc)).x - other.x) < 1, 'the disc springs back')
 
   await page.locator('[data-reset=hero]').click()
+  const origin = await center(grip)
+  await page.mouse.move(origin.x, origin.y)
+  await page.mouse.down()
+  await page.mouse.move(other.x - 64, other.y + 33, { steps: 7 })
+  await page.waitForTimeout(320)
+  assert.ok(
+    (await center(disc)).x > other.x + 21,
+    'a close pass locally pushes the disc farther than the tether alone',
+  )
+  await page.mouse.up()
+  await page.locator('[data-reset=hero]').click()
   const heading = page.getByRole('heading', { name: 'Better Drag', exact: true })
   assert.equal(await heading.innerText(), 'Better Drag')
   const title = await heading.boundingBox()

@@ -45,7 +45,7 @@ export function HeroArt() {
     const arrows = { left: '←', right: '→', up: '↑', down: '↓', none: '' }
     let top = 4
     const offsets = nodes.map(() => ({ x: 0, y: 0 }))
-    let origins: { x: number; y: number }[] = []
+    const origins = nodes.map(() => ({ x: 0, y: 0, radius: 0 }))
     function draw() {
       const [center, circle, star] = origins.map((origin, index) => {
         const pos = list[index]?.position
@@ -73,7 +73,9 @@ export function HeroArt() {
       if (!root) return
       width = root.clientWidth
       height = root.clientHeight
-      origins = nodes.map((node) => ({ x: node.offsetLeft, y: node.offsetTop }))
+      nodes.forEach((node, index) => {
+        origins[index] = { x: node.offsetLeft, y: node.offsetTop, radius: node.offsetWidth / 2 }
+      })
       draw()
     }
     for (const [index, node] of nodes.entries()) {
@@ -131,7 +133,8 @@ export function HeroArt() {
         return
       }
       const motion = await import('./stageMotion.ts').catch(() => null)
-      if (motion && version === generation) stop = motion.animateStage(root, list, offsets, draw)
+      if (motion && version === generation)
+        stop = motion.animateStage(root, list, offsets, origins, draw)
     }
     const view = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting

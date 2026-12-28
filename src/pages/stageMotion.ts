@@ -10,6 +10,7 @@ export function animateStage(
   root: HTMLElement,
   list: DragController[],
   shifts: Shift[],
+  origins: (Shift & { radius: number })[],
   draw: () => void,
 ) {
   const stopTitle = animateTitle(root)
@@ -21,7 +22,7 @@ export function animateStage(
     const off = api.on('down', ({ position }) => {
       start = position
     })
-    return { api, shift: shifts[i], vx: 0, vy: 0, time: 0, off, origin: () => start }
+    return { api, index: i, shift: shifts[i], vx: 0, vy: 0, time: 0, off, origin: () => start }
   })
   let previous = performance.now()
   let elapsed = 0
@@ -66,6 +67,7 @@ export function animateStage(
       held ? 22 * Math.tanh((held.api.position[axis] - held.origin()[axis]) / 180) : 0
     const dx = pull('x')
     const dy = pull('y')
+    const source = held && origins[held.index]
     for (const shape of shapes) {
       const { api, shift } = shape
       if (api.phase !== 'idle' || !shift) continue
@@ -73,9 +75,34 @@ export function animateStage(
       const node = api.element
       const type = node.dataset.shape
       const lift = Math.sin(shape.time * 1.25)
-      const target = dy + (type === 'grip' ? -4 * lift : 0)
-      shape.vx += ((dx - shift.x) * 190 - shape.vx * 18) * dt
-      shape.vy += ((target - shift.y) * 190 - shape.vy * 18) * dt
+      // The tether pulls distant neighbours. Near contact, compress a local
+      // spring along the line of centres without moving the held object.
+      let targetX = dx
+      let targetY = dy + (type === 'grip' ? -4 * lift : 0)
+      const origin = origins[shape.index]
+      if (held && source && origin) {
+        const x =
+          origin.x +
+          api.position.x +
+          shift.x -
+          source.x -
+          held.api.position.x -
+          (held.shift?.x ?? 0)
+        const y =
+          origin.y +
+          api.position.y +
+          shift.y -
+          source.y -
+          held.api.position.y -
+          (held.shift?.y ?? 0)
+        const distance = Math.hypot(x, y)
+        const compression = Math.max(0, origin.radius + source.radius - distance)
+        const push = Math.min(26, compression * 0.39) / Math.max(distance, 22)
+        targetX += x * push
+        targetY += y * push
+      }
+      shape.vx += ((targetX - shift.x) * 190 - shape.vx * 18) * dt
+      shape.vy += ((targetY - shift.y) * 190 - shape.vy * 18) * dt
       shift.x += shape.vx * dt
       shift.y += shape.vy * dt
       let rotation = ''
