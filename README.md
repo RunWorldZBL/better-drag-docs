@@ -16,6 +16,8 @@ Send a tile flying. Twist a poster. Drag three cards into the next column. Then 
 
 | Start here | Get your hands on it |
 | --- | --- |
+| [Recipes](https://runworldzbl.github.io/better-drag-site/v/1.0.0/en/recipes/) | Compare handoff modes, preview queues and multi-select boards. Copy working TypeScript. |
+| [Showcase](https://runworldzbl.github.io/better-drag-site/v/1.0.0/en/showcase/) | Play with the official demos and [submit your own project](https://github.com/RunWorldZBL/better-drag/issues/new?template=showcase.yml). |
 | [First drag](https://runworldzbl.github.io/better-drag-site/v/1.0.0/en/guide/start/) | Get the matching build and move an element with a few lines of TypeScript. |
 | [Pinch and rotate](https://runworldzbl.github.io/better-drag-site/v/1.0.0/en/lab/transform/) | Pinch and rotate a poster. Watch the scale and angle change. |
 | [Sortable board](https://runworldzbl.github.io/better-drag-site/v/1.0.0/en/lab/board/?gripOnly=true&capacity=6) | Grab a six-dot handle and move a selection across columns. |
@@ -80,3 +82,5 @@ To move a verified build to another machine, run `./tools/dev package:site` afte
 The [live site](https://runworldzbl.github.io/better-drag-site/) serves the current stable release. The full build includes older versions and downloadable examples. The source is [MIT licensed](LICENSE). Fonts, icons and third-party components keep their own licenses.
 
 [Architecture](docs/architecture.md) · [Verification](docs/verification.md) · [Acceptance tracker](docs/project/traceability.md)
+
+[Report a docs issue](https://github.com/RunWorldZBL/better-drag-docs/issues/new?template=docs.yml) · [Adding examples and reviewing submissions](docs/collections.md)

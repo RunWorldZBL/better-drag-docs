@@ -14,6 +14,8 @@
 
 | 从这里开始 | 动手试 |
 | --- | --- |
+| [场景指南](https://runworldzbl.github.io/better-drag-site/v/1.0.0/zh-CN/recipes/) | 动手试面板交接、异步预览和多选看板，复制可编译的 TypeScript。 |
+| [作品展示](https://runworldzbl.github.io/better-drag-site/v/1.0.0/zh-CN/showcase/) | 体验官方演示，也可以[提交自己的项目](https://github.com/RunWorldZBL/better-drag/issues/new?template=showcase.yml)。 |
 | [第一次拖动](https://runworldzbl.github.io/better-drag-site/v/1.0.0/zh-CN/guide/start/) | 下载匹配版本，用几行 TypeScript 拖动自己的元素。 |
 | [双指变换](https://runworldzbl.github.io/better-drag-site/v/1.0.0/zh-CN/lab/transform/) | 在手机上捏合、旋转海报，观察缩放比例和角度。 |
 | [跨列排序](https://runworldzbl.github.io/better-drag-site/v/1.0.0/zh-CN/lab/board/?gripOnly=true&capacity=6) | 拖动六点把手，试试把整组选中的卡片移到另一列。 |
@@ -78,3 +80,5 @@ npm install better-drag@1.0.0
 [在线官网](https://runworldzbl.github.io/better-drag-site/) 提供当前正式版。完整构建保留多版本和示例下载。源码采用 [MIT 许可](LICENSE)，字体、图标和第三方组件保留各自的许可。
 
 [站点架构](docs/architecture.md) · [复验结果](docs/verification.md) · [验收索引](docs/project/traceability.md)
+
+[反馈文档或示例问题](https://github.com/RunWorldZBL/better-drag-docs/issues/new?template=docs.yml) · [维护示例与审核投稿](docs/collections.md)

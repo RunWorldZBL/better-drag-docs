@@ -12,6 +12,7 @@ import { Parameters } from '../ui/Parameters.tsx'
 import Samples from '../ui/Samples.tsx'
 import { Share } from '../ui/Share.tsx'
 import { Chart, Log, type TraceRow } from '../ui/Trace.tsx'
+import { useLiveSurface } from '../ui/useLiveSurface.ts'
 import { LabSkeleton } from './LabSkeleton.tsx'
 import './examples.css'
 import './adjust.css'
@@ -20,30 +21,6 @@ export const hasDemo = (id: string) => isDemo(id)
 const tabs = ['code', 'options', 'trace', 'chart', 'compare'] as const
 type Tab = (typeof tabs)[number]
 
-// The host moves between the page and the dialog. React keeps one mounted example and event stream.
-function useLiveSurface(adjusting: boolean) {
-  const stage = useRef<HTMLDivElement>(null)
-  const preview = useRef<HTMLElement>(null)
-  const [host, setHost] = useState<HTMLDivElement | null>(null)
-  useLayoutEffect(() => {
-    delete document.documentElement.dataset.labLayout
-    const el = document.createElement('div')
-    stage.current?.append(el)
-    setHost(el)
-    return () => el.remove()
-  }, [])
-  useLayoutEffect(() => {
-    const parent = stage.current
-    if (!parent || !host || !adjusting || !preview.current) return
-    parent.style.minHeight = `${parent.offsetHeight}px`
-    preview.current.append(host)
-    return () => {
-      parent.append(host)
-      parent.style.minHeight = ''
-    }
-  }, [adjusting, host])
-  return { host, stage, preview }
-}
 export function Lab() {
   const { route, link, navigate, t, saved, toggleSaved, reduced } = useSite()
   const id = isDemo(route.id) ? route.id : 'free'
@@ -63,6 +40,9 @@ export function Lab() {
       )
     }
   }
+  useLayoutEffect(() => {
+    delete document.documentElement.dataset.labLayout
+  }, [])
   const { host, stage, preview } = useLiveSurface(phone)
   const [tab, setTab] = useState<Tab>('code')
   const [reset, bump] = useState(0)

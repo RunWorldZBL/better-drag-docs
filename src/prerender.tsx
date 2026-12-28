@@ -22,6 +22,7 @@ import { dictionary, loadLocale } from './app/locales.ts'
 import { groupOf, notes, symbolMap, symbols } from './app/reference.ts'
 import { createIndex } from './app/search.ts'
 import { loadRoute } from './app/views.tsx'
+import { collectionModules } from './collections/catalog.ts'
 import snippets from './content/guide/snippets.json'
 import { catalog, ids, isDemo } from './examples/catalog.ts'
 
@@ -58,6 +59,8 @@ export async function index(locale: Locale) {
   return createIndex(locale, dictionary(locale))
 }
 export function dependencies({ locale, page, id }: Route) {
+  if (page === 'recipes' || page === 'showcase')
+    return { families: [...collectionModules(page).keys()] }
   if (page === 'guide') return articleInput(topic(id), articles(locale), snippets)
   if (page === 'lab') {
     const demo = catalog[isDemo(id) ? id : 'free']

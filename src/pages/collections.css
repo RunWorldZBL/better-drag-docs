@@ -1,0 +1,406 @@
+@import "./examples.css";
+
+.collection-page {
+  max-width: 1570px;
+  margin: 0 auto;
+  padding: clamp(36px, 4.5vw, 74px) var(--inset) 86px;
+  overflow-wrap: anywhere;
+}
+.collection-heading,
+.collection-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.collection-heading {
+  margin-bottom: clamp(26px, 3vw, 44px);
+}
+.collection-heading > div {
+  flex: 1 1 420px;
+}
+.collection-heading p,
+.collection-copy p {
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: calc(clamp(16px, 1.16vw, 20px) * var(--font-scale));
+  line-height: 1.65;
+  margin-top: 14px;
+}
+.collection-heading .button {
+  align-self: flex-end;
+}
+.collection-page :is(.button, .text-link) {
+  max-width: 100%;
+  white-space: normal;
+}
+.collection-page .text-link {
+  min-height: 40px;
+}
+.collection-page .button-row {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.recipe-sections,
+.collection-choices,
+.showcase-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.recipe-sections {
+  margin-bottom: 16px;
+}
+.recipe-sections a,
+.collection-choices button,
+.showcase-list a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  line-height: 1.38;
+  font-size: calc(14px * var(--font-scale));
+  font-weight: 650;
+  text-align: start;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.recipe-sections a span,
+.showcase-list a span {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  font-weight: 400;
+  color: var(--muted);
+}
+.collection-choices button[aria-pressed="true"],
+.showcase-list a[aria-current] {
+  color: var(--on-accent);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.showcase-list a[aria-current] span {
+  color: inherit;
+}
+.recipe-sections a:hover,
+.collection-choices button:hover:not([aria-pressed="true"]),
+.showcase-list a:hover:not([aria-current]) {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: currentColor;
+}
+.recipe,
+.showroom,
+.collection-bottom {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 18px clamp(28px, 5vw, 88px);
+  border-top: 1px solid var(--line);
+  padding-block: clamp(32px, 4vw, 66px);
+  scroll-margin-top: calc(var(--top) + 10px);
+}
+.collection-copy h2 {
+  max-width: 24ch;
+  text-wrap: balance;
+  line-height: 1.2;
+}
+.collection-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 17px;
+  font-weight: 650;
+  font-size: calc(14px * var(--font-scale));
+  color: var(--accent);
+}
+.collection-kicker span,
+.collection-kicker code {
+  font: 500 13px var(--mono);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--tint);
+}
+.collection-choices {
+  margin: 20px 0 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.collection-copy .recipe-note {
+  border-inline-start: 3px solid var(--line);
+  padding-inline-start: 14px;
+  font-size: calc(14px * var(--font-scale));
+}
+.collection-ref {
+  margin-top: 13px;
+}
+.collection-stage {
+  padding: clamp(10px, 1.5vw, 20px);
+  padding-bottom: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  min-width: 0;
+  box-shadow: 0 12px 26px #121c4210;
+}
+.collection-surface {
+  isolation: isolate;
+  min-width: 0;
+}
+.collection-actions {
+  gap: 4px;
+  margin-top: 8px;
+}
+.collection-actions .button-row {
+  gap: 4px;
+}
+.collection-actions .text-link {
+  padding-inline: 6px;
+}
+.recipe-code {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.recipe-code summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 14px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: calc(14px * var(--font-scale));
+  font-weight: 650;
+  background: var(--panel);
+}
+.recipe-code summary::-webkit-details-marker {
+  display: none;
+}
+.recipe-code[open] summary {
+  margin-bottom: 12px;
+}
+.recipe-code summary code {
+  color: var(--muted);
+}
+.recipe-code[open] summary i:last-child {
+  transform: rotate(180deg);
+}
+.recipe-code summary:hover {
+  color: var(--accent);
+}
+.showroom {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  padding-top: clamp(24px, 3.4vw, 52px);
+}
+.showcase-list {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.showcase-list a {
+  justify-content: flex-start;
+  min-height: 48px;
+}
+.showcase-list a i {
+  margin-inline-start: auto;
+}
+.collection-bottom {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-radius: 20px;
+  background: var(--tint);
+  border: 1px solid transparent;
+  padding: clamp(20px, 3vw, 44px);
+}
+.collection-bottom p {
+  color: var(--ink);
+}
+.collection-bottom .collection-copy .button-row {
+  margin-top: 22px;
+}
+.collection-sources {
+  display: grid;
+  gap: 12px;
+}
+.collection-sources a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 700;
+}
+.collection-sources a:hover {
+  color: var(--accent);
+}
+.collection-sources a code {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.collection-contact {
+  justify-content: flex-end;
+}
+.collection-contact .text-link {
+  padding: 4px 12px;
+  background: var(--panel);
+  border-radius: 10px;
+}
+.community-project {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 900px) {
+  .recipe,
+  .showroom,
+  .collection-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .collection-contact {
+    justify-content: flex-start;
+  }
+  .showroom .collection-copy {
+    display: contents;
+  }
+  .showroom {
+    gap: 14px;
+  }
+  .showroom .collection-kicker,
+  .showroom .collection-copy p {
+    margin: 0;
+  }
+  .showcase-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0;
+  }
+  .showcase-list a {
+    padding: 10px;
+    gap: 7px;
+  }
+  .showcase-list a i {
+    display: none;
+  }
+  .recipe-code {
+    grid-column: auto;
+  }
+}
+@media (max-width: 480px) {
+  .collection-page {
+    padding-top: 28px;
+    padding-bottom: 52px;
+  }
+  .collection-heading {
+    margin-bottom: 20px;
+  }
+  .collection-heading p,
+  .collection-copy p {
+    margin-top: 10px;
+    font-size: calc(15px * var(--font-scale));
+  }
+  .recipe-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 0 0 22px;
+  }
+  .recipe-sections a {
+    justify-content: flex-start;
+    padding: 8px 9px;
+    gap: 6px;
+  }
+  .showcase-list a span {
+    display: none;
+  }
+  .collection-stage {
+    padding: 8px 8px 4px;
+    border-radius: 16px;
+  }
+  .collection-kicker {
+    margin-bottom: 12px;
+  }
+}
+
+.dialog.collection-focus {
+  width: min(1040px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+}
+.dialog.collection-focus::backdrop {
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+}
+@media (max-width: 900px) {
+  .recipe > .collection-copy {
+    display: contents;
+  }
+  .recipe > .collection-copy > .recipe-note {
+    grid-row: 5;
+    margin: 0;
+  }
+  .recipe > .collection-copy > .collection-ref {
+    grid-row: 6;
+    margin: 0;
+  }
+  .recipe:first-of-type > .collection-copy > .recipe-note {
+    grid-row: 6;
+  }
+  .recipe:first-of-type > .collection-copy > .collection-ref {
+    grid-row: 7;
+  }
+  .recipe > .collection-copy > :is(p, .collection-kicker, .collection-choices) {
+    margin: 0;
+  }
+  .recipe {
+    gap: 14px;
+  }
+  .showroom .collection-copy h2 {
+    grid-row: 4;
+  }
+  .showroom .collection-copy p {
+    grid-row: 5;
+  }
+  .collection-focus .dialog-body {
+    padding: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .collection-heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  .collection-heading > div {
+    display: contents;
+  }
+  .collection-heading h1 {
+    font-size: clamp(29px, 7.8vw, 38px);
+  }
+  .collection-heading p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .collection-heading > .button {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: 38vw;
+    padding: 8px 11px;
+    font-size: 13px;
+    align-self: center;
+  }
+  .showroom,
+  .recipe {
+    padding-block: 22px;
+  }
+}

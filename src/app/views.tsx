@@ -7,6 +7,8 @@ type View = { component: ComponentType; has?: (id: string) => boolean }
 const pages: Record<Page, () => Promise<View>> = {
   home: async () => ({ component: (await import('../pages/Home.tsx')).Home }),
   examples: async () => ({ component: (await import('../pages/Examples.tsx')).ExamplesPage }),
+  recipes: async () => ({ component: (await import('../pages/Recipes.tsx')).Recipes }),
+  showcase: async () => ({ component: (await import('../pages/Showcase.tsx')).Showcase }),
   inspector: async () => ({ component: (await import('../pages/Inspector.tsx')).Inspector }),
   performance: async () => ({ component: (await import('../pages/Performance.tsx')).Performance }),
   versions: async () => ({ component: (await import('../pages/Versions.tsx')).Versions }),
@@ -30,6 +32,16 @@ async function loadContent(route: Route) {
       return (await import('./data.ts')).loadArticle(route.locale)
     case 'examples':
       return (await import('../examples/Runtime.tsx')).loadRuntime()
+    case 'recipes':
+    case 'showcase': {
+      const [{ loadRuntime }, { collectionModules }] = await Promise.all([
+        import('../examples/Runtime.tsx'),
+        import('../collections/catalog.ts'),
+      ])
+      return Promise.all(
+        Array.from(collectionModules(route.page).values(), (name) => loadRuntime(name)),
+      )
+    }
     case 'lab':
       return Promise.all([
         import('../examples/Runtime.tsx').then(({ loadRuntime }) => loadRuntime(route.id)),

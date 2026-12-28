@@ -1,10 +1,9 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import languages from '../../config/locales.json'
 import { filename, revision, sha256, sizes, version } from '../../vendor/artifact.json'
-import english from '../locales/en.json'
 import { initial, type Preferences } from './preferences.ts'
 import { slug, symbolId } from './slugs.ts'
-import { versionAnchor } from './version.ts'
+import { collectionFallback, versionAnchor } from './version.ts'
 
 // Raw report digests and package entry maps belong to build verification.
 export const release = { filename, revision, sha256, sizes, version }
@@ -20,9 +19,11 @@ export const pages = [
   'home',
   'guide',
   'examples',
+  'recipes',
   'lab',
   'api',
   'inspector',
+  'showcase',
   'performance',
   'versions',
 ] as const
@@ -30,6 +31,8 @@ export type Page = (typeof pages)[number]
 export const interactivePages = new Set<Page>([
   'home',
   'examples',
+  'recipes',
+  'showcase',
   'api',
   'lab',
   'performance',
@@ -55,7 +58,6 @@ export type Route = {
   missing?: boolean
 }
 export type Translate = (key: string) => string
-export const tEn: Translate = (key) => (english as Record<string, string>)[key] ?? key
 export function parseRoute(url: URL): Route {
   const pathname = url.pathname.startsWith(`${siteMount}/`)
     ? url.pathname.slice(siteMount.length)
@@ -84,6 +86,14 @@ export function parseRoute(url: URL): Route {
   }
 }
 export function versionTarget(route: Partial<Route>, version: string) {
+  const fallback = collectionFallback(route.page, version)
+  if (fallback) {
+    return {
+      fallback,
+      hash: '',
+      url: `${versionRoot(version)}${route.locale ?? 'en'}/${fallback}/`,
+    }
+  }
   const requested = route.hash ?? ''
   const hash =
     version === release.version || !route.page
@@ -94,7 +104,10 @@ export function versionTarget(route: Partial<Route>, version: string) {
     route.page !== 'home' ? route.page : undefined,
     slug(route.page, route.id),
   ].filter(Boolean)
-  return { hash, url: `${versionRoot(version)}${parts.join('/')}/${route.query ?? ''}${hash}` }
+  return {
+    hash,
+    url: `${versionRoot(version)}${parts.join('/')}/${route.query ?? ''}${hash}`,
+  }
 }
 export function href(route: Partial<Route> = {}, version = release.version) {
   return versionTarget(route, version).url
@@ -132,7 +145,7 @@ export const SiteContext = createContext<ContextValue>({
   openSearch() {},
   openVersions() {},
   route: { locale: 'en', page: 'home', id: '', query: '', hash: '' },
-  t: tEn,
+  t: (key) => key,
   link: (page, id = '', query = '') => href({ page, id, query }),
 })
 export function useSite() {

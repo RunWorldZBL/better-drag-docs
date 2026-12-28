@@ -75,7 +75,7 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
     <div className="version-list" aria-busy={!list && archives.length > 0}>
       {(list ?? [current]).map(({ version, revision }, i) => {
         const active = version === release.version
-        const { url, hash } = versionTarget(
+        const { url, hash, fallback } = versionTarget(
           index ? { page: 'guide', id: 'start', locale: route.locale } : route,
           version,
         )
@@ -92,7 +92,12 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
               <small>
                 {t(i === 0 ? 'versions.latest' : 'versions.archive')} · {revision.substring(0, 8)}
               </small>
-              {!index && hash !== route.hash && (
+              {!index && fallback && (
+                <small>
+                  {t('versions.sectionMissing')} → {t(`nav.${fallback}`)}
+                </small>
+              )}
+              {!index && !fallback && hash !== route.hash && (
                 <small>
                   {t('versions.sectionMissing')} →{' '}
                   {t(

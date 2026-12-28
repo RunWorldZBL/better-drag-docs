@@ -2540,3 +2540,14 @@ test('Escape clears a non-empty search when focus has moved to its results', asy
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'hidden', timeout: 2000 })
 })
+
+test('cancelling the copied preview recipe restores both outputs', async (t) => {
+  const { recipeCancellation } = await import('./recipe-behavior.ts')
+  const page = await visit(t, route('en/recipes/'))
+  await recipeCancellation(page)
+})
+test('recipe focus closes on search and the selected section survives translation', async (t) => {
+  const { checkCollectionNavigation } = await import('./recipe-behavior.ts')
+  const page = await visit(t, route('en/recipes/'), 390, 844)
+  await checkCollectionNavigation(page)
+})

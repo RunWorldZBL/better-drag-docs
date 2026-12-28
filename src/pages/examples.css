@@ -7,6 +7,9 @@
   justify-content: space-between;
   gap: 28px;
 }
+.gallery-links {
+  margin-top: 12px;
+}
 .gallery-heading p {
   font-size: clamp(16px, 1.3vw, 22px);
   max-width: 56ch;

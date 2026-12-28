@@ -1,0 +1,28 @@
+name: Docs or example · 文档与示例反馈
+description: Report a broken demo, an unclear guide or a translation issue.
+title: "[Docs] "
+labels: ["needs-triage", "documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Remove credentials, private links and personal information from examples and URLs.
+        工单公开可见。请先移除凭据、内网地址和个人信息，不要上传未脱敏的文件或日志。
+  - type: input
+    id: page
+    attributes:
+      label: Page or example URL · 页面或示例地址
+      description: A public link or the page title, language and library version.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: What did you see? · 现象或原文
+      description: For an interactive demo, include your input method, browser and steps.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Expected result or suggested wording · 预期结果或建议用语
