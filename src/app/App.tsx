@@ -168,11 +168,12 @@ function Header({ languageOpen, open }: HeaderProps) {
   const { t, link, route, saved, recent } = useSite()
   const desktop = useMedia('(min-width: 941px)')
   useEffect(() => {
-    if (!desktop || route.page !== 'home') return
+    if (!desktop) return
     const controller = new AbortController()
     void import('../ui/desktopControls.ts').then(
-      ({ magnet }) => {
-        if (!controller.signal.aborted) magnet(controller.signal)
+      ({ attachDesktopControls }) => {
+        if (!controller.signal.aborted)
+          attachDesktopControls(controller.signal, route.page === 'home')
       },
       () => {
         /* The link remains fully functional offline. */
