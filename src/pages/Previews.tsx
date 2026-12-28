@@ -1,4 +1,4 @@
-import { drag } from 'better-drag'
+import { type DragController, drag } from 'better-drag'
 import { type DragInfo, sortable, transfer } from 'better-drag/dnd'
 import { useEffect, useRef } from 'react'
 import { useSite } from '../app/context.tsx'
@@ -13,6 +13,7 @@ function sortPreview(list: HTMLOListElement, reduced: boolean) {
   let pitch = 0
   let origin = 0
   let startY = 0
+  let startX = 0
   let gap = -1
   let bounds: DOMRect
   let source: DOMRect
@@ -49,11 +50,15 @@ function sortPreview(list: HTMLOListElement, reduced: boolean) {
     autoScroll: false,
     onStart({ item, start, input }) {
       cards = Array.from(list.querySelectorAll('li'))
+      const visible = item.getBoundingClientRect()
       stopMotion()
       bounds = (list.parentElement ?? list).getBoundingClientRect()
       source = item.getBoundingClientRect()
       origin = cards.indexOf(item)
-      startY = start.y
+      // Use the on-screen grab point even mid-demo or mid-settle. Keep
+      // insertion indices anchored to the unanimated list slots.
+      startX = start.x - (visible.left - source.left)
+      startY = start.y - (visible.top - source.top)
       pitch = source.height + Number.parseFloat(getComputedStyle(list).rowGap)
       gap = -1
       item.toggleAttribute('data-lifted', true)
@@ -70,7 +75,7 @@ function sortPreview(list: HTMLOListElement, reduced: boolean) {
       const next = clamp(origin + Math.round((point.y - startY) / pitch), 0, cards.length - 1)
       return next > origin ? next + 1 : next
     },
-    onMove({ item, indices, input, point, start }, drop) {
+    onMove({ item, indices, input, point }, drop) {
       const next = drop?.index ?? origin
       if (next !== gap) {
         gap = next
@@ -83,8 +88,8 @@ function sortPreview(list: HTMLOListElement, reduced: boolean) {
         })
       }
       if (input !== 'keyboard') {
-        const x = clamp(point.x - start.x, bounds.left - source.left, bounds.right - source.right)
-        const y = clamp(point.y - start.y, bounds.top - source.top, bounds.bottom - source.bottom)
+        const x = clamp(point.x - startX, bounds.left - source.left, bounds.right - source.right)
+        const y = clamp(point.y - startY, bounds.top - source.top, bounds.bottom - source.bottom)
         item.style.translate = `${x}px ${y}px`
       }
     },
@@ -102,10 +107,16 @@ function sortPreview(list: HTMLOListElement, reduced: boolean) {
   }
 }
 
+const controllers = new WeakMap<Element, DragController>()
+function claim({ currentTarget }: { currentTarget: HTMLElement }) {
+  currentTarget.dataset.claimed = ''
+}
+
 function Preview({ id }: { id: 'inertia' | 'free' | 'snap' | 'board' }) {
   const { link, t, reduced } = useSite()
   const button = useRef<HTMLButtonElement>(null)
   const rows = useRef<HTMLOListElement>(null)
+  const position = useRef({ x: 0, y: 0 })
   useEffect(() => {
     if (id === 'board') {
       if (!rows.current) return
@@ -118,13 +129,22 @@ function Preview({ id }: { id: 'inertia' | 'free' | 'snap' | 'board' }) {
       ...configuration(settings),
       reducedMotion: reduced,
     })
+    if (position.current.x || position.current.y) controller.moveTo(position.current)
+    controllers.set(button.current, controller)
     return () => {
+      position.current = controller.position
+      controllers.delete(controller.element)
       controller.destroy()
       releaseGrid?.()
     }
   }, [id, reduced])
   return (
-    <article className="mini-demo" data-mini={id}>
+    <article
+      className="mini-demo"
+      data-mini={id}
+      onPointerDownCapture={claim}
+      onFocusCapture={claim}
+    >
       <div className="mini-picture">
         {id === 'board' ? (
           <ol ref={rows} aria-label={t('demo.board')}>
@@ -158,8 +178,26 @@ function Preview({ id }: { id: 'inertia' | 'free' | 'snap' | 'board' }) {
   )
 }
 export function Previews() {
+  const list = useRef<HTMLDivElement>(null)
+  const { reduced } = useSite()
+  useEffect(() => {
+    const root = list.current
+    if (!root || reduced) return
+    const abort = new AbortController()
+    const { signal } = abort
+    const load = () => {
+      void import('./home-motion.ts')
+        .then(({ start }) => {
+          if (!signal.aborted) start(root, controllers, signal)
+        })
+        .catch(() => {}) // Interaction still works if decorative assets are unavailable.
+    }
+    if (scrollY) load()
+    else window.addEventListener('scroll', load, { once: true, passive: true, signal })
+    return () => abort.abort()
+  }, [reduced])
   return (
-    <div className="mini-list">
+    <div className="mini-list" ref={list}>
       <Preview id="free" />
       <Preview id="inertia" />
       <Preview id="snap" />

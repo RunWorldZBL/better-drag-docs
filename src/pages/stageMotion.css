@@ -1,0 +1,51 @@
+[data-floating] .hero-shape.grip::after,
+[data-floating] .hero-shape.disc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-floating] .hero-shape.grip::after {
+  box-shadow: 0 3.6cqw 4cqw -1.8cqw #1938ba60;
+  opacity: var(--breath);
+}
+[data-floating] .hero-shape.disc::before {
+  background: linear-gradient(115deg, transparent 14%, #fff8d450 var(--shine), transparent 80%);
+  mask-image: radial-gradient(closest-side, transparent 24%, #000 25%);
+}
+
+.hero-copy [data-playful] {
+  position: relative;
+  color: transparent;
+}
+[data-playful] > button {
+  text-align: left;
+  letter-spacing: inherit;
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-playful] [data-letter] {
+  position: absolute;
+  top: 0;
+  cursor: grab;
+  transition: transform 430ms cubic-bezier(0.21, 1.5, 0.36, 1);
+}
+[data-playful] [data-letter]::before {
+  content: attr(data-letter);
+}
+[data-playful] [data-held] {
+  z-index: 1;
+  cursor: grabbing;
+  transition: none;
+}
+
+[data-playful] > button:focus-visible [data-selected] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 0.045em;
+  text-underline-offset: 0.08em;
+}
