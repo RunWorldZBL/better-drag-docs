@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Dialog } from '../ui/controls.tsx'
 
 import { Brand, Icon } from '../ui/Icon.tsx'
@@ -37,6 +46,11 @@ import {
 import { Content } from './views.tsx'
 import '../ui/controls.css'
 import '../ui/motion.css'
+
+// A missing optional decoration must never interrupt a live demo.
+const Atmosphere = lazy(() =>
+  import('../ui/Atmosphere.tsx').catch(() => ({ default: () => <></> })),
+)
 
 function useMedia(query: string) {
   const [matched, setMatched] = useState(
@@ -404,6 +418,9 @@ export function App({
     if (reduced) stopPageMotion()
     return stopPageMotion
   }, [reduced])
+  const wide = useMedia(
+    '(min-width: 901px) and (hover: hover) and (pointer: fine) and (forced-colors: none)',
+  )
   const dark = isDark(prefs.theme, prefersDark)
   const t = useMemo(() => dictionary(route.locale), [route.locale])
   const updatePrefs = useCallback(
@@ -466,6 +483,11 @@ export function App({
       <a className="skip" href="#content">
         {t('nav.skip')}
       </a>
+      {wide && !reduced && !prefs.contrast && !prerendered ? (
+        <Suspense fallback={null}>
+          <Atmosphere />
+        </Suspense>
+      ) : null}
       <Header open={setPanel} languageOpen={panel === 'language'} />
       <main
         id="content"
