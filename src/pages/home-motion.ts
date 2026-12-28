@@ -1,4 +1,5 @@
 import type { DragController } from 'better-drag'
+import { showCall } from './home-code.ts'
 import { relay } from './home-relay.ts'
 
 function illustrate(card: HTMLElement) {
@@ -72,6 +73,7 @@ export function start(
   const compact = matchMedia('(max-width: 1100px), (pointer: coarse)')
   const contrast = matchMedia('(forced-colors: active)')
   relay(list, compact, contrast, signal)
+  showCall(list, compact, contrast, signal)
   const cards = Array.from(list.querySelectorAll<HTMLElement>('[data-mini]'))
   let cursor = 0
   let current: HTMLElement | undefined

@@ -106,3 +106,93 @@ test('the relay follows native scroll in both directions and clears for the anch
   await page.emulateMedia({ forcedColors: 'active' })
   await relay.waitFor({ state: 'hidden', timeout: 1200 })
 })
+
+test('code stays readable and copies the complete source during the drag() highlight', async (t) => {
+  const page = await visit(t)
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  const snippet = page.locator('.home-start .code-sample')
+  const source = await snippet.locator('code').innerText()
+  assert.match(source, /const control = drag\(tile\)/)
+  await snippet.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await page.waitForFunction(
+    () =>
+      Array.from(document.querySelectorAll('.home-start .token-function')).some(
+        (el) =>
+          el.textContent === 'drag' && getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)',
+      ),
+    undefined,
+    { timeout: 2100 },
+  )
+  assert.equal(await snippet.locator('code').innerText(), source)
+  await snippet.locator('button').click()
+  await page.waitForFunction(
+    (value) => navigator.clipboard.readText().then((result) => result === value),
+    source,
+    { timeout: 1200 },
+  )
+})
+
+test('only one example moves at once, and sorting shows a gap without changing the real order', async (t) => {
+  const page = await visit(t)
+  await page
+    .locator('#examples')
+    .evaluate((section) => section.scrollIntoView({ behavior: 'instant' }))
+  const observed = await page.evaluate(async () => {
+    const targets = Array.from(document.querySelectorAll('.mini-piece, .mini-picture li'))
+    const initial = targets.map((target) => target.getBoundingClientRect())
+    const seen = new Set<string>()
+    const end = performance.now() + 18000
+    let overlap = false
+    let shifted = false
+    while (performance.now() < end && (!shifted || seen.size < 4)) {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      const moving = new Set<string>()
+      const delta = targets.map((target, index) => {
+        const rect = target.getBoundingClientRect()
+        const origin = initial[index]
+        if (!origin) return 0
+        if (Math.hypot(rect.x - origin.x, rect.y - origin.y) > 9) {
+          const name = target.closest('article')?.dataset.mini ?? ''
+          moving.add(name)
+          seen.add(name)
+        }
+        return rect.y - origin.y
+      })
+      if (moving.size > 1) overlap = true
+      if ((delta[3] ?? 0) > 72 && (delta[4] ?? 0) < -30 && (delta[5] ?? 0) < -30) shifted = true
+    }
+    return { seen: [...seen], overlap, shifted }
+  })
+  assert.deepEqual(observed, {
+    seen: ['free', 'inertia', 'snap', 'board'],
+    overlap: false,
+    shifted: true,
+  })
+  assert.deepEqual(await page.locator('.mini-picture li').allTextContents(), ['A', 'B', 'C'])
+})
+
+test('compact previews stay still after an anchor jump and keep keyboard dragging', async (t) => {
+  const page = await visit(t, 390)
+  await page.locator('.hero-more').click()
+  await page.waitForSelector('#examples:focus')
+  await page.waitForFunction(
+    () => {
+      const section = document.getElementById('examples')
+      const header = document.querySelector('header')
+      return (
+        section &&
+        header &&
+        Math.abs(section.getBoundingClientRect().top - header.getBoundingClientRect().bottom) < 1
+      )
+    },
+    undefined,
+    { timeout: 2000 },
+  )
+  const tile = page.locator('[data-mini=free] button')
+  const initial = await tile.boundingBox()
+  assert.ok(initial)
+  await page.waitForTimeout(1500)
+  assert.deepEqual(await tile.boundingBox(), initial)
+  await tile.press('ArrowRight')
+  assert.equal((await tile.boundingBox())?.x, initial.x + 10)
+})
