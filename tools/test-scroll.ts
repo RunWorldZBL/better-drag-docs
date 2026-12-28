@@ -59,3 +59,50 @@ test('examples take turns and the first keyboard gesture keeps control of the ti
   await page.waitForTimeout(1800)
   assert.equal((await free.boundingBox())?.x, moved.x)
 })
+
+test('the relay follows native scroll in both directions and clears for the anchor and reduced motion', async (t) => {
+  const page = await visit(t)
+  const relay = page.locator('canvas.home-relay')
+  const progress = async (offset: number) => {
+    await page.evaluate((y) => scrollTo(0, y), offset)
+    await page.waitForTimeout(430)
+    return relay.evaluate(
+      (canvas: HTMLCanvasElement) => {
+        const context = canvas.getContext('2d')
+        if (!context) return []
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
+        const x = [0, 0, 0],
+          count = [0, 0, 0]
+        for (let index = 0; index < pixels.length; index += 4) {
+          const r = pixels[index] ?? 0,
+            g = pixels[index + 1] ?? 0,
+            b = pixels[index + 2] ?? 0
+          if ((pixels[index + 3] ?? 0) < 110) continue
+          const color =
+            b > 210 && r < 130 ? 0 : r > 235 && g < 175 ? 1 : g > 220 && b < 130 ? 2 : -1
+          if (color < 0) continue
+          x[color] = (x[color] ?? 0) + ((index / 4) % canvas.width)
+          count[color] = (count[color] ?? 0) + 1
+        }
+        return x.map((sum, i) => Math.round(sum / (count[i] || 1)))
+      },
+      undefined,
+      { timeout: 1200 },
+    )
+  }
+  const middle = await progress(350)
+  assert.ok(middle.length === 3 && middle.every((x) => x > 0), JSON.stringify(middle))
+  const late = await progress(510)
+  assert.ok((late[0] ?? 0) < (middle[0] ?? 0))
+  const returned = await progress(350)
+  assert.ok(
+    returned.every((x, i) => Math.abs(x - (middle[i] ?? 0)) <= 3),
+    JSON.stringify(returned),
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await relay.waitFor({ state: 'hidden', timeout: 1200 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await relay.waitFor({ state: 'visible', timeout: 1200 })
+  await page.emulateMedia({ forcedColors: 'active' })
+  await relay.waitFor({ state: 'hidden', timeout: 1200 })
+})

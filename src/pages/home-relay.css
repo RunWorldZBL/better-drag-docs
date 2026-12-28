@@ -1,0 +1,17 @@
+.home-relay {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(var(--top) 0 0);
+}
+.hero-stage::before {
+  translate: 0 var(--relay-drift, 0px);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .home-relay {
+    display: none;
+  }
+}
