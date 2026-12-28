@@ -201,3 +201,29 @@ test('lab controls give feedback without losing keyboard focus and reset returns
   await reset.click()
   assert.equal(await reset.locator('i').evaluate((node) => node.getAnimations().length), 0)
 })
+
+test('a system motion preference change immediately stops an active theme reveal', async (t) => {
+  const page = await visit(t)
+  await page.locator('[data-action=theme]').click()
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .some((a) => a instanceof CSSAnimation && a.animationName === 'theme-reveal'),
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForTimeout(95)
+  assert.equal(await page.locator('html').getAttribute('data-mode'), 'dark')
+  assert.equal(
+    await page.evaluate(() =>
+      document
+        .getAnimations()
+        .some(
+          (a) =>
+            a instanceof CSSAnimation &&
+            a.animationName.startsWith('theme-') &&
+            a.playState === 'running',
+        ),
+    ),
+    false,
+  )
+})
