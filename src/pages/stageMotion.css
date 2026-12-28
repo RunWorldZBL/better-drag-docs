@@ -14,3 +14,29 @@
   background: linear-gradient(115deg, transparent 14%, #fff8d450 var(--shine), transparent 80%);
   mask-image: radial-gradient(closest-side, transparent 24%, #000 25%);
 }
+
+.hero-copy [data-playful] {
+  position: relative;
+  color: transparent;
+}
+[data-playful] > span {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-playful] [data-letter] {
+  position: absolute;
+  top: 0;
+  cursor: grab;
+  transition: transform 430ms cubic-bezier(0.21, 1.5, 0.36, 1);
+}
+[data-playful] [data-letter]::before {
+  content: attr(data-letter);
+}
+[data-playful] [data-held] {
+  z-index: 1;
+  cursor: grabbing;
+  transition: none;
+}
