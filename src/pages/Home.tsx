@@ -22,7 +22,7 @@ export function Home() {
           <p>{t('home.description')}</p>
           <div className="hero-actions">
             <a className="button primary" href={link('guide', 'start')}>
-              {t('home.start')}
+              <span>{t('home.start')}</span>
               <Icon name="arrow-right-line" />
             </a>
             <a className="button" href={link('lab', 'free')}>

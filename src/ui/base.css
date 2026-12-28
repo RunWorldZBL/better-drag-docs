@@ -414,7 +414,7 @@ kbd {
     width: 34px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   :root,
   #root *,
   #root *::before,
@@ -531,5 +531,15 @@ kbd {
   }
   .main-header .search-trigger i {
     font-size: 21px;
+  }
+}
+
+/* Reserve the theme shortcut before desktop enhancements arrive. */
+.theme-action {
+  width: 40px;
+}
+@media (max-width: 940px) {
+  .theme-action {
+    display: none;
   }
 }
