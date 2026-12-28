@@ -13,6 +13,7 @@ function sortPreview(list: HTMLOListElement, reduced: boolean) {
   let pitch = 0
   let origin = 0
   let startY = 0
+  let startX = 0
   let gap = -1
   let bounds: DOMRect
   let source: DOMRect
@@ -49,11 +50,15 @@ function sortPreview(list: HTMLOListElement, reduced: boolean) {
     autoScroll: false,
     onStart({ item, start, input }) {
       cards = Array.from(list.querySelectorAll('li'))
+      const visible = item.getBoundingClientRect()
       stopMotion()
       bounds = (list.parentElement ?? list).getBoundingClientRect()
       source = item.getBoundingClientRect()
       origin = cards.indexOf(item)
-      startY = start.y
+      // Use the on-screen grab point even mid-demo or mid-settle. Keep
+      // insertion indices anchored to the unanimated list slots.
+      startX = start.x - (visible.left - source.left)
+      startY = start.y - (visible.top - source.top)
       pitch = source.height + Number.parseFloat(getComputedStyle(list).rowGap)
       gap = -1
       item.toggleAttribute('data-lifted', true)
@@ -70,7 +75,7 @@ function sortPreview(list: HTMLOListElement, reduced: boolean) {
       const next = clamp(origin + Math.round((point.y - startY) / pitch), 0, cards.length - 1)
       return next > origin ? next + 1 : next
     },
-    onMove({ item, indices, input, point, start }, drop) {
+    onMove({ item, indices, input, point }, drop) {
       const next = drop?.index ?? origin
       if (next !== gap) {
         gap = next
@@ -83,8 +88,8 @@ function sortPreview(list: HTMLOListElement, reduced: boolean) {
         })
       }
       if (input !== 'keyboard') {
-        const x = clamp(point.x - start.x, bounds.left - source.left, bounds.right - source.right)
-        const y = clamp(point.y - start.y, bounds.top - source.top, bounds.bottom - source.bottom)
+        const x = clamp(point.x - startX, bounds.left - source.left, bounds.right - source.right)
+        const y = clamp(point.y - startY, bounds.top - source.top, bounds.bottom - source.bottom)
         item.style.translate = `${x}px ${y}px`
       }
     },
