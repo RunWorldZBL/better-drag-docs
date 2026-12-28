@@ -51,3 +51,13 @@ test('a focus dump with multiple displays cannot silently pick one host', () => 
     /window unavailable/,
   )
 })
+
+test('unrelated display fields do not change the window identity', () => {
+  const full = windowDump('a53')
+  const short = full.replace('com.betterdragnative.MainActivity', '.MainActivity')
+  assert.equal(galleryWindow(full), galleryWindow('Display 0\r\n' + short + '\r\n Other=true'))
+  assert.throws(
+    () => galleryWindow(full.replace('MainActivity', 'OtherActivity')),
+    /window unavailable/,
+  )
+})

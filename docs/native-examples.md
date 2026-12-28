@@ -81,7 +81,7 @@ xcrun simctl shutdown "$sim"
 
 ### 如何区分窗口重建与位移不足
 
-[后续排查](https://github.com/RunWorldZBL/better-drag/issues/73)使用相同的 1.0.0 安装包和九份示例。重建测试 APK 时换了临时测试签名，应用实际执行的 Hermes 字节码与原轮次 SHA-256 相同。每轮只拖一次，在松手后立即请求一帧，并保留原始 1,200 毫秒的末帧检查。
+[后续排查的复验步骤、35 次分组与事件时间线](https://github.com/RunWorldZBL/better-drag/issues/73#issuecomment-8136847609)使用相同的 1.0.0 安装包和九份示例。重新构建 APK 时换了临时测试签名，应用实际执行的 Hermes 字节码与原轮次 SHA-256 相同。每轮只拖一次，在松手后立即请求一帧，并保留原始 1,200 毫秒的末帧检查。
 
 | Android API 34 对照 | 观察 |
 | --- | --- |
