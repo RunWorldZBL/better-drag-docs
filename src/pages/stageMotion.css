@@ -19,7 +19,9 @@
   position: relative;
   color: transparent;
 }
-[data-playful] > span {
+[data-playful] > button {
+  text-align: left;
+  letter-spacing: inherit;
   position: absolute;
   inset: 0;
   color: var(--ink);
@@ -39,4 +41,11 @@
   z-index: 1;
   cursor: grabbing;
   transition: none;
+}
+
+[data-playful] > button:focus-visible [data-selected] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 0.045em;
+  text-underline-offset: 0.08em;
 }
