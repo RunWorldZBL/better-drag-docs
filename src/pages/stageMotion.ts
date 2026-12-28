@@ -1,4 +1,5 @@
 import type { DragController } from 'better-drag'
+import { animateTitle } from './stageTitle.ts'
 import './stageMotion.css'
 
 type Shift = { x: number; y: number }
@@ -11,6 +12,7 @@ export function animateStage(
   shifts: Shift[],
   draw: () => void,
 ) {
+  const stopTitle = animateTitle(root)
   const path = root.querySelector('path')
   const cursor = root.querySelector<HTMLElement>('.hero-cursor')
   const petals = root.querySelector('canvas')
@@ -95,6 +97,7 @@ export function animateStage(
   root.dataset.floating = ''
   frame = requestAnimationFrame(tick)
   return () => {
+    stopTitle?.()
     cancelAnimationFrame(frame)
     surprise?.cancel()
     delete root.dataset.floating

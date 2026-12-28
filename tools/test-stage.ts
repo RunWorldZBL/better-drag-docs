@@ -44,6 +44,54 @@ try {
   assert.ok(Math.abs((await center(disc)).x - other.x) < 1, 'the disc springs back')
 
   await page.locator('[data-reset=hero]').click()
+  const heading = page.getByRole('heading', { name: 'Better Drag', exact: true })
+  assert.equal(await heading.innerText(), 'Better Drag')
+  const title = await heading.boundingBox()
+  assert.ok(title)
+  const at = (ratio: number) =>
+    page.evaluateHandle(({ x, y }) => document.elementFromPoint(x, y), {
+      x: title.x + ratio * title.width,
+      y: title.y + title.height / 2,
+    })
+  const first = (await at(0.06)).asElement()
+  const second = (await at(0.17)).asElement()
+  assert.ok(first && second)
+  const initial = await first.boundingBox()
+  const neighbor = await second.boundingBox()
+  assert.ok(initial && neighbor)
+  const x = initial.x + initial.width / 2
+  const y = initial.y + initial.height / 2
+  await page.mouse.move(x, y)
+  await page.waitForTimeout(140)
+  const hover = await first.boundingBox()
+  assert.ok(hover && hover.y < initial.y - 2, 'the pointer lifts a letter')
+  await page.mouse.down()
+  const grabbed = await first.boundingBox()
+  await page.mouse.move(x + 12, y + 40, { steps: 5 })
+  await page.waitForTimeout(160)
+  const moved = await first.boundingBox()
+  const pulled = await second.boundingBox()
+  assert.ok(
+    grabbed && moved && Math.abs(moved.y - grabbed.y - 40) < 1,
+    'drag the raised letter without a jump',
+  )
+  assert.ok(
+    pulled && pulled.y > neighbor.y + 4 && pulled.y < moved.y,
+    'the next letter follows less',
+  )
+  await page.mouse.up()
+  await page.mouse.move(0, 0)
+  await page.waitForTimeout(850)
+  assert.deepEqual(await first.boundingBox(), initial, 'letter returns to its typeset position')
+  assert.deepEqual(await heading.boundingBox(), title, 'letter movement never changes layout')
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.waitForTimeout(120)
+  const forced = await center(grip)
+  await page.mouse.move(x, y)
+  await page.waitForTimeout(240)
+  assert.deepEqual(await center(grip), forced, 'forced colors disable decoration')
+  assert.equal(await heading.innerText(), 'Better Drag')
+  await page.emulateMedia({ forcedColors: 'none' })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.waitForTimeout(250)
   const mobile = await center(grip)
