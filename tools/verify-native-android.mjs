@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 
+import { galleryWindow, verifyMotion } from './android-window.ts'
+
 const serial = process.argv[2]
 assert.match(serial ?? '', /^emulator-\d+$/, 'Pass a dedicated BetterDrag emulator')
 const adb = (...args) =>
@@ -19,6 +21,9 @@ const titles = JSON.parse(readFileSync(join(host, 'titles.json'), 'utf8'))
 const app = 'com.betterdragnative'
 adb('install', '-r', join(host, 'android/app/build/outputs/apk/release/app-release.apk'))
 adb('shell', 'am', 'start', '-S', '-W', '-n', `${app}/.MainActivity`)
+function focusedWindow() {
+  return galleryWindow(adb('shell', 'dumpsys', 'window', 'displays').toString())
+}
 function screen() {
   const xml = adb('exec-out', 'uiautomator', 'dump', '/dev/tty').toString()
   assert.ok(xml.includes(app) && xml.includes('select-transform'), 'Test gallery not visible')
@@ -127,6 +132,7 @@ for (const [id, title] of Object.entries(titles)) {
     assert.match(screen(), /tap · end/)
     console.log(id, 'tap ended')
   } else {
+    const startWindow = focusedWindow()
     const before = tile(id === 'multi')
     const unit = Math.sqrt(before.area)
     const dx = Math.round(unit * (id === 'multi' ? 0.3 : 0.88)),
@@ -135,28 +141,13 @@ for (const [id, title] of Object.entries(titles)) {
     else adb('shell', 'input', 'swipe', before.x, before.y, before.x + dx, before.y + dy, '510')
     await wait(1200)
     const after = tile(id === 'multi')
-    const movedX = after.x - before.x,
-      movedY = after.y - before.y
-    if (id === 'transform') {
-      const scale = Math.sqrt(after.area / before.area)
-      const rotation = after.angle - before.angle
-      console.log(id, 'scale', scale.toFixed(2), 'rotation', rotation.toFixed(1))
-      assert.ok(Math.abs(scale - 1.7) < 0.1 && Math.abs(rotation - 28) < 3)
-    } else {
-      console.log(id, 'movement', movedX, movedY)
-      assert.ok(movedX > dx * 0.65, `${id} horizontal movement`)
-      if (id === 'axis') assert.ok(Math.abs(movedY) < 3)
-      else assert.ok(movedY > dy * 0.6, `${id} vertical movement`)
-      if (id === 'snap') {
-        const grid = (40 * before.width) / 78
-        assert.ok(
-          Math.abs(movedX - 2 * grid) < 4 && Math.abs(movedY - grid) < 4,
-          'snapped by two columns and one row',
-        )
-      }
-      if (id === 'free' || id === 'controlled')
-        assert.ok(Math.abs(movedX - dx) < 10 && Math.abs(movedY - dy) < 10)
-    }
+    verifyMotion(
+      id,
+      { ...before, window: startWindow },
+      { ...after, window: focusedWindow() },
+      dx,
+      dy,
+    )
   }
   writeFileSync(join(work, `${id}.png`), adb('exec-out', 'screencap', '-p'))
 }
