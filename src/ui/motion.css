@@ -60,7 +60,7 @@
 }
 
 /* Dialog geometry lives in controls.css. Exits never hold the focus or scroll lock. */
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   :root[data-reduce="false"] {
     .dialog {
       --enter: translateY(16px) scale(0.975);
@@ -154,7 +154,7 @@
 }
 
 /* The interactive shapes never change their hit geometry during the introduction. */
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   :root[data-reduce="false"] {
     [data-intro] .hero-copy > * {
       animation: hero-rise 420ms var(--ease-arrive) backwards;
@@ -230,7 +230,9 @@
     }
   }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (
+    forced-colors: none
+  ) {
   :root[data-reduce="false"] {
     .example-grid > a,
     .mini-demo {

@@ -5,6 +5,7 @@ import './desktop-controls.css'
 
 export function attachDesktopControls(signal: AbortSignal, home: boolean) {
   if (home) magnet(signal)
+  feedback(signal)
   const header = document.querySelector('.main-header')
   if (!header) return
   const update = () => header.toggleAttribute('data-scrolled', window.scrollY > 36)
@@ -122,4 +123,53 @@ function revealTheme(x: number, y: number, commit: () => void) {
     /* An intervening gesture can skip the snapshot. */
   })
   void transition.finished.then(clear, clear)
+}
+
+function feedback(signal: AbortSignal) {
+  const colors = matchMedia('(forced-colors: active)')
+  const still = matchMedia('(prefers-reduced-motion: reduce)')
+  const playing = new Set<Animation>()
+  function stop() {
+    for (const effect of playing) effect.cancel()
+    playing.clear()
+  }
+  for (const media of [still, colors]) media.addEventListener('change', stop, { signal })
+  signal.addEventListener('abort', stop, { once: true })
+  function play(node: Element, frames: Keyframe[], duration: number) {
+    if (motionReduced() || colors.matches || node.getAnimations().some((a) => playing.has(a)))
+      return
+    const effect = node.animate(frames, { duration, easing: 'cubic-bezier(.22,.8,.22,1)' })
+    playing.add(effect)
+    const clear = () => playing.delete(effect)
+    void effect.finished.then(clear, clear)
+  }
+  document.addEventListener(
+    'click',
+    ({ target }) => {
+      if (!(target instanceof Element)) return
+      const icon = target.closest('button')?.querySelector('.ri-restart-line')
+      if (icon) play(icon, [{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }], 420)
+    },
+    { signal, capture: true },
+  )
+  // Capture the old readout before React applies the slider's new value.
+  document.addEventListener(
+    'input',
+    ({ target }) => {
+      if (!(target instanceof HTMLInputElement) || target.type !== 'range') return
+      const number = target
+        .closest('.range-control')
+        ?.querySelector<HTMLInputElement>('input[type=number]')
+      if (number)
+        play(
+          number,
+          [
+            { translate: target.valueAsNumber > number.valueAsNumber ? '0 4px' : '0 -4px' },
+            { translate: '0 0' },
+          ],
+          170,
+        )
+    },
+    { signal, capture: true },
+  )
 }
