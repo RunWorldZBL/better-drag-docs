@@ -166,6 +166,20 @@ function LanguagePicker({ languageOpen, open }: HeaderProps) {
 }
 function Header({ languageOpen, open }: HeaderProps) {
   const { t, link, route, saved, recent } = useSite()
+  const desktop = useMedia('(min-width: 941px)')
+  useEffect(() => {
+    if (!desktop || route.page !== 'home') return
+    const controller = new AbortController()
+    void import('../ui/desktopControls.ts').then(
+      ({ magnet }) => {
+        if (!controller.signal.aborted) magnet(controller.signal)
+      },
+      () => {
+        /* The link remains fully functional offline. */
+      },
+    )
+    return () => controller.abort()
+  }, [desktop, route.page])
   const nav = ['guide', 'examples', 'lab', 'api', 'recipes', 'showcase'] as const
   return (
     <header className="main-header">
