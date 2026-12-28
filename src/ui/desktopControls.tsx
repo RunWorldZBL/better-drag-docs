@@ -144,6 +144,11 @@ function revealTheme(x: number, y: number, commit: () => void) {
     transition.skipTransition()
     clear()
   }
+  matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').addEventListener(
+    'change',
+    interrupt,
+    { signal: controller.signal },
+  )
   for (const event of ['wheel', 'pointerdown', 'keydown', 'resize']) {
     window.addEventListener(event, interrupt, {
       capture: true,
