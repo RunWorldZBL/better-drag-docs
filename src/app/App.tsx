@@ -169,20 +169,11 @@ function Header({ languageOpen, open }: HeaderProps) {
   const [controls, setControls] = useState<typeof import('../ui/desktopControls.tsx')>()
   const desktop = useMedia('(min-width: 941px)')
   useEffect(() => {
-    if (!desktop) return
-    const controller = new AbortController()
-    void import('../ui/desktopControls.tsx').then(
-      (module) => {
-        if (controller.signal.aborted) return
-        setControls(module)
-        module.attachDesktopControls(controller.signal, route.page === 'home')
-      },
-      () => {
-        /* The link remains fully functional offline. */
-      },
-    )
-    return () => controller.abort()
-  }, [desktop, route.page])
+    if (desktop && !controls)
+      void import('../ui/desktopControls.tsx').then(setControls, () => {
+        /* Navigation and settings remain functional when offline. */
+      })
+  }, [desktop, controls])
   const nav = ['guide', 'examples', 'lab', 'api', 'recipes', 'showcase'] as const
   return (
     <header className="main-header">
@@ -233,7 +224,7 @@ function Header({ languageOpen, open }: HeaderProps) {
           </kbd>
         </button>
         <LanguagePicker languageOpen={languageOpen} open={open} />
-        <div className="theme-action">{controls && <controls.ThemeShortcut />}</div>
+        <div className="theme-action">{desktop && controls && <controls.DesktopControls />}</div>
         <button
           type="button"
           className="icon-button"

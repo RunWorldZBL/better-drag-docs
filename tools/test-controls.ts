@@ -68,7 +68,10 @@ test('the sticky header tightens without reflowing content and the current under
   await page.waitForFunction(() => {
     const bar = document.querySelector('.main-header')
     return (
-      bar && getComputedStyle(bar).backdropFilter !== 'none' && bar.getBoundingClientRect().top < 0
+      bar &&
+      getComputedStyle(bar).backdropFilter !== 'none' &&
+      bar.getBoundingClientRect().top === 0 &&
+      Number(getComputedStyle(bar.querySelector('.brand') as Element).scale) < 1
     )
   })
   assert.equal(
@@ -86,6 +89,30 @@ test('the sticky header tightens without reflowing content and the current under
     (await mark.boundingBox())?.width,
     (await header.locator('nav [aria-current]').boundingBox())?.width,
   )
+})
+
+test('the current underline travels from the last selected link and stretches between links', async (t) => {
+  const page = await visit(t, 'en/examples/')
+  const current = page.locator('.main-header nav [aria-current]')
+  const start = await current.boundingBox()
+  assert.ok(start)
+  await page.locator('.main-header nav a[href*="/api/"]').click()
+  await page.locator('.main-header nav [aria-current][href*="/api/"]').waitFor()
+  const positions = await current.locator('.nav-mark').evaluate((node) => {
+    const movement = node.getAnimations()[0]
+    if (!movement) return null
+    movement.pause()
+    const measure = (progress: number) => {
+      movement.currentTime = Number(movement.effect?.getTiming().duration) * progress
+      const { x, width } = node.getBoundingClientRect()
+      return { x, width }
+    }
+    return { from: measure(0), middle: measure(0.4), end: measure(1) }
+  })
+  assert.ok(positions)
+  assert.ok(Math.abs(positions.from.x - start.x) < 1)
+  assert.ok(positions.middle.x > start.x && positions.middle.x < positions.end.x)
+  assert.ok(positions.middle.width > Math.max(start.width, positions.end.width))
 })
 
 test('theme reveal expands from its trigger, survives reload and allows returning to system', async (t) => {
