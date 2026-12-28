@@ -196,3 +196,23 @@ test('compact previews stay still after an anchor jump and keep keyboard draggin
   await tile.press('ArrowRight')
   assert.equal((await tile.boundingBox())?.x, initial.x + 10)
 })
+
+test('changing motion preferences keeps a dragged tile where the user left it', async (t) => {
+  const page = await visit(t)
+  const tile = page.locator('[data-mini=free] button')
+  await tile.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const box = await tile.boundingBox()
+  assert.ok(box)
+  await page.mouse.move(box.x + 40, box.y + 40)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 74, box.y + 55, { steps: 4 })
+  await page.mouse.up()
+  const moved = await tile.boundingBox()
+  assert.ok(moved && moved.x > box.x + 30)
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    await page.emulateMedia({ reducedMotion })
+    await page.waitForTimeout(250)
+    const result = await tile.boundingBox()
+    assert.ok(result && Math.abs(result.x - moved.x) < 1 && Math.abs(result.y - moved.y) < 1)
+  }
+})
