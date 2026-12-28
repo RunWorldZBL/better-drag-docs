@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# Git clients may not have loaded the shell's Node version manager.
+bin="${NVM_DIR:-$HOME/.nvm}/versions/node/v$(cat .nvmrc)/bin"
+if [ -x "$bin/node" ]; then PATH="$bin:$PATH"; fi
+exec node tools/commit-title.ts "$1"

@@ -2,6 +2,8 @@
 
 [维护者看板（需权限）](https://github.com/users/RunWorldZBL/projects/4/views/2) · [库主规格](https://github.com/RunWorldZBL/better-drag/issues/1) · [官网主规格](https://github.com/RunWorldZBL/better-drag-docs/issues/1) · [验收方法](../verification.md)
 
+**2026-12-28 · [Git 提交规范](../agents/git-commits.md)**　[工单 #77](https://github.com/RunWorldZBL/better-drag-docs/issues/77) · [回归测试](../../tests/commit-title.test.ts)。本地提交、PR 与合并标题使用同一规则，保留原始历史和已核对的锁文件。
+
 **2026-12-28 · 官网动效**　[官网 #74](https://github.com/RunWorldZBL/better-drag-docs/issues/74) 延续 Q37、Q38。Q44–Q52 对应[全屏背景和指针](../../tools/test-atmosphere.ts)、[图形联动](../../tools/test-stage.ts)，Q53–Q58 对应[滚动接力、接管和移动端精简](../../tools/test-scroll.ts)，Q59–Q64 对应[标题手势](../../tools/test-stage.ts)与[顶栏、主题和控件](../../tools/test-controls.ts)。运行 `./tools/dev test:motion` 验证，交互边界见[视觉规范](../ui-spec.md#官网动效与真实输入)。
 
 **2026-12-28 · 使用场景与作品**　[官网 #70](https://github.com/RunWorldZBL/better-drag-docs/issues/70) · [交付 #71](https://github.com/RunWorldZBL/better-drag-docs/issues/71) · [起步项目](https://github.com/RunWorldZBL/better-drag/issues/76) · [收录与复验说明](../collections.md)。官方演示和社区实例分开标注。后者经过授权审核，空目录如实展示。

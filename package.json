@@ -10,6 +10,7 @@
     "pnpm": "10.33.1"
   },
   "scripts": {
+    "prepare": "node tools/install-hooks.ts",
     "dev": "node tools/prepare-examples.mjs && vite --host 127.0.0.1",
     "preview": "vite preview --host 127.0.0.1",
     "preview:pair": "node tools/preview-pair.mjs",
