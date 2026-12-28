@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
-
 import { normalize } from '../src/app/search-query.ts'
+import { fileHash } from './archives.mjs'
 import { regions } from './font-text.mjs'
 import { verifyPromotion } from './promotion.mjs'
+import { canonical, cover, sitemap } from './public-links.ts'
 import { readComparisons } from './report-data.ts'
 
 const output = process.argv[2] ?? 'dist'
@@ -25,6 +26,13 @@ const { summary, hashes } = readComparisons('vendor', pin.version)
 assert.deepEqual(hashes, pin.comparisons)
 assert.deepEqual(summary, json('vendor/summary.json'))
 const { versions: measured, previousGzip } = json('vendor/summary.json')
+const communityLinks = new Set([
+  `${library}/issues/new?template=showcase.yml`,
+  `${library}/discussions/categories/q-a`,
+  `${library}/releases/tag/v${pin.version}`,
+  `${library}/tree/main/examples/starters/typescript`,
+  `${library}/tree/main/examples/starters/react`,
+])
 const sources = new Set([
   library,
   docs,
@@ -59,6 +67,7 @@ if (mount) {
   assert.equal(versions.length, 1, 'Pages serves a single release')
   for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
     const path = relative(output, join(file.parentPath, file.name))
+    if (path === 'sitemap.xml' && file.isFile()) continue
     if (path === '.nojekyll' && file.isFile()) continue
     assert.ok(!file.name.startsWith('.'), path)
     if (file.isDirectory()) continue
@@ -71,6 +80,12 @@ if (mount) {
       if (name.startsWith('upgrade'))
         assert.ok(!client.includes(value), `Private migration text leaked to public JS: ${name}`)
   assert.equal(read(join(output, '.nojekyll')), '')
+  assert.equal(fileHash(join(output, 'cover.png')), fileHash('docs/brand/cover.png'))
+  const paths = globSync(`${output}/v/${pin.version}/*/**/index.html`).map(
+    (path) =>
+      mount + '/' + relative(output, path).split(sep).join('/').slice(0, -'index.html'.length),
+  )
+  assert.equal(read(join(output, 'sitemap.xml')), sitemap(paths))
 }
 const count = json('src/generated/api.json').length
 const locales = Object.keys(json('config/locales.json').locales)
@@ -102,6 +117,7 @@ for (const version of versions) {
       'guide/native/',
       'api/DragOptions/',
       'examples/',
+      ...(version === versions[0] ? ['recipes/', 'showcase/'] : []),
       'lab/free/',
       'inspector/',
       'performance/',
@@ -114,6 +130,11 @@ for (const version of versions) {
       assert.ok(source.includes('<h1'))
       assert.doesNotMatch(source, /\/vendor\/|\/src\/main|\/Users\/|<template data-(?:msg|dgst)=/)
       assert.equal(source.includes('<title>'), true)
+      if (page === 'recipes/') {
+        assert.ok(source.includes('data-lab-layout="grip"'), 'Missing board scroll hint')
+        assert.ok(source.includes('class="tool-swatches tool-paired"'), 'Missing paired preview')
+        assert.equal(source.match(/class="skeleton tool-sample"/g)?.length, 3)
+      }
       if (!mount && page === 'guide/start/')
         assert.ok(source.includes(`better-drag-${version.version}.tgz`))
       if (version === versions[0] && ['guide/start/', 'versions/'].includes(page)) {
@@ -251,6 +272,19 @@ for (const path of outputFiles) {
   if (!path.endsWith('/index.html')) continue
   const source = read(`${output}${path}`)
   const current = path.startsWith(`/v/${pin.version}/`)
+  const publicPage =
+    mount && path !== '/index.html'
+      ? canonical(
+          mount +
+            (path === `/v/${pin.version}/index.html`
+              ? `/v/${pin.version}/en/`
+              : path.slice(0, -'index.html'.length)),
+        )
+      : ''
+  if (publicPage) {
+    assert.ok(source.includes(`<link rel="canonical" href="${publicPage}">`), path)
+    assert.ok(source.includes(`<meta property="og:image" content="${cover}">`), path)
+  }
   const installation = current && /\/(guide(?:\/start)?|versions)\/index\.html$/.test(path)
   if (mount) {
     const checked = installation ? source.replace(`href="${publicArchive}"`, '') : source
@@ -275,9 +309,18 @@ for (const path of outputFiles) {
     const [, attr, target] = match
     links++
     if (attr === 'href' && target.startsWith('https://')) {
+      if (
+        mount &&
+        source.startsWith('<link rel="canonical" ', source.lastIndexOf('<', match.index))
+      ) {
+        assert.equal(target, publicPage || canonical(`${mount}/v/${pin.version}/en/`))
+        continue
+      }
       // External navigation is opt-in. A script, preload or stylesheet may never use these URLs.
       assert.ok(source.startsWith('<a ', source.lastIndexOf('<', match.index)), path)
       if (installation && (target === publicPackage || (mount && target === publicArchive)))
+        continue
+      if (current && /\/(recipes|showcase)\/index\.html$/.test(path) && communityLinks.has(target))
         continue
       const archived =
         !mount &&

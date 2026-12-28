@@ -1,4 +1,6 @@
 import { pinyin } from 'pinyin-pro'
+import { recipes } from '../collections/catalog.ts'
+import collections from '../content/collections.json'
 import localPerformance from '../content/local-performance.json'
 import metrics from '../content/performance.json'
 import { catalog, ids } from '../examples/catalog.ts'
@@ -110,6 +112,32 @@ export function createIndex(locale: Locale, t: Translate) {
     [t('versions.stable'), ...history].join(' '),
   )
   if (migration) add('versions', '', 'migration', t('versions.migration'), version, migration)
+  const collection = collections[locale]
+  for (const item of recipes) {
+    const label = collection[`${item.id}Title`]
+    add(
+      'recipes',
+      '',
+      'recipe-' + item.id,
+      label,
+      t('nav.recipes'),
+      [
+        item.api,
+        collection[`${item.id}Steps`],
+        collection[`${item.id}Note`],
+        t(`demo.${item.id}`),
+      ].join(' '),
+    )
+  }
+  add('recipes', '', 'starters', collection.starters, t('nav.recipes'), collection.starterSteps)
+  add(
+    'showcase',
+    '',
+    'community',
+    collection.community,
+    t('nav.showcase'),
+    collection.submit + ' ' + collection.permission,
+  )
   const stats = metrics[locale]
   const local = localPerformance[locale]
   add(

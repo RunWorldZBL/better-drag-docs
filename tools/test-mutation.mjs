@@ -99,6 +99,37 @@ try {
     assert.equal(unchecked.rendered, Object.keys(reportText).length)
     assert.equal(unchecked.searchRendered, 0)
   }
+  // Changing both French collections refreshes two pages and one search index.
+  const collectionFile = path('src/content/collections.json')
+  const copyText = json(collectionFile)
+  copyText.fr.nestedTitle += ' (test du panneau)'
+  copyText.fr.community += ' (test de la sélection)'
+  writeFileSync(collectionFile, JSON.stringify(copyText))
+  const revised = run()
+  assert.equal(revised.rendered, 2)
+  assert.equal(revised.searchRendered, 1)
+  const french = json(join(dir, 'search/fr.json'))
+  for (const [page, field] of [
+    ['recipes', 'nestedTitle'],
+    ['showcase', 'community'],
+  ]) {
+    const title = copyText.fr[field]
+    assert.ok(readFileSync(join(dir, 'fr', page, 'index.html'), 'utf8').includes(title))
+    assert.ok(french.some((item) => item.page === page && item.label === title))
+  }
+  // The skeleton must not reuse an earlier site's cached label on incremental builds.
+  const sorting = path('src/examples/sort/labels.json')
+  const captions = json(sorting)
+  captions.fr['sort.scroll'] += ' (test du défilement)'
+  writeFileSync(sorting, JSON.stringify(captions))
+  const relabeled = run()
+  assert.equal(relabeled.searchRendered, 0)
+  for (const page of ['recipes', 'lab/board'])
+    assert.ok(
+      readFileSync(join(dir, 'fr', page, 'index.html'), 'utf8').includes(
+        captions.fr['sort.scroll'],
+      ),
+    )
   // A change to the shared placeholder must invalidate the static gallery too.
   const gallery = path('src/pages/Gallery.tsx')
   writeFileSync(
@@ -127,7 +158,7 @@ try {
   assert.equal(treeDigest(path('dist')), good, 'The last good version must survive a broken link')
   assert.deepEqual(json(path('.artifacts/built.json')), full)
   console.log(
-    'Guide, report, migration and gallery edits updated only their pages and affected indexes. A broken link preserved the previous build.',
+    'Guide, report, migration, collection and gallery edits updated only their pages and affected indexes. A broken link preserved the previous build.',
   )
 } finally {
   rmSync(copy, { force: true, recursive: true })

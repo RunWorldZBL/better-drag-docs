@@ -2,6 +2,8 @@
   "nav.home": "首頁",
   "nav.guide": "指南",
   "nav.examples": "範例",
+  "nav.recipes": "實作指南",
+  "nav.showcase": "作品展示",
   "nav.lab": "實驗室",
   "nav.api": "API",
   "nav.inspector": "開發工具",

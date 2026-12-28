@@ -129,6 +129,24 @@ function Layout({ page, query }: Route) {
           </div>
         </div>
       )
+    case 'recipes':
+    case 'showcase':
+      return (
+        <div className="collection-placeholder">
+          {shape('42%', 48, 10)}
+          <Lines count={2} />
+          {page === 'recipes' && shape('74%', 44, 10)}
+          <div className="collection-placeholder-grid">
+            <div>
+              {shape('40%', 20)}
+              {shape('74%', 36, 9)}
+              <Lines count={3} />
+              {shape('65%', 42, 10)}
+            </div>
+            {shape('100%', page === 'recipes' ? 430 : 380, 20)}
+          </div>
+        </div>
+      )
     case 'performance':
     case 'versions':
       return (

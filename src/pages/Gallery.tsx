@@ -68,6 +68,14 @@ export function Gallery({
         <div>
           <h1>{t('examples.title')}</h1>
           <p>{t('examples.lead')}</p>
+          <div className="button-row gallery-links">
+            <a className="text-link" href={link('recipes')}>
+              {t('nav.recipes')} <Icon name="arrow-right-line" />
+            </a>
+            <a className="text-link" href={link('showcase')}>
+              {t('nav.showcase')} <Icon name="arrow-right-line" />
+            </a>
+          </div>
         </div>
         <label className="search-box">
           <Icon name="search-line" />

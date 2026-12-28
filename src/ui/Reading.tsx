@@ -58,7 +58,17 @@ export function Reading({
       {prefs.layout === 'side' ? (
         <nav className="doc-links">
           {(
-            ['guide', 'examples', 'lab', 'api', 'inspector', 'performance', 'versions'] as const
+            [
+              'guide',
+              'examples',
+              'recipes',
+              'showcase',
+              'lab',
+              'api',
+              'inspector',
+              'performance',
+              'versions',
+            ] as const
           ).map((p) => (
             <a key={p} href={link(p)} aria-current={route.page === p ? 'page' : undefined}>
               {t(`nav.${p}`)}

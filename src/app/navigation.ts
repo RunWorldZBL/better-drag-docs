@@ -16,14 +16,14 @@ function nearTop(route?: Route): Offset | undefined {
   const top = (document.querySelector('.main-header')?.clientHeight ?? 0) + 44
   // A short final section may never scroll as high as the sticky header.
   // Keep its explicit anchor while the reader can still see that heading.
-  if (route?.page === 'versions' && route.hash) {
+  if (route?.hash && ['versions', 'recipes', 'showcase'].includes(route.page)) {
     const section = document.getElementById(route.hash.slice(1))
     const y = section?.getBoundingClientRect().top
     if (section && y !== undefined && y > top && y < window.innerHeight)
       return { top: y, id: section.id }
   }
   const article = document.querySelectorAll<HTMLElement>(
-    '.reading-pane [id], .report-main section[id], .home-demos[id]',
+    '.reading-pane [id], .report-main section[id], .home-demos[id], .collection-page section[id]',
   )
   let last: Offset | undefined
   for (const node of article) {

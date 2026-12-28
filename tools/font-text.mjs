@@ -44,7 +44,7 @@ export function corpus(locale) {
   const groups = {
     shell: text(
       words,
-      /^(nav\.(skip|guide|examples|lab|api|inspector|performance|versions|search)|footer\..*|common\.(copy|menu))$/,
+      /^(nav\.(skip|guide|examples|recipes|showcase|lab|api|inspector|performance|versions|search)|footer\..*|common\.(copy|menu))$/,
     ),
     home: text(
       words,
@@ -67,6 +67,7 @@ export function corpus(locale) {
     ui:
       JSON.stringify(words) +
       JSON.stringify(json('src/content/versions.json')[locale]) +
+      JSON.stringify(json('src/content/collections.json')[locale]) +
       JSON.stringify(json('src/content/local-performance.json')[locale]) +
       JSON.stringify(json('src/content/performance.json')[locale]),
   }

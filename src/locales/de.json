@@ -2,6 +2,8 @@
   "nav.home": "Startseite",
   "nav.guide": "Leitfaden",
   "nav.examples": "Beispiele",
+  "nav.recipes": "Rezepte",
+  "nav.showcase": "Projekte",
   "nav.lab": "Labor",
   "nav.api": "API",
   "nav.inspector": "DevTools",
