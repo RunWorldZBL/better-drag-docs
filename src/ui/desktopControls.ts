@@ -1,7 +1,17 @@
 import { motionReduced } from '../app/motion.ts'
 import './desktop-controls.css'
 
-export function magnet(signal: AbortSignal) {
+export function attachDesktopControls(signal: AbortSignal, home: boolean) {
+  if (home) magnet(signal)
+  const header = document.querySelector('.main-header')
+  if (!header) return
+  const update = () => header.toggleAttribute('data-scrolled', window.scrollY > 36)
+  update()
+  window.addEventListener('scroll', update, { passive: true, signal })
+  signal.addEventListener('abort', () => header.removeAttribute('data-scrolled'), { once: true })
+}
+
+function magnet(signal: AbortSignal) {
   const link = document.querySelector<HTMLElement>('.hero-actions .primary')
   if (!link) return
   const pointer = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none)')

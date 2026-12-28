@@ -39,3 +39,51 @@
     }
   }
 }
+
+@media (min-width: 941px) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  :root[data-reduce="false"] .main-header {
+    transition:
+      translate 220ms var(--ease-arrive),
+      background-color 180ms;
+    &[data-scrolled] {
+      translate: 0 -6px;
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      backdrop-filter: blur(14px);
+    }
+    .nav-mark {
+      animation: stretch-mark 390ms var(--ease-arrive);
+    }
+    .home-link:is(:hover, :focus-visible) .brand-square {
+      rotate: 5deg;
+      .grip-dots i {
+        animation: grip-wave 350ms var(--ease-arrive);
+      }
+      .grip-dots i:nth-child(2n) {
+        animation-delay: 45ms;
+      }
+      .grip-dots i:nth-child(n + 3) {
+        animation-delay: 85ms;
+      }
+      .grip-dots i:nth-child(n + 5) {
+        animation-delay: 125ms;
+      }
+    }
+  }
+}
+@keyframes grip-wave {
+  35% {
+    translate: 0 -1.6px;
+    scale: 1.17;
+  }
+}
+@keyframes stretch-mark {
+  from {
+    scale: 0.18 1;
+  }
+  45% {
+    scale: 1.17 1;
+  }
+  75% {
+    scale: 0.96 1;
+  }
+}

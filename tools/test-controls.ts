@@ -56,3 +56,33 @@ test('home link keeps its hit box as the arrow follows the pointer', async (t) =
   await link.hover({ position: { x: 8, y: 20 } })
   assert.deepEqual(await link.boundingBox(), before)
 })
+
+test('the sticky header tightens without reflowing content and the current underline settles', async (t) => {
+  const page = await visit(t)
+  const top = await page
+    .locator('#examples')
+    .evaluate((node) => node.getBoundingClientRect().top + scrollY)
+  const header = page.locator('.main-header')
+  await page.evaluate(() => scrollTo({ top: 420, behavior: 'instant' }))
+  await page.waitForFunction(() => {
+    const bar = document.querySelector('.main-header')
+    return (
+      bar && getComputedStyle(bar).backdropFilter !== 'none' && bar.getBoundingClientRect().top < 0
+    )
+  })
+  assert.equal(
+    await page.locator('#examples').evaluate((node) => node.getBoundingClientRect().top + scrollY),
+    top,
+  )
+  await header.locator('nav a[href$="/examples/"]').click()
+  const mark = header.locator('nav [aria-current] .nav-mark')
+  await mark.waitFor()
+  assert.ok(await mark.evaluate((node) => node.getAnimations().length > 0))
+  await mark.evaluate(async (node) => {
+    await Promise.all(node.getAnimations().map((a) => a.finished))
+  })
+  assert.equal(
+    (await mark.boundingBox())?.width,
+    (await header.locator('nav [aria-current]').boundingBox())?.width,
+  )
+})
