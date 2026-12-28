@@ -166,7 +166,7 @@ function LanguagePicker({ languageOpen, open }: HeaderProps) {
 }
 function Header({ languageOpen, open }: HeaderProps) {
   const { t, link, route, saved, recent } = useSite()
-  const nav = ['guide', 'examples', 'lab', 'api'] as const
+  const nav = ['guide', 'examples', 'lab', 'api', 'recipes', 'showcase'] as const
   return (
     <header className="main-header">
       <a href={link('home')} className="home-link">
@@ -174,7 +174,12 @@ function Header({ languageOpen, open }: HeaderProps) {
       </a>
       <nav>
         {nav.map((page) => (
-          <a key={page} href={link(page)} aria-current={route.page === page ? 'page' : undefined}>
+          <a
+            key={page}
+            className={page === 'recipes' || page === 'showcase' ? 'collection-link' : undefined}
+            href={link(page)}
+            aria-current={route.page === page ? 'page' : undefined}
+          >
             {t(`nav.${page}`)}
             {route.page === page ? <span className="nav-mark" aria-hidden="true" /> : null}
           </a>

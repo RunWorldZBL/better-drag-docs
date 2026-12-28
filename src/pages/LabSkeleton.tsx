@@ -1,6 +1,6 @@
 import { type Translate, useSite } from '../app/context.tsx'
 import { catalog, type DemoId } from '../examples/catalog.ts'
-import { sourceFor } from '../export/sources.ts'
+import { exampleLabels } from '../examples/Runtime.tsx'
 import './lab-skeleton.css'
 
 function blocks(count: number, shape = '') {
@@ -185,7 +185,7 @@ function studio(id: DemoId, label: Translate) {
 export function LabSkeleton({ id }: { id: DemoId }) {
   const { route, t } = useSite()
   const family = catalog[id].module
-  const labels = sourceFor(family)?.labels[route.locale]
+  const labels = exampleLabels(family, route.locale)
   const label = (key: string) => labels?.[`${family}.${key}`] ?? ''
   return (
     <div className="lab-skeleton" data-shape={id} inert aria-hidden="true">

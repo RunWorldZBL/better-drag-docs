@@ -24,6 +24,7 @@ import {
 } from './archives.mjs'
 import { articleFont, notices as fontNotices } from './fonts.mjs'
 import { inlineScript } from './inline.ts'
+import { canonical, cover, sitemap } from './public-links.ts'
 
 const read = (file) => readFileSync(file, 'utf8')
 const write = (file, body) => {
@@ -138,7 +139,7 @@ async function bundle() {
   const template = read(`${dir}index.html`)
   // Vite imports styles on navigation. The initial pre-render must have the
   // same styles before the browser paints, even if JavaScript is disabled.
-  function templateFor(page, locale, family) {
+  function templateFor(page, locale, families) {
     const name = page === 'api' ? 'Reference' : page[0].toUpperCase() + page.slice(1)
     const visited = new Set()
     const styles = new Set()
@@ -153,7 +154,7 @@ async function bundle() {
       }
     }
     collect(`src/pages/${name}.tsx`)
-    if (page === 'lab') {
+    for (const family of families) {
       // The server-rendered stage uses the same responsive dimensions as its runtime.
       const style = manifest[`src/examples/${family}/style.css`]
       assert.ok(style?.file, `Missing stylesheet for ${family}`)
@@ -262,6 +263,21 @@ async function prerender({ template, templateFor, assets }) {
           'src/examples/option-map.ts',
         ),
       guide: shape + hashFiles('src/pages/Guide.tsx'),
+      recipes: hashFiles(
+        'src/pages/{Recipes,LabSkeleton}.tsx',
+        'src/examples/Runtime.tsx',
+        'src/examples/*/labels.json',
+        'src/collections/**/*.ts',
+        'src/collections/*.tsx',
+        'src/examples/catalog.ts',
+      ),
+      showcase: hashFiles(
+        'src/pages/{Showcase,LabSkeleton}.tsx',
+        'src/examples/Runtime.tsx',
+        'src/examples/*/labels.json',
+        'src/collections/*.{ts,tsx}',
+        'src/examples/catalog.ts',
+      ),
       inspector: hashFiles('src/pages/Inspector.tsx'),
       versions: hashFiles(
         'archives/*.json',
@@ -283,13 +299,21 @@ async function prerender({ template, templateFor, assets }) {
       'src/examples/catalog.ts',
       'src/content/guide/snippets.json',
     )
+    const collections = json('src/content/collections.json')
     const changeNotes = json('src/content/versions.json')
     const comparisons = json('src/content/performance.json')
     const localTests = json('src/content/local-performance.json')
     const modules = new Map()
+    const uiKeys = Object.keys(json('src/locales/en.json')).sort()
+    const paths = []
     const routes = new Set()
     for (const locale of ssr.languages) {
       const dictionary = json(`src/locales/${locale}.json`)
+      assert.deepEqual(Object.keys(dictionary).sort(), uiKeys, `Incomplete UI for ${locale}`)
+      assert.ok(
+        Object.values(dictionary).every((value) => typeof value === 'string' && value.trim()),
+        `Missing text for ${locale}`,
+      )
       const labels = sha(JSON.stringify(dictionary))
       const translation = ssr.translation(locale)
       const localized = JSON.stringify(translation)
@@ -301,6 +325,8 @@ async function prerender({ template, templateFor, assets }) {
         locale,
         labels,
         searchShape,
+        collections[locale],
+        fileHash('src/collections/catalog.ts'),
         sha(localized),
         fileHash(`src/content/guide/${locale}.json`),
       ]
@@ -324,6 +350,7 @@ async function prerender({ template, templateFor, assets }) {
         const target = ssr.link(route)
         assert.ok(target.startsWith(base) && !routes.has(target.toLowerCase()), target)
         routes.add(target.toLowerCase())
+        if (pages) paths.push(target)
         const data = ssr.dependencies(route)
         const module = data?.module
         if (module && !modules.has(module))
@@ -331,9 +358,11 @@ async function prerender({ template, templateFor, assets }) {
         const group =
           route.page === 'performance'
             ? [dependencies.performance, reportCopy]
-            : route.page === 'versions'
-              ? [dependencies.versions, changeNotes[locale]]
-              : dependencies[route.page]
+            : route.page === 'recipes' || route.page === 'showcase'
+              ? [dependencies[route.page], collections[locale]]
+              : route.page === 'versions'
+                ? [dependencies.versions, changeNotes[locale]]
+                : dependencies[route.page]
         assert.ok(group, route.page)
         const key = [common, labels, group, route, data, modules.get(module)]
         let markup = await cached(key, () => ssr.markup(route))
@@ -360,36 +389,50 @@ async function prerender({ template, templateFor, assets }) {
           route.page === 'performance'
             ? reportCopy.flatMap((values) => Object.values(values)).join('')
             : ''
-        const initial = ['api', 'guide', 'performance', 'versions'].includes(route.page)
+        const initial = ['api', 'guide', 'performance', 'versions', 'recipes', 'showcase'].includes(
+          route.page,
+        )
           ? await articleFont(locale, markup + extraText, (name, bytes) => {
               write(dir + 'assets/' + name, bytes)
               return base + 'assets/' + name
             })
           : ''
-        const html = templateFor(route.page, locale, module)
-          .replace('</head>', initial + '</head>')
+        const headline = title + (title === 'Better Drag' ? '' : ' · Better Drag')
+        const summary =
+          route.page === 'lab'
+            ? attribute(dictionary[`hint.${route.id || 'free'}`])
+            : description.length > 20
+              ? description.slice(0, 180)
+              : attribute(dictionary['home.description'])
+        const sharing = pages
+          ? [
+              `<link rel="canonical" href="${canonical(target)}">`,
+              '<meta property="og:type" content="website">',
+              `<meta property="og:title" content="${headline}">`,
+              `<meta property="og:description" content="${summary}">`,
+              `<meta property="og:url" content="${canonical(target)}">`,
+              `<meta property="og:image" content="${cover}">`,
+              '<meta name="twitter:card" content="summary_large_image">',
+            ].join('\n  ')
+          : ''
+        const html = templateFor(route.page, locale, module ? [module] : (data?.families ?? []))
+          .replace('</head>', () => sharing + initial + '</head>')
           .replace('lang="en"', `lang="${locale}"`)
           .replace(
             '<title>Better Drag</title>',
-            () =>
-              '<title>' +
-              title +
-              (title === 'Better Drag' ? '' : ' · Better Drag') +
-              '</title>\n  ' +
-              alternates.join('\n  '),
+            () => '<title>' + headline + '</title>\n  ' + alternates.join('\n  '),
           )
           .replace(
             /<meta name="description"[^>]*>/,
-            () =>
-              '<meta name="description" content="' +
-              (description.length > 20
-                ? description.slice(0, 180)
-                : attribute(dictionary['home.description'])) +
-              '">',
+            () => '<meta name="description" content="' + summary + '">',
           )
           .replace('<div id="root"></div>', () => `<div id="root">${markup}</div>`)
         write(`${stage + target.slice(mount.length)}index.html`, html)
       }
+    }
+    if (pages) {
+      write(`${stage}/sitemap.xml`, sitemap(paths))
+      write(`${stage}/cover.png`, readFileSync('docs/brand/cover.png'))
     }
     const language = await inlineScript('src/app/entry-language.ts', base)
     const home = read(`${dir}en/index.html`).replace(

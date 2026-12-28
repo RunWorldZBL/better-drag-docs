@@ -14,6 +14,8 @@ const routes = [
   'guide/start/',
   'api/DragOptions/',
   'examples/',
+  'recipes/',
+  'showcase/',
   'lab/free/',
   'inspector/',
   'performance/',

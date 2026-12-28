@@ -30,3 +30,9 @@ export function versionAnchor(page: string, version: string, hash: string) {
     return ''
   return hash
 }
+
+/** These standalone pages first shipped with the 1.0.0 website. */
+export function collectionFallback(page: string | undefined, version: string) {
+  if ((page === 'recipes' || page === 'showcase') && /^1\.0\.0-dev\.[0-4]$/.test(version))
+    return 'examples' as const
+}
