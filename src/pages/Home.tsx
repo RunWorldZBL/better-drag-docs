@@ -36,10 +36,18 @@ export function Home() {
       <section className="home-demos" id="examples">
         <div className="section-heading">
           <h2>{t('home.examples')}</h2>
-          <a href={link('examples')}>
-            {t('home.all')}
-            <Icon name="arrow-right-up-line" />
-          </a>
+          <div className="button-row">
+            <a href={link('recipes')}>
+              {t('nav.recipes')} <Icon name="arrow-right-up-line" />
+            </a>
+            <a href={link('showcase')}>
+              {t('nav.showcase')} <Icon name="arrow-right-up-line" />
+            </a>
+            <a href={link('examples')}>
+              {t('home.all')}
+              <Icon name="arrow-right-up-line" />
+            </a>
+          </div>
         </div>
         <Previews />
       </section>

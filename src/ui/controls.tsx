@@ -107,7 +107,11 @@ export function Dialog({
   // exit may continue while the reader is already interacting with the page.
   const dismissSheet = useEffectEvent(dismiss)
   useLayoutEffect(() => {
-    if ((kind === 'drawer' || kind === 'share') && openedAt.current !== route) dismissSheet()
+    if (
+      (kind === 'drawer' || kind === 'share' || kind === 'collection-focus') &&
+      openedAt.current !== route
+    )
+      dismissSheet()
   }, [kind, route])
   return (
     <dialog

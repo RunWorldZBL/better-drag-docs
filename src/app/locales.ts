@@ -1,13 +1,13 @@
-import { type Locale, type Translate, tEn } from './context.tsx'
+import type { Locale, Translate } from './context.tsx'
 
 type Words = Record<string, string>
-const sources = import.meta.glob<Words>(['../locales/*.json', '!../locales/en.json'], {
+const sources = import.meta.glob<Words>('../locales/*.json', {
   import: 'default',
 })
 const fonts = import.meta.glob('../../.artifacts/fonts/web/lang-*.css')
 const cache = new Map<Locale, Words>()
 export async function loadLocale(locale: Locale) {
-  if (locale === 'en' || cache.has(locale)) return
+  if (cache.has(locale)) return
   const loader = sources[`../locales/${locale}.json`]
   if (!loader) throw Error(`Missing locale ${locale}`)
   // Navigation can switch languages without loading another HTML document.
@@ -18,5 +18,8 @@ export async function loadLocale(locale: Locale) {
 }
 export function dictionary(locale: Locale): Translate {
   const data = cache.get(locale)
-  return (key) => (data && Object.hasOwn(data, key) ? (data[key] ?? key) : tEn(key))
+  if (!data) throw new Error(`Locale not loaded: ${locale}`)
+  // The build checks each dictionary against English. A direct visit needs
+  // only the chosen dictionary, including when the browser falls back to en.
+  return (key) => (Object.hasOwn(data, key) ? (data[key] ?? key) : key)
 }

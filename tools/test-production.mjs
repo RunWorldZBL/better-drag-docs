@@ -5,6 +5,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import jsqr from 'jsqr'
 import { chromium, firefox, webkit } from 'playwright-core'
 import { PNG } from 'pngjs'
+import { checkCollections } from './collections-check.ts'
 import { current, startBrowser, versions } from './preview-fixture.mjs'
 
 const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
@@ -372,6 +373,13 @@ async function walk(engine) {
     await firstPaint(create, origin)
     await languageEntry(create, origin)
     await searchOpening(create, visit)
+    const collections = await create({
+      locale: 'zh-CN',
+      viewport: { width: 390, height: 844 },
+      reducedMotion: 'reduce',
+    })
+    await checkCollections(collections, visit)
+    await collections.close()
     const page = await create({ locale: 'en-US', reducedMotion: 'reduce' })
     await visit(page, '/')
     const grip = page.locator('[data-shape=grip]')

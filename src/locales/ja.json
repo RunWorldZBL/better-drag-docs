@@ -2,6 +2,8 @@
   "nav.home": "ホーム",
   "nav.guide": "ガイド",
   "nav.examples": "サンプル",
+  "nav.recipes": "レシピ",
+  "nav.showcase": "作品集",
   "nav.lab": "プレイグラウンド",
   "nav.api": "API",
   "nav.inspector": "DevTools",

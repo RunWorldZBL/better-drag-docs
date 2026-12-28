@@ -44,3 +44,29 @@
   background: color-mix(in srgb, var(--muted) 15%, transparent);
   box-shadow: none;
 }
+
+.collection-placeholder {
+  padding: clamp(36px, 4.5vw, 74px) var(--inset);
+  max-width: 1570px;
+  margin: auto;
+}
+.collection-placeholder .preview-lines {
+  max-width: 62ch;
+  margin: 22px 0;
+}
+.collection-placeholder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 22px clamp(28px, 5vw, 88px);
+  align-items: center;
+  padding-block: clamp(32px, 4vw, 66px);
+}
+.collection-placeholder-grid > div > .skeleton {
+  display: block;
+  margin-bottom: 14px;
+}
+@media (max-width: 900px) {
+  .collection-placeholder-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

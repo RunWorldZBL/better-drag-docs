@@ -504,3 +504,32 @@ kbd {
     font-size: clamp(1.52rem, 7.4vw, 2.1rem);
   }
 }
+
+@media (max-width: 1349px) {
+  .main-header nav .collection-link {
+    display: none;
+  }
+}
+@media (min-width: 1350px) and (max-width: 1579px) {
+  .main-header nav {
+    gap: 16px;
+  }
+  .main-header {
+    gap: 22px;
+  }
+  .main-header .search-trigger {
+    min-width: 0;
+    width: 40px;
+    justify-content: center;
+    background: none;
+    border: none;
+    margin-right: 0;
+    padding: 0;
+  }
+  .main-header .search-trigger :is(span, kbd) {
+    display: none;
+  }
+  .main-header .search-trigger i {
+    font-size: 21px;
+  }
+}
