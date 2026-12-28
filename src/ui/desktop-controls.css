@@ -136,19 +136,17 @@
 
 @media (min-width: 941px) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
   :root[data-reduce="false"] {
+    /* Keep the server-rendered thumb geometry, including checked positions.
+       Only its visual transform changes while the reader presses the switch. */
     .toggle i::before {
-      width: auto;
-      right: 19px;
-      border-radius: 9px;
-      transform: none;
-      transition:
-        left 190ms var(--ease-arrive),
-        right 190ms 48ms var(--ease-arrive);
+      transition: transform 265ms cubic-bezier(0.18, 1.25, 0.48, 1);
     }
-    .toggle[aria-pressed="true"] i::before {
-      left: 19px;
-      right: 3px;
-      transition-delay: 48ms, 0ms;
+    .toggle:active i::before {
+      transform: translateX(2px) scaleX(1.25);
+      transition-duration: 95ms;
+    }
+    .toggle[aria-pressed="true"]:active i::before {
+      transform: translateX(14px) scaleX(1.25);
     }
     .icon-button[aria-pressed="true"] .ri-bookmark-fill {
       position: relative;
