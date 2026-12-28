@@ -31,8 +31,13 @@ export function Stage({
     : target
   return (
     <section className="collection-stage" data-stage={id} aria-label={t(`demo.${id}`)}>
-      <div className="collection-surface" aria-busy={!host} ref={stage}>
-        {!host && <LabSkeleton id={id} />}
+      <div
+        className="collection-surface"
+        aria-busy={!host}
+        ref={stage}
+        data-lab-layout={settings.gripOnly ? 'grip' : undefined}
+      >
+        {!host && <LabSkeleton id={id} paired={!!settings.compareKeys} />}
       </div>
       {host &&
         createPortal(
