@@ -31,13 +31,11 @@ export function HeroArt() {
     const root = scene.current
     const button = reset.current
     if (!root || !button) return
-    const canvas = root.querySelector<HTMLCanvasElement>('.hero-links')
+    const path = root.querySelector('path')
     const flower = root.querySelector<HTMLCanvasElement>('.flower canvas')
-    if (!canvas || !flower) return
+    if (!path || !flower) return
     pattern(flower)
     setPainted(true)
-    const context = canvas.getContext('2d')
-    if (!context) return
     const nodes = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-shape]'))
     const list: DragController[] = []
     let width = 0
@@ -46,49 +44,35 @@ export function HeroArt() {
     let direction = ''
     const arrows = { left: '←', right: '→', up: '↑', down: '↓', none: '' }
     let top = 4
+    const offsets = nodes.map(() => ({ x: 0, y: 0 }))
     let origins: { x: number; y: number }[] = []
     function draw() {
-      if (!context || origins.length < 3) return
       const [center, circle, star] = origins.map((origin, index) => {
-        const pos = list[index]?.position ?? { x: 0, y: 0 }
-        return { x: origin.x + pos.x, y: origin.y + pos.y }
+        const pos = list[index]?.position
+        const shift = offsets[index]
+        if (!pos || !shift) return undefined
+        return { x: origin.x + pos.x + shift.x, y: origin.y + pos.y + shift.y }
       })
       if (!center || !circle || !star) return
-      context.clearRect(0, 0, width, height)
-      context.lineWidth = 1.7
-      context.strokeStyle = getComputedStyle(root as HTMLElement).color
-      context.setLineDash([5, 6])
-      context.beginPath()
-      context.moveTo(star.x, star.y)
-      context.bezierCurveTo(
-        star.x - 0.42 * width,
-        star.y - 0.42 * height,
-        center.x - 0.15 * width,
-        center.y - 0.68 * height,
-        center.x,
-        center.y,
+      path?.setAttribute(
+        'd',
+        `M${star.x} ${star.y}
+        C${star.x - 0.42 * width} ${star.y - 0.42 * height}
+        ${center.x - 0.15 * width} ${center.y - 0.68 * height} ${center.x} ${center.y}
+        C${center.x + 0.13 * width} ${center.y + 0.57 * height}
+        ${circle.x + 0.27 * width} ${circle.y + 0.43 * height} ${circle.x} ${circle.y}`,
       )
-      context.bezierCurveTo(
-        center.x + 0.13 * width,
-        center.y + 0.57 * height,
-        circle.x + 0.27 * width,
-        circle.y + 0.43 * height,
-        circle.x,
-        circle.y,
-      )
-      context.stroke()
+    }
+    function report() {
       const pos = list[active]?.position
       if (pos && output.current)
         output.current.value = `${direction ? `${direction}  ` : ''}X ${Math.round(pos.x)}  Y ${Math.round(pos.y)}`
+      draw()
     }
     function measure() {
-      if (!canvas || !root || !context) return
+      if (!root) return
       width = root.clientWidth
       height = root.clientHeight
-      const d = Math.min(window.devicePixelRatio, 3)
-      canvas.width = Math.round(width * d)
-      canvas.height = Math.round(height * d)
-      context.setTransform(d, 0, 0, d, 0, 0)
       origins = nodes.map((node) => ({ x: node.offsetLeft, y: node.offsetTop }))
       draw()
     }
@@ -106,18 +90,59 @@ export function HeroArt() {
           onChange: (event) => {
             if (event.direction !== 'none') direction = arrows[event.direction]
             active = index
-            draw()
+            report()
           },
         }),
       )
     }
     const observer = new ResizeObserver(measure)
     observer.observe(root)
-    const colors = new MutationObserver(draw)
-    colors.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-mode', 'style'],
+    const desktop = matchMedia('(min-width: 841px) and (hover: hover) and (pointer: fine)')
+    const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)')
+    let visible = false
+    let stop: (() => void) | undefined
+    let generation = 0
+    const update = async () => {
+      const version = ++generation
+      stop?.()
+      stop = undefined
+      if (
+        !visible ||
+        document.hidden ||
+        quiet.matches ||
+        document.documentElement.dataset.reduce === 'true'
+      )
+        return
+      if (!desktop.matches) {
+        const drift = nodes[0]?.animate(
+          [
+            { transform: 'translate(-50%, -50%) rotate(-12deg)' },
+            { transform: 'translate(-50%, calc(-50% - 2px)) rotate(-12deg)' },
+          ],
+          { duration: 3200, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' },
+        )
+        const off = list[0]?.on('*', () => {
+          if (drift) drift.playbackRate = list[0]?.phase === 'idle' ? 1 : 0
+        })
+        stop = () => {
+          off?.()
+          drift?.cancel()
+        }
+        return
+      }
+      const motion = await import('./stageMotion.ts').catch(() => null)
+      if (motion && version === generation) stop = motion.animateStage(root, list, offsets, draw)
+    }
+    const view = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting
+      void update()
     })
+    view.observe(root)
+    const preferences = new MutationObserver(update)
+    preferences.observe(document.documentElement, { attributeFilter: ['data-reduce'] })
+    desktop.addEventListener('change', update)
+    quiet.addEventListener('change', update)
+    document.addEventListener('visibilitychange', update)
     const restore = () => {
       for (const api of list) api.reset()
       active = 0
@@ -126,13 +151,19 @@ export function HeroArt() {
       nodes.forEach((node) => {
         node.style.zIndex = ''
       })
-      draw()
+      report()
     }
     button.addEventListener('click', restore)
     measure()
     return () => {
       observer.disconnect()
-      colors.disconnect()
+      generation++
+      stop?.()
+      view.disconnect()
+      preferences.disconnect()
+      desktop.removeEventListener('change', update)
+      quiet.removeEventListener('change', update)
+      document.removeEventListener('visibilitychange', update)
       button.removeEventListener('click', restore)
       for (const api of list) api.destroy()
     }
@@ -144,7 +175,9 @@ export function HeroArt() {
       </p>
       <div className="hero-art">
         <div className="hero-stage" ref={scene}>
-          <canvas className="hero-links" inert />
+          <svg className="hero-links" aria-hidden="true">
+            <path stroke="var(--ink)" fill="none" strokeWidth="1.7" strokeDasharray="5 6" />
+          </svg>
           <button
             type="button"
             aria-label={`${t('home.drag')} · ${t('home.grip')}`}

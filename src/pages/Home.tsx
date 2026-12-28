@@ -18,7 +18,7 @@ export function Home() {
             {t('nav.performance')}
             <Icon name="arrow-right-s-line" />
           </a>
-          <h1>Better Drag</h1>
+          <h1 data-lettering="">Better Drag</h1>
           <p>{t('home.description')}</p>
           <div className="hero-actions">
             <a className="button primary" href={link('guide', 'start')}>
