@@ -240,7 +240,7 @@
         translate 320ms var(--ease-arrive);
     }
     .example-grid > a:hover,
-    .hero-actions .button:hover {
+    .hero-actions .button:not(.primary):hover {
       translate: 0 -3px;
       box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--accent) 42%, transparent);
     }
@@ -282,7 +282,6 @@
     .example-grid a:hover .example-info i {
       translate: 2px -2px;
     }
-    .hero-actions .primary:hover i,
     .text-link:hover i,
     .version-note:hover i {
       translate: 3px 0;
