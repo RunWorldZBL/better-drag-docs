@@ -25,10 +25,36 @@ try {
   await page.mouse.move(233, 135)
   await page.waitForTimeout(400)
   assert.notDeepEqual(await drifting.boundingBox(), start)
+  const ring = page.locator('.gesture-ring')
+  const grip = page.locator('[data-shape="grip"]')
+  await grip.hover({ force: true })
+  await page.waitForFunction(
+    () => (document.querySelector('.gesture-ring')?.getBoundingClientRect().width ?? 0) > 34,
+    null,
+    { timeout: 1600 },
+  )
+  assert.equal(await ring.evaluate((n) => getComputedStyle(n).pointerEvents), 'none')
+  await page.mouse.down()
+  await page.mouse.move(790, 465, { steps: 6 })
+  await page.mouse.up()
+  assert.match(await page.locator('.hero-readout output').innerText(), /X -\d{2,}/)
+  await page.locator('.page-footer').scrollIntoViewIfNeeded()
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.footer-intro .grip-dots')?.getAnimations({ subtree: true }).length,
+  )
+  await page.locator('.footer-intro .brand').hover()
+  await page.waitForTimeout(450)
+  const spots = page.locator('.footer-intro .grip-dots i')
+  const scattered = await spots.evaluateAll((nodes) =>
+    nodes.map((n) => n.getBoundingClientRect().y),
+  )
+  assert.ok(Math.max(...scattered) - Math.min(...scattered) > 20)
   await page.locator('.main-header nav a[href*="/guide/"]').click()
   await page.locator('.reading-pane').waitFor()
   await page.waitForFunction(() => !document.documentElement.dataset.pageMotion)
   assert.equal(await background.count(), 1)
+  await ring.waitFor({ state: 'hidden' })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await background.waitFor({ state: 'hidden' })
   await page.emulateMedia({ reducedMotion: 'no-preference' })

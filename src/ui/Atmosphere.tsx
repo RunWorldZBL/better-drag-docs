@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useSite } from '../app/context.tsx'
+import { GestureRing } from './GestureRing.tsx'
 import './atmosphere.css'
 
 // Leave open space for the introduction and for the real gesture targets.
@@ -154,27 +155,48 @@ export default function Atmosphere() {
   useEffect(() => {
     if (field.current && mode !== 'quiet') return respond(field.current, mode === 'gallery')
   }, [mode])
+  useEffect(() => {
+    const logo = document.querySelector('.footer-intro .brand-square')
+    if (!logo || mode !== 'home') return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          logo.setAttribute('data-gather', '')
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.9 },
+    )
+    observer.observe(logo)
+    return () => {
+      observer.disconnect()
+      logo.removeAttribute('data-gather')
+    }
+  }, [mode])
   return (
-    <div className="atmosphere" data-scene={mode} aria-hidden="true" inert ref={field}>
-      {motifs.map(([x, y, size, kind, color], i) => (
-        <span
-          className={`motif motif-${color}`}
-          key={kind + x}
-          style={{ left: `${x}%`, top: `${y}%`, width: size, height: size }}
-        >
-          <svg
-            viewBox="0 0 32 32"
-            role="presentation"
-            style={{
-              animationDuration: `${6 + (i % 7)}s`,
-              animationDelay: `${-i * 1.7}s`,
-              rotate: `${i % 2 ? 16 : -18}deg`,
-            }}
+    <>
+      {mode !== 'quiet' && <GestureRing key={route.page} />}
+      <div className="atmosphere" data-scene={mode} aria-hidden="true" inert ref={field}>
+        {motifs.map(([x, y, size, kind, color], i) => (
+          <span
+            className={`motif motif-${color}`}
+            key={kind + x}
+            style={{ left: `${x}%`, top: `${y}%`, width: size, height: size }}
           >
-            <Motif kind={kind} />
-          </svg>
-        </span>
-      ))}
-    </div>
+            <svg
+              viewBox="0 0 32 32"
+              role="presentation"
+              style={{
+                animationDuration: `${6 + (i % 7)}s`,
+                animationDelay: `${-i * 1.7}s`,
+                rotate: `${i % 2 ? 16 : -18}deg`,
+              }}
+            >
+              <Motif kind={kind} />
+            </svg>
+          </span>
+        ))}
+      </div>
+    </>
   )
 }
