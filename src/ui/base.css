@@ -414,7 +414,7 @@ kbd {
     width: 34px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   :root,
   #root *,
   #root *::before,

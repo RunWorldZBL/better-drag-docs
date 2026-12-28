@@ -144,3 +144,33 @@ test('desktop actions stay inside the viewport in each locale at header breakpoi
   }
   assert.deepEqual(overflow, [])
 })
+
+test('lab controls give feedback without losing keyboard focus and reset returns the value', async (t) => {
+  const page = await visit(t, 'en/lab/free/')
+  const slider = page.locator('.param-sensitivity input[type=range]')
+  const number = page.locator('.param-sensitivity input[type=number]')
+  await slider.press('ArrowRight')
+  await page.locator('.param-sensitivity input[type=number][value="1.1"]').waitFor()
+  assert.ok(await slider.evaluate((node) => document.activeElement === node))
+  assert.ok(await number.evaluate((node) => node.getAnimations().length > 0))
+  const reset = page.locator('[data-action=reset-demo]')
+  await reset.click()
+  assert.ok(await reset.locator('i').evaluate((node) => node.getAnimations().length > 0))
+  assert.equal(await number.inputValue(), '1')
+  const save = page.locator('.lab-actions [aria-pressed]')
+  await save.click()
+  assert.equal(await save.getAttribute('aria-pressed'), 'true')
+  assert.ok(
+    await save
+      .locator('i')
+      .evaluate((node) => getComputedStyle(node, '::after').content !== 'none'),
+  )
+  const details = page.locator('.parameters summary')
+  await details.click()
+  assert.ok(await details.locator('i').evaluate((node) => node.getAnimations().length > 0))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await slider.press('ArrowRight')
+  assert.equal(await number.evaluate((node) => node.getAnimations().length), 0)
+  await reset.click()
+  assert.equal(await reset.locator('i').evaluate((node) => node.getAnimations().length), 0)
+})

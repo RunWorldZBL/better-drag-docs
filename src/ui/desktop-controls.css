@@ -126,3 +126,90 @@
     scale: 0.55;
   }
 }
+
+@media (min-width: 941px) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  :root[data-reduce="false"] {
+    .toggle i::before {
+      width: auto;
+      right: 19px;
+      border-radius: 9px;
+      transform: none;
+      transition:
+        left 190ms var(--ease-arrive),
+        right 190ms 48ms var(--ease-arrive);
+    }
+    .toggle[aria-pressed="true"] i::before {
+      left: 19px;
+      right: 3px;
+      transition-delay: 48ms, 0ms;
+    }
+    .icon-button[aria-pressed="true"] .ri-bookmark-fill {
+      position: relative;
+      color: var(--accent);
+      &::after {
+        pointer-events: none;
+        content: "";
+        position: absolute;
+        inset: -9px;
+        background: repeating-conic-gradient(currentColor 0deg 6deg, transparent 6deg 45deg);
+        mask: radial-gradient(circle, transparent 46%, black 49% 64%, transparent 67%);
+        opacity: 0;
+        animation: save-rays 415ms ease-out;
+      }
+    }
+    .code-sample .icon-button .ri-check-line {
+      color: var(--lime);
+      animation: draw-check 315ms var(--ease-arrive);
+    }
+    summary i,
+    .api-nav summary::before {
+      transition:
+        rotate 250ms var(--ease-arrive),
+        transform 250ms var(--ease-arrive);
+    }
+    .search-box {
+      transition: box-shadow 200ms;
+      &:focus-within {
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 10%, transparent);
+        i {
+          color: var(--accent);
+        }
+      }
+    }
+    .text-link,
+    .section-heading a {
+      background-image: linear-gradient(currentColor, currentColor);
+      background-size: 0 1px;
+      background-position: left bottom;
+      background-repeat: no-repeat;
+      transition: background-size 210ms var(--ease-arrive);
+      &:is(:hover, :focus-visible) {
+        text-decoration: none;
+        background-size: 100% 1px;
+      }
+    }
+  }
+}
+@keyframes draw-check {
+  from {
+    clip-path: inset(0 100% 0 0);
+    scale: 0.8;
+  }
+  65% {
+    clip-path: inset(0);
+    scale: 1.12;
+  }
+}
+@keyframes save-rays {
+  from {
+    opacity: 0;
+    scale: 0.45;
+  }
+  32% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.2;
+  }
+}
