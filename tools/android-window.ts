@@ -1,17 +1,23 @@
 import assert from 'node:assert/strict'
 
+export const galleryApp = 'com.betterdragnative'
+
 export function galleryWindow(displays: string) {
   // An ActivityRecord can survive a relaunch. Compare the focused Window
   // instead and never include the system's display dump in test output.
   const focus = displays
     .split(/\r?\n/)
     .filter((line) => line.trimStart().startsWith('mCurrentFocus='))
-  const match =
-    /^\s*mCurrentFocus=Window\{([a-f0-9]+) u\d+ com\.betterdragnative\/(?:com\.betterdragnative)?\.MainActivity\}/.exec(
-      focus[0] ?? '',
-    )
-  const token = focus.length === 1 && match?.[1]
-  assert.ok(token, 'Android gallery window unavailable. Cannot verify this sample.')
+  const match = /^\s*mCurrentFocus=Window\{([a-f0-9]+) u\d+ ([^}]+)\}/.exec(focus[0] ?? '')
+  const token = match?.[1]
+  const component = match?.[2]
+  assert.ok(
+    focus.length === 1 &&
+      token &&
+      (component === `${galleryApp}/${galleryApp}.MainActivity` ||
+        component === `${galleryApp}/.MainActivity`),
+    'Android gallery window unavailable. Cannot verify this sample.',
+  )
   return token
 }
 

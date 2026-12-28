@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 
-import { galleryWindow, verifyMotion } from './android-window.ts'
+import { galleryApp as app, galleryWindow, verifyMotion } from './android-window.ts'
 
 const serial = process.argv[2]
 assert.match(serial ?? '', /^emulator-\d+$/, 'Pass a dedicated BetterDrag emulator')
@@ -18,7 +18,6 @@ const digest = JSON.parse(readFileSync('vendor/artifact.json', 'utf8')).sha256
 const work = resolve('.local/verify-native', digest.slice(0, 16))
 const host = join(work, 'consumer')
 const titles = JSON.parse(readFileSync(join(host, 'titles.json'), 'utf8'))
-const app = 'com.betterdragnative'
 adb('install', '-r', join(host, 'android/app/build/outputs/apk/release/app-release.apk'))
 adb('shell', 'am', 'start', '-S', '-W', '-n', `${app}/.MainActivity`)
 function focusedWindow() {
@@ -124,6 +123,9 @@ for (const [id, title] of Object.entries(titles)) {
   const button = bounds(menu, `resource-id="select-${id}"`)
   adb('shell', 'input', 'tap', button.x, button.y)
   await wait(450)
+  // A relaunch resets the selected example. Bracket the title check as well
+  // as the two frames so a fresh free-drag screen cannot pass as controlled.
+  const startWindow = focusedWindow()
   const xml = screen()
   assert.ok(xml.includes(`text="${title}"`), id)
   if (id === 'recognizers') {
@@ -132,7 +134,6 @@ for (const [id, title] of Object.entries(titles)) {
     assert.match(screen(), /tap · end/)
     console.log(id, 'tap ended')
   } else {
-    const startWindow = focusedWindow()
     const before = tile(id === 'multi')
     const unit = Math.sqrt(before.area)
     const dx = Math.round(unit * (id === 'multi' ? 0.3 : 0.88)),
