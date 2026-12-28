@@ -95,6 +95,29 @@ try {
   await page.waitForTimeout(850)
   assert.deepEqual(await first.boundingBox(), initial, 'letter returns to its typeset position')
   assert.deepEqual(await heading.boundingBox(), title, 'letter movement never changes layout')
+  await page.locator('.version-note').focus()
+  await page.keyboard.press('Tab')
+  const keys = heading.getByRole('button')
+  assert.equal(await keys.count(), 1, 'one keyboard control for the whole title')
+  assert.ok(await keys.evaluate((node) => node.matches(':focus-visible')))
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.down('ArrowDown')
+  await page.waitForTimeout(300)
+  const selected = await second.boundingBox()
+  const nearby = await first.boundingBox()
+  assert.ok(
+    selected &&
+      nearby &&
+      selected.y > neighbor.y + 20 &&
+      nearby.y > initial.y + 4 &&
+      nearby.y < selected.y,
+    'the keyboard pulls the selected letter and its neighbor',
+  )
+  await page.keyboard.up('ArrowDown')
+  await page.waitForTimeout(520)
+  assert.deepEqual(await second.boundingBox(), neighbor)
+  await page.keyboard.press('Tab')
+  assert.ok(await page.locator('.hero-actions .primary').evaluate((node) => node.matches(':focus')))
   await page.emulateMedia({ forcedColors: 'active' })
   await page.waitForTimeout(120)
   const forced = await center(grip)
