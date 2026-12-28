@@ -7,7 +7,7 @@ function blocks(count: number, shape = '') {
   return [...Array(count).keys()].map((slot) => <span className={`skeleton ${shape}`} key={slot} />)
 }
 
-function tools(id: DemoId, t: Translate) {
+function tools(id: DemoId, t: Translate, paired: boolean) {
   const status: Partial<Record<DemoId, string>> = {
     nested: `${t('tools.panel')} 0  ·  ${t('tools.content')} 0`,
     multi: t('demo.multi'),
@@ -26,7 +26,9 @@ function tools(id: DemoId, t: Translate) {
           <div className="tool-pair">{blocks(2, 'lab-tile')}</div>
         ) : id === 'preview' ? (
           <div className="tool-preview">
-            <div className="tool-swatches">{blocks(2, 'tool-sample')}</div>
+            <div className={paired ? 'tool-swatches tool-paired' : 'tool-swatches'}>
+              {blocks(paired ? 3 : 2, 'tool-sample')}
+            </div>
             <span className="skeleton lab-rail" />
           </div>
         ) : id === 'path' ? (
@@ -182,7 +184,7 @@ function studio(id: DemoId, label: Translate) {
 
 // The pre-render links this demo's own stylesheet. Keep translated hints in flow
 // so the same flex wrapping and container queries apply before and after hydration.
-export function LabSkeleton({ id }: { id: DemoId }) {
+export function LabSkeleton({ id, paired = false }: { id: DemoId; paired?: boolean }) {
   const { route, t } = useSite()
   const family = catalog[id].module
   const labels = exampleLabels(family, route.locale)
@@ -195,7 +197,7 @@ export function LabSkeleton({ id }: { id: DemoId }) {
           <span className="skeleton motion-xy">{'X 0   Y 0'}</span>
         </div>
       )}
-      {family === 'tools' && tools(id, t)}
+      {family === 'tools' && tools(id, t, paired)}
       {family === 'transform' && transform(id, label)}
       {family === 'sort' && sort(id, label)}
       {family === 'studio' && studio(id, label)}

@@ -130,6 +130,11 @@ for (const version of versions) {
       assert.ok(source.includes('<h1'))
       assert.doesNotMatch(source, /\/vendor\/|\/src\/main|\/Users\/|<template data-(?:msg|dgst)=/)
       assert.equal(source.includes('<title>'), true)
+      if (page === 'recipes/') {
+        assert.ok(source.includes('data-lab-layout="grip"'), 'Missing board scroll hint')
+        assert.ok(source.includes('class="tool-swatches tool-paired"'), 'Missing paired preview')
+        assert.equal(source.match(/class="skeleton tool-sample"/g)?.length, 3)
+      }
       if (!mount && page === 'guide/start/')
         assert.ok(source.includes(`better-drag-${version.version}.tgz`))
       if (version === versions[0] && ['guide/start/', 'versions/'].includes(page)) {
