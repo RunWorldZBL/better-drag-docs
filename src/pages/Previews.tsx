@@ -1,4 +1,4 @@
-import { drag } from 'better-drag'
+import { type DragController, drag } from 'better-drag'
 import { type DragInfo, sortable, transfer } from 'better-drag/dnd'
 import { useEffect, useRef } from 'react'
 import { useSite } from '../app/context.tsx'
@@ -102,6 +102,11 @@ function sortPreview(list: HTMLOListElement, reduced: boolean) {
   }
 }
 
+const controllers = new WeakMap<Element, DragController>()
+function claim({ currentTarget }: { currentTarget: HTMLElement }) {
+  currentTarget.dataset.claimed = ''
+}
+
 function Preview({ id }: { id: 'inertia' | 'free' | 'snap' | 'board' }) {
   const { link, t, reduced } = useSite()
   const button = useRef<HTMLButtonElement>(null)
@@ -118,13 +123,20 @@ function Preview({ id }: { id: 'inertia' | 'free' | 'snap' | 'board' }) {
       ...configuration(settings),
       reducedMotion: reduced,
     })
+    controllers.set(button.current, controller)
     return () => {
+      controllers.delete(controller.element)
       controller.destroy()
       releaseGrid?.()
     }
   }, [id, reduced])
   return (
-    <article className="mini-demo" data-mini={id}>
+    <article
+      className="mini-demo"
+      data-mini={id}
+      onPointerDownCapture={claim}
+      onFocusCapture={claim}
+    >
       <div className="mini-picture">
         {id === 'board' ? (
           <ol ref={rows} aria-label={t('demo.board')}>
@@ -158,8 +170,26 @@ function Preview({ id }: { id: 'inertia' | 'free' | 'snap' | 'board' }) {
   )
 }
 export function Previews() {
+  const list = useRef<HTMLDivElement>(null)
+  const { reduced } = useSite()
+  useEffect(() => {
+    const root = list.current
+    if (!root || reduced) return
+    const abort = new AbortController()
+    const { signal } = abort
+    const load = () => {
+      void import('./home-motion.ts')
+        .then(({ start }) => {
+          if (!signal.aborted) start(root, controllers, signal)
+        })
+        .catch(() => {}) // Interaction still works if decorative assets are unavailable.
+    }
+    if (scrollY) load()
+    else window.addEventListener('scroll', load, { once: true, passive: true, signal })
+    return () => abort.abort()
+  }, [reduced])
   return (
-    <div className="mini-list">
+    <div className="mini-list" ref={list}>
       <Preview id="free" />
       <Preview id="inertia" />
       <Preview id="snap" />
