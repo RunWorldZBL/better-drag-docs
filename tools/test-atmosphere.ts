@@ -19,11 +19,12 @@ try {
   await page.locator('.hero').waitFor()
   const background = page.locator('.atmosphere')
   await background.waitFor()
-  // Desktop Linux reserves layout width for the vertical scrollbar.
+  // Match the full-width header. On Linux a stable gutter can be included
+  // in documentElement.clientWidth even though it cannot paint content.
   const viewport = await page.evaluate(() => ({
     x: 0,
     y: 0,
-    width: document.documentElement.clientWidth,
+    width: document.querySelector('header')?.getBoundingClientRect().width,
     height: document.documentElement.clientHeight,
   }))
   assert.deepEqual(await background.boundingBox(), viewport)
