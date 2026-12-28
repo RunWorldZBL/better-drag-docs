@@ -19,7 +19,14 @@ try {
   await page.locator('.hero').waitFor()
   const background = page.locator('.atmosphere')
   await background.waitFor()
-  assert.deepEqual(await background.boundingBox(), { x: 0, y: 0, width: 1440, height: 900 })
+  // Desktop Linux reserves layout width for the vertical scrollbar.
+  const viewport = await page.evaluate(() => ({
+    x: 0,
+    y: 0,
+    width: document.documentElement.clientWidth,
+    height: document.documentElement.clientHeight,
+  }))
+  assert.deepEqual(await background.boundingBox(), viewport)
   const drifting = background.locator('svg').first()
   const start = await drifting.boundingBox()
   await page.mouse.move(233, 135)
