@@ -42,11 +42,18 @@
 
 @media (min-width: 941px) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
   :root[data-reduce="false"] .main-header {
-    transition:
-      translate 220ms var(--ease-arrive),
-      background-color 180ms;
+    transition: background-color 180ms;
+    .brand,
+    .header-actions .icon-button i,
+    .search-trigger i {
+      transition: scale 220ms var(--ease-arrive);
+    }
     &[data-scrolled] {
-      translate: 0 -6px;
+      .brand,
+      .header-actions .icon-button i,
+      .search-trigger i {
+        scale: 0.94;
+      }
       background: color-mix(in srgb, var(--paper) 88%, transparent);
       backdrop-filter: blur(14px);
     }
@@ -78,13 +85,13 @@
 }
 @keyframes stretch-mark {
   from {
-    scale: 0.18 1;
+    transform: var(--mark-from, scaleX(0.18));
   }
-  45% {
-    scale: 1.17 1;
+  40% {
+    transform: var(--mark-between, scaleX(1.17));
   }
   75% {
-    scale: 0.96 1;
+    transform: scaleX(0.96);
   }
 }
 

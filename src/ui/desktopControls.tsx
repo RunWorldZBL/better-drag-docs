@@ -1,9 +1,33 @@
+import { useLayoutEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { useSite } from '../app/context.tsx'
 import { motionReduced, stopPageMotion } from '../app/motion.ts'
 import './desktop-controls.css'
 
-export function attachDesktopControls(signal: AbortSignal, home: boolean) {
+// The marker lives on the new link, so the departing page snapshot cannot cover it.
+function moveMarker(previous: Element | null) {
+  const current = document.querySelector('.main-header nav [aria-current]')
+  const mark = current?.querySelector<HTMLElement>('.nav-mark')
+  if (previous && current && previous !== current && mark) {
+    const start = previous.getBoundingClientRect()
+    const end = current.getBoundingClientRect()
+    if (start.width && end.width) {
+      const dx = start.left - end.left + (start.width - end.width) / 2
+      const width = Math.max(start.width, end.width) + Math.min(42, Math.abs(dx) * 0.3)
+      mark.style.setProperty(
+        '--mark-from',
+        `translateX(${dx}px) scaleX(${start.width / end.width})`,
+      )
+      mark.style.setProperty(
+        '--mark-between',
+        `translateX(${dx * 0.5}px) scaleX(${width / end.width})`,
+      )
+    }
+  }
+  return current
+}
+
+function attachDesktopControls(signal: AbortSignal, home: boolean) {
   if (home) magnet(signal)
   feedback(signal)
   const header = document.querySelector('.main-header')
@@ -46,8 +70,16 @@ function magnet(signal: AbortSignal) {
   signal.addEventListener('abort', clear, { once: true })
 }
 
-export function ThemeShortcut() {
-  const { dark, t, updatePrefs } = useSite()
+export function DesktopControls() {
+  const { dark, t, updatePrefs, route, reduced } = useSite()
+  const last = useRef<Element | null>(null)
+  useLayoutEffect(() => {
+    last.current = moveMarker(last.current)
+    if (reduced) return
+    const controller = new AbortController()
+    attachDesktopControls(controller.signal, route.page === 'home')
+    return () => controller.abort()
+  }, [route.page, reduced])
   const theme = dark ? 'light' : 'dark'
   const label = `${t('settings.theme')} · ${t('settings.' + theme)}`
   return (
