@@ -111,6 +111,7 @@ function Preview({ id }: { id: 'inertia' | 'free' | 'snap' | 'board' }) {
   const { link, t, reduced } = useSite()
   const button = useRef<HTMLButtonElement>(null)
   const rows = useRef<HTMLOListElement>(null)
+  const position = useRef({ x: 0, y: 0 })
   useEffect(() => {
     if (id === 'board') {
       if (!rows.current) return
@@ -123,8 +124,10 @@ function Preview({ id }: { id: 'inertia' | 'free' | 'snap' | 'board' }) {
       ...configuration(settings),
       reducedMotion: reduced,
     })
+    if (position.current.x || position.current.y) controller.moveTo(position.current)
     controllers.set(button.current, controller)
     return () => {
+      position.current = controller.position
       controllers.delete(controller.element)
       controller.destroy()
       releaseGrid?.()
