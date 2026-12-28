@@ -1,0 +1,118 @@
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: clip;
+  opacity: 1;
+  transition: opacity 560ms;
+  animation: sky-in 820ms backwards;
+}
+.atmosphere::before,
+.atmosphere::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+}
+.atmosphere::before {
+  background:
+    radial-gradient(ellipse 29% 34% at 8% 12%, #4b6bff0c, transparent),
+    radial-gradient(ellipse 30% 42% at 96% 36%, #ff743b0d, transparent),
+    radial-gradient(ellipse 18% 27% at 36% 89%, #ccef400d, transparent);
+}
+.atmosphere::after {
+  background:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--muted) 27%, transparent) 0.85px,
+      transparent 1.1px
+    )
+    center / clamp(15px, 1.4vw, 28px) clamp(15px, 1.4vw, 28px);
+  mask-image:
+    radial-gradient(ellipse 34% 23% at 24% 14%, #000, transparent),
+    radial-gradient(ellipse 32% 19% at 25% 96%, #000, transparent),
+    radial-gradient(ellipse 10% 44% at 100% 80%, #000, transparent);
+  animation: tide 7s ease-in-out infinite alternate;
+}
+.motif {
+  position: absolute;
+  translate: -50% -50%;
+  transition:
+    transform 660ms cubic-bezier(0.19, 1.33, 0.3, 1),
+    translate 950ms var(--ease-arrive);
+}
+.motif-blue {
+  color: var(--blue);
+}
+.motif-orange {
+  color: var(--orange);
+}
+.motif-green {
+  color: #a5c329;
+}
+.motif svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+  opacity: 0.62;
+  animation: air ease-in-out infinite alternate;
+}
+.motif:nth-child(2n) svg {
+  animation-direction: alternate-reverse;
+  opacity: 0.48;
+}
+.atmosphere[data-below] {
+  opacity: 0.2;
+}
+.atmosphere[data-scene="gallery"] {
+  opacity: 0.52;
+}
+.atmosphere[data-scene="gallery"] .motif {
+  translate: -5vw 6vh;
+}
+.atmosphere[data-scene="quiet"] {
+  opacity: 0.23;
+  mask-image: linear-gradient(to right, black, transparent 5%, transparent 95%, black);
+}
+.atmosphere[data-scene="quiet"] .motif {
+  translate: -10vw 9vh;
+}
+.atmosphere[data-scene="gallery"] .motif:nth-child(even) {
+  translate: 4vw -5vh;
+}
+.atmosphere[data-scene="quiet"] .motif:nth-child(even) {
+  translate: 1vw -8vh;
+}
+.atmosphere[data-scene="quiet"] svg,
+.atmosphere[data-scene="quiet"]::after {
+  animation-play-state: paused;
+}
+@keyframes sky-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes air {
+  0% {
+    transform: translate(-5px, -9px) rotate(-10deg) scale(0.94);
+  }
+  52% {
+    transform: translate(5px, 3px) rotate(8deg);
+  }
+  100% {
+    transform: translate(-3px, 12px) rotate(24deg) scale(1.04);
+  }
+}
+@keyframes tide {
+  from {
+    opacity: 0.32;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@media (max-height: 690px) {
+  .atmosphere .motif:nth-child(3n) {
+    display: none;
+  }
+}
