@@ -104,6 +104,27 @@ export function start(
     if (!(event.target instanceof Element) || !current?.contains(event.target)) return
     const tile = current.querySelector('.mini-piece')
     const before = tile?.getBoundingClientRect()
+    if (!tile && event instanceof PointerEvent && event.target.closest('li')) {
+      // Hold the currently painted rows until sortable crosses its drag
+      // threshold. A tap or an interrupted press must also release them.
+      const paused = animations.splice(0)
+      for (const animation of paused) {
+        const now = animation.currentTime
+        animation.pause()
+        animation.currentTime = now
+      }
+      const cleanup = new AbortController()
+      const release = (end: Event) => {
+        if (end instanceof PointerEvent && end.pointerId !== event.pointerId) return
+        for (const animation of paused) animation.cancel()
+        cleanup.abort()
+      }
+      const options = { capture: true, signal: cleanup.signal }
+      for (const type of ['pointerup', 'pointercancel'])
+        window.addEventListener(type, release, options)
+      window.addEventListener('blur', release, { signal: cleanup.signal })
+      signal.addEventListener('abort', release, options)
+    }
     stop()
     // Commit only the frame that the user actually grabbed, before drag starts.
     if (tile && before) {

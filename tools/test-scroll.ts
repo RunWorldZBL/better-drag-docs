@@ -216,3 +216,51 @@ test('changing motion preferences keeps a dragged tile where the user left it', 
     assert.ok(result && Math.abs(result.x - moved.x) < 1 && Math.abs(result.y - moved.y) < 1)
   }
 })
+
+test('grabbing a travelling sort row keeps it under the pointer through the first move', async (t) => {
+  const page = await visit(t)
+  await page.locator('.mini-piece').evaluateAll((tiles) => {
+    for (const tile of tiles) (tile as HTMLElement).focus({ preventScroll: true })
+  })
+  await page.locator('#examples').evaluate((node) => node.scrollIntoView({ behavior: 'instant' }))
+  const row = page.locator('[data-mini=board] li[data-key=A]')
+  const start = await row.boundingBox()
+  assert.ok(start)
+  await page.waitForFunction(
+    (y) => {
+      const top = document
+        .querySelector('[data-mini=board] li[data-key=A]')
+        ?.getBoundingClientRect().y
+      return top && top > y + 79
+    },
+    start.y,
+    { timeout: 3500 },
+  )
+  await row.evaluate((node) => {
+    node.addEventListener(
+      'pointerdown',
+      () => {
+        node.dataset.pickup = String(node.getBoundingClientRect().y)
+      },
+      { once: true },
+    )
+  })
+  const seen = await row.boundingBox()
+  assert.ok(seen)
+  const x = seen.x + seen.width / 2
+  const y = seen.y + seen.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.waitForTimeout(80)
+  const held = await row.boundingBox()
+  const pickup = Number(await row.getAttribute('data-pickup'))
+  assert.ok(
+    held && pickup > start.y + 72 && Math.abs(held.y - pickup) < 1,
+    'pointerdown must keep the row in its visible slot',
+  )
+  await page.mouse.move(x - 8, y + 11, { steps: 3 })
+  const moved = await row.boundingBox()
+  assert.ok(moved && Math.abs(moved.y - held.y - 11) < 2 && Math.abs(moved.x - held.x + 8) < 2)
+  await page.mouse.up()
+  assert.deepEqual(await page.locator('.mini-picture li').allTextContents(), ['B', 'C', 'A'])
+})
