@@ -166,14 +166,16 @@ function LanguagePicker({ languageOpen, open }: HeaderProps) {
 }
 function Header({ languageOpen, open }: HeaderProps) {
   const { t, link, route, saved, recent } = useSite()
+  const [controls, setControls] = useState<typeof import('../ui/desktopControls.tsx')>()
   const desktop = useMedia('(min-width: 941px)')
   useEffect(() => {
     if (!desktop) return
     const controller = new AbortController()
-    void import('../ui/desktopControls.ts').then(
-      ({ attachDesktopControls }) => {
-        if (!controller.signal.aborted)
-          attachDesktopControls(controller.signal, route.page === 'home')
+    void import('../ui/desktopControls.tsx').then(
+      (module) => {
+        if (controller.signal.aborted) return
+        setControls(module)
+        module.attachDesktopControls(controller.signal, route.page === 'home')
       },
       () => {
         /* The link remains fully functional offline. */
@@ -231,6 +233,7 @@ function Header({ languageOpen, open }: HeaderProps) {
           </kbd>
         </button>
         <LanguagePicker languageOpen={languageOpen} open={open} />
+        <div className="theme-action">{controls && <controls.ThemeShortcut />}</div>
         <button
           type="button"
           className="icon-button"

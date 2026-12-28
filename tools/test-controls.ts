@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { after, before, type TestContext, test } from 'node:test'
 import { type Browser, chromium } from 'playwright-core'
 import { createServer, type ViteDevServer } from 'vite'
+import languages from '../config/locales.json' with { type: 'json' }
 import pin from '../vendor/artifact.json' with { type: 'json' }
 
 let browser: Browser
@@ -85,4 +86,61 @@ test('the sticky header tightens without reflowing content and the current under
     (await mark.boundingBox())?.width,
     (await header.locator('nav [aria-current]').boundingBox())?.width,
   )
+})
+
+test('theme reveal expands from its trigger, survives reload and allows returning to system', async (t) => {
+  const page = await visit(t)
+  const action = page.locator('.main-header [data-action=theme]')
+  await action.click()
+  await page.locator('html[data-mode=dark]').waitFor()
+  const box = await action.boundingBox()
+  assert.ok(box)
+  await page.waitForFunction(
+    ({ x, y }) => {
+      const shape = getComputedStyle(
+        document.documentElement,
+        '::view-transition-new(root)',
+      ).clipPath
+      const at = /^circle\(.+ at ([.\d]+)px ([.\d]+)px/.exec(shape)
+      return at && Math.abs(Number(at[1]) - x) < 1 && Math.abs(Number(at[2]) - y) < 1
+    },
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+  )
+  await page.reload()
+  await action.waitFor()
+  assert.equal(await page.locator('html').getAttribute('data-mode'), 'dark')
+  await page.locator('[data-pref]').click()
+  await page.locator('.preferences:not([inert])').getByRole('button', { name: 'System' }).click()
+  await page.keyboard.press('Escape')
+  await page.locator('html[data-mode=light]').waitFor()
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.locator('html[data-mode=dark]').waitFor()
+  await action.press('Enter')
+  assert.equal(await page.locator('html').getAttribute('data-mode'), 'light')
+  assert.equal(await page.evaluate(() => !!document.activeViewTransition), false)
+  await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' })
+  await action.click()
+  assert.equal(await page.locator('html').getAttribute('data-mode'), 'dark')
+  assert.equal(await page.evaluate(() => !!document.activeViewTransition), false)
+  await page.setViewportSize({ width: 390, height: 844 })
+  assert.equal(await action.isVisible(), false)
+})
+
+test('desktop actions stay inside the viewport in each locale at header breakpoints', async (t) => {
+  const overflow: string[] = []
+  const page = await visit(t)
+  for (const locale of Object.keys(languages.locales)) {
+    await page.locator('[data-action=language]').click()
+    await page.locator(`[data-language="${locale}"]`).click()
+    await page.locator(`html[lang="${locale}"]`).waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [941, 1301, 1350, 1580]) {
+      await page.setViewportSize({ width, height: 900 })
+      const gap = await page
+        .locator('.main-header .github')
+        .evaluate((node) => window.innerWidth - node.getBoundingClientRect().right)
+      if (gap < 8) overflow.push(`${locale} ${width}: ${gap}px`)
+    }
+  }
+  assert.deepEqual(overflow, [])
 })
