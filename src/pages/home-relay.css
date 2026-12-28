@@ -1,0 +1,32 @@
+.home-relay {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(var(--top) 0 0);
+}
+.hero-stage::before {
+  translate: 0 var(--relay-drift, 0px);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .home-relay {
+    display: none;
+  }
+}
+.home-start {
+  position: relative;
+}
+.home-code-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: #688cff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
