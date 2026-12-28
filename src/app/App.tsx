@@ -180,6 +180,14 @@ function LanguagePicker({ languageOpen, open }: HeaderProps) {
 }
 function Header({ languageOpen, open }: HeaderProps) {
   const { t, link, route, saved, recent } = useSite()
+  const [controls, setControls] = useState<typeof import('../ui/desktopControls.tsx')>()
+  const desktop = useMedia('(min-width: 941px)')
+  useEffect(() => {
+    if (desktop && !controls)
+      void import('../ui/desktopControls.tsx').then(setControls, () => {
+        /* Navigation and settings remain functional when offline. */
+      })
+  }, [desktop, controls])
   const nav = ['guide', 'examples', 'lab', 'api', 'recipes', 'showcase'] as const
   return (
     <header className="main-header">
@@ -230,6 +238,7 @@ function Header({ languageOpen, open }: HeaderProps) {
           </kbd>
         </button>
         <LanguagePicker languageOpen={languageOpen} open={open} />
+        <div className="theme-action">{desktop && controls && <controls.DesktopControls />}</div>
         <button
           type="button"
           className="icon-button"

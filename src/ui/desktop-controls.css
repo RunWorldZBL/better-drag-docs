@@ -1,0 +1,222 @@
+@media (min-width: 941px) and (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) and (forced-colors: none) {
+  :root[data-reduce="false"] .hero-actions .button.primary {
+    position: relative;
+    isolation: isolate;
+    background: none;
+    border-color: transparent;
+    translate: none;
+    scale: none;
+    box-shadow: none;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+    &::before,
+    & > * {
+      pointer-events: none;
+      translate: var(--pull-x, 0px) var(--pull-y, 0px);
+      transition:
+        translate 195ms var(--ease-arrive),
+        scale 160ms,
+        box-shadow 200ms;
+    }
+    &:hover::before {
+      background:
+        radial-gradient(circle 68px at var(--light, center), #ffffff26, transparent), var(--accent);
+      box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--accent) 42%, transparent);
+    }
+    &:hover i {
+      translate: calc(2 * var(--pull-x, 0px) + 2px) calc(2 * var(--pull-y, 0px));
+    }
+    &:active::before {
+      scale: 0.97;
+    }
+  }
+}
+
+@media (min-width: 941px) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  :root[data-reduce="false"] .main-header {
+    transition: background-color 180ms;
+    .brand,
+    .header-actions .icon-button i,
+    .search-trigger i {
+      transition: scale 220ms var(--ease-arrive);
+    }
+    &[data-scrolled] {
+      .brand,
+      .header-actions .icon-button i,
+      .search-trigger i {
+        scale: 0.94;
+      }
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      backdrop-filter: blur(14px);
+    }
+    .nav-mark {
+      animation: stretch-mark 390ms var(--ease-arrive);
+    }
+    .home-link:is(:hover, :focus-visible) .brand-square {
+      rotate: 5deg;
+      .grip-dots i {
+        animation: grip-wave 350ms var(--ease-arrive);
+      }
+      .grip-dots i:nth-child(2n) {
+        animation-delay: 45ms;
+      }
+      .grip-dots i:nth-child(n + 3) {
+        animation-delay: 85ms;
+      }
+      .grip-dots i:nth-child(n + 5) {
+        animation-delay: 125ms;
+      }
+    }
+  }
+}
+@keyframes grip-wave {
+  35% {
+    translate: 0 -1.6px;
+    scale: 1.17;
+  }
+}
+@keyframes stretch-mark {
+  from {
+    transform: var(--mark-from, scaleX(0.18));
+  }
+  40% {
+    transform: var(--mark-between, scaleX(1.17));
+  }
+  75% {
+    transform: scaleX(0.96);
+  }
+}
+
+:root[data-theme-motion] {
+  #root * {
+    transition: none;
+  }
+  .theme-action svg {
+    view-transition-name: theme-symbol;
+  }
+  &::view-transition-group(root),
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: none;
+  }
+  &::view-transition-new(root) {
+    animation: theme-reveal 480ms cubic-bezier(0.3, 0.05, 0.2, 1) both;
+  }
+  &::view-transition-old(theme-symbol) {
+    animation: theme-symbol 160ms ease-in reverse both;
+  }
+  &::view-transition-new(theme-symbol) {
+    animation: theme-symbol 230ms 110ms var(--ease-arrive) both;
+  }
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-center));
+  }
+  to {
+    clip-path: circle(var(--theme-radius) at var(--theme-center));
+  }
+}
+@keyframes theme-symbol {
+  from {
+    opacity: 0;
+    rotate: -75deg;
+    scale: 0.55;
+  }
+}
+
+@media (min-width: 941px) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  :root[data-reduce="false"] {
+    .toggle i::before {
+      width: auto;
+      right: 19px;
+      border-radius: 9px;
+      transform: none;
+      transition:
+        left 190ms var(--ease-arrive),
+        right 190ms 48ms var(--ease-arrive);
+    }
+    .toggle[aria-pressed="true"] i::before {
+      left: 19px;
+      right: 3px;
+      transition-delay: 48ms, 0ms;
+    }
+    .icon-button[aria-pressed="true"] .ri-bookmark-fill {
+      position: relative;
+      color: var(--accent);
+      &::after {
+        pointer-events: none;
+        content: "";
+        position: absolute;
+        inset: -9px;
+        background: repeating-conic-gradient(currentColor 0deg 6deg, transparent 6deg 45deg);
+        mask: radial-gradient(circle, transparent 46%, black 49% 64%, transparent 67%);
+        opacity: 0;
+        animation: save-rays 415ms ease-out;
+      }
+    }
+    .code-sample .icon-button .ri-check-line {
+      color: var(--lime);
+      animation: draw-check 315ms var(--ease-arrive);
+    }
+    summary i,
+    .api-nav summary::before {
+      transition:
+        rotate 250ms var(--ease-arrive),
+        transform 250ms var(--ease-arrive);
+    }
+    .search-box {
+      transition: box-shadow 200ms;
+      &:focus-within {
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 10%, transparent);
+        i {
+          color: var(--accent);
+        }
+      }
+    }
+    .text-link,
+    .section-heading a {
+      background-image: linear-gradient(currentColor, currentColor);
+      background-size: 0 1px;
+      background-position: left bottom;
+      background-repeat: no-repeat;
+      transition: background-size 210ms var(--ease-arrive);
+      &:is(:hover, :focus-visible) {
+        text-decoration: none;
+        background-size: 100% 1px;
+      }
+    }
+  }
+}
+@keyframes draw-check {
+  from {
+    clip-path: inset(0 100% 0 0);
+    scale: 0.8;
+  }
+  65% {
+    clip-path: inset(0);
+    scale: 1.12;
+  }
+}
+@keyframes save-rays {
+  from {
+    opacity: 0;
+    scale: 0.45;
+  }
+  32% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.2;
+  }
+}
