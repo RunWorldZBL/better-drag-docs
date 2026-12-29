@@ -7,7 +7,7 @@ import {
   useSite,
   versionTarget,
 } from '../app/context.tsx'
-import { isVersion } from '../app/version.ts'
+import { isVersion, newestVersionFirst } from '../app/version.ts'
 import { Icon } from './Icon.tsx'
 
 type Version = { version: string; revision: string }
@@ -19,7 +19,7 @@ const archives =
     ? []
     : Object.values(import.meta.glob<Version>('../../archives/*.json', { eager: true }))
         .filter((item) => item.version !== current.version)
-        .sort((a, b) => b.version.localeCompare(a.version, 'en', { numeric: true }))
+        .sort((a, b) => newestVersionFirst(a.version, b.version))
 let request: Promise<Version[]> | undefined
 function getVersions() {
   if (import.meta.env.DEV) return Promise.resolve([current])

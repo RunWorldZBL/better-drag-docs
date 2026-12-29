@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { extractSync, listSync } from 'tar'
-import { isVersion } from '../src/app/version.ts'
+import { isVersion, newestVersionFirst } from '../src/app/version.ts'
 
 export const sha = (buffer) => createHash('sha256').update(buffer).digest('hex')
 export const fileHash = (path) => sha(readFileSync(path))
@@ -33,7 +33,7 @@ export function restoreArchives(target, pin, source = 'archives') {
   for (const file of readdirSync(source).filter((name) => name.endsWith('.tar.gz'))) {
     assert.ok(versions.includes(file.slice(0, -7)), `Missing archive metadata ${file}`)
   }
-  for (const version of versions.sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))) {
+  for (const version of versions.sort(newestVersionFirst)) {
     validVersion(version)
     const record = json(join(source, `${version}.json`))
     assert.equal(record.version, version)

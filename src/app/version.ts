@@ -38,3 +38,14 @@ export function collectionFallback(page: string | undefined, version: string, id
   if ((page === 'recipes' || page === 'showcase') && /^1\.0\.0-dev\.[0-4]$/.test(version))
     return 'examples' as const
 }
+
+// Keep an archived stable release ahead of prereleases with the same base.
+export function newestVersionFirst(a: string, b: string) {
+  const [baseA, preA] = a.split('+')[0]!.split(/-(.*)/)
+  const [baseB, preB] = b.split('+')[0]!.split(/-(.*)/)
+  const compare = (x: string, y: string) => y.localeCompare(x, 'en', { numeric: true })
+  return (
+    compare(baseA!, baseB!) ||
+    (preA && preB ? compare(preA, preB) : Number(!!preA) - Number(!!preB))
+  )
+}

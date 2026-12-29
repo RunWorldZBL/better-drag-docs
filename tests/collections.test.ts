@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { collectionFallback } from '../src/app/version.ts'
+import { collectionFallback, newestVersionFirst } from '../src/app/version.ts'
 
 test('archives without recipes or showcase offer the examples landing page', () => {
   for (const page of ['recipes', 'showcase']) {
@@ -83,4 +83,11 @@ test('each locale has its own navigation, recipe instructions and submission gui
     assert.match(copy[key].nestedSteps, /130/)
     assert.match(copy[key].starterSteps, /npm ci.*npm run dev/)
   }
+})
+
+test('the stable archive precedes previews of the same release', () => {
+  assert.deepEqual(
+    ['1.0.0-dev.2', '1.0.0', '1.0.0-dev.10', '1.1.0-dev.0'].sort(newestVersionFirst),
+    ['1.1.0-dev.0', '1.0.0', '1.0.0-dev.10', '1.0.0-dev.2'],
+  )
 })
