@@ -7,7 +7,7 @@
         "id": "setup",
         "title": "Install with npm",
         "text": [
-          "These examples use preview `1.1.0-dev.0`. Downloads are available only on the full site. Place the archive next to `package.json`.",
+          "These examples use preview `1.1.0-dev.1`. Downloads are available only on the full site. Place the archive next to `package.json`.",
           "The preview is unpublished. The stable npm release `1.0.0` does not include `better-drag/vue`."
         ],
         "code": "install"
@@ -23,9 +23,10 @@
       },
       {
         "id": "script",
-        "title": "Load a local script",
+        "title": "Download and host a browser script",
         "text": [
-          "Copy `node_modules/better-drag/dist/better-drag.min.js` to your site’s `/assets` directory. The script exposes `BetterDrag`."
+          "Choose the basic build for dragging or the full build for gestures and sorting. Use IIFE for a global `BetterDrag` object or ESM for imports.",
+          "Download the file from GitHub below. If your browser displays the code, save the link as a file. Compare its SHA-256 with `SHA256SUMS`, then host it under `/assets` on your site. The example uses `better-drag.min.js`."
         ],
         "code": "script"
       }
@@ -39,8 +40,8 @@
         "id": "compatibility",
         "title": "Compatibility and tested versions",
         "text": [
-          "The core has zero runtime dependencies. The table lists browser tests for `1.1.0-dev.0`. React Native had type checks only.",
-          "Each starter ZIP on the full site includes the local `1.1.0-dev.0` package. Extract it, then run `npm ci` and `npm run dev`."
+          "The core has zero runtime dependencies. The table lists browser tests for `1.1.0-dev.1`. React Native had type checks only.",
+          "Each starter ZIP on the full site includes the local `1.1.0-dev.1` package. Extract it, then run `npm ci` and `npm run dev`."
         ]
       },
       {

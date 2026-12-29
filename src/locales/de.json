@@ -517,5 +517,7 @@
   "perf.interrupted": "Beim Ziehen entfernte Bindungen",
   "perf.pickSample": "Messzeitpunkt auswählen",
   "perf.peakGrowth": "Maximale Heap-Zunahme",
-  "perf.disposal": "Nach Abbau gegenüber vor Bindung"
+  "perf.disposal": "Nach Abbau gegenüber vor Bindung",
+  "guide.basic": "Basis",
+  "guide.full": "Vollversion"
 }

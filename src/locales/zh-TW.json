@@ -517,5 +517,7 @@
   "perf.interrupted": "拖曳中銷毀的繫結數",
   "perf.pickSample": "選擇記憶體取樣時間",
   "perf.peakGrowth": "堆積增長峰值",
-  "perf.disposal": "銷毀後與繫結前比較"
+  "perf.disposal": "銷毀後與繫結前比較",
+  "guide.basic": "基礎版",
+  "guide.full": "完整版"
 }

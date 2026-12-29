@@ -10,6 +10,7 @@ import {
 } from '../app/data.ts'
 import { npmPackage, packageName, registryArchive } from '../app/package-source.ts'
 import entries from '../generated/links.json'
+import { BrowserDownloads } from '../ui/BrowserDownloads.tsx'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { PageTitle, Reading } from '../ui/Reading.tsx'
@@ -169,6 +170,7 @@ export function GuidePage() {
                 {s.text.map((line) => (
                   <Text value={line} key={line} />
                 ))}
+                {s.code === 'script' && <BrowserDownloads />}
                 {current === 'frameworks' && <FrameworkSection id={s.id} />}
                 {sample ? <Code {...sample} /> : null}
               </>

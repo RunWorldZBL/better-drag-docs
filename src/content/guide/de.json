@@ -7,7 +7,7 @@
         "id": "setup",
         "title": "Mit npm installieren",
         "text": [
-          "Die Beispiele nutzen die Vorschau `1.1.0-dev.0`. Lege das Paket neben `package.json` ab. Den Download gibt es nur auf der vollständigen Website.",
+          "Die Beispiele nutzen die Vorschau `1.1.0-dev.1`. Lege das Paket neben `package.json` ab. Den Download gibt es nur auf der vollständigen Website.",
           "Die Vorschau ist unveröffentlicht. Die stabile npm-Version `1.0.0` enthält kein `better-drag/vue`."
         ],
         "code": "install"
@@ -23,9 +23,10 @@
       },
       {
         "id": "script",
-        "title": "Lokales Skript laden",
+        "title": "Browserskript herunterladen und selbst hosten",
         "text": [
-          "Kopiere `node_modules/better-drag/dist/better-drag.min.js` nach `/assets` auf deiner Website. Das Skript stellt `BetterDrag` bereit."
+          "Zum Ziehen genügt die Basisversion. Für Gesten und Sortieren gibt es die Vollversion. IIFE stellt das globale Objekt `BetterDrag` bereit, ESM unterstützt Importe.",
+          "Speichere die Datei per Rechtsklick auf den GitHub-Link. Vergleiche den SHA-256-Wert mit `SHA256SUMS` und lege die Datei unter `/assets` deiner Website ab. Das Beispiel verwendet `better-drag.min.js`."
         ],
         "code": "script"
       }
@@ -39,8 +40,8 @@
         "id": "compatibility",
         "title": "Kompatibilität und getestete Versionen",
         "text": [
-          "Der Kern hat keine Laufzeitabhängigkeiten. Die Tabelle zeigt die Browsertests für `1.1.0-dev.0`. Bei React Native wurden nur die Typen geprüft.",
-          "Jede Starter-ZIP auf der vollständigen Website enthält das lokale Paket `1.1.0-dev.0`. Entpacke sie und führe `npm ci` und `npm run dev` aus."
+          "Der Kern hat keine Laufzeitabhängigkeiten. Die Tabelle zeigt die Browsertests für `1.1.0-dev.1`. Bei React Native wurden nur die Typen geprüft.",
+          "Jede Starter-ZIP auf der vollständigen Website enthält das lokale Paket `1.1.0-dev.1`. Entpacke sie und führe `npm ci` und `npm run dev` aus."
         ]
       },
       {

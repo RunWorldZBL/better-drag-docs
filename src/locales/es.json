@@ -517,5 +517,7 @@
   "perf.interrupted": "Vínculos eliminados al arrastrar",
   "perf.pickSample": "Elegir una muestra de memoria",
   "perf.peakGrowth": "Aumento máximo del heap",
-  "perf.disposal": "Tras limpiar frente a antes de vincular"
+  "perf.disposal": "Tras limpiar frente a antes de vincular",
+  "guide.basic": "Básica",
+  "guide.full": "Completa"
 }

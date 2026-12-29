@@ -517,5 +517,7 @@
   "perf.interrupted": "Bindings removed mid-drag",
   "perf.pickSample": "Select a memory sample",
   "perf.peakGrowth": "Peak heap increase",
-  "perf.disposal": "After teardown vs. before binding"
+  "perf.disposal": "After teardown vs. before binding",
+  "guide.basic": "Basic",
+  "guide.full": "Full"
 }

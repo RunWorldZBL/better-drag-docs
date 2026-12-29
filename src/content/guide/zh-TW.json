@@ -7,7 +7,7 @@
         "id": "setup",
         "title": "使用 npm 安裝",
         "text": [
-          "範例使用預覽版 `1.1.0-dev.0`。僅完整網站提供下載。請將下載的套件放在 `package.json` 所在目錄。",
+          "範例使用預覽版 `1.1.0-dev.1`。僅完整網站提供下載。請將下載的套件放在 `package.json` 所在目錄。",
           "預覽版尚未發布。npm 正式版 `1.0.0` 不含 `better-drag/vue`。"
         ],
         "code": "install"
@@ -23,9 +23,10 @@
       },
       {
         "id": "script",
-        "title": "載入本機指令碼",
+        "title": "下載並自行託管瀏覽器指令碼",
         "text": [
-          "將 `node_modules/better-drag/dist/better-drag.min.js` 複製到網站的 `/assets` 目錄。指令碼提供全域物件 `BetterDrag`。"
+          "僅需拖曳可選基礎版，需要手勢和排序則選完整版。IIFE 提供全域物件 `BetterDrag`，ESM 支援模組匯入。",
+          "在下方 GitHub 檔案連結按右鍵，選擇「另存連結為」。對照 `SHA256SUMS` 核對檔案的 SHA-256，再放到自己網站的 `/assets` 目錄。下例使用 `better-drag.min.js`。"
         ],
         "code": "script"
       }
@@ -39,8 +40,8 @@
         "id": "compatibility",
         "title": "相容性與實測版本",
         "text": [
-          "核心沒有執行期依賴。下表是 `1.1.0-dev.0` 的瀏覽器實測記錄，React Native 僅做型別檢查。",
-          "完整網站的入門專案 ZIP 都包含 `1.1.0-dev.0` 本機套件。解壓縮後在專案目錄執行 `npm ci` 和 `npm run dev`。"
+          "核心沒有執行期依賴。下表是 `1.1.0-dev.1` 的瀏覽器實測記錄，React Native 僅做型別檢查。",
+          "完整網站的入門專案 ZIP 都包含 `1.1.0-dev.1` 本機套件。解壓縮後在專案目錄執行 `npm ci` 和 `npm run dev`。"
         ]
       },
       {

@@ -517,5 +517,7 @@
   "perf.interrupted": "ドラッグ中に破棄したバインディング",
   "perf.pickSample": "メモリの測定時点を選択",
   "perf.peakGrowth": "ヒープ増加の最大値",
-  "perf.disposal": "破棄後と登録前の比較"
+  "perf.disposal": "破棄後と登録前の比較",
+  "guide.basic": "基本版",
+  "guide.full": "完全版"
 }

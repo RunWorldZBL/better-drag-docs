@@ -118,10 +118,11 @@ async function firstPaint(create, origin) {
   }
 }
 
-if (pin.version === '1.1.0-dev.0')
+if (pin.version === '1.1.0-dev.1')
   assert.deepEqual(
     versions.map((entry) => entry.version),
     [
+      '1.1.0-dev.1',
       '1.1.0-dev.0',
       '1.0.0',
       '1.0.0-dev.4',
@@ -338,6 +339,7 @@ async function checkVersionFallback(create, visit) {
           const href = await link.getAttribute('href')
           if (
             target === current ||
+            target.version === '1.1.0-dev.0' ||
             target.version === '1.0.0' ||
             target.version === '1.0.0-dev.4'
           ) {
@@ -404,7 +406,7 @@ async function walk(engine) {
     assert.match(await collections.locator('main').innerText(), /better-drag\/vue/)
     await collections.locator('.doc-version').click()
     assert.match(
-      await collections.locator('dialog [data-version="1.1.0-dev.0"]').innerText(),
+      await collections.locator('dialog [data-version="1.1.0-dev.1"]').innerText(),
       /开发预览/,
     )
     const stableApi = collections.locator('dialog [data-version="1.0.0"]')
@@ -414,11 +416,11 @@ async function walk(engine) {
     await collections.waitForURL('**/v/1.0.0/zh-CN/api/')
     await collections.waitForSelector('html[data-ready]')
     await collections.locator('.doc-version').click()
-    const previewApi = collections.locator('dialog [data-version="1.1.0-dev.0"]')
+    const previewApi = collections.locator('dialog [data-version="1.1.0-dev.1"]')
     assert.doesNotMatch(await previewApi.innerText(), /最新正式版/)
     assert.match(await stableApi.innerText(), /最新正式版/)
     await previewApi.click()
-    await collections.waitForURL('**/v/1.1.0-dev.0/zh-CN/api/')
+    await collections.waitForURL('**/v/1.1.0-dev.1/zh-CN/api/')
     await collections.close()
     const page = await create({ locale: 'en-US', reducedMotion: 'reduce' })
     await visit(page, '/')
@@ -467,7 +469,8 @@ async function walk(engine) {
     await page.keyboard.press('Escape')
     await iconCheck(page)
     for (const pin of versions) {
-      const vue = pin.version === '1.1.0-dev.0'
+      const split = pin.version === '1.1.0-dev.1'
+      const vue = split || pin.version === '1.1.0-dev.0'
       const stable = pin.version === '1.0.0' || vue
       await visit(page, 'ja/versions/', pin)
       await page.locator(`[data-version="${current.version}"]`).waitFor()
@@ -501,8 +504,13 @@ async function walk(engine) {
             migration,
             vue ? /better-drag\/vue/ : stable ? /dev\.4.*npm/s : /dev\.3.*window/s,
           )
+          if (split) {
+            assert.match(migration, /SHA256SUMS/)
+            assert.equal(await notes.locator('#migration [data-browser-downloads] a').count(), 6)
+          }
           const history = await notes.locator('h3').allTextContents()
           assert.deepEqual(history, [
+            ...(split ? ['v1.1.0-dev.1'] : []),
             ...(vue ? ['v1.1.0-dev.0'] : []),
             ...(stable ? ['v1.0.0'] : []),
             'v1.0.0-dev.4',
@@ -538,13 +546,15 @@ async function walk(engine) {
         'checks',
         'features',
         'scaleChanges',
-        ...(current.version === '1.1.0-dev.0'
-          ? ['vueChanges', 'stableChanges', 'releaseChanges', 'upgradeFromStable']
-          : current.version === '1.0.0'
-            ? ['stableChanges', 'releaseChanges', 'upgradeFromDev4']
-            : current.version === '1.0.0-dev.4'
-              ? ['releaseChanges', 'upgradeFromDev3']
-              : ['upgradeFromDev2']),
+        ...(current.version === '1.1.0-dev.1'
+          ? ['browserChanges', 'vueChanges', 'stableChanges', 'releaseChanges', 'upgradeFromVue']
+          : current.version === '1.1.0-dev.0'
+            ? ['vueChanges', 'stableChanges', 'releaseChanges', 'upgradeFromStable']
+            : current.version === '1.0.0'
+              ? ['stableChanges', 'releaseChanges', 'upgradeFromDev4']
+              : current.version === '1.0.0-dev.4'
+                ? ['releaseChanges', 'upgradeFromDev3']
+                : ['upgradeFromDev2']),
       ]
       for (const locale of Object.keys(locales)) {
         await visit(page, `${locale}/versions/`)

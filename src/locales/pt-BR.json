@@ -517,5 +517,7 @@
   "perf.interrupted": "Vínculos removidos durante o arraste",
   "perf.pickSample": "Escolher uma amostra de memória",
   "perf.peakGrowth": "Aumento máximo do heap",
-  "perf.disposal": "Após a remoção em comparação com o estado anterior à vinculação"
+  "perf.disposal": "Após a remoção em comparação com o estado anterior à vinculação",
+  "guide.basic": "Básica",
+  "guide.full": "Completa"
 }

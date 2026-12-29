@@ -7,7 +7,7 @@
         "id": "setup",
         "title": "使用 npm 安装",
         "text": [
-          "示例使用预览版 `1.1.0-dev.0`。仅完整站提供下载。把下载的包放在 `package.json` 所在目录。",
+          "示例使用预览版 `1.1.0-dev.1`。仅完整站提供下载。把下载的包放在 `package.json` 所在目录。",
           "预览版尚未发布。npm 正式版 `1.0.0` 不含 `better-drag/vue`。"
         ],
         "code": "install"
@@ -23,9 +23,10 @@
       },
       {
         "id": "script",
-        "title": "加载本地脚本",
+        "title": "下载并托管浏览器脚本",
         "text": [
-          "把 `node_modules/better-drag/dist/better-drag.min.js` 复制到网站的 `/assets` 目录。脚本提供全局对象 `BetterDrag`。"
+          "只需拖动就选基础版，需要手势和排序就选全量版。IIFE 提供全局对象 `BetterDrag`，ESM 支持模块导入。",
+          "从下方 GitHub 链接下载所需文件。若浏览器直接显示代码，请将链接另存为文件。将文件的 SHA-256 与 `SHA256SUMS` 核对后，放到自己网站的 `/assets` 目录。下例使用 `better-drag.min.js`。"
         ],
         "code": "script"
       }
@@ -39,8 +40,8 @@
         "id": "compatibility",
         "title": "兼容性与实测版本",
         "text": [
-          "核心零运行时依赖。下表是 `1.1.0-dev.0` 的浏览器实测记录，React Native 仅做类型检查。",
-          "完整站的起步项目 ZIP 均含 `1.1.0-dev.0` 本地包。解压后在项目目录运行 `npm ci` 和 `npm run dev`。"
+          "核心零运行时依赖。下表是 `1.1.0-dev.1` 的浏览器实测记录，React Native 仅做类型检查。",
+          "完整站的起步项目 ZIP 均含 `1.1.0-dev.1` 本地包。解压后在项目目录运行 `npm ci` 和 `npm run dev`。"
         ]
       },
       {
