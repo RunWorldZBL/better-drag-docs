@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { projects as basic, revision } from '../../vendor/starters/basic.json'
 import { projects } from '../../vendor/starters/index.json'
-import { libraryRepo, release, useSite } from '../app/context.tsx'
+import { libraryRepo, publicPreview, release, useSite, versionRoot } from '../app/context.tsx'
+import { stableVersion } from '../app/package-source.ts'
 import { recipes } from '../collections/catalog.ts'
 import { Stage } from '../collections/Stage.tsx'
 import board from '../collections/samples/board.ts?raw'
@@ -16,6 +18,7 @@ const sources = { nested, preview, board }
 export function Recipes() {
   const { link, route, t } = useSite()
   const copy = texts[route.locale]
+  const base = import.meta.env.DEV && !import.meta.env.SSR ? '/vendor/' : versionRoot()
   const [discrete, setDiscrete] = useState(false)
   return (
     <div className="collection-page recipes-page">
@@ -87,14 +90,32 @@ export function Recipes() {
         <div className="collection-copy">
           <h2>{copy.starters}</h2>
           <p>{copy.starterSteps}</p>
+          <p>
+            {publicPreview
+              ? `${t('versions.stable')} · v${stableVersion}`
+              : `${t('versions.preview')} · v${release.version}`}
+          </p>
           <div className="button-row">
-            <a
-              className="button primary"
-              href={`${libraryRepo}/releases/tag/v${release.version}`}
-              rel="noreferrer"
-            >
-              TypeScript · React · {copy.downloads} <Icon name="arrow-right-up-line" />
-            </a>
+            {publicPreview ? (
+              <a
+                className="button primary"
+                href={`${libraryRepo}/releases/tag/v${stableVersion}`}
+                rel="noreferrer"
+              >
+                TypeScript · React · {copy.downloads} <Icon name="arrow-right-up-line" />
+              </a>
+            ) : (
+              Object.values(basic).map(({ label, filename }) => (
+                <a
+                  key={filename}
+                  className="button small primary"
+                  href={`${base}starters/${filename}`}
+                  download={filename}
+                >
+                  <Icon name="download-line" /> {t('common.download')} · {label}
+                </a>
+              ))
+            )}
           </div>
         </div>
         <div className="collection-sources">
@@ -105,14 +126,14 @@ export function Recipes() {
               <Icon name="arrow-right-line" />
             </a>
           ))}
-          {(['typescript', 'react'] as const).map((name) => (
+          {Object.entries(basic).map(([name, { label, entry }]) => (
             <a
               key={name}
-              href={`${libraryRepo}/tree/main/examples/starters/${name}`}
+              href={`${libraryRepo}/tree/${revision}/examples/starters/${name}`}
               rel="noreferrer"
             >
-              <span>{name === 'typescript' ? 'TypeScript' : 'React'}</span>
-              <code>{name === 'typescript' ? 'main.ts' : 'main.tsx'}</code>
+              <span>{label}</span>
+              <code>{entry}</code>
               <Icon name="arrow-right-up-line" />
             </a>
           ))}

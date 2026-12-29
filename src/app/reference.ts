@@ -48,11 +48,13 @@ export const groups = [
   'dnd',
   'async',
   'react',
+  'vue',
   'react-native',
   'devtools',
 ] as const
-export const symbols = api.slice().sort((a, b) => a.name.localeCompare(b.name, 'en'))
 export type SymbolRecord = (typeof api)[number]
+export const exportName = (item: SymbolRecord) => item.exportName ?? item.name
+export const symbols = api.slice().sort((a, b) => exportName(a).localeCompare(exportName(b), 'en'))
 export const symbolMap = new Map(symbols.map((s) => [s.name, s]))
 export const kinds = ['function', 'constant', 'interface', 'type']
 export const groupOf = (s: SymbolRecord) => s.entry.split('/')[1] ?? 'core'
@@ -66,6 +68,7 @@ export const relatedDemo = (s: SymbolRecord) =>
       dnd: 'board',
       async: 'preview',
       react: 'controlled',
+      vue: 'free',
       'react-native': 'multi',
       devtools: 'free',
     } as Record<string, string>

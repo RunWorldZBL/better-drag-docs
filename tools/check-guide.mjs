@@ -16,7 +16,7 @@ const installed = read(require.resolve('better-drag/package.json'))
 assert.equal(installed.version, artifact.version)
 assert.equal(
   blocks.install.source.replace('{version}', artifact.version),
-  `npm install better-drag@${artifact.version}`,
+  `npm install ./${artifact.filename}`,
 )
 const web = new Map()
 const native = new Map()
@@ -24,10 +24,10 @@ for (const [id, { source, language }] of Object.entries(blocks)) {
   if (id === 'install') continue
   let code = source
   if (language === 'html') {
-    const url = source.replace('{version}', installed.version).match(/<script src="([^"]+)">/)?.[1]
+    const url = source.match(/<script src="([^"]+)">/)?.[1]
     assert.equal(installed.unpkg, './dist/better-drag.min.js')
     assert.equal(installed.jsdelivr, installed.unpkg)
-    assert.equal(url, `https://unpkg.com/better-drag@${installed.version}/dist/better-drag.min.js`)
+    assert.equal(url, '/assets/better-drag.min.js')
     const browser = readFileSync(require.resolve('better-drag/dist/better-drag.min.js'), 'utf8')
     const global = new Script(`${browser}\n;BetterDrag`).runInNewContext({}, { timeout: 1000 })
     assert.equal(typeof global.drag, 'function')

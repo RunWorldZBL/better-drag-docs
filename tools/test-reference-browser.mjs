@@ -24,13 +24,14 @@ async function bundle(dir, modules) {
     export { Draggable } from 'better-drag/react'
     export { createElement } from 'react'
     export { createRoot } from 'react-dom/client'
+    export { createApp } from 'vue'
     export { flushSync } from 'react-dom'
   `,
   )
   const result = await build({
     configFile: false,
     logLevel: 'error',
-    resolve: { dedupe: ['react', 'react-dom'] },
+    resolve: { dedupe: ['react', 'react-dom', 'vue'] },
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
     build: {
       write: false,
@@ -75,6 +76,12 @@ function mount({ id, group }) {
     target = tray.firstElementChild
     cleanup.push(() => root.unmount())
     input = id === 'DraggableProps.options' ? 'ArrowDown' : 'ArrowRight'
+  } else if (group === 'vue') {
+    const app = api.createApp(sample.Tile)
+    app.mount(tray)
+    target = tray.firstElementChild
+    cleanup.push(() => app.unmount())
+    input = 'ArrowRight'
   } else if (group === 'web') {
     if (sample.bind) handle = use(sample.bind(name === 'DragGroup' ? list : card))
     else if (sample.watch) use(sample.watch(list))
@@ -227,6 +234,16 @@ async function interact(page, client, id, input) {
     assert.equal(shifted, id !== 'DragMode', id)
     if (id === 'KeyboardOptions.accelerated')
       assert.equal(await page.evaluate(() => window.exercise.target.style.translate), '24px', id)
+    if (id === 'vue-useDrag') {
+      await page.locator('.tray > div').dblclick()
+      assert.equal(await page.evaluate(() => window.exercise.target.style.translate), '', id)
+    }
+    if (id === 'DragOptionsSource') {
+      assert.equal(await page.evaluate(() => window.exercise.target.style.translate), '10px', id)
+      await page.locator('.tray > div').dblclick()
+      await page.keyboard.press('ArrowRight')
+      assert.equal(await page.evaluate(() => window.exercise.target.style.translate), '30px', id)
+    }
     if (id === 'DragBinding.current') {
       await page.getByRole('button', { name: 'Reset' }).click()
       assert.equal(await page.evaluate(() => window.exercise.target.style.translate), '', id)
@@ -453,7 +470,7 @@ async function verify(dir, modules) {
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)))
     assert.deepEqual(errors, [])
     console.log(
-      `${modules.length} Web API modules exercised serially in Chrome, including ${modules.filter((m) => m.group === 'react').length} React mounts.`,
+      `${modules.length} Web API modules exercised serially in Chrome, including ${modules.filter((m) => m.group === 'react').length} React and ${modules.filter((m) => m.group === 'vue').length} Vue mounts.`,
       counts,
     )
   } finally {
@@ -462,6 +479,12 @@ async function verify(dir, modules) {
 }
 
 await withExamples(
-  ['better-drag/web', 'better-drag/react', 'better-drag/gestures', 'better-drag/dnd'],
+  [
+    'better-drag/web',
+    'better-drag/react',
+    'better-drag/vue',
+    'better-drag/gestures',
+    'better-drag/dnd',
+  ],
   verify,
 )

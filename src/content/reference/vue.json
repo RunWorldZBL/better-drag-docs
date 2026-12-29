@@ -1,0 +1,62 @@
+{
+  "vue-useDrag": {
+    "text": [
+      "Call useDrag in setup with an element ref and optional drag options. The returned ref holds a DragController while bound and null otherwise.",
+      "在 setup 中传入元素 ref 和可选配置。绑定期间返回的 ref 指向 DragController，未绑定时为 null。",
+      "在 setup 中傳入元素 ref 和選用設定。綁定期間回傳的 ref 指向 DragController，未綁定時為 null。",
+      "setup で要素の ref と任意のオプションを渡します。戻り値の ref はバインド中は DragController、それ以外は null を保持します。",
+      "setup에서 요소 ref와 선택 옵션을 전달합니다. 반환된 ref의 값은 연결 중에는 DragController이고 그 외에는 null입니다.",
+      "Übergib in setup ein Element-Ref und optional die Einstellungen. Das zurückgegebene Ref enthält bei aktiver Bindung den DragController, sonst null.",
+      "Dans setup, passez la ref de l’élément et les options éventuelles. La ref renvoyée contient un DragController pendant la liaison, sinon null.",
+      "En setup, pasa la ref del elemento y las opciones deseadas. La ref devuelta contiene un DragController mientras haya vínculo y null en otro caso.",
+      "Em setup, passe a ref do elemento e as opções desejadas. A ref retornada contém um DragController enquanto houver vínculo e null nos demais casos.",
+      "В setup передайте ref элемента и при необходимости параметры. Возвращённый ref содержит DragController, пока элемент привязан, иначе null."
+    ],
+    "example": "import { defineComponent, h, ref } from 'vue'\nimport { useDrag } from 'better-drag/vue'\n\nexport const Tile = defineComponent({\n  setup() {\n    const tile = ref<HTMLElement | null>(null)\n    const controller = useDrag(tile, { axis: 'x' })\n    return () => h('div', {\n      ref: tile,\n      onDblclick: () => controller.value?.reset()\n    }, 'Move')\n  }\n})"
+  },
+  "vDrag": {
+    "text": [
+      "Import vDrag in script setup and use v-drag on an HTML element. WebDragOptions are optional. Unmounting destroys the controller.",
+      "在 script setup 中导入 vDrag，在 HTML 元素上使用 v-drag。可传入 WebDragOptions，卸载时自动销毁控制器。",
+      "在 script setup 匯入 vDrag，在 HTML 元素上使用 v-drag。可傳入 WebDragOptions，卸載時自動銷毀控制器。",
+      "script setup で vDrag を読み込み、HTML 要素に v-drag を指定します。WebDragOptions は任意です。アンマウント時にコントローラーを破棄します。",
+      "script setup에서 vDrag를 가져와 HTML 요소에 v-drag를 사용합니다. WebDragOptions는 선택 사항입니다. 마운트 해제 시 컨트롤러를 정리합니다.",
+      "Importiere vDrag in script setup und nutze v-drag am HTML-Element. WebDragOptions sind optional. Beim Entfernen wird der Controller freigegeben.",
+      "Importez vDrag dans script setup et utilisez v-drag sur un élément HTML. WebDragOptions est facultatif. Le démontage détruit le contrôleur.",
+      "Importa vDrag en script setup y usa v-drag en un elemento HTML. Puedes pasar WebDragOptions. Al desmontar se destruye el controlador.",
+      "Importe vDrag em script setup e use v-drag em um elemento HTML. WebDragOptions é opcional. A desmontagem destrói o controlador.",
+      "Импортируйте vDrag в script setup и примените v-drag к HTML-элементу. Можно передать WebDragOptions. При размонтировании контроллер удаляется."
+    ],
+    "example": "import { defineComponent, h, withDirectives } from 'vue'\nimport { vDrag } from 'better-drag/vue'\n\nexport const Tile = defineComponent({\n  setup() {\n    return () => withDirectives(h('div', 'Move'), [[vDrag, { axis: 'x' }]])\n  }\n})"
+  },
+  "DragOptionsSource": {
+    "text": [
+      "Pass WebDragOptions, a ref or a getter to useDrag. Reactive changes update the existing controller for the same element.",
+      "向 useDrag 传入 WebDragOptions、ref 或取值函数。响应式选项变化时，同一元素会复用原控制器。",
+      "將 WebDragOptions、ref 或取值函式傳給 useDrag。響應式選項變更時，同一元素會沿用原控制器。",
+      "useDrag に WebDragOptions、ref、ゲッターのいずれかを渡します。リアクティブな変更は同じ要素のコントローラーに反映されます。",
+      "useDrag에 WebDragOptions, ref 또는 getter를 전달합니다. 반응형 옵션이 바뀌면 같은 요소의 기존 컨트롤러를 업데이트합니다.",
+      "Übergib WebDragOptions, ein Ref oder einen Getter an useDrag. Reaktive Änderungen aktualisieren den bestehenden Controller des Elements.",
+      "Passez à useDrag un objet WebDragOptions, une ref ou un getter. Les changements réactifs mettent à jour le contrôleur existant du même élément.",
+      "Pasa a useDrag un objeto WebDragOptions, una ref o un getter. Los cambios reactivos actualizan el controlador del mismo elemento.",
+      "Passe a useDrag um objeto WebDragOptions, uma ref ou um getter. Alterações reativas atualizam o controlador existente do mesmo elemento.",
+      "Передайте в useDrag объект WebDragOptions, ref или геттер. Реактивные изменения обновляют текущий контроллер того же элемента."
+    ],
+    "example": "import { defineComponent, h, ref } from 'vue'\nimport { type DragOptionsSource, useDrag } from 'better-drag/vue'\n\nexport const Tile = defineComponent({\n  setup() {\n    const tile = ref<HTMLElement | null>(null)\n    const step = ref(10)\n    const options: DragOptionsSource = () => ({ keyboard: { step: step.value } })\n    useDrag(tile, options)\n    return () => h('div', { ref: tile, onDblclick: () => { step.value = 20 } }, 'Move')\n  }\n})"
+  },
+  "useDragEffect": {
+    "text": [
+      "Pass an element ref and a setup function. After render, setup receives the element and returns a cleanup function that runs on target change or unmount.",
+      "传入元素 ref 和 setup 函数。渲染后，setup 接收元素并返回清理函数。更换目标或卸载时执行清理。",
+      "傳入元素 ref 和 setup 函式。算繪後，setup 接收元素並回傳清理函式。更換目標或卸載時執行清理。",
+      "要素の ref と setup 関数を渡します。描画後に setup が要素を受け取り、対象の変更時やアンマウント時に実行する解除関数を返します。",
+      "요소 ref와 setup 함수를 전달합니다. 렌더링 후 setup은 요소를 받아 대상이 바뀌거나 마운트가 해제될 때 실행할 정리 함수를 반환합니다.",
+      "Übergib ein Element-Ref und eine Funktion setup. Nach dem Rendern erhält setup das Element und gibt eine Funktion zum Aufräumen bei Zielwechsel oder Entfernen zurück.",
+      "Passez la ref de l’élément et une fonction setup. Après le rendu, setup reçoit l’élément et renvoie une fonction de nettoyage exécutée au changement de cible ou au démontage.",
+      "Pasa la ref del elemento y una función setup. Tras el renderizado, setup recibe el elemento y devuelve una función de limpieza que se ejecuta al cambiar de destino o desmontar.",
+      "Passe a ref do elemento e uma função setup. Após a renderização, setup recebe o elemento e retorna uma função de limpeza executada na troca de alvo ou na desmontagem.",
+      "Передайте ref элемента и функцию setup. После отрисовки setup получает элемент и возвращает функцию очистки, которая запускается при смене цели или размонтировании."
+    ],
+    "example": "import { defineComponent, h, ref } from 'vue'\nimport { drag } from 'better-drag/web'\nimport { useDragEffect } from 'better-drag/vue'\n\nexport const Tile = defineComponent({\n  setup() {\n    const tile = ref<HTMLElement | null>(null)\n    useDragEffect(tile, element => {\n      const controller = drag(element, { axis: 'x' })\n      return () => controller.destroy()\n    })\n    return () => h('div', { ref: tile }, 'Move')\n  }\n})"
+  }
+}

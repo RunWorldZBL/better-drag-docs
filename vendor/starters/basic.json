@@ -1,0 +1,19 @@
+{
+  "revision": "d7ff3bd0171bf9d746a4208df17407e1d5853dd7",
+  "projects": {
+    "typescript": {
+      "label": "TypeScript",
+      "version": "6.0.3",
+      "entry": "main.ts",
+      "filename": "better-drag-typescript-starter-1.1.0-dev.0.zip",
+      "sha256": "fbb9186fc000e2dac73d13d6a667afcbc0e1133036a7eb0aa9b1c3efb0b65d2a"
+    },
+    "react": {
+      "label": "React",
+      "version": "19.3.1",
+      "entry": "main.tsx",
+      "filename": "better-drag-react-starter-1.1.0-dev.0.zip",
+      "sha256": "d8c23686a2dd45d8d90350ccebe96b9d3268627b2a3dced23f5c9bbd6c1625d9"
+    }
+  }
+}

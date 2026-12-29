@@ -6,7 +6,10 @@
       {
         "id": "setup",
         "title": "使用 npm 安裝",
-        "text": ["在專案的 `package.json` 所在目錄執行下列指令，安裝與範例相同的版本。"],
+        "text": [
+          "範例使用預覽版 `1.1.0-dev.0`。僅完整網站提供下載。請將下載的套件放在 `package.json` 所在目錄。",
+          "預覽版尚未發布。npm 正式版 `1.0.0` 不含 `better-drag/vue`。"
+        ],
         "code": "install"
       },
       {
@@ -20,9 +23,9 @@
       },
       {
         "id": "script",
-        "title": "直接載入指令碼或使用 CDN",
+        "title": "載入本機指令碼",
         "text": [
-          "下方範例從指定版本的 CDN 網址載入 `BetterDrag`。若要自行提供檔案，請將 `dist/better-drag.min.js` 複製到 `/assets` 目錄，再將 `src` 改為本機路徑。"
+          "將 `node_modules/better-drag/dist/better-drag.min.js` 複製到網站的 `/assets` 目錄。指令碼提供全域物件 `BetterDrag`。"
         ],
         "code": "script"
       }
@@ -36,15 +39,16 @@
         "id": "compatibility",
         "title": "相容性與實測版本",
         "text": [
-          "核心沒有執行期相依套件。下表列出瀏覽器實測版本，React Native 僅檢查型別。",
-          "選擇入門專案，解壓縮後在專案目錄執行 `npm ci` 和 `npm run dev`。"
+          "核心沒有執行期依賴。下表是 `1.1.0-dev.0` 的瀏覽器實測記錄，React Native 僅做型別檢查。",
+          "完整網站的入門專案 ZIP 都包含 `1.1.0-dev.0` 本機套件。解壓縮後在專案目錄執行 `npm ci` 和 `npm run dev`。"
         ]
       },
       {
         "id": "vue",
         "title": "Vue 3",
         "text": [
-          "實驗室的 Vue 範例直接使用 Web API。若要使用組合式函式 `useDrag` 或指令 `v-drag`，請選擇附有 `@better-drag/vue` (Vue `^3.5.0`) 的入門專案。這個預覽套件尚未發布到 npm。從原始碼執行時請先依 README 建置。"
+          "在 Vue `^3.5.0` 中，從 `better-drag/vue` 匯入 `useDrag` 取得控制器，或匯入 `vDrag` 在 HTML 元素上使用 `v-drag`。",
+          "`DragOptionsSource` 接受選項物件、ref 或取值函式。實驗室範例以 `useDragEffect` 綁定元素，在元素更換或卸載時清理。"
         ]
       },
       {

@@ -26,7 +26,7 @@ node tests/mobile-web/android/performance.mjs "$serial" dist
 adb -s "$serial" emu kill
 ```
 
-最后一个参数是站点根目录，默认 `dist`。并行构建时请传入独立副本。脚本核对 `versions.json` 首条记录和该版 `release.json`。仅在专用模拟器上安装测试包 `org.betterdrag.mobileweb`，遇到同名包会停止。Vite 预览只监听回环地址，ADB 为该实例分配临时端口。正常退出或断言失败时会关闭调试连接、移除端口转发、卸载测试包和关闭预览服务。截图、测试 APK 和编译中间文件保存在被忽略的 `.local/mobile-web-android/`，重跑会覆盖同名截图。
+最后一个参数是站点根目录，默认 `dist`。并行构建时请传入独立副本。脚本核对 `versions.json` 中的最高版本记录和该版 `release.json`。仅在专用模拟器上安装测试包 `org.betterdrag.mobileweb`，遇到同名包会停止。Vite 预览只监听回环地址，ADB 为该实例分配临时端口。正常退出或断言失败时会关闭调试连接、移除端口转发、卸载测试包和关闭预览服务。截图、测试 APK 和编译中间文件保存在被忽略的 `.local/mobile-web-android/`，重跑会覆盖同名截图。
 
 ## 本机测试交互
 

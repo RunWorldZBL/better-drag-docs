@@ -60,7 +60,7 @@ function Bundles() {
   const list = Object.entries(release.sizes).sort((a, b) => a[1].gzip - b[1].gzip)
   const largest = Math.max(...list.map(([, s]) => s.gzip))
   const label = words[route.locale].compare + ' · gzip (B)'
-  const { before, after } = measures.versions
+  const { before } = measures.versions
   const previous: Record<string, number> = measures.previousGzip
   const bytes = (n: number) => n.toLocaleString(route.locale)
   const size = (bytes: number) =>
@@ -95,7 +95,7 @@ function Bundles() {
         <summary>{label}</summary>
         <Table
           name={label}
-          head={[t('perf.metrics'), before.version, after.version, 'Δ (B)']}
+          head={[t('perf.metrics'), before.version, release.version, 'Δ (B)']}
           rows={list.map(([name, sizes]) => {
             const old = previous[name]
             const delta = old === undefined ? undefined : sizes.gzip - old
@@ -289,7 +289,7 @@ export function Performance() {
             <Code
               language="sh"
               source={
-                'node tools/soak.mjs\nCHECK_SOAK_REPORT=1 node --test tests/performance/soak.test.mjs'
+                'node tools/soak.ts\nCHECK_SOAK_REPORT=1 node --test tests/performance/soak.test.ts'
               }
             />
             <a className="button small" href={soakUrl} download={`soak-${measured.version}.json`}>
@@ -331,7 +331,7 @@ export function Performance() {
             <Code
               language="sh"
               source={
-                './tools/dev install --frozen-lockfile\nnode tools/benchmark.mjs\nnode --test tests/performance/report.test.mjs'
+                './tools/dev install --frozen-lockfile\nnode tools/benchmark.ts\nnode --test tests/performance/report.test.ts'
               }
             />
             <h3>{labels.details}</h3>

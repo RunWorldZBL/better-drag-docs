@@ -1139,6 +1139,18 @@
     ]
   },
   {
+    "name": "DragOptionsSource",
+    "kind": "type",
+    "entry": "better-drag/vue",
+    "via": [
+      "better-drag/vue"
+    ],
+    "definition": "type DragOptionsSource = WebDragOptions | Readonly<Ref<WebDragOptions>> | (() => WebDragOptions)",
+    "description": "",
+    "parent": [],
+    "members": []
+  },
+  {
     "name": "DragPhase",
     "kind": "type",
     "entry": "better-drag/core",
@@ -4370,6 +4382,18 @@
     "members": []
   },
   {
+    "name": "useDragEffect",
+    "kind": "function",
+    "entry": "better-drag/vue",
+    "via": [
+      "better-drag/vue"
+    ],
+    "definition": "function useDragEffect(target: Readonly<Ref<HTMLElement | null | undefined>>, setup: (element: HTMLElement) => () => void): void",
+    "description": "Mount a custom gesture binding after render. Clean up before changing targets and on unmount. Reading reactive state in setup does not rebind the element.",
+    "parent": [],
+    "members": []
+  },
+  {
     "name": "useNativeDrag",
     "kind": "function",
     "entry": "better-drag/react-native",
@@ -4452,6 +4476,18 @@
     ]
   },
   {
+    "name": "vDrag",
+    "kind": "constant",
+    "entry": "better-drag/vue",
+    "via": [
+      "better-drag/vue"
+    ],
+    "definition": "vDrag: ObjectDirective<HTMLElement, WebDragOptions | undefined>",
+    "description": "Apply v-drag to a native HTML element, with or without WebDragOptions.",
+    "parent": [],
+    "members": []
+  },
+  {
     "name": "virtualIndex",
     "kind": "function",
     "entry": "better-drag/dnd/model",
@@ -4462,6 +4498,19 @@
     ],
     "definition": "function virtualIndex(offset: number, count: number, size: VirtualSize): number",
     "description": "Nearest absolute gap, including offscreen rows. Measured offsets use binary search.",
+    "parent": [],
+    "members": []
+  },
+  {
+    "name": "vue-useDrag",
+    "exportName": "useDrag",
+    "kind": "function",
+    "entry": "better-drag/vue",
+    "via": [
+      "better-drag/vue"
+    ],
+    "definition": "function useDrag(target: Readonly<Ref<HTMLElement | null | undefined>>, options?: DragOptionsSource): Readonly<Ref<DragController | null>>",
+    "description": "Attach in setup. The shallow ref changes only when the target attaches or detaches.",
     "parent": [],
     "members": []
   }

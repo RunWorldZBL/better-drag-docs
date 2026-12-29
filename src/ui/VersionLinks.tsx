@@ -7,19 +7,20 @@ import {
   useSite,
   versionTarget,
 } from '../app/context.tsx'
-import { isVersion } from '../app/version.ts'
+import { stableVersion } from '../app/package-source.ts'
+import { isVersion, newestReleaseFirst } from '../app/version.ts'
 import { Icon } from './Icon.tsx'
 
 type Version = { version: string; revision: string }
 const current = { version: release.version, revision: release.revision }
-// The verified archive list is known at build time, while /versions.json
-// remains authoritative for ordering and for updates to older deployments.
+// The shared index puts stable first for 1.0.0. Keep the newest version
+// first in the preview, including when the network index is unavailable.
 const archives =
   publicPreview || (import.meta.env.DEV && !import.meta.env.SSR)
     ? []
     : Object.values(import.meta.glob<Version>('../../archives/*.json', { eager: true }))
         .filter((item) => item.version !== current.version)
-        .sort((a, b) => b.version.localeCompare(a.version, 'en', { numeric: true }))
+        .sort(newestReleaseFirst)
 let request: Promise<Version[]> | undefined
 function getVersions() {
   if (import.meta.env.DEV) return Promise.resolve([current])
@@ -41,7 +42,7 @@ function getVersions() {
         )
       )
         throw Error('revision')
-      return versions
+      return versions.sort(newestReleaseFirst)
     })
     .catch(() => {
       request = undefined
@@ -73,7 +74,7 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
   }, [])
   return (
     <div className="version-list" aria-busy={!list && archives.length > 0}>
-      {(list ?? [current]).map(({ version, revision }, i) => {
+      {(list ?? [current]).map(({ version, revision }) => {
         const active = version === release.version
         const { url, hash, fallback } = versionTarget(
           index ? { page: 'guide', id: 'start', locale: route.locale } : route,
@@ -90,7 +91,14 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
             <span>
               <strong>v{version}</strong>
               <small>
-                {t(i === 0 ? 'versions.latest' : 'versions.archive')} · {revision.substring(0, 8)}
+                {t(
+                  version === stableVersion
+                    ? 'versions.latest'
+                    : active
+                      ? 'versions.preview'
+                      : 'versions.archive',
+                )}{' '}
+                · {revision.substring(0, 8)}
               </small>
               {!index && fallback && (
                 <small>

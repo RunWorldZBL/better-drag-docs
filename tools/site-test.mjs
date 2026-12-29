@@ -699,7 +699,7 @@ test('a reader can open a localized guide, copy the installation line, jump to a
   await page.locator('.code-sample button').first().click()
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
-    `npm install better-drag@${pin.version}`,
+    `npm install ./${pin.filename}`,
   )
   await page.locator('[data-action="language"]').click()
   await page.locator('[data-language="zh-CN"]').click()
@@ -772,6 +772,7 @@ test('Vue 3 follows phone settings through copy and download without preloading 
   )
   const snippet = await sample.locator('pre').first().textContent()
   assert.match(snippet, /from 'vue'/)
+  assert.match(snippet, /from 'better-drag\/vue'/)
   assert.match(snippet, /axis: "x"/)
   await sample.locator('summary').tap()
   await sample.locator('.code-sample').nth(1).waitFor()
@@ -794,6 +795,7 @@ test('Vue 3 follows phone settings through copy and download without preloading 
   const files = unzipSync(readFileSync(await zip.path()))
   assert.match(strFromU8(files['src/main.ts']), /axis: "x"/)
   assert.match(strFromU8(files['src/main.ts']), /from 'vue'/)
+  assert.match(strFromU8(files['src/main.ts']), /from 'better-drag\/vue'/)
   await shot(page, 'lab-vue-phone')
 })
 
@@ -2263,6 +2265,15 @@ test('bundle comparison includes the size cost of the two changes', async (t) =>
   const panel = page.locator('#bundles details')
   assert.equal(await panel.count(), 1)
   await panel.locator('summary').tap()
+  assert.match(await panel.innerText(), /1\.1\.0-dev\.0/)
+  const vue = panel
+    .locator('tr')
+    .filter({ has: page.getByRole('rowheader', { name: './vue', exact: true }) })
+  assert.deepEqual(await vue.locator('td').allTextContents(), [
+    '—',
+    pin.sizes['./vue'].gzip.toLocaleString('en'),
+    '—',
+  ])
   for (const name of ['./gestures', './dnd', './core']) {
     const cells = await panel
       .locator('tr')
@@ -2353,7 +2364,7 @@ test('localized version searches open the matching changes and private migration
     for (const [section, term, expected] of [
       ['changes', 'pointercancel', copy.releaseChanges],
       ['changes', labels['versions.stable'], copy.stableChanges],
-      ['migration', labels['versions.migration'], copy.upgradeFromDev4],
+      ['migration', labels['versions.migration'], copy.upgradeFromStable],
     ]) {
       await page.keyboard.press('Control+k')
       await page.locator('dialog.search input[type=search]').fill(term)

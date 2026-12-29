@@ -1,5 +1,13 @@
 import { publicPreview, release, useSite } from '../app/context.tsx'
-import { articles, guideLinks, localPackage, snippet, topic, topics } from '../app/data.ts'
+import {
+  articles,
+  guideLinks,
+  localPackage,
+  snippet,
+  stableInstall,
+  topic,
+  topics,
+} from '../app/data.ts'
 import { npmPackage, packageName, registryArchive } from '../app/package-source.ts'
 import entries from '../generated/links.json'
 import { Code } from '../ui/Code.tsx'
@@ -28,15 +36,21 @@ function Text({ value }: { value: string }) {
       {Array.from(value.matchAll(/`([^`]+)`|[^`]+/g), (match) => {
         const piece = match[1]
         if (!piece) return match[0]
-        const name =
+        const token =
           piece
             .replace(/\([^)]*\)$/, '')
             .split('.')
             .at(-1) ?? piece
+        const name =
+          route.id === 'frameworks' && token === 'useDrag'
+            ? 'vue-useDrag'
+            : token === 'v-drag'
+              ? 'vDrag'
+              : token
         const type = targets.find((target) => symbols[target]?.includes(name))
         const url =
-          route.id === 'frameworks' && name === 'useDrag'
-            ? undefined
+          piece === 'better-drag/vue'
+            ? `${link('api')}#module-vue`
             : Object.hasOwn(symbols, name)
               ? link('api', name)
               : type
@@ -51,6 +65,36 @@ function Text({ value }: { value: string }) {
         )
       })}
     </p>
+  )
+}
+function Installation({ text }: { text: string[] }) {
+  const { t } = useSite()
+  const [preview, stable] = text
+  const local = snippet('install')
+  return (
+    <>
+      {preview && <Text value={preview} />}
+      {local && (
+        <>
+          <a className="text-link" {...localPackage}>
+            <Icon name="download-line" /> {release.filename}
+          </a>
+          <Code {...local} title={t('versions.preview')} />
+        </>
+      )}
+      {stable && <Text value={stable} />}
+      <div className="button-row">
+        <a className="text-link" {...npmPackage}>
+          npm · {packageName} <Icon name="arrow-right-up-line" />
+        </a>
+        {publicPreview && (
+          <a className="text-link" {...registryArchive}>
+            <Icon name="download-line" /> {t('versions.package')}
+          </a>
+        )}
+      </div>
+      <Code title={t('versions.stable')} source={stableInstall} language="sh" />
+    </>
   )
 }
 export function GuidePage() {
@@ -90,7 +134,7 @@ export function GuidePage() {
   return (
     <Reading nav={nav} contents={toc} activeId={current}>
       <PageTitle section={t('nav.guide')} title={article.title} summary={article.summary} />
-      {publicPreview && (current === 'react' || current === 'native') && (
+      {(current === 'react' || current === 'native' || current === 'frameworks') && (
         <a className="text-link" href={`${link('guide', 'start')}#setup`}>
           {t('guide.start')} · v{release.version} <Icon name="arrow-right-line" />
         </a>
@@ -112,28 +156,23 @@ export function GuidePage() {
         </a>
       </div>
       {article.sections.map((s) => {
-        const sample = s.code ? snippet(s.code) : null
+        const sample = s.code && s.code !== 'install' ? snippet(s.code) : null
         return (
           <section key={s.id} id={s.id} className="guide-section">
             <h2>
               <a href={`#${s.id}`}>{s.title}</a>
             </h2>
-            {s.text.map((line) => (
-              <Text value={line} key={line} />
-            ))}
-            {current === 'start' && s.id === 'setup' ? (
-              <div className="button-row">
-                <a className="text-link" {...npmPackage}>
-                  npm · {packageName} <Icon name="arrow-right-up-line" />
-                </a>
-                <a className="text-link" {...(publicPreview ? registryArchive : localPackage)}>
-                  <Icon name="download-line" />{' '}
-                  {publicPreview ? t('versions.package') : release.filename}
-                </a>
-              </div>
-            ) : null}
-            {current === 'frameworks' && <FrameworkSection id={s.id} />}
-            {sample ? <Code {...sample} /> : null}
+            {s.code === 'install' ? (
+              <Installation text={s.text} />
+            ) : (
+              <>
+                {s.text.map((line) => (
+                  <Text value={line} key={line} />
+                ))}
+                {current === 'frameworks' && <FrameworkSection id={s.id} />}
+                {sample ? <Code {...sample} /> : null}
+              </>
+            )}
           </section>
         )
       })}

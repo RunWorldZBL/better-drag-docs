@@ -150,6 +150,7 @@
     "onSnapStart",
     "onChange"
   ],
+  "DragOptionsSource": [],
   "DragPhase": [],
   "DragPlugin": [
     "name",
@@ -561,6 +562,7 @@
   "treeDepth": [],
   "treeRange": [],
   "useDrag": [],
+  "useDragEffect": [],
   "useNativeDrag": [
     "bind",
     "style",
@@ -573,5 +575,7 @@
     "bind",
     "cancel"
   ],
-  "virtualIndex": []
+  "vDrag": [],
+  "virtualIndex": [],
+  "vue-useDrag": []
 }

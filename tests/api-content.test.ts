@@ -57,13 +57,13 @@ test('each public symbol and own member has one ten-language entry in its module
 })
 
 test('every example is a complete module with the documented API, including its inline excerpt', () => {
-  for (const { name, entry, members } of api) {
+  for (const { name, exportName, entry, members } of api) {
     for (const field of ['', ...members.map((member) => member.name)]) {
       const id = field ? `${name}.${field}` : name
       const note = notes.get(id)
       assert.ok(note, id)
       assert.ok(note.example.includes(`from '${entry}'`), id)
-      assert.match(note.example, new RegExp(`\\b${name}\\b`), id)
+      assert.match(note.example, new RegExp(`\\b${exportName ?? name}\\b`), id)
       assert.doesNotMatch(note.example, /@ts-|\bany\b|\bas unknown\b/, id)
       if (field) {
         assert.ok(note.concise?.trim(), id)

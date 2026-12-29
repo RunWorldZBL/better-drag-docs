@@ -7,7 +7,8 @@
         "id": "setup",
         "title": "Installer avec npm",
         "text": [
-          "Dans le dossier qui contient le fichier `package.json` de votre projet, exécutez cette commande pour installer la version des exemples."
+          "Les exemples utilisent la préversion `1.1.0-dev.0`. Placez le paquet à côté de `package.json`. Seul le site complet propose le téléchargement.",
+          "La préversion reste inédite. La version stable `1.0.0` sur npm ne contient pas `better-drag/vue`."
         ],
         "code": "install"
       },
@@ -22,9 +23,9 @@
       },
       {
         "id": "script",
-        "title": "Charger un script ou utiliser un CDN",
+        "title": "Charger un script local",
         "text": [
-          "Cet exemple charge `BetterDrag` depuis un CDN en précisant la version dans l’URL. Pour héberger le script, copiez `dist/better-drag.min.js` dans `/assets` et indiquez le chemin local dans `src`."
+          "Copiez `node_modules/better-drag/dist/better-drag.min.js` dans `/assets` sur votre site. Le script expose `BetterDrag`."
         ],
         "code": "script"
       }
@@ -38,15 +39,16 @@
         "id": "compatibility",
         "title": "Compatibilité et versions testées",
         "text": [
-          "Le cœur fonctionne sans dépendance à l’exécution. Ces versions ont été testées dans le navigateur. Pour React Native, seuls les types ont été vérifiés.",
-          "Décompressez le projet et exécutez `npm ci` puis `npm run dev` dans son dossier."
+          "Le cœur n’a aucune dépendance à l’exécution. Le tableau indique les tests dans le navigateur pour `1.1.0-dev.0`. Pour React Native, seuls les types ont été vérifiés.",
+          "Chaque ZIP de démarrage du site complet inclut le paquet local `1.1.0-dev.0`. Décompressez-le, puis exécutez `npm ci` et `npm run dev`."
         ]
       },
       {
         "id": "vue",
         "title": "Vue 3",
         "text": [
-          "Les exemples Vue du labo utilisent directement l’API Web. Pour le composable `useDrag` ou la directive `v-drag`, le projet inclut `@better-drag/vue` (Vue `^3.5.0`). Cette préversion reste inédite sur npm. Depuis les sources, suivez d’abord les étapes de compilation du README."
+          "Avec Vue `^3.5.0`, importez depuis `better-drag/vue` la fonction `useDrag` pour obtenir un contrôleur ou `vDrag` pour utiliser `v-drag` sur un élément HTML.",
+          "`DragOptionsSource` accepte des options, une ref ou un getter. Dans le labo, `useDragEffect` lie l’élément et libère les ressources à son remplacement ou au démontage."
         ]
       },
       {

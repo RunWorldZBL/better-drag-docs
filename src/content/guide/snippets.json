@@ -1,7 +1,7 @@
 {
   "install": {
     "language": "sh",
-    "source": "npm install better-drag@{version}"
+    "source": "npm install ./better-drag-{version}.tgz"
   },
   "web": {
     "language": "ts",
@@ -9,7 +9,7 @@
   },
   "script": {
     "language": "html",
-    "source": "<button id=\"tile\">Move</button>\n<script src=\"https://unpkg.com/better-drag@{version}/dist/better-drag.min.js\"></script>\n<script>\n  const tile = document.getElementById('tile')\n  if (tile) BetterDrag.drag(tile)\n</script>"
+    "source": "<button id=\"tile\">Move</button>\n<script src=\"/assets/better-drag.min.js\"></script>\n<script>\n  const tile = document.getElementById('tile')\n  if (tile) BetterDrag.drag(tile)\n</script>"
   },
   "react": {
     "language": "tsx",

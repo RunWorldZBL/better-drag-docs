@@ -48,3 +48,34 @@ test('symbol routes round-trip even on a case-insensitive static host', () => {
   })
   assert.equal(new Set(paths).size, api.length)
 })
+
+test('Vue and React useDrag have separate routes and retain the actual public declarations', () => {
+  const api = JSON.parse(readFileSync('src/generated/api.json', 'utf8')) as {
+    name: string
+    exportName?: string
+    entry: string
+    definition: string
+  }[]
+  const vue = api.filter((s) => s.entry === 'better-drag/vue')
+  assert.deepEqual(vue.map((s) => s.exportName ?? s.name).sort(), [
+    'DragOptionsSource',
+    'useDrag',
+    'useDragEffect',
+    'vDrag',
+  ])
+  assert.equal(api.find((s) => s.name === 'useDrag')?.entry, 'better-drag/react')
+  const signature = (name: string) => vue.find((s) => s.name === name)?.definition ?? ''
+  assert.match(
+    signature('vue-useDrag'),
+    /function useDrag\(target: Readonly<Ref<HTMLElement \| null \| undefined>>, options\?: DragOptionsSource\): Readonly<Ref<DragController \| null>>/,
+  )
+  assert.match(
+    signature('useDragEffect'),
+    /setup: \(element: HTMLElement\) => \(\) => void\): void/,
+  )
+  assert.match(signature('vDrag'), /ObjectDirective<HTMLElement, WebDragOptions \| undefined>/)
+  assert.match(
+    signature('DragOptionsSource'),
+    /WebDragOptions \| Readonly<Ref<WebDragOptions>> \| \(\(\) => WebDragOptions\)/,
+  )
+})

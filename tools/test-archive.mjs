@@ -133,13 +133,21 @@ test('promoting dev.4 permits only the release version and the project homepage'
 })
 
 test('a stable package must preserve every tested file, size and raw report', async () => {
-  const { verifyPromotion } = await import('./promotion.mjs')
+  const { verifyPromotion, stablePackage } = await import('./promotion.mjs')
+  const { pin, bytes } = stablePackage()
+  verifyPromotion(pin, bytes)
+  assert.throws(() => verifyPromotion({ ...pin, dirty: true }, bytes))
+})
+
+test('Vue extends the tested Web build only through its optional entry', async () => {
+  const { verifyVuePreview } = await import('./promotion.mjs')
   const { json } = await import('./archives.mjs')
   const pin = json('vendor/artifact.json')
   const bytes = readFileSync(json('package.json').devDependencies['better-drag'].slice(5))
-  verifyPromotion(pin, bytes)
+  verifyVuePreview(pin, bytes)
   for (const change of [
-    { revision: '0'.repeat(40) },
+    { entries: {} },
+    { revision: 'invalid' },
     { name: 'different-project' },
     { filename: 'better-drag-1.0.1.tgz' },
     { dirty: true },
@@ -148,5 +156,5 @@ test('a stable package must preserve every tested file, size and raw report', as
     { soak: 'f'.repeat(64) },
     { comparisons: { ...pin.comparisons, display: 'f'.repeat(64) } },
   ])
-    assert.throws(() => verifyPromotion({ ...pin, ...change }, bytes))
+    assert.throws(() => verifyVuePreview({ ...pin, ...change }, bytes))
 })

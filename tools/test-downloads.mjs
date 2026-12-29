@@ -207,6 +207,12 @@ async function rebuild(dir, list, filename, variants) {
       ),
       `${target} builds the extracted tgz`,
     )
+    const bundledModules = chunks.flatMap((chunk) => Object.keys(chunk.modules))
+    assert.equal(
+      bundledModules.some((path) => path.includes('/@vue/runtime-core/')),
+      format === 'vue',
+      `${target} should only bundle the Vue runtime for Vue examples`,
+    )
     if (['free', 'ring', 'transform', 'tree', 'orbit'].includes(id)) {
       const page = await browser.newPage()
       page.on('pageerror', (e) => errors.push(e.message))
@@ -400,7 +406,11 @@ try {
       assert.equal(pkg.dependencies.react, undefined)
       assert.match(strFromU8(files['LICENSE.txt']), /Evan\) You/)
       assert.match(full, /from 'vue'/)
-      assert.match(source, /from 'vue'/)
+      assert.match(source, /from 'better-drag\/vue'/)
+      for (const entry of [full, strFromU8(files['src/main.ts'])]) {
+        assert.match(entry, /import { useDragEffect } from 'better-drag\/vue'/)
+        assert.match(entry, /useDragEffect\(host, start\)/)
+      }
       if (getDemo(id).module !== 'motion') assert.equal(strFromU8(files['src/main.ts']), source)
       assert.equal(language, 'ts')
     } else assert.equal(language, format === 'react' ? 'tsx' : format)
@@ -446,7 +456,11 @@ try {
         window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })),
       )
       assert.ok(await mounted.count(), 'Retained for back/forward navigation')
-      await offline.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
+      const children = await offline.locator('#app > div').evaluate((host) => {
+        window.dispatchEvent(new PageTransitionEvent('pagehide'))
+        return host.childElementCount
+      })
+      assert.equal(children, 0, `${id} must dispose the demo inside the detached Vue host`)
       assert.equal(await offline.locator('#app *').count(), 0, id)
     }
     assert.deepEqual(errors, [])

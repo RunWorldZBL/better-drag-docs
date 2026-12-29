@@ -12,8 +12,8 @@ import {
   release,
   type Translate,
 } from './context.tsx'
-import { articles, snippet, topics } from './data.ts'
-import { describe, notes, symbols } from './reference.ts'
+import { articles, snippet, stableInstall, topics } from './data.ts'
+import { describe, exportName, notes, symbols } from './reference.ts'
 import { releaseNotes } from './release-notes.ts'
 
 import { normalize, type SearchItem } from './search-query.ts'
@@ -61,7 +61,11 @@ export function createIndex(locale: Locale, t: Translate) {
         section.id,
         section.title,
         doc.title,
-        [...section.text, section.code ? snippet(section.code)?.source : ''].join(' '),
+        [
+          ...section.text,
+          section.code ? snippet(section.code)?.source : '',
+          section.code === 'install' ? stableInstall : '',
+        ].join(' '),
       )
   }
   for (const id of ids) {
@@ -84,7 +88,9 @@ export function createIndex(locale: Locale, t: Translate) {
       'api',
       s.name,
       '',
-      s.name,
+      exportName(s) === 'useDrag'
+        ? `useDrag · ${s.entry.endsWith('/vue') ? 'Vue' : 'React'}`
+        : exportName(s),
       describe(s.name, locale, s.description),
       [s.entry, s.definition, notes[s.name]?.example].join(' '),
     )

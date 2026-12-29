@@ -4,6 +4,7 @@ import { once } from 'node:events'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { setTimeout as wait } from 'node:timers/promises'
 import { preview } from 'vite'
+import { newestReleaseFirst } from '../../../src/app/version.ts'
 
 const serial = process.argv[2]
 const work = '.local/mobile-web-android'
@@ -75,7 +76,9 @@ export async function open(test, { screenshots = work } = {}) {
   assert.match(adb('emu', 'avd', 'name').toString(), /^BetterDrag[_-]/)
   assert.equal(shell('getprop', 'sys.boot_completed'), '1')
   assert.equal(shell('pm', 'list', 'packages', app), '', 'Use a clean dedicated emulator')
-  const [release] = JSON.parse(readFileSync(`${site}/versions.json`, 'utf8'))
+  const [release] = JSON.parse(readFileSync(`${site}/versions.json`, 'utf8')).sort(
+    newestReleaseFirst,
+  )
   const { version, revision, sha256 } = JSON.parse(
     readFileSync(`${site}/v/${release.version}/release.json`, 'utf8'),
   )

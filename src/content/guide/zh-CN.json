@@ -6,7 +6,10 @@
       {
         "id": "setup",
         "title": "使用 npm 安装",
-        "text": ["在项目的 `package.json` 所在目录运行以下命令，安装与示例相同的版本。"],
+        "text": [
+          "示例使用预览版 `1.1.0-dev.0`。仅完整站提供下载。把下载的包放在 `package.json` 所在目录。",
+          "预览版尚未发布。npm 正式版 `1.0.0` 不含 `better-drag/vue`。"
+        ],
         "code": "install"
       },
       {
@@ -20,9 +23,9 @@
       },
       {
         "id": "script",
-        "title": "直接加载脚本或使用 CDN",
+        "title": "加载本地脚本",
         "text": [
-          "下方示例从指定版本的 CDN 地址加载 `BetterDrag`。如需本地加载，将 `dist/better-drag.min.js` 复制到 `/assets` 目录，再把 `src` 改为本地路径。"
+          "把 `node_modules/better-drag/dist/better-drag.min.js` 复制到网站的 `/assets` 目录。脚本提供全局对象 `BetterDrag`。"
         ],
         "code": "script"
       }
@@ -36,15 +39,16 @@
         "id": "compatibility",
         "title": "兼容性与实测版本",
         "text": [
-          "核心零运行时依赖。下表列出本轮浏览器测试使用的版本，React Native 仅做类型检查。",
-          "选择起步项目，解压后在项目目录运行 `npm ci` 和 `npm run dev`。"
+          "核心零运行时依赖。下表是 `1.1.0-dev.0` 的浏览器实测记录，React Native 仅做类型检查。",
+          "完整站的起步项目 ZIP 均含 `1.1.0-dev.0` 本地包。解压后在项目目录运行 `npm ci` 和 `npm run dev`。"
         ]
       },
       {
         "id": "vue",
         "title": "Vue 3",
         "text": [
-          "实验室的 Vue 示例直接使用 Web API。如需组合式函数 `useDrag` 或指令 `v-drag`，请使用附带 `@better-drag/vue` (Vue `^3.5.0`) 的起步项目。这个预览包尚未发布到 npm。从源码运行请先按 README 构建。"
+          "在 Vue `^3.5.0` 中，从 `better-drag/vue` 导入 `useDrag` 获取控制器，或导入 `vDrag` 在 HTML 元素上使用 `v-drag`。",
+          "`DragOptionsSource` 接受选项对象、ref 或取值函数。实验室示例用 `useDragEffect` 绑定元素，在元素更换或卸载时清理。"
         ]
       },
       {

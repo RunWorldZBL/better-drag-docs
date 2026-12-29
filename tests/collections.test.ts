@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { collectionFallback } from '../src/app/version.ts'
+import { collectionFallback, newestVersionFirst } from '../src/app/version.ts'
 
 test('archives without recipes or showcase offer the examples landing page', () => {
   for (const page of ['recipes', 'showcase']) {
@@ -13,6 +13,17 @@ test('archives without recipes or showcase offer the examples landing page', () 
   assert.equal(collectionFallback('guide', '1.0.0-dev.1'), undefined)
   assert.equal(collectionFallback('guide', '1.0.0-dev.1', 'frameworks'), 'guide')
   assert.equal(collectionFallback('guide', '1.0.0', 'frameworks'), undefined)
+})
+
+test('archived API links never confuse the Vue composable with the React hook', () => {
+  for (const version of ['1.0.0-dev.0', '1.0.0-dev.4', '1.0.0']) {
+    for (const id of ['vue-useDrag', 'vDrag', 'DragOptionsSource', 'useDragEffect']) {
+      assert.equal(collectionFallback('api', version, id), 'api')
+      assert.equal(collectionFallback('api', '1.1.0-dev.0', id), undefined)
+    }
+    assert.equal(collectionFallback('api', version, undefined, '#module-vue'), 'api')
+    assert.equal(collectionFallback('api', version, 'useDrag'), undefined)
+  }
 })
 
 test('recipe links select the settings promised in their instructions', async () => {
@@ -83,4 +94,11 @@ test('each locale has its own navigation, recipe instructions and submission gui
     assert.match(copy[key].nestedSteps, /130/)
     assert.match(copy[key].starterSteps, /npm ci.*npm run dev/)
   }
+})
+
+test('the stable archive precedes previews of the same release', () => {
+  assert.deepEqual(
+    ['1.0.0-dev.2', '1.0.0', '1.0.0-dev.10', '1.1.0-dev.0'].sort(newestVersionFirst),
+    ['1.1.0-dev.0', '1.0.0', '1.0.0-dev.10', '1.0.0-dev.2'],
+  )
 })
