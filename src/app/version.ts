@@ -60,3 +60,7 @@ export function newestVersionFirst(a: string, b: string) {
     compare(baseA, baseB) || (preA && preB ? compare(preA, preB) : Number(!!preA) - Number(!!preB))
   )
 }
+
+export function newestReleaseFirst(a: { version: string }, b: { version: string }) {
+  return newestVersionFirst(a.version, b.version)
+}

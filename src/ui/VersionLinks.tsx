@@ -8,19 +8,19 @@ import {
   versionTarget,
 } from '../app/context.tsx'
 import { stableVersion } from '../app/package-source.ts'
-import { isVersion, newestVersionFirst } from '../app/version.ts'
+import { isVersion, newestReleaseFirst } from '../app/version.ts'
 import { Icon } from './Icon.tsx'
 
 type Version = { version: string; revision: string }
 const current = { version: release.version, revision: release.revision }
-// The verified archive list is known at build time, while /versions.json
-// remains authoritative for ordering and for updates to older deployments.
+// The shared index puts stable first for 1.0.0. Keep the newest version
+// first in the preview, including when the network index is unavailable.
 const archives =
   publicPreview || (import.meta.env.DEV && !import.meta.env.SSR)
     ? []
     : Object.values(import.meta.glob<Version>('../../archives/*.json', { eager: true }))
         .filter((item) => item.version !== current.version)
-        .sort((a, b) => newestVersionFirst(a.version, b.version))
+        .sort(newestReleaseFirst)
 let request: Promise<Version[]> | undefined
 function getVersions() {
   if (import.meta.env.DEV) return Promise.resolve([current])
@@ -42,7 +42,7 @@ function getVersions() {
         )
       )
         throw Error('revision')
-      return versions
+      return versions.sort(newestReleaseFirst)
     })
     .catch(() => {
       request = undefined

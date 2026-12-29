@@ -12,6 +12,7 @@ import {
 } from 'node:fs'
 import { dirname } from 'node:path'
 import { build, createServer } from 'vite'
+import { stableVersion } from '../src/app/package-source.ts'
 import {
   entries,
   fileHash,
@@ -470,6 +471,9 @@ try {
   const versions = pages
     ? [{ version, revision: pin.revision, sha256: pin.sha256 }]
     : restoreArchives(stage, pin)
+  // The immutable 1.0.0 client labels index zero as the latest stable release.
+  const stable = versions.findIndex((entry) => entry.version === stableVersion)
+  if (stable > 0) versions.unshift(...versions.splice(stable, 1))
   if (pages) write(`${stage}/.nojekyll`, '')
   write(`${stage}/versions.json`, `${JSON.stringify(versions, null, 2)}\n`)
   execFileSync(process.execPath, ['tools/test-static.mjs', stage, mount], { stdio: 'inherit' })

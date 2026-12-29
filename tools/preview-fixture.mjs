@@ -3,8 +3,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { newestReleaseFirst } from '../src/app/version.ts'
 
-export const versions = JSON.parse(readFileSync('dist/versions.json', 'utf8'))
+export const versions = JSON.parse(readFileSync('dist/versions.json', 'utf8')).sort(
+  newestReleaseFirst,
+)
 export const current = versions[0]
 export async function startBrowser(engine = chromium) {
   const server = await preview({ logLevel: 'error', preview: { host: '127.0.0.1', port: 0 } })

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { normalize } from '../src/app/search-query.ts'
+import { newestReleaseFirst } from '../src/app/version.ts'
 import { fileHash } from './archives.mjs'
 import { regions } from './font-text.mjs'
 import { verifyVuePreview } from './promotion.mjs'
@@ -50,7 +51,9 @@ const sources = new Set([
   `${library}/tree/${pin.revision}`,
   ...Object.values(measured).map(({ revision }) => `${library}/commit/${revision}`),
 ])
-const versions = json(join(output, 'versions.json'))
+const catalog = json(join(output, 'versions.json'))
+if (!mount) assert.equal(catalog[0].version, '1.0.0', 'Archive labels the first entry as stable')
+const versions = catalog.toSorted(newestReleaseFirst)
 const simulatorChecks = json('src/content/simulator-checks.json')
 const reports = json('src/content/performance.json')
 const versionNotes = json('src/content/versions.json')
