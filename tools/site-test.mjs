@@ -5,6 +5,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { chromium } from 'playwright-core'
 import { PNG } from 'pngjs'
 import { createServer } from 'vite'
+import { browserScript } from './promotion.mjs'
 
 const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
 const route = (path) => `/v/${pin.version}/${path}`
@@ -1047,6 +1048,16 @@ test('performance explains simulation and links to verifiable package details at
   const page = await visit(t, route('en/performance/'))
   assert.equal(await page.locator('h1').innerText(), 'Performance and compatibility')
   assert.equal(await page.locator('[data-bundle]').count(), Object.keys(pin.sizes).length)
+  assert.equal(
+    await page.locator('[data-package-bytes]').getAttribute('data-package-bytes'),
+    String(pin.packageBytes),
+  )
+  for (const key of ['./core', './web', './react', './vue', './full']) {
+    assert.equal(
+      await page.locator(`[data-entry-size="${key}"] dd`).getAttribute('title'),
+      `${pin.sizes[key].gzip} B`,
+    )
+  }
   assert.ok((await page.getByText('120 Hz', { exact: true }).count()) > 0)
   assert.match(await page.locator('main').innerText(), /physical 120 Hz display/)
   await shot(page, 'performance')
@@ -1691,7 +1702,7 @@ test('the copied async guide restores the original preview on Escape', async (t)
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   })
   await page.setContent('<button style="width:60px;height:60px">Move</button><output>0</output>')
-  await page.addScriptTag({ path: 'node_modules/better-drag/dist/better-drag.full.min.js' })
+  await page.addScriptTag({ content: browserScript('better-drag.full.min.js').toString() })
   await page.addScriptTag({
     content: `(() => {
       const exports = {}, require = () => window.BetterDrag
@@ -2207,13 +2218,14 @@ test('performance shows the measured pan change at entry and narrows the display
   assert.equal(await panel.locator('select').isVisible(), false)
 })
 
-test('the home page names its performance link and opens the paired results', async (t) => {
+test('the home page names its performance link and opens the package and entry sizes', async (t) => {
   const page = await visit(t, route('zh-CN/'), 390, 844)
   const note = page.locator('.version-note')
   assert.match(await note.innerText(), /性能/)
   await note.tap()
   await page.locator('#compare [data-case=pan]').waitFor()
-  assert.match(page.url(), /zh-CN\/performance\//)
+  await page.locator('#bundles [data-package-bytes]').waitFor()
+  assert.match(page.url(), /zh-CN\/performance\/#bundles$/)
 })
 
 test('all paired charts follow the chosen percentile, scale and workload', async (t) => {
@@ -2265,7 +2277,7 @@ test('bundle comparison includes the size cost of the two changes', async (t) =>
   const panel = page.locator('#bundles details')
   assert.equal(await panel.count(), 1)
   await panel.locator('summary').tap()
-  assert.match(await panel.innerText(), /1\.1\.0-dev\.0/)
+  assert.match(await panel.innerText(), /1\.1\.0-dev\.1/)
   const vue = panel
     .locator('tr')
     .filter({ has: page.getByRole('rowheader', { name: './vue', exact: true }) })
@@ -2364,7 +2376,7 @@ test('localized version searches open the matching changes and private migration
     for (const [section, term, expected] of [
       ['changes', 'pointercancel', copy.releaseChanges],
       ['changes', labels['versions.stable'], copy.stableChanges],
-      ['migration', labels['versions.migration'], copy.upgradeFromStable],
+      ['migration', labels['versions.migration'], copy.upgradeFromVue],
     ]) {
       await page.keyboard.press('Control+k')
       await page.locator('dialog.search input[type=search]').fill(term)

@@ -60,3 +60,19 @@ test('installed declarations and JavaScript match the files within the archive b
   const bytes = execFileSync('tar', ['-xOf', path], { maxBuffer: 10 * 1024 * 1024 })
   assert.equal(deployed.digest('hex'), createHash('sha256').update(bytes).digest('hex'))
 })
+
+test('slim preview serves standalone scripts only through the pinned repository', () => {
+  assert.equal(pin.version, '1.1.0-dev.1')
+  assert.ok(pin.packageBytes > 0 && pin.packageBytes <= 70_000)
+  const installed = read('node_modules/better-drag/package.json')
+  assert.deepEqual(installed.dependencies ?? {}, {})
+  assert.ok(!installed.unpkg && !installed.jsdelivr)
+  assert.deepEqual(
+    Object.keys(installed.exports).sort(),
+    [...Object.keys(pin.entries), './package.json'].sort(),
+  )
+  assert.equal(globSync('node_modules/better-drag/dist/**').length, 0)
+  assert.equal(Object.keys(pin.entries).length, 13)
+  for (const peer of ['vue', 'react', 'react-native'])
+    assert.equal(installed.peerDependenciesMeta[peer].optional, true)
+})

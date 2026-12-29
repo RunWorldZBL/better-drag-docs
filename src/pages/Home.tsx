@@ -12,7 +12,7 @@ export function Home() {
     <>
       <div className="hero">
         <div className="hero-copy">
-          <a className="version-note" href={link('performance')}>
+          <a className="version-note" href={`${link('performance')}#bundles`}>
             <span />
             {t('home.core')} · {(release.sizes['./core'].gzip / 1024).toFixed(2)} KiB ·{' '}
             {t('nav.performance')}

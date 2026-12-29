@@ -64,8 +64,8 @@
     "moveTime": "Gesture move",
     "releaseTime": "Mouse release",
     "releaseMethod": "Separate mouse test with one active target. Each version runs four rounds of 20 releases at the selected scale. We time pointerup from window capture to bubbling, excluding later motion.",
-    "lead": "The Web runtime in 1.1.0-dev.0 and 1.0.0 matches dev.4. These benchmarks compare dev.3 and dev.4. They do not measure the Vue adapter.",
-    "sizeHint": "Each entry is bundled independently with peer dependencies excluded. Sizes are not additive.",
+    "lead": "These benchmarks compare 1.0.0-dev.3 and 1.0.0-dev.4. They do not measure 1.1.0-dev.1 or the Vue adapter.",
+    "sizeHint": "React and Vue are external. Unused frameworks are not pulled in. Each entry is bundled independently with peer dependencies excluded. Sizes are not additive.",
     "summary": "Across five runs, the median counts movement updates per second. Each one-second path starts fresh and checks every position.",
     "limits": "These inputs use a simulated clock. See the display test for measurements on a physical 120 Hz display.",
     "reading": "Chrome timed pointer events from their timestamp to bubbling, and from capture to bubbling. Only one target moved, including in the 1,000-element test. The frame rate measures browser callbacks. The display and native touch hardware were outside this test.",
@@ -73,7 +73,12 @@
     "heapScope": "Each sample follows forced garbage collection. Browser caches can affect the JavaScript heap. These measurements exclude native memory, GPU memory and physical devices.",
     "simulators": "Both the iOS simulator and the Android emulator covered dragging, reset, pinch and rotation.",
     "median": "Median",
-    "repeatNote": "In the first of three runs with the display awake, tearing down 1,000 bindings took 9.30 ms, above the 9.2625 ms limit. Both repeats passed. The paired figures come from the complete run with the middle teardown time."
+    "repeatNote": "In the first of three runs with the display awake, tearing down 1,000 bindings took 9.30 ms, above the 9.2625 ms limit. Both repeats passed. The paired figures come from the complete run with the middle teardown time.",
+    "coreEntry": "Core",
+    "fullEntry": "Full",
+    "installSize": "Installation archive",
+    "installHint": "The archive contains all entries. The JavaScript your app ships depends on which imports it uses.",
+    "entrySize": "Minified entries · gzip"
   },
   "zh-CN": {
     "compare": "版本对比",
@@ -140,8 +145,8 @@
     "moveTime": "手势移动",
     "releaseTime": "手势松手",
     "releaseMethod": "另用鼠标单独测量松手。所选规模下仅激活一个目标，每版四轮，每轮松手 20 次。计时从窗口捕获 pointerup 到事件冒泡，不含后续运动。",
-    "lead": "1.1.0-dev.0 和 1.0.0 沿用 dev.4 的 Web 运行时代码。这里对比 dev.3 与 dev.4 的实测结果，未测量 Vue 适配器。",
-    "sizeHint": "各入口独立打包，不含对等依赖。体积不能直接相加。",
+    "lead": "以下跑分来自 1.0.0-dev.3 与 1.0.0-dev.4 的对比，未测量 1.1.0-dev.1 或 Vue 适配器。",
+    "sizeHint": "React 和 Vue 由应用提供，不会引入未使用的框架。各入口独立打包，不含对等依赖。体积不能直接相加。",
     "summary": "每条一秒轨迹都从新会话开始，逐点核验位置。表中吞吐量为五轮每秒处理移动次数的中位数。",
     "limits": "这里使用模拟时钟。实体屏幕的 120 Hz 读数见屏幕刷新率测试。",
     "reading": "Chrome 分别测量指针事件从时间戳到冒泡、从捕获到冒泡的耗时。即使同时绑定 1,000 个元素，也只移动一个。帧率来自浏览器回调，未测显示屏和原生触控硬件。",
@@ -149,7 +154,12 @@
     "heapScope": "每次采样前都强制回收垃圾。浏览器缓存会影响 JavaScript 堆。这组数据不覆盖原生内存、GPU 内存或物理设备。",
     "simulators": "iOS 和 Android 模拟器均已验证拖动、复位、双指缩放和旋转。",
     "median": "中位数",
-    "repeatNote": "亮屏首轮销毁 1,000 个绑定用时 9.30 毫秒，超过 9.2625 毫秒上限。两次复测均通过。三轮按销毁耗时排序后，取中间一轮的全部数据进行对照。"
+    "repeatNote": "亮屏首轮销毁 1,000 个绑定用时 9.30 毫秒，超过 9.2625 毫秒上限。两次复测均通过。三轮按销毁耗时排序后，取中间一轮的全部数据进行对照。",
+    "coreEntry": "核心",
+    "fullEntry": "全量版",
+    "installSize": "安装包",
+    "installHint": "安装包包含所有入口。应用实际发送给浏览器的代码量取决于使用了哪些入口。",
+    "entrySize": "按需入口 · 精简后 gzip"
   },
   "zh-TW": {
     "compare": "版本比較",
@@ -216,8 +226,8 @@
     "moveTime": "手勢移動",
     "releaseTime": "手勢放開",
     "releaseMethod": "另以滑鼠單獨測試放開按鍵的耗時。選定規模下僅操作一個目標，每版四輪，每輪放開 20 次。計時從視窗捕捉 pointerup 到事件冒泡，不含後續動作。",
-    "lead": "1.1.0-dev.0 和 1.0.0 沿用 dev.4 的 Web 執行程式碼。這裡比較 dev.3 與 dev.4 的實測結果，未測量 Vue 配接器。",
-    "sizeHint": "各進入點獨立打包，不含同儕相依套件。大小不能直接相加。",
+    "lead": "以下數據來自 1.0.0-dev.3 與 1.0.0-dev.4 的比較，未測量 1.1.0-dev.1 或 Vue 配接器。",
+    "sizeHint": "React 和 Vue 由應用程式提供，不會載入未使用的框架。各進入點獨立打包，不含同儕相依套件。大小不能直接相加。",
     "summary": "每條一秒軌跡都從新工作階段開始，逐點驗證位置。表中吞吐量為五輪每秒處理移動次數的中位數。",
     "limits": "此處使用模擬時鐘。實體螢幕的 120 Hz 數據請見螢幕更新率測試。",
     "reading": "Chrome 分別測量指標事件從時間戳記到冒泡、從捕獲到冒泡的耗時。即使同時綁定 1,000 個元素，也只移動一個。影格率取自瀏覽器回呼，未測螢幕及觸控硬體。",
@@ -225,7 +235,12 @@
     "heapScope": "每次取樣前都強制執行垃圾回收。瀏覽器快取會影響 JavaScript 堆積。這組資料不含原生記憶體、GPU 記憶體及實體裝置。",
     "simulators": "iOS 與 Android 模擬器均已驗證拖曳、重設、雙指縮放和旋轉。",
     "median": "中位數",
-    "repeatNote": "螢幕開啟時，首輪移除 1,000 個繫結耗時 9.30 毫秒，超過 9.2625 毫秒上限。兩次複測均通過。將三輪依移除耗時排序後，取中間一輪的完整資料進行對照。"
+    "repeatNote": "螢幕開啟時，首輪移除 1,000 個繫結耗時 9.30 毫秒，超過 9.2625 毫秒上限。兩次複測均通過。將三輪依移除耗時排序後，取中間一輪的完整資料進行對照。",
+    "coreEntry": "核心",
+    "fullEntry": "完整版",
+    "installSize": "安裝套件",
+    "installHint": "安裝套件包含所有進入點。實際傳送到瀏覽器的程式碼大小取決於應用程式使用的進入點。",
+    "entrySize": "按需載入的進入點 · 精簡後 gzip"
   },
   "ja": {
     "compare": "バージョン比較",
@@ -292,8 +307,8 @@
     "moveTime": "ジェスチャーの移動",
     "releaseTime": "ボタンを離す処理",
     "releaseMethod": "別のマウステストで、選択した件数のうち 1 件を操作します。各バージョンでボタンを 20 回離すテストを 4 回行います。pointerup を window のキャプチャからバブリングまで計測し、その後の動きは含みません。",
-    "lead": "1.1.0-dev.0 と 1.0.0 の Web ランタイムは dev.4 と同じです。測定対象は dev.3 と dev.4 で、Vue アダプターは含みません。",
-    "sizeHint": "各エントリーはピア依存関係を除いて個別にバンドルしています。サイズの単純合計は併用時のサイズと一致しません。",
+    "lead": "測定結果は 1.0.0-dev.3 と 1.0.0-dev.4 の比較です。1.1.0-dev.1 と Vue アダプターは測定していません。",
+    "sizeHint": "React と Vue はアプリ側で用意します。使わないフレームワークは読み込みません。各エントリーはピア依存関係を除いて個別にバンドルしています。サイズの単純合計は併用時のサイズと一致しません。",
     "summary": "1 秒の軌跡ごとに新しいセッションで全座標を検証し、5 回の試行で 1 秒あたりの更新数の中央値を求めました。",
     "limits": "この入力は模擬時計を使います。実際の 120 Hz ディスプレイでの結果は画面のリフレッシュレートの欄にあります。",
     "reading": "Chrome でポインターイベントのタイムスタンプからバブリングまでと、キャプチャからバブリングまでを計測しました。1,000 要素でも動かす対象は 1 個です。フレームレートはブラウザーのコールバックで測定し、画面と実機のタッチ入力は対象外です。",
@@ -301,7 +316,12 @@
     "heapScope": "各測定の直前にガベージコレクションを強制しました。ブラウザーのキャッシュも JavaScript ヒープに影響します。ネイティブメモリ、GPU メモリ、実機は測定対象外です。",
     "simulators": "iOS シミュレータと Android エミュレータで、ドラッグ、リセット、ピンチ操作、回転を確認しました。",
     "median": "中央値",
-    "repeatNote": "画面をオンにした状態での初回測定では、1,000 件のバインディングの解除に 9.30 ミリ秒かかり、上限の 9.2625 ミリ秒を超えました。続く 2 回はともに合格しました。比較には、全 3 回のうち解除時間が中間だった回のデータをそのまま使っています。"
+    "repeatNote": "画面をオンにした状態での初回測定では、1,000 件のバインディングの解除に 9.30 ミリ秒かかり、上限の 9.2625 ミリ秒を超えました。続く 2 回はともに合格しました。比較には、全 3 回のうち解除時間が中間だった回のデータをそのまま使っています。",
+    "coreEntry": "コア",
+    "fullEntry": "完全版",
+    "installSize": "インストール用パッケージ",
+    "installHint": "パッケージにはすべてのエントリーが含まれます。ブラウザーに配信するコードの量は使うエントリーによって変わります。",
+    "entrySize": "エントリー別のサイズ · 最小化後に gzip"
   },
   "ko": {
     "compare": "버전 비교",
@@ -368,8 +388,8 @@
     "moveTime": "제스처 이동",
     "releaseTime": "버튼 놓기 처리",
     "releaseMethod": "별도의 마우스 테스트입니다. 선택한 규모에서 대상 하나만 활성화하고 버전별로 마우스 버튼을 20번씩 놓는 테스트를 4회 진행합니다. pointerup을 window 캡처부터 버블링까지 측정하며 이후 움직임은 제외합니다.",
-    "lead": "1.1.0-dev.0과 1.0.0의 웹 런타임은 dev.4와 같습니다. dev.3과 dev.4를 비교한 결과이며 Vue 어댑터는 측정하지 않았습니다.",
-    "sizeHint": "각 진입점은 피어 의존성을 제외하고 개별적으로 번들링합니다. 크기를 단순히 더한 값은 함께 사용할 때의 크기와 다릅니다.",
+    "lead": "이 벤치마크는 1.0.0-dev.3과 1.0.0-dev.4를 비교합니다. 1.1.0-dev.1과 Vue 어댑터는 측정하지 않았습니다.",
+    "sizeHint": "React와 Vue는 앱에서 제공합니다. 사용하지 않는 프레임워크는 불러오지 않습니다. 각 진입점은 피어 의존성을 제외하고 개별적으로 번들링합니다. 크기를 단순히 더한 값은 함께 사용할 때의 크기와 다릅니다.",
     "summary": "1초 경로마다 새 세션으로 모든 좌표를 검증하고 5회 측정한 초당 이동 처리량의 중앙값을 표시합니다.",
     "limits": "여기서는 모의 시계를 사용합니다. 실제 120 Hz 디스플레이 측정값은 화면 주사율 테스트에서 확인하세요.",
     "reading": "Chrome에서 포인터 이벤트의 타임스탬프와 캡처 시점부터 버블링까지 각각 측정했습니다. 1,000개를 연결해도 한 요소만 이동했습니다. 프레임 속도는 브라우저 콜백 기준이며 디스플레이와 터치 하드웨어는 측정하지 않았습니다.",
@@ -377,7 +397,12 @@
     "heapScope": "각 표본은 강제 가비지 컬렉션 후 측정했습니다. 브라우저 캐시는 JavaScript 힙에 영향을 줄 수 있습니다. 네이티브 메모리, GPU 메모리 및 실제 기기 측정은 제외했습니다.",
     "simulators": "iOS 시뮬레이터와 Android 에뮬레이터에서 드래그, 초기화, 두 손가락 확대 및 회전을 확인했습니다.",
     "median": "중앙값",
-    "repeatNote": "화면이 켜진 상태에서 처음 측정했을 때 바인딩 1,000개를 해제하는 데 9.30ms가 걸려 상한인 9.2625ms를 넘었습니다. 두 번의 재측정은 모두 통과했습니다. 비교에는 세 번 중 해제 시간이 중간인 회차의 전체 데이터를 사용했습니다."
+    "repeatNote": "화면이 켜진 상태에서 처음 측정했을 때 바인딩 1,000개를 해제하는 데 9.30ms가 걸려 상한인 9.2625ms를 넘었습니다. 두 번의 재측정은 모두 통과했습니다. 비교에는 세 번 중 해제 시간이 중간인 회차의 전체 데이터를 사용했습니다.",
+    "coreEntry": "코어",
+    "fullEntry": "전체판",
+    "installSize": "설치 패키지",
+    "installHint": "설치 패키지에는 모든 진입점이 포함됩니다. 브라우저로 보내는 코드의 크기는 앱에서 사용하는 진입점에 따라 달라집니다.",
+    "entrySize": "진입점별 크기 · 최소화 후 gzip"
   },
   "de": {
     "compare": "Versionsvergleich",
@@ -444,8 +469,8 @@
     "moveTime": "Geste bewegen",
     "releaseTime": "Loslassen der Maustaste",
     "releaseMethod": "Separater Maustest mit einem aktiven Ziel bei der gewählten Größe. In jedem der vier Durchläufe pro Version wird die Maustaste 20 Mal losgelassen. Die Messung von pointerup reicht von der Capture-Phase an window bis zur Bubble-Phase und schließt spätere Bewegungen aus.",
-    "lead": "1.1.0-dev.0 und 1.0.0 nutzen die Web-Laufzeit von dev.4. Die Messungen vergleichen dev.3 und dev.4. Der Vue-Adapter wurde nicht gemessen.",
-    "sizeHint": "Jeder Einstiegspunkt wird separat und ohne Peer-Abhängigkeiten gebündelt. Die Größen lassen sich nicht addieren.",
+    "lead": "Die Messungen vergleichen 1.0.0-dev.3 mit 1.0.0-dev.4. Weder 1.1.0-dev.1 noch der Vue-Adapter wurden gemessen.",
+    "sizeHint": "Die App stellt React und Vue bereit. Ungenutzte Frameworks werden nicht geladen. Jeder Einstiegspunkt wird separat und ohne Peer-Abhängigkeiten gebündelt. Die Größen lassen sich nicht addieren.",
     "summary": "Jede Sekunde Bewegung beginnt mit einer neuen Sitzung. Alle Positionen werden geprüft. Angegeben ist der Median der Bewegungen pro Sekunde aus fünf Läufen.",
     "limits": "Hier läuft eine simulierte Uhr. Messungen an einem echten 120-Hz-Display stehen im Abschnitt zur Bildwiederholrate.",
     "reading": "Chrome misst vom Zeitstempel und von der Erfassungsphase bis zur Bubbling-Phase. Auch bei 1.000 Elementen wurde jeweils nur eines bewegt. Die Bildrate bezieht sich auf Browser-Callbacks. Display und Touch-Hardware wurden nicht gemessen.",
@@ -453,7 +478,12 @@
     "heapScope": "Vor jeder Messung wurde eine Speicherbereinigung erzwungen. Browser-Caches können den JavaScript-Heap beeinflussen. Nativer Speicher, GPU-Speicher und physische Geräte wurden nicht erfasst.",
     "simulators": "Im iOS-Simulator und im Android-Emulator wurden Ziehen, Zurücksetzen, Zoomen mit zwei Fingern und Drehen geprüft.",
     "median": "Median",
-    "repeatNote": "Bei eingeschaltetem Bildschirm dauerte das Entfernen von 1.000 Bindungen im ersten Durchlauf 9,30 ms. Das lag über dem Grenzwert von 9,2625 ms. Beide Wiederholungen bestanden den Test. Der Vergleich zeigt die Daten des vollständigen Durchlaufs mit der mittleren Abbauzeit."
+    "repeatNote": "Bei eingeschaltetem Bildschirm dauerte das Entfernen von 1.000 Bindungen im ersten Durchlauf 9,30 ms. Das lag über dem Grenzwert von 9,2625 ms. Beide Wiederholungen bestanden den Test. Der Vergleich zeigt die Daten des vollständigen Durchlaufs mit der mittleren Abbauzeit.",
+    "coreEntry": "Kern",
+    "fullEntry": "Vollversion",
+    "installSize": "Installationspaket",
+    "installHint": "Das Paket enthält alle Einstiegspunkte. Wie viel JavaScript der Browser lädt, hängt von den verwendeten Importen ab.",
+    "entrySize": "Einstiegspunkte · minimiert und mit gzip komprimiert"
   },
   "fr": {
     "compare": "Comparaison des versions",
@@ -520,8 +550,8 @@
     "moveTime": "Mouvement",
     "releaseTime": "Relâchement du bouton",
     "releaseMethod": "Test distinct à la souris sur une cible active à l’échelle choisie. Quatre séries de 20 relâchements par version. La mesure de pointerup va de la capture sur window à la remontée de l’événement et exclut tout mouvement ultérieur.",
-    "lead": "Les versions 1.1.0-dev.0 et 1.0.0 utilisent le même moteur Web que dev.4. Ces mesures comparent dev.3 et dev.4 et ne couvrent pas l’adaptateur Vue.",
-    "sizeHint": "Chaque point d’entrée est empaqueté séparément, sans les dépendances homologues. Les tailles ne s’additionnent pas.",
+    "lead": "Ces mesures comparent 1.0.0-dev.3 et 1.0.0-dev.4. Elles ne couvrent ni 1.1.0-dev.1 ni l’adaptateur Vue.",
+    "sizeHint": "React et Vue sont fournis par l’application. Les frameworks inutilisés ne sont pas chargés. Chaque point d’entrée est empaqueté séparément, sans les dépendances homologues. Les tailles ne s’additionnent pas.",
     "summary": "Chaque trajectoire d’une seconde démarre une nouvelle session. Chaque position est vérifiée. Le débit est la médiane sur cinq essais.",
     "limits": "Ces entrées suivent une horloge simulée. Les mesures sur écran physique à 120 Hz figurent dans le test de rafraîchissement.",
     "reading": "Chrome mesure le délai entre l’horodatage ou la capture et la propagation de l’événement de pointeur. Un seul élément bouge, même sur 1 000. La fréquence provient des rappels du navigateur. L’écran et le capteur tactile sont hors test.",
@@ -529,7 +559,12 @@
     "heapScope": "Chaque mesure suit un ramasse-miettes forcé. Le cache du navigateur peut affecter le tas JavaScript. La mémoire native, la mémoire GPU et les appareils physiques sont exclus.",
     "simulators": "Le glissement, la réinitialisation, le zoom à deux doigts et la rotation ont été testés sur le simulateur iOS et l’émulateur Android.",
     "median": "Médiane",
-    "repeatNote": "Écran allumé, la suppression de 1 000 liaisons a pris 9,30 ms au premier essai, au-delà de la limite de 9,2625 ms. Les deux essais suivants ont réussi. La comparaison reprend toutes les données de l’essai dont le temps de suppression se situe entre les deux autres."
+    "repeatNote": "Écran allumé, la suppression de 1 000 liaisons a pris 9,30 ms au premier essai, au-delà de la limite de 9,2625 ms. Les deux essais suivants ont réussi. La comparaison reprend toutes les données de l’essai dont le temps de suppression se situe entre les deux autres.",
+    "coreEntry": "Noyau",
+    "fullEntry": "Version complète",
+    "installSize": "Archive d’installation",
+    "installHint": "L’archive contient tous les points d’entrée. La quantité de JavaScript envoyée au navigateur dépend des imports utilisés.",
+    "entrySize": "Points d’entrée · minification puis gzip"
   },
   "es": {
     "compare": "Comparación de versiones",
@@ -596,8 +631,8 @@
     "moveTime": "Movimiento",
     "releaseTime": "Al soltar el botón",
     "releaseMethod": "Prueba independiente con el ratón y un solo destino activo a la escala elegida. En cada versión se suelta el botón 20 veces por ronda durante cuatro rondas. Se mide pointerup desde la captura en window hasta la fase de burbujeo, sin incluir el movimiento posterior.",
-    "lead": "1.1.0-dev.0 y 1.0.0 usan el mismo motor web que dev.4. Las mediciones comparan dev.3 y dev.4 y no incluyen el adaptador de Vue.",
-    "sizeHint": "Cada punto de entrada se empaqueta por separado y excluye las dependencias pares. Los tamaños no se suman.",
+    "lead": "Las mediciones comparan 1.0.0-dev.3 y 1.0.0-dev.4. No se midieron 1.1.0-dev.1 ni el adaptador de Vue.",
+    "sizeHint": "La aplicación aporta React y Vue. Los frameworks que no se usan no se cargan. Cada punto de entrada se empaqueta por separado y excluye las dependencias pares. Los tamaños no se suman.",
     "summary": "Cada recorrido de un segundo inicia una sesión y comprueba cada posición. Se indica la mediana de movimientos por segundo de cinco pruebas.",
     "limits": "Estas entradas usan un reloj simulado. La prueba de frecuencia de actualización incluye las mediciones con una pantalla física a 120 Hz.",
     "reading": "Chrome mide dos intervalos hasta la fase de burbujeo del evento de puntero. Uno empieza en la marca de tiempo del evento y el otro, en la fase de captura. Solo se mueve un elemento, incluso en la prueba con 1000 elementos. La frecuencia se calcula a partir de las llamadas del navegador. Se excluyen la pantalla y los sensores táctiles.",
@@ -605,7 +640,12 @@
     "heapScope": "Cada medición se realizó tras forzar la recolección de basura. La caché puede afectar al heap de JavaScript. Se excluyen la memoria nativa, la del GPU y los dispositivos físicos.",
     "simulators": "En el simulador de iOS y el emulador de Android se probaron el arrastre, el restablecimiento, el zoom con dos dedos y la rotación.",
     "median": "Mediana",
-    "repeatNote": "Con la pantalla encendida, eliminar 1.000 enlaces llevó 9,30 ms en la primera prueba, por encima del límite de 9,2625 ms. Las dos repeticiones pasaron la prueba. La comparación utiliza todos los datos de la prueba con el tiempo de eliminación intermedio."
+    "repeatNote": "Con la pantalla encendida, eliminar 1.000 enlaces llevó 9,30 ms en la primera prueba, por encima del límite de 9,2625 ms. Las dos repeticiones pasaron la prueba. La comparación utiliza todos los datos de la prueba con el tiempo de eliminación intermedio.",
+    "coreEntry": "Núcleo",
+    "fullEntry": "Completa",
+    "installSize": "Paquete de instalación",
+    "installHint": "El archivo incluye todos los puntos de entrada. El tamaño del código que recibe el navegador depende de las importaciones que utilice la aplicación.",
+    "entrySize": "Puntos de entrada · minificación y gzip"
   },
   "pt-BR": {
     "compare": "Comparação de versões",
@@ -672,8 +712,8 @@
     "moveTime": "Movimento",
     "releaseTime": "Ao soltar o botão",
     "releaseMethod": "Teste separado com o mouse e um alvo ativo na escala selecionada. Em cada versão, o botão é solto 20 vezes em cada uma das quatro rodadas. A medição de pointerup vai da fase de captura até a fase de propagação ascendente em window e exclui movimentos posteriores.",
-    "lead": "As versões 1.1.0-dev.0 e 1.0.0 usam o mesmo motor web da dev.4. Os testes comparam dev.3 e dev.4 e não incluem o adaptador Vue.",
-    "sizeHint": "Cada ponto de entrada é empacotado separadamente, sem as dependências pares. Os tamanhos não são cumulativos.",
+    "lead": "Os testes comparam 1.0.0-dev.3 e 1.0.0-dev.4. A versão 1.1.0-dev.1 e o adaptador Vue não foram medidos.",
+    "sizeHint": "O aplicativo fornece React e Vue. Frameworks que não são usados não são carregados. Cada ponto de entrada é empacotado separadamente, sem as dependências pares. Os tamanhos não são cumulativos.",
     "summary": "Cada trajeto de um segundo inicia uma sessão e verifica todas as posições. A taxa é a mediana de movimentos por segundo em cinco rodadas.",
     "limits": "Estas entradas usam um relógio simulado. Consulte o teste de taxa de atualização para ver as medições em uma tela física de 120 Hz.",
     "reading": "O Chrome mede dois intervalos até a fase de propagação ascendente do evento de ponteiro. Um começa no instante registrado no evento e o outro, na fase de captura. Só um elemento se move, mesmo no teste com 1.000 elementos. A frequência vem das chamadas do navegador. A tela e o sensor de toque não foram medidos.",
@@ -681,7 +721,12 @@
     "heapScope": "Cada amostra foi obtida após forçar a coleta de lixo. O cache do navegador pode afetar o heap do JavaScript. Memória nativa, memória da GPU e aparelhos físicos ficaram fora do teste.",
     "simulators": "No simulador do iOS e no emulador do Android, foram testados o arraste, a redefinição, o zoom com dois dedos e a rotação.",
     "median": "Mediana",
-    "repeatNote": "Com a tela ligada, remover 1.000 vínculos levou 9,30 ms no primeiro teste, acima do limite de 9,2625 ms. As duas repetições passaram. A comparação usa todos os dados do teste com o tempo de remoção intermediário."
+    "repeatNote": "Com a tela ligada, remover 1.000 vínculos levou 9,30 ms no primeiro teste, acima do limite de 9,2625 ms. As duas repetições passaram. A comparação usa todos os dados do teste com o tempo de remoção intermediário.",
+    "coreEntry": "Núcleo",
+    "fullEntry": "Completa",
+    "installSize": "Pacote de instalação",
+    "installHint": "O pacote inclui todas as entradas. A quantidade de JavaScript enviada ao navegador depende das importações usadas pelo aplicativo.",
+    "entrySize": "Entradas · minificação e gzip"
   },
   "ru": {
     "compare": "Сравнение версий",
@@ -748,8 +793,8 @@
     "moveTime": "Движение",
     "releaseTime": "Отпускание кнопки",
     "releaseMethod": "Отдельный тест с мышью и одним активным элементом при выбранном масштабе. Для каждой версии проводят четыре серии по 20 отпусканий кнопки. Время обработки pointerup измеряется от перехвата на window до всплытия события, без последующего движения.",
-    "lead": "В 1.1.0-dev.0 и 1.0.0 используется тот же веб-код, что и в dev.4. В замерах сравнивались dev.3 и dev.4. Адаптер Vue не измерялся.",
-    "sizeHint": "Каждая точка входа собирается отдельно без peer-зависимостей. Размеры нельзя суммировать.",
+    "lead": "Результаты относятся к сравнению 1.0.0-dev.3 и 1.0.0-dev.4. Версию 1.1.0-dev.1 и адаптер Vue не измеряли.",
+    "sizeHint": "React и Vue предоставляет приложение. Неиспользуемые фреймворки не загружаются. Каждая точка входа собирается отдельно без peer-зависимостей. Размеры нельзя суммировать.",
     "summary": "Каждая секундная траектория начинается с нового сеанса. Проверяются все позиции. Показана медиана числа перемещений за секунду по пяти прогонам.",
     "limits": "Здесь время моделируется. Результаты на физическом экране с частотой 120 Гц приведены в разделе проверки частоты обновления.",
     "reading": "Chrome измеряет время от метки события и от перехвата до всплытия. Даже из 1 000 элементов перемещался только один. Частота рассчитана по вызовам браузера. Экран и сенсор устройства не тестировались.",
@@ -757,6 +802,11 @@
     "heapScope": "Перед каждым замером запускалась принудительная сборка мусора. Кэш браузера может влиять на кучу JavaScript. Нативная память, память GPU и физические устройства не измерялись.",
     "simulators": "В симуляторе iOS и эмуляторе Android проверены перетаскивание, сброс, масштабирование двумя пальцами и вращение.",
     "median": "Медиана",
-    "repeatNote": "При включённом экране в первом прогоне удаление 1 000 привязок заняло 9,30 мс при лимите 9,2625 мс. Оба повторных прогона прошли проверку. Для сравнения взяты все данные прогона, в котором время удаления оказалось между двумя другими значениями."
+    "repeatNote": "При включённом экране в первом прогоне удаление 1 000 привязок заняло 9,30 мс при лимите 9,2625 мс. Оба повторных прогона прошли проверку. Для сравнения взяты все данные прогона, в котором время удаления оказалось между двумя другими значениями.",
+    "coreEntry": "Ядро",
+    "fullEntry": "Полная версия",
+    "installSize": "Установочный архив",
+    "installHint": "В архив входят все точки входа. Объём кода, передаваемого в браузер, зависит от того, какие из них использует приложение.",
+    "entrySize": "Точки входа · минификация и gzip"
   }
 }

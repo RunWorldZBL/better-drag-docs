@@ -100,6 +100,54 @@
   color: var(--ink);
   font-size: 0.93rem;
 }
+.bundle-summary {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 24px;
+}
+.bundle-summary h3 {
+  font-size: 1rem;
+  margin: 0 0 12px;
+}
+.bundle-install {
+  background: var(--tint);
+  padding: clamp(18px, 3vw, 30px);
+  border-inline-start: 3px solid var(--accent);
+}
+.bundle-install strong {
+  display: block;
+  color: var(--accent);
+  font: 600 clamp(1.55rem, 3vw, 2.2rem) var(--mono);
+}
+.bundle-install code,
+.bundle-entries code {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.bundle-install p {
+  margin-top: 14px;
+  font-size: 0.92rem;
+}
+.bundle-entries dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 7px;
+  border-top: 1px solid var(--line);
+}
+.bundle-entries dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  font-size: 0.9rem;
+}
+.bundle-entries dd {
+  flex-shrink: 0;
+  font: 600 0.9rem var(--mono);
+}
 .bundle-chart {
   width: 100%;
   display: grid;

@@ -7,7 +7,7 @@
         "id": "setup",
         "title": "Instalar com npm",
         "text": [
-          "Os exemplos usam a prévia `1.1.0-dev.0`. Coloque o pacote ao lado de `package.json`. O download só está disponível no site completo.",
+          "Os exemplos usam a prévia `1.1.0-dev.1`. Coloque o pacote ao lado de `package.json`. O download só está disponível no site completo.",
           "A prévia ainda não foi publicada. A versão estável `1.0.0` do npm não inclui `better-drag/vue`."
         ],
         "code": "install"
@@ -23,9 +23,10 @@
       },
       {
         "id": "script",
-        "title": "Carregar um script local",
+        "title": "Baixe e hospede um script para o navegador",
         "text": [
-          "Copie `node_modules/better-drag/dist/better-drag.min.js` para `/assets` no seu site. O script disponibiliza `BetterDrag`."
+          "Escolha a versão básica para arrastar ou a completa para gestos e ordenação. IIFE fornece o objeto global `BetterDrag` e ESM permite importar módulos.",
+          "Clique com o botão direito no link do GitHub e salve o arquivo. Compare o SHA-256 com `SHA256SUMS` e hospede o arquivo em `/assets` no seu site. O exemplo usa `better-drag.min.js`."
         ],
         "code": "script"
       }
@@ -39,8 +40,8 @@
         "id": "compatibility",
         "title": "Compatibilidade e versões testadas",
         "text": [
-          "O núcleo não tem dependências em tempo de execução. A tabela mostra os testes de navegador da versão `1.1.0-dev.0`. No React Native, apenas os tipos foram verificados.",
-          "Cada ZIP de projeto inicial do site completo inclui o pacote local `1.1.0-dev.0`. Descompacte o arquivo e execute `npm ci` e `npm run dev`."
+          "O núcleo não tem dependências em tempo de execução. A tabela mostra os testes de navegador da versão `1.1.0-dev.1`. No React Native, apenas os tipos foram verificados.",
+          "Cada ZIP de projeto inicial do site completo inclui o pacote local `1.1.0-dev.1`. Descompacte o arquivo e execute `npm ci` e `npm run dev`."
         ]
       },
       {

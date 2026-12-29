@@ -517,5 +517,7 @@
   "perf.interrupted": "拖动中销毁的绑定数",
   "perf.pickSample": "选择内存采样时间",
   "perf.peakGrowth": "堆增长峰值",
-  "perf.disposal": "销毁后与绑定前相比"
+  "perf.disposal": "销毁后与绑定前相比",
+  "guide.basic": "基础版",
+  "guide.full": "全量版"
 }

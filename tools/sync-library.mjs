@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, resolve } from 'node:path'
 
 import { validVersion } from './archives.mjs'
-import { verifyVuePreview } from './promotion.mjs'
+import { browserFiles, browserScript, verifySlimPreview } from './promotion.mjs'
 import { readComparisons } from './report-data.ts'
 
 const library = resolve(process.argv[2] ?? '../better-drag')
@@ -81,7 +81,14 @@ project(
   'tsconfig.json',
 )
 pin.comparisons = hashes
-verifyVuePreview(pin, bytes)
+verifySlimPreview(pin, bytes)
+// Bind the GitHub files to this revision before replacing the current site pin.
+const sums = browserFiles.map((file) => {
+  const body = source(`browser/${pin.version}/${file}`)
+  assert.ok(body.equals(browserScript(file)), file)
+  return `${hash(body)}  ${file}\n`
+})
+assert.equal(source(`browser/${pin.version}/SHA256SUMS`).toString(), sums.join(''))
 const reports = Object.entries(hashes).map(([name, expected]) => {
   const data = source(`reports/${name}.json`)
   assert.equal(hash(data), expected)

@@ -1,12 +1,19 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import languages from '../../config/locales.json'
-import { filename, revision, sha256, sizes, version } from '../../vendor/artifact.json'
+import {
+  filename,
+  packageBytes,
+  revision,
+  sha256,
+  sizes,
+  version,
+} from '../../vendor/artifact.json'
 import { initial, type Preferences } from './preferences.ts'
 import { slug, symbolId } from './slugs.ts'
 import { collectionFallback, versionAnchor } from './version.ts'
 
 // Raw report digests and package entry maps belong to build verification.
-export const release = { filename, revision, sha256, sizes, version }
+export const release = { filename, packageBytes, revision, sha256, sizes, version }
 export const libraryRepo = 'https://github.com/RunWorldZBL/better-drag'
 export const docsRepo = libraryRepo + '-docs'
 // Vite's BASE_URL also contains the version. The version index and home are above it.

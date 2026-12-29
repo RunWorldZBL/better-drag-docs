@@ -33,7 +33,9 @@ Install [Better Drag 1.0.0](https://www.npmjs.com/package/better-drag/v/1.0.0) i
 npm install better-drag@1.0.0
 ```
 
-The command above installs the stable release. To try `better-drag/vue`, download the Vue starter from the local framework guide, extract it and run `npm ci` and `npm run dev`. For an existing project, copy the included tarball and run `npm install ./better-drag-1.1.0-dev.0.tgz`. The preview is unpublished. The performance reports keep the original dev.3 and dev.4 measurements.
+The command above installs the stable release. To try `better-drag/vue`, download the Vue starter from the local framework guide, extract it and run `npm ci` and `npm run dev`. For an existing project, copy the included tarball and run `npm install ./better-drag-1.1.0-dev.1.tgz`. The preview is unpublished. The performance reports keep the original dev.3 and dev.4 measurements.
+
+For a page without a bundler, download a basic or full IIFE or ESM file from [GitHub](https://github.com/RunWorldZBL/better-drag/tree/f3e0ec22173bf3508c91a453aa8ee289181b8251/browser/1.1.0-dev.1). Check its SHA-256 against `SHA256SUMS` and serve it from your own site. The preview package no longer contains the four standalone scripts. The [stable release](https://www.npmjs.com/package/better-drag/v/1.0.0) keeps its existing files.
 
 ## Run the full site locally
 
@@ -62,7 +64,7 @@ Open **Versions** to compare previews. In dev.4, a gesture started inside a rele
 
 The site covers ten guides, 27 examples and ten languages. The home page uses the first supported language in your browser preferences and falls back to English. The language menu remembers your choice. Select “Use browser language” to resume automatic matching. Links that specify a language keep it without changing your preference. Appearance, accessibility preferences, saved pages and reading history stay in the browser.
 
-To move a verified build to another machine, run `./tools/dev package:site` after a clean build and checks. Extract the ZIP under `.artifacts/` into an empty folder and serve that folder at the root of a local HTTP server. The package includes the 1.1.0-dev.0 preview, 1.0.0 and five previews of 1.0.0. It works without a connection to the registry.
+To move a verified build to another machine, run `./tools/dev package:site` after a clean build and checks. Extract the ZIP under `.artifacts/` into an empty folder and serve that folder at the root of a local HTTP server. The package includes the 1.1.0-dev.1 and 1.1.0-dev.0 previews, 1.0.0 and five previews of 1.0.0. It works without a connection to the registry.
 
 ## Work on the site
 

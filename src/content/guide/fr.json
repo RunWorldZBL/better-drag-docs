@@ -7,7 +7,7 @@
         "id": "setup",
         "title": "Installer avec npm",
         "text": [
-          "Les exemples utilisent la préversion `1.1.0-dev.0`. Placez le paquet à côté de `package.json`. Seul le site complet propose le téléchargement.",
+          "Les exemples utilisent la préversion `1.1.0-dev.1`. Placez le paquet à côté de `package.json`. Seul le site complet propose le téléchargement.",
           "La préversion reste inédite. La version stable `1.0.0` sur npm ne contient pas `better-drag/vue`."
         ],
         "code": "install"
@@ -23,9 +23,10 @@
       },
       {
         "id": "script",
-        "title": "Charger un script local",
+        "title": "Télécharger et héberger un script pour navigateur",
         "text": [
-          "Copiez `node_modules/better-drag/dist/better-drag.min.js` dans `/assets` sur votre site. Le script expose `BetterDrag`."
+          "Choisissez la version de base pour le déplacement ou la version complète pour les gestes et le tri. IIFE expose l’objet global `BetterDrag`, ESM permet les imports.",
+          "Faites un clic droit sur le lien GitHub pour enregistrer le fichier. Comparez son empreinte SHA-256 à celle de `SHA256SUMS`, puis placez-le dans `/assets` sur votre site. L’exemple utilise `better-drag.min.js`."
         ],
         "code": "script"
       }
@@ -39,8 +40,8 @@
         "id": "compatibility",
         "title": "Compatibilité et versions testées",
         "text": [
-          "Le cœur n’a aucune dépendance à l’exécution. Le tableau indique les tests dans le navigateur pour `1.1.0-dev.0`. Pour React Native, seuls les types ont été vérifiés.",
-          "Chaque ZIP de démarrage du site complet inclut le paquet local `1.1.0-dev.0`. Décompressez-le, puis exécutez `npm ci` et `npm run dev`."
+          "Le cœur n’a aucune dépendance à l’exécution. Le tableau indique les tests dans le navigateur pour `1.1.0-dev.1`. Pour React Native, seuls les types ont été vérifiés.",
+          "Chaque ZIP de démarrage du site complet inclut le paquet local `1.1.0-dev.1`. Décompressez-le, puis exécutez `npm ci` et `npm run dev`."
         ]
       },
       {

@@ -7,7 +7,7 @@
         "id": "setup",
         "title": "Instalar con npm",
         "text": [
-          "Los ejemplos usan la versión preliminar `1.1.0-dev.0`. Coloca el paquete junto a `package.json`. Solo el sitio completo ofrece la descarga.",
+          "Los ejemplos usan la versión preliminar `1.1.0-dev.1`. Coloca el paquete junto a `package.json`. Solo el sitio completo ofrece la descarga.",
           "La versión preliminar aún no se ha publicado. La versión estable `1.0.0` de npm no incluye `better-drag/vue`."
         ],
         "code": "install"
@@ -23,9 +23,10 @@
       },
       {
         "id": "script",
-        "title": "Cargar un script local",
+        "title": "Descarga y aloja un script para el navegador",
         "text": [
-          "Copia `node_modules/better-drag/dist/better-drag.min.js` en `/assets` de tu sitio. El script expone `BetterDrag`."
+          "Elige la versión básica para arrastrar o la completa para gestos y ordenación. IIFE ofrece el objeto global `BetterDrag` y ESM permite importar módulos.",
+          "Haz clic derecho en el enlace de GitHub y guarda el archivo. Compara su SHA-256 con `SHA256SUMS` y alójalo en `/assets` en tu sitio. El ejemplo usa `better-drag.min.js`."
         ],
         "code": "script"
       }
@@ -39,8 +40,8 @@
         "id": "compatibility",
         "title": "Compatibilidad y versiones probadas",
         "text": [
-          "El núcleo no tiene dependencias en tiempo de ejecución. La tabla recoge las pruebas en navegador de `1.1.0-dev.0`. En React Native solo se comprobaron los tipos.",
-          "Cada ZIP de inicio del sitio completo incluye el paquete local `1.1.0-dev.0`. Descomprímelo y ejecuta `npm ci` y `npm run dev`."
+          "El núcleo no tiene dependencias en tiempo de ejecución. La tabla recoge las pruebas en navegador de `1.1.0-dev.1`. En React Native solo se comprobaron los tipos.",
+          "Cada ZIP de inicio del sitio completo incluye el paquete local `1.1.0-dev.1`. Descomprímelo y ejecuta `npm ci` y `npm run dev`."
         ]
       },
       {

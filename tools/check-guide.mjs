@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { Script } from 'node:vm'
 import ts from 'typescript'
 import { checkNative } from './native-types.mjs'
+import { browserScript } from './promotion.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (name) => JSON.parse(readFileSync(resolve(root, name), 'utf8'))
@@ -25,10 +26,9 @@ for (const [id, { source, language }] of Object.entries(blocks)) {
   let code = source
   if (language === 'html') {
     const url = source.match(/<script src="([^"]+)">/)?.[1]
-    assert.equal(installed.unpkg, './dist/better-drag.min.js')
-    assert.equal(installed.jsdelivr, installed.unpkg)
+    assert.ok(!installed.unpkg && !installed.jsdelivr && !installed.exports['./dist/*'])
     assert.equal(url, '/assets/better-drag.min.js')
-    const browser = readFileSync(require.resolve('better-drag/dist/better-drag.min.js'), 'utf8')
+    const browser = browserScript('better-drag.min.js').toString()
     const global = new Script(`${browser}\n;BetterDrag`).runInNewContext({}, { timeout: 1000 })
     assert.equal(typeof global.drag, 'function')
     const fragment = source.match(/<script>([\s\S]+?)<\/script>/)?.[1]

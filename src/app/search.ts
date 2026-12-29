@@ -149,6 +149,19 @@ export function createIndex(locale: Locale, t: Translate) {
   add(
     'performance',
     '',
+    'bundles',
+    t('perf.size'),
+    stats.installSize,
+    [
+      stats.installHint,
+      stats.entrySize,
+      stats.sizeHint,
+      'npm gzip KiB core Web React Vue better-drag/core better-drag/react better-drag/vue',
+    ].join(' '),
+  )
+  add(
+    'performance',
+    '',
     'compare',
     stats.compare,
     stats.intro,

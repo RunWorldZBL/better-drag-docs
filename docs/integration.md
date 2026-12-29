@@ -4,11 +4,17 @@
 
 ## 框架起步项目
 
-[框架指南](../vendor/starters/index.json)和[场景指南](../vendor/starters/basic.json)共提供六个起步项目。主包、声明、示例和起步 ZIP 都锁定到[同一份 1.1.0-dev.0 预览工件](../vendor/artifact.json)。官网的 Vue 3 示例通过 `better-drag/vue` 绑定元素。普通页面不导入 Vue 运行时。使用 npm 稳定版的读者可切回 [1.0.0 归档](../archives/1.0.0.json)。
+[框架指南](../vendor/starters/index.json)和[场景指南](../vendor/starters/basic.json)共提供六个起步项目。主包、声明、示例和起步 ZIP 都锁定到[同一份 1.1.0-dev.1 预览工件](../vendor/artifact.json)。官网的 Vue 3 示例通过 `better-drag/vue` 绑定元素。普通页面不导入 Vue 运行时。使用 npm 稳定版的读者可切回 [1.0.0 归档](../archives/1.0.0.json)。
 
 1. 在干净的库仓安装锁定依赖，执行 `./tools/dev check:all` 并保留主包和 Vue 起步 ZIP。
 2. 在官网依次运行下方的库同步命令和 `./tools/dev exec node tools/sync-starters.ts ../better-drag`。检查项目源码、包清单、锁和摘要。只有版本与提交一致的主包才能写入 ZIP。
 3. 运行 `./tools/dev check:all`，从完整站下载各个项目，分别解压并执行 `npm ci` 和 `npm run build`。Pages 构建保留对应提交的 GitHub 链接，省略预览 ZIP。Vue 与 React 的 `useDrag` 分别位于 `/api/vue-useDrag/` 和 `/api/useDrag/`，在旧版中打开新版专属条目会转到对应 API 目录。
+
+## 无打包工具的页面
+
+从 1.1.0-dev.1 开始，预览 npm 包只提供模块、类型、许可与说明。快速入门和迁移说明中的[四份独立脚本](https://github.com/RunWorldZBL/better-drag/tree/f3e0ec22173bf3508c91a453aa8ee289181b8251/browser/1.1.0-dev.1)按库提交与版本固定。普通 script 标签选基础版 `better-drag.min.js`，需要模块导入时选 `better-drag.esm.js`。需要全部能力时选对应的 `.full.` 文件。先下载所需文件，按同目录的 `SHA256SUMS` 核对，再放入网站的 `/assets` 目录。不要把 GitHub 下载链接直接用作脚本地址。
+
+同步库时，[工件检查](../tools/promotion.mjs)用归档的 1.1.0-dev.0 核对模块压缩结果、声明及入口读数。[同步脚本](../tools/sync-library.mjs)还会逐一核对库仓同版本浏览器脚本。官网性能页分别展示安装包字节数和剔除框架后的各入口 gzip 读数。共享模块可复用，多个入口的读数不能直接相加。
 
 ## 核对正在阅读的版本
 
@@ -103,7 +109,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 [官网 #51](https://github.com/RunWorldZBL/better-drag-docs/issues/51) 使用 [Better Drag 公开预览](https://runworldzbl.github.io/better-drag-site/)。从核验过的干净提交运行 `./tools/dev build:pages`。仅把 `.artifacts/pages/` 内的静态文件和空的 `.nojekyll` 交给独立的 `RunWorldZBL/better-drag-site`。交付前核对 `.artifacts/pages.json` 中的 `clean`、官网提交和目录摘要。[静态仓库](https://github.com/RunWorldZBL/better-drag-site)只保存发布产物，有独立的 Git 历史。
 
-项目路径为 `/better-drag-site/`。只展示当前发布版，保留十语文档、在线示例、复制、分享、性能数据与许可。源码、版本和测量提交链接可匿名打开。安装入口提供 npm 版本页和官方注册表中与版本清单逐字节匹配的 tarball 下载。已发布的 1.0.0 指南使用固定版本的 UNPKG 地址。1.1.0-dev.0 示例引用本地 `/assets/better-drag.min.js`，须先放置预览包内的脚本。Pages 目录不放安装包本体、示例 ZIP、历史归档、整站 `dist/` 或工作目录。站点发布不会发布 npm，也不会自动部署后续提交。
+项目路径为 `/better-drag-site/`。只展示当前发布版，保留十语文档、在线示例、复制、分享、性能数据与许可。源码、版本和测量提交链接可匿名打开。安装入口提供 npm 版本页和官方注册表中与版本清单逐字节匹配的 tarball 下载。已发布的 1.0.0 指南使用固定版本的 UNPKG 地址。1.1.0-dev.1 示例引用本地 `/assets/better-drag.min.js`，使用前须从 GitHub 下载脚本并自行托管。Pages 目录不放安装包本体、示例 ZIP、历史归档、整站 `dist/` 或工作目录。站点发布不会发布 npm，也不会自动部署后续提交。
 
 [版本入口](../src/app/package-source.ts) 将 npm 地址固定到已发布的 1.0.0。新版本发布并核验后再更新。发布前检查 npm 清单、下载摘要和公开仓库链接，再执行[静态检查](../tools/test-static.mjs)。拒绝未受信任的外链、意外打进 Pages 的压缩包和版本不一致的测量报告。
 

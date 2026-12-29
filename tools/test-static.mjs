@@ -5,7 +5,7 @@ import { normalize } from '../src/app/search-query.ts'
 import { newestReleaseFirst } from '../src/app/version.ts'
 import { fileHash } from './archives.mjs'
 import { regions } from './font-text.mjs'
-import { verifyVuePreview } from './promotion.mjs'
+import { browserFiles, verifySlimPreview } from './promotion.mjs'
 import { canonical, cover, sitemap } from './public-links.ts'
 import { readComparisons } from './report-data.ts'
 
@@ -22,7 +22,7 @@ const publicArchive = 'https://registry.npmjs.org/better-drag/-/better-drag-1.0.
 const publicPackage = 'https://www.npmjs.com/package/better-drag/v/1.0.0'
 assert.equal(packagePath, `vendor/${pin.sha256.slice(0, 16)}/${pin.filename}`)
 assert.equal(pin.version, json('package.json').version)
-verifyVuePreview(pin, readFileSync(packagePath))
+verifySlimPreview(pin, readFileSync(packagePath))
 const { summary, hashes } = readComparisons('vendor', pin.version)
 assert.deepEqual(hashes, pin.comparisons)
 assert.deepEqual(summary, json('vendor/summary.json'))
@@ -44,6 +44,11 @@ const starterLinks = new Set(
     (id) => `${library}/tree/${starters.revision}/examples/starters/${id}`,
   ),
 )
+const releaseDirectory = `${pin.revision}/browser/${pin.version}`
+const browserDownloads = new Set([
+  `${library}/tree/${releaseDirectory}`,
+  ...[...browserFiles, 'SHA256SUMS'].map((file) => `${library}/raw/${releaseDirectory}/${file}`),
+])
 const sources = new Set([
   library,
   docs,
@@ -54,6 +59,12 @@ const sources = new Set([
 const catalog = json(join(output, 'versions.json'))
 if (!mount) assert.equal(catalog[0].version, '1.0.0', 'Archive labels the first entry as stable')
 const versions = catalog.toSorted(newestReleaseFirst)
+const vueRevision = versions.find((entry) => entry.version === '1.1.0-dev.0')?.revision
+const archivedStarters = new Set(
+  ['react', 'typescript', 'vue', 'angular', 'svelte', 'solid'].map(
+    (id) => `${library}/tree/${vueRevision}/examples/starters/${id}`,
+  ),
+)
 const simulatorChecks = json('src/content/simulator-checks.json')
 const reports = json('src/content/performance.json')
 const versionNotes = json('src/content/versions.json')
@@ -64,6 +75,7 @@ if (!mount) {
   assert.deepEqual(
     versions.map((entry) => entry.version),
     [
+      '1.1.0-dev.1',
       '1.1.0-dev.0',
       '1.0.0',
       '1.0.0-dev.4',
@@ -73,7 +85,7 @@ if (!mount) {
       '1.0.0-dev.0',
     ],
   )
-  assert.equal(versions[2].version, measured.after.version)
+  assert.equal(versions[3].version, measured.after.version)
   const previous = versions.find((entry) => entry.version === measured.before.version)
   assert.ok(previous)
   assert.equal(previous.version, measured.before.version)
@@ -185,6 +197,12 @@ for (const version of versions) {
         if (mount) assert.ok(source.includes(`href="${publicArchive}"`), page)
         else assert.ok(source.includes(`download="${pin.filename}"`), page)
         if (page === 'guide/start/') assert.ok(text.includes(`/assets/better-drag.min.js`))
+        if (page === 'guide/start/' || !mount) {
+          for (const url of browserDownloads) {
+            assert.ok(source.includes(`href="${url}"`), `${locale}/${page} → ${url}`)
+          }
+          assert.ok(!text.includes('node_modules/better-drag/dist'))
+        }
         assert.equal(text.includes(`npm install ./${pin.filename}`), !mount, page)
       }
       if (mount && ['guide/react/', 'guide/native/', 'lab/free/'].includes(page))
@@ -195,6 +213,11 @@ for (const version of versions) {
         assert.ok(source.includes(`href="${library}/tree/${pin.revision}"`), locale)
         for (const { revision } of Object.values(measured))
           assert.ok(source.includes(`href="${library}/commit/${revision}"`), revision)
+        assert.ok(source.includes(`data-package-bytes="${pin.packageBytes}"`), locale)
+        for (const entry of ['./core', './web', './react', './vue', './full']) {
+          assert.ok(source.includes(`data-entry-size="${entry}"`), locale)
+          assert.ok(source.includes(`<dd title="${pin.sizes[entry].gzip} B"`), entry)
+        }
         assert.ok(source.includes(reports[locale].lead), `${locale} measurement origin`)
         assert.ok(source.includes(reports[locale].repeatNote), `${locale} repeated measurements`)
         assert.equal(
@@ -240,7 +263,7 @@ for (const version of versions) {
         )
       const history = read(`${dir}/${locale}/versions/index.html`)
       const labels = json(`src/locales/${locale}.json`)
-      const previewLink = history.match(/<a[^>]*data-version="1\.1\.0-dev\.0"[^>]*>([\s\S]*?)<\/a>/)
+      const previewLink = history.match(/<a[^>]*data-version="1\.1\.0-dev\.1"[^>]*>([\s\S]*?)<\/a>/)
       assert.ok(previewLink?.[1].includes(labels['versions.preview']), locale)
       const note = versionNotes[locale]
       const updates = results.find((item) => item.page === 'versions' && item.anchor === 'changes')
@@ -251,7 +274,12 @@ for (const version of versions) {
         history.includes('id="changes"') && updates?.content.includes(normalize(note.scaleChanges)),
         locale,
       )
-      for (const value of [note.vueChanges, note.stableChanges, note.releaseChanges]) {
+      for (const value of [
+        note.browserChanges,
+        note.vueChanges,
+        note.stableChanges,
+        note.releaseChanges,
+      ]) {
         assert.ok(updates.content.includes(normalize(value)), locale)
         assert.ok(history.includes(value), locale)
       }
@@ -271,11 +299,11 @@ for (const version of versions) {
       )
       assert.equal(Boolean(migration), !mount, locale)
       assert.equal(history.includes('id="migration"'), !mount, locale)
-      const upgrade = note.upgradeFromStable
+      const upgrade = note.upgradeFromVue
       if (mount)
         assert.ok(!results.some((item) => item.content.includes(normalize(upgrade))), locale)
       else assert.ok(migration.content.includes(normalize(upgrade)), locale)
-      for (const anchor of ['compare', 'local', 'peers', 'display']) {
+      for (const anchor of ['bundles', 'compare', 'local', 'peers', 'display']) {
         assert.ok(
           results.some((item) => item.page === 'performance' && item.anchor === anchor),
           `${locale} search: ${anchor}`,
@@ -328,8 +356,10 @@ for (const path of outputFiles) {
     assert.ok(source.includes(`<meta property="og:image" content="${cover}">`), path)
   }
   const stableArchive = path.startsWith('/v/1.0.0/')
+  const vueArchive = path.startsWith('/v/1.1.0-dev.0/')
   const installation =
-    (current || stableArchive) && /\/(guide(?:\/start)?|versions)\/index\.html$/.test(path)
+    (current || stableArchive || vueArchive) &&
+    /\/(guide(?:\/start)?|versions)\/index\.html$/.test(path)
   if (mount) {
     const checked = installation ? source.replace(`href="${publicArchive}"`, '') : source
     assert.doesNotMatch(checked, /data-download=|\.tgz|\/vendor\/|\/Users\//, path)
@@ -362,10 +392,17 @@ for (const path of outputFiles) {
       }
       // External navigation is opt-in. A script, preload or stylesheet may never use these URLs.
       assert.ok(source.startsWith('<a ', source.lastIndexOf('<', match.index)), path)
+      if (current && installation && browserDownloads.has(target)) continue
+      if (
+        vueArchive &&
+        /\/(recipes|guide\/frameworks)\/index\.html$/.test(path) &&
+        archivedStarters.has(target)
+      )
+        continue
       if (installation && (target === publicPackage || (mount && target === publicArchive)))
         continue
       if (
-        (current || stableArchive) &&
+        (current || stableArchive || vueArchive) &&
         /\/(recipes|showcase)\/index\.html$/.test(path) &&
         communityLinks.has(target)
       )

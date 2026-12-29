@@ -517,5 +517,7 @@
   "perf.interrupted": "드래그 중 제거한 바인딩",
   "perf.pickSample": "메모리 표본 시점 선택",
   "perf.peakGrowth": "최대 힙 증가량",
-  "perf.disposal": "해제 후와 바인딩 전 비교"
+  "perf.disposal": "해제 후와 바인딩 전 비교",
+  "guide.basic": "기본판",
+  "guide.full": "전체판"
 }

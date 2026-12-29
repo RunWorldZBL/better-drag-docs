@@ -2,6 +2,8 @@
 
 [维护者看板（需权限）](https://github.com/users/RunWorldZBL/projects/4/views/2) · [库主规格](https://github.com/RunWorldZBL/better-drag/issues/1) · [官网主规格](https://github.com/RunWorldZBL/better-drag-docs/issues/1) · [验收方法](../verification.md)
 
+**2026-12-29 · [浏览器下载与安装体积 #88](https://github.com/RunWorldZBL/better-drag-docs/issues/88)**　[库 #95](https://github.com/RunWorldZBL/better-drag/issues/95) 将四个浏览器文件移至 GitHub。验收覆盖[安装包与旧版比对](../../tools/promotion.mjs)、[十语下载链接与搜索结果](../../tools/test-static.mjs)、[入口体积与版本切换](../../tools/site-test.mjs)。保留 1.1.0-dev.0 的完整归档，正式版地址未变。
+
 **2026-12-29 · [Vue 统一入口 #86](https://github.com/RunWorldZBL/better-drag-docs/issues/86)**　[库 #93](https://github.com/RunWorldZBL/better-drag/issues/93) 在本地预览提供 `better-drag/vue`。复验[预览工件与旧入口](../../tools/promotion.mjs)、[十语指南](../../tests/guide-content.test.ts)、[六个起步项目](../../tests/frameworks.test.ts)、[实验室下载](../../tools/test-downloads.mjs)和[版本切换](../../tools/test-production.mjs)。1.0.0 保留原安装方式。
 
 **2026-12-29 · [首页介绍 #84](https://github.com/RunWorldZBL/better-drag-docs/issues/84)**　十语首页与页面摘要说明从 TypeScript 到原生 JavaScript 的编译关系，以及原生网页和任意 Web 框架的适用范围。检查首页换行、[字体覆盖](../../tools/test-fonts.mjs)和[资源预算](../../tools/test-resources.mjs)。具体接入方式见框架指南。

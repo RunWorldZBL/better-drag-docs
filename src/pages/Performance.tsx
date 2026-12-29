@@ -59,7 +59,15 @@ function Bundles() {
   const { route, t } = useSite()
   const list = Object.entries(release.sizes).sort((a, b) => a[1].gzip - b[1].gzip)
   const largest = Math.max(...list.map(([, s]) => s.gzip))
-  const label = words[route.locale].compare + ' · gzip (B)'
+  const copy = words[route.locale]
+  const label = copy.compare + ' · gzip (B)'
+  const entries = [
+    ['./core', copy.coreEntry],
+    ['./web', 'Web · drag'],
+    ['./react', 'React'],
+    ['./vue', 'Vue'],
+    ['./full', copy.fullEntry],
+  ] as const
   const { before } = measures.versions
   const previous: Record<string, number> = measures.previousGzip
   const bytes = (n: number) => n.toLocaleString(route.locale)
@@ -71,7 +79,29 @@ function Bundles() {
   return (
     <section id="bundles">
       <h2>{t('perf.size')}</h2>
-      <p>{words[route.locale].sizeHint}</p>
+      <div className="bundle-summary">
+        <div className="bundle-install" data-package-bytes={release.packageBytes}>
+          <h3>{copy.installSize}</h3>
+          <strong>{size(release.packageBytes)} KiB</strong>
+          <code>{bytes(release.packageBytes)} B · tar.gz</code>
+          <p>{copy.installHint}</p>
+        </div>
+        <div className="bundle-entries">
+          <h3>{copy.entrySize}</h3>
+          <dl>
+            {entries.map(([key, label]) => (
+              <div key={key} data-entry-size={key}>
+                <dt>
+                  {label}
+                  <code>better-drag{key.slice(1)}</code>
+                </dt>
+                <dd title={`${release.sizes[key].gzip} B`}>{size(release.sizes[key].gzip)} KiB</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+      <p>{copy.sizeHint}</p>
       <div className="bundle-chart">
         <div className="bundle-columns">
           <span>KiB</span>

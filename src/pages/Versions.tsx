@@ -3,6 +3,7 @@ import { localPackage } from '../app/data.ts'
 import { npmPackage, packageName, registryArchive } from '../app/package-source.ts'
 import { releaseNotes } from '../app/release-notes.ts'
 import { optionExample } from '../examples/option-map.ts'
+import { BrowserDownloads } from '../ui/BrowserDownloads.tsx'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Revision, VersionLinks } from '../ui/VersionLinks.tsx'
@@ -10,11 +11,8 @@ import './reports.css'
 
 export function Versions() {
   const { t, link, route } = useSite()
-  const { notes, preview, includesStableHistory, dev4, dev3, dev2, migration } = releaseNotes(
-    route.locale,
-    release.version,
-    publicPreview,
-  )
+  const { notes, preview, browserPreview, includesStableHistory, dev4, dev3, dev2, migration } =
+    releaseNotes(route.locale, release.version, publicPreview)
   return (
     <article className="report-page versions-page">
       <div className="report-lead">
@@ -34,7 +32,10 @@ export function Versions() {
         <div className="report-main">
           <section>
             <h2>v{release.version}</h2>
-            <p>{notes.vueChanges}</p>
+            <p>{browserPreview ? notes.browserChanges : notes.vueChanges}</p>
+            <a className="text-link" href={`${link('performance')}#bundles`}>
+              {t('perf.size')} <Icon name="arrow-right-line" />
+            </a>
             {!publicPreview && (
               <>
                 <p>{t('versions.local')}</p>
@@ -72,9 +73,18 @@ export function Versions() {
           </section>
           <section id="changes">
             <h2>{t('versions.changes')}</h2>
-            {preview && (
+            {browserPreview && (
               <>
                 <h3>v{release.version}</h3>
+                <p>{notes.browserChanges}</p>
+                <a className="text-link" href={`${link('guide', 'start')}#script`}>
+                  {t('guide.start')} · IIFE / ESM <Icon name="arrow-right-line" />
+                </a>
+              </>
+            )}
+            {preview && (
+              <>
+                <h3>v1.1.0-dev.0</h3>
                 <p>{notes.vueChanges}</p>
                 <a className="text-link" href={link('guide', 'frameworks') + '#vue'}>
                   better-drag/vue <Icon name="arrow-right-line" />
@@ -157,6 +167,7 @@ export function Versions() {
           <section id={migration ? 'migration' : undefined}>
             <h2>{t(publicPreview ? 'nav.guide' : 'versions.migration')}</h2>
             {migration && <p>{migration}</p>}
+            {migration && browserPreview && <BrowserDownloads />}
             {dev2 && (
               <a className="text-link" href={link('inspector')}>
                 {t('nav.inspector')} <Icon name="arrow-right-line" />
