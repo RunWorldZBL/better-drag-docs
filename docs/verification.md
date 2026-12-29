@@ -9,7 +9,8 @@
 | 检查 | 观察结果与证据 |
 | --- | --- |
 | 完整性 | [声明提取](../tools/reference.mjs)从 13 个入口建立 128 个唯一符号及其成员。每个参考项有十语说明和可检查代码。通过[安装包内容对照](../tests/release.test.ts)核对锁文件、实际运行时和类型。 |
-| 指南与参考 | [指南](../tools/check-guide.mjs)使用实际工件检查 Web 与 React Native 片段。[参考](../tools/check-reference.mjs)逐条编译。预览版 1.1.0-dev.0 的 128 个符号与 382 个成员共有 510 个示例。325 个共享模块在 Node 执行，145 个 Web 模块在 Chrome 执行，40 个原生模块进行类型检查。浏览器测试覆盖七个 React 和四个 Vue 挂载，以及拖动源与投放区的组合。 |
+| 下载与体积 | [同步脚本](../tools/sync-library.mjs)对照上版归档核验 GitHub 浏览器文件。安装包从 139,041 B 减至 57,085 B，13 个入口的 gzip 读数保持不变。六个起步项目分别离线安装、构建，生产 JS 与上版逐字节相同。首页与搜索可直达性能页 `#bundles`。 |
+| 指南与参考 | [指南](../tools/check-guide.mjs)使用实际工件检查 Web 与 React Native 片段。[参考](../tools/check-reference.mjs)逐条编译。预览版 1.1.0-dev.1 的 128 个符号与 382 个成员共有 510 个示例。325 个共享模块在 Node 执行，145 个 Web 模块在 Chrome 执行，40 个原生模块进行类型检查。浏览器测试覆盖七个 React 和四个 Vue 挂载，以及拖动源与投放区的组合。 |
 | 用户路径 | [浏览器回归](../tools/site-test.mjs)验证主页方向、焦点、窄屏设置、历史记录、分享、搜索、拼音、收藏、开发工具及参数跳转。[交互测试](../tools/test-demo-access.mjs)检查全部 27 个示例，覆盖亮暗、键盘、触摸和 axe。 |
 | 曲线与事件 | [曲线回归](../tools/test-trace.mjs)覆盖 27 种示例、十语 320 px 视口、单点和双点、按键超过 480 次后的时间窗与复位。 |
 | 下载 | [下载复验](../tools/test-downloads.mjs)生成 108 个 Web 项目（JavaScript、TypeScript、React、Vue 3 各 27 个）与 9 个原生项目。验证同一包、源码、语言和 README。Web 入口断网打开。核对实际解包安装、项目编译、浏览器组件和损坏包拦截。 |

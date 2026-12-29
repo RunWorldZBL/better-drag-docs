@@ -31,7 +31,9 @@
 npm install better-drag@1.0.0
 ```
 
-上述命令安装正式版。要体验 `better-drag/vue`，请在本地预览的框架指南下载 Vue 起步项目，解压后执行 `npm ci` 和 `npm run dev`。已有项目可复制随附的主包，运行 `npm install ./better-drag-1.1.0-dev.0.tgz`。该预览未发布到 npm。历史版本和性能测量仍保留原始版本及提交。
+上述命令安装正式版。要体验 `better-drag/vue`，请在本地预览的框架指南下载 Vue 起步项目，解压后执行 `npm ci` 和 `npm run dev`。已有项目可复制随附的主包，运行 `npm install ./better-drag-1.1.0-dev.1.tgz`。该预览未发布到 npm。历史版本和性能测量仍保留原始版本及提交。
+
+如果页面不用打包工具，请从 [GitHub](https://github.com/RunWorldZBL/better-drag/tree/f3e0ec22173bf3508c91a453aa8ee289181b8251/browser/1.1.0-dev.1) 下载基础版或完整版的 IIFE 或 ESM，按 `SHA256SUMS` 核验文件后放到自己的网站。四份独立脚本已从预览安装包移出，正式版 1.0.0 的文件保持不变。
 
 ## 本地运行
 
@@ -60,7 +62,7 @@ npm install better-drag@1.0.0
 
 官网提供十篇指南、27 个示例和十种语言。首页按浏览器偏好选择语言，没有匹配时使用英文。手动选择会保留，可从语言菜单恢复「跟随浏览器」。带语言的链接按指定语言打开，不影响你的偏好。主题、无障碍偏好、收藏和浏览历史保存在浏览器中。
 
-在干净检出中构建并通过检查后，可用 `./tools/dev package:site` 生成完整站点。把 `.artifacts/` 中的 ZIP 解压到空目录，从本地 HTTP 服务的根路径打开，无需联网安装依赖即可切换 1.1.0-dev.0、1.0.0 及其五个历史预览版，共七个版本。
+在干净检出中构建并通过检查后，可用 `./tools/dev package:site` 生成完整站点。把 `.artifacts/` 中的 ZIP 解压到空目录，从本地 HTTP 服务的根路径打开，无需联网安装依赖即可切换 1.1.0-dev.1、1.1.0-dev.0、1.0.0 及其五个历史预览版，共八个版本。
 
 ## 开发和复验
 

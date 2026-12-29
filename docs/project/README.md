@@ -1,6 +1,6 @@
 # 官网项目索引
 
-**本地预览**　本机和局域网使用 [1.1.0-dev.0](../integration.md)。该版本在主包中提供 `better-drag/vue`，六个起步项目均附带同一预览包。
+**本地预览**　本机和局域网使用 [1.1.0-dev.1](../integration.md)。六个起步项目附带同一份精简主包。独立浏览器脚本可从快速入门的 GitHub 链接下载。
 
 **当前阶段**　[GitHub Pages 官网](https://runworldzbl.github.io/better-drag-site/)提供 [1.0.0 正式版](https://www.npmjs.com/package/better-drag/v/1.0.0) 的文档与在线示例。[完整构建](../integration.md)保留对应安装包、示例下载与历史版本。本仓是官网源码，Pages 使用独立的[静态发布仓库](https://github.com/RunWorldZBL/better-drag-site)。十篇指南、公开 API 参考、27 个交互示例、调参和下载、开发工具、性能与版本页均可本地运行。无语言入口按浏览器偏好匹配十种语言，未匹配时回退英文。维护者已确认首发范围。自动检查覆盖内容结构、技术示例和部分交互，未覆盖的实机与母语审校项目见[验证记录](../verification.md)。
 
