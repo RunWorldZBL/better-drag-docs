@@ -22,7 +22,7 @@
   "common.copy": "Копировать",
   "common.copied": "Скопировано",
   "common.preview": "Предпросмотр",
-  "home.description": "Добавьте перетаскивание и мультитач в любой веб-фреймворк на JavaScript или TypeScript. Подключайте Vue, React и React Native по мере необходимости.",
+  "home.description": "Написано на TypeScript и скомпилировано в чистый JavaScript. Перетаскивание и мультитач-жесты работают с любым веб-фреймворком и без него.",
   "home.start": "Начать",
   "home.try": "Открыть лабораторию",
   "home.drag": "Потяни меня",

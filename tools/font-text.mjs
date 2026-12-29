@@ -48,7 +48,7 @@ export function corpus(locale) {
     ),
     home: text(
       words,
-      /^(nav\.performance$|home\.(?!grip|disc|flower)|demo\.(free|inertia|snap|board)$)/,
+      /^(nav\.performance$|guide\.frameworks$|home\.(?!grip|disc|flower)|demo\.(free|inertia|snap|board)$)/,
     ),
     start:
       JSON.stringify(guide.start) +

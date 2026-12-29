@@ -22,7 +22,7 @@
   "common.copy": "コピー",
   "common.copied": "コピーしました",
   "common.preview": "プレビュー",
-  "home.description": "JavaScript や TypeScript で任意の Web フレームワークにドラッグとマルチタッチを追加。Vue、React、React Native の連携も選べます。",
+  "home.description": "TypeScript で開発し、素の JavaScript にコンパイル。ドラッグとマルチタッチ操作を、どの Web フレームワークでも、フレームワークなしでも使えます。",
   "home.start": "はじめる",
   "home.try": "プレイグラウンドを開く",
   "home.drag": "ドラッグしてみよう",

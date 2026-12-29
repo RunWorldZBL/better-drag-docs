@@ -22,7 +22,7 @@
   "common.copy": "Copiar",
   "common.copied": "Copiado",
   "common.preview": "Vista previa",
-  "home.description": "Añade arrastre y gestos multitáctiles a cualquier framework web con JavaScript o TypeScript. Integraciones opcionales para Vue, React y React Native.",
+  "home.description": "Escrito en TypeScript y compilado a JavaScript puro. Añade arrastre y gestos multitáctiles con cualquier framework web o sin él.",
   "home.start": "Empezar",
   "home.try": "Abrir laboratorio",
   "home.drag": "Arrástrame",

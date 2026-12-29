@@ -22,7 +22,7 @@
   "common.copy": "Copier",
   "common.copied": "Copié",
   "common.preview": "Aperçu",
-  "home.description": "Ajoutez le glisser-déposer et le multipoint à tout framework web avec JavaScript ou TypeScript. Intégrations Vue, React et React Native au choix.",
+  "home.description": "Écrit en TypeScript et compilé en JavaScript natif. Ajoutez le glisser-déposer et les gestes multitactiles avec le framework web de votre choix ou sans framework.",
   "home.start": "Démarrer",
   "home.try": "Ouvrir l’atelier",
   "home.drag": "Déplacez-moi",

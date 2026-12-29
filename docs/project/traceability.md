@@ -2,6 +2,8 @@
 
 [维护者看板（需权限）](https://github.com/users/RunWorldZBL/projects/4/views/2) · [库主规格](https://github.com/RunWorldZBL/better-drag/issues/1) · [官网主规格](https://github.com/RunWorldZBL/better-drag-docs/issues/1) · [验收方法](../verification.md)
 
+**2026-12-29 · [首页介绍 #84](https://github.com/RunWorldZBL/better-drag-docs/issues/84)**　十语首页与页面摘要说明从 TypeScript 到原生 JavaScript 的编译关系，以及原生网页和任意 Web 框架的适用范围。检查首页换行、[字体覆盖](../../tools/test-fonts.mjs)和[资源预算](../../tools/test-resources.mjs)。具体接入方式见框架指南。
+
 **2026-12-29 · [Vue 3 示例 #80](https://github.com/RunWorldZBL/better-drag-docs/issues/80)**　27 个示例直接使用 Web 接口。`./tools/dev test:downloads` 复验 108 个 Web 项目与 9 个原生项目。用手机宽度切换 Vue 3，修改参数，复制并下载，检查输出和卸载清理。
 
 **2026-12-28 · [Git 提交规范](../agents/git-commits.md)**　[工单 #77](https://github.com/RunWorldZBL/better-drag-docs/issues/77) · [回归测试](../../tests/commit-title.test.ts)。本地提交、PR 与合并标题使用同一规则，保留原始历史和已核对的锁文件。
