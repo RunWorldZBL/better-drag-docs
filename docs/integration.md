@@ -4,11 +4,11 @@
 
 ## 框架起步项目
 
-[起步项目清单](../vendor/starters/index.json)记录已验证的库仓源码提交、框架版本和 ZIP 摘要。保持 [1.0.0 正式包](../vendor/artifact.json)的绑定。Vue 适配器在 Vue 工程中以本地压缩包提供。实验室的 Vue 项目直接使用正式版 Web API。
+[框架指南](../vendor/starters/index.json)和[场景指南](../vendor/starters/basic.json)共提供六个起步项目。主包、声明、示例和起步 ZIP 都锁定到[同一份 1.1.0-dev.0 预览工件](../vendor/artifact.json)。官网的 Vue 3 示例通过 `better-drag/vue` 绑定元素。普通页面不导入 Vue 运行时。使用 npm 稳定版的读者可切回 [1.0.0 归档](../archives/1.0.0.json)。
 
-1. 在干净的库仓安装锁定依赖，执行 `./tools/dev build` 和 `./tools/dev build:vue`。
-2. 在官网运行 `./tools/dev exec node tools/sync-starters.ts ../better-drag`。只同步四个独立项目的已跟踪文件及 Vue 适配包。核对清单、示例源码和 ZIP 差异。
-3. 运行 `./tools/dev check:all`，从完整站的框架指南下载各个项目，分别解压并执行 `npm ci` 和 `npm run build`。Pages 构建保留对应提交的 GitHub 链接，省略 ZIP。
+1. 在干净的库仓安装锁定依赖，执行 `./tools/dev check:all` 并保留主包和 Vue 起步 ZIP。
+2. 在官网依次运行下方的库同步命令和 `./tools/dev exec node tools/sync-starters.ts ../better-drag`。检查项目源码、包清单、锁和摘要。只有版本与提交一致的主包才能写入 ZIP。
+3. 运行 `./tools/dev check:all`，从完整站下载各个项目，分别解压并执行 `npm ci` 和 `npm run build`。Pages 构建保留对应提交的 GitHub 链接，省略预览 ZIP。Vue 与 React 的 `useDrag` 分别位于 `/api/vue-useDrag/` 和 `/api/useDrag/`，在旧版中打开新版专属条目会转到对应 API 目录。
 
 ## 核对正在阅读的版本
 
@@ -107,7 +107,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 更新版本后，[版本入口](../src/app/package-source.ts) 使用已绑定的版本生成 npm 地址。发布前检查 npm 清单、下载摘要和公开仓库链接，再执行[静态检查](../tools/test-static.mjs)。拒绝未受信任的外链、意外打进 Pages 的压缩包和版本不一致的测量报告。
 
-保留未改写的旧版归档时，dev.0 至 dev.4 自带的历史选择器仍可能把首项 1.0.0 称为“最新预览版”。该文字仅在归档界面出现，跳转目标和安装包都对应 1.0.0 正式版。当前站点以版本号、提交和摘要为准。
+旧版归档保持原始内容。历史选择器可能沿用原发布时对首项的描述。当前预览按版本标记开发预览和 npm 正式版，校验时以版本号、提交和工件摘要为准。
 
 旧版专用 URL 不自动切换运行时。当前 Pages 未保留该版本时，读者可从 404 页面转到新版指南。要复现旧 API 和示例，使用本仓的完整多版本构建。
 

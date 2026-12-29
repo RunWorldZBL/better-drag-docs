@@ -12,7 +12,7 @@
 
 Send a tile flying. Twist a poster. Drag three cards into the next column. Then change one setting and watch what happens to the motion, the events and the code.
 
-**27 interactive examples　·　9 guides　·　10 languages**
+**27 interactive examples　·　10 guides　·　10 languages**
 
 | Start here | Get your hands on it |
 | --- | --- |
@@ -33,7 +33,7 @@ Install [Better Drag 1.0.0](https://www.npmjs.com/package/better-drag/v/1.0.0) i
 npm install better-drag@1.0.0
 ```
 
-The site keeps the exact published tarball for reproducible examples. Its performance page retains the original dev.3 and dev.4 measurements. Version 1.0.0 ships the same runtime files as dev.4.
+The command above installs the stable release. To try `better-drag/vue`, download the Vue starter from the local framework guide, extract it and run `npm ci` and `npm run dev`. For an existing project, copy the included tarball and run `npm install ./better-drag-1.1.0-dev.0.tgz`. The preview is unpublished. The performance reports keep the original dev.3 and dev.4 measurements.
 
 ## Run the full site locally
 
@@ -60,9 +60,9 @@ Open **Performance** from the home page or search for `P95`. Compare movement an
 
 Open **Versions** to compare previews. In dev.4, a gesture started inside a release callback keeps running even if it reuses the previous pointer ID. See the [migration guide](docs/integration.md#从-dev3-迁移到-dev4). In the [board demo](https://runworldzbl.github.io/better-drag-site/v/1.0.0/en/lab/board/?gripOnly=true&capacity=6), drag a handle to move a card. When a column overflows, swipe a card title to scroll. In the [paired preview](https://runworldzbl.github.io/better-drag-site/v/1.0.0/en/lab/preview/?compareKeys=true&flushOnRelease=true&debounce=500&latency=120), release the slider to start A while B still waits. The graph tracks each result separately.
 
-The site covers nine guides, 27 examples and ten languages. The home page uses the first supported language in your browser preferences and falls back to English. The language menu remembers your choice. Select “Use browser language” to resume automatic matching. Links that specify a language keep it without changing your preference. Appearance, accessibility preferences, saved pages and reading history stay in the browser.
+The site covers ten guides, 27 examples and ten languages. The home page uses the first supported language in your browser preferences and falls back to English. The language menu remembers your choice. Select “Use browser language” to resume automatic matching. Links that specify a language keep it without changing your preference. Appearance, accessibility preferences, saved pages and reading history stay in the browser.
 
-To move a verified build to another machine, run `./tools/dev package:site` after a clean build and checks. Extract the ZIP under `.artifacts/` into an empty folder and serve that folder at the root of a local HTTP server. The package includes 1.0.0, dev.4, dev.3, dev.2, dev.1 and dev.0 and works without a connection to the registry.
+To move a verified build to another machine, run `./tools/dev package:site` after a clean build and checks. Extract the ZIP under `.artifacts/` into an empty folder and serve that folder at the root of a local HTTP server. The package includes the 1.1.0-dev.0 preview, 1.0.0 and five previews of 1.0.0. It works without a connection to the registry.
 
 ## Work on the site
 
