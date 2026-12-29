@@ -12,6 +12,7 @@ const locales = Object.keys(JSON.parse(readFileSync('config/locales.json', 'utf8
 const routes = [
   '',
   'guide/start/',
+  'guide/frameworks/',
   'api/DragOptions/',
   'examples/',
   'recipes/',
@@ -188,6 +189,7 @@ try {
       for (const path of [
         '',
         'guide/movement/',
+        'guide/frameworks/',
         'api/WebGestureOptions/',
         'performance/',
         'lab/free/',

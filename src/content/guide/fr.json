@@ -30,6 +30,44 @@
       }
     ]
   },
+  "frameworks": {
+    "title": "Choisir un framework",
+    "summary": "L’API Web fonctionne avec un élément DOM. Liez-le après le montage côté client et appelez destroy() avant son retrait.",
+    "sections": [
+      {
+        "id": "compatibility",
+        "title": "Compatibilité et versions testées",
+        "text": [
+          "Le cœur fonctionne sans dépendance à l’exécution. Ces versions ont été testées dans le navigateur. Pour React Native, seuls les types ont été vérifiés.",
+          "Décompressez le projet et exécutez `npm ci` puis `npm run dev` dans son dossier."
+        ]
+      },
+      {
+        "id": "vue",
+        "title": "Vue 3",
+        "text": [
+          "Les exemples Vue du labo utilisent directement l’API Web. Pour le composable `useDrag` ou la directive `v-drag`, le projet inclut `@better-drag/vue` (Vue `^3.5.0`). Cette préversion reste inédite sur npm. Depuis les sources, suivez d’abord les étapes de compilation du README."
+        ]
+      },
+      {
+        "id": "angular",
+        "title": "Angular",
+        "text": [
+          "Accédez à l’élément dans `afterNextRender` et libérez le contrôleur avec `DestroyRef`."
+        ]
+      },
+      {
+        "id": "svelte",
+        "title": "Svelte",
+        "text": ["Utilisez `{@attach}` et renvoyez une fonction de nettoyage."]
+      },
+      {
+        "id": "solid",
+        "title": "SolidJS",
+        "text": ["Liez dans `onMount` et nettoyez avec `onCleanup`."]
+      }
+    ]
+  },
   "react": {
     "title": "Lier un élément React",
     "summary": "Conservez le balisage et utilisez un second bouton pour réinitialiser la position.",

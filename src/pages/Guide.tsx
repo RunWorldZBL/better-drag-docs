@@ -5,6 +5,7 @@ import entries from '../generated/links.json'
 import { Code } from '../ui/Code.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { PageTitle, Reading } from '../ui/Reading.tsx'
+import { FrameworkSection } from './Frameworks.tsx'
 
 export const hasTopic = (id: string) => topic(id) === id
 const symbols: Record<string, string[]> = entries
@@ -33,11 +34,14 @@ function Text({ value }: { value: string }) {
             .split('.')
             .at(-1) ?? piece
         const type = targets.find((target) => symbols[target]?.includes(name))
-        const url = Object.hasOwn(symbols, name)
-          ? link('api', name)
-          : type
-            ? `${link('api', type)}#${type}.${name}`
-            : undefined
+        const url =
+          route.id === 'frameworks' && name === 'useDrag'
+            ? undefined
+            : Object.hasOwn(symbols, name)
+              ? link('api', name)
+              : type
+                ? `${link('api', type)}#${type}.${name}`
+                : undefined
         return url ? (
           <a key={match.index} href={url}>
             <code>{piece}</code>
@@ -92,6 +96,12 @@ export function GuidePage() {
         </a>
       )}
       <div className="button-row guide-next">
+        {current === 'start' && (
+          <a className="button small" href={link('guide', 'frameworks')}>
+            <Icon name="code-s-slash-line" />
+            {t('guide.frameworks')}
+          </a>
+        )}
         <a className="button small" href={link('lab', related.id)}>
           <Icon name="play-circle-line" />
           {t('common.run')}
@@ -122,6 +132,7 @@ export function GuidePage() {
                 </a>
               </div>
             ) : null}
+            {current === 'frameworks' && <FrameworkSection id={s.id} />}
             {sample ? <Code {...sample} /> : null}
           </section>
         )

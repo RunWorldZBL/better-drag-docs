@@ -2,6 +2,14 @@
 
 [库](https://github.com/RunWorldZBL/better-drag) 提供公共接口、类型、运行时和性能样本。[官网](https://github.com/RunWorldZBL/better-drag-docs) 提供翻译、结构化参考、可运行示例与下载。普通开发仅需官网仓。两仓交换可安装 npm 包，禁止从库仓源码目录直接导入。
 
+## 框架起步项目
+
+[起步项目清单](../vendor/starters/index.json)记录已验证的库仓源码提交、框架版本和 ZIP 摘要。保持 [1.0.0 正式包](../vendor/artifact.json)的绑定。Vue 适配器在 Vue 工程中以本地压缩包提供。实验室的 Vue 项目直接使用正式版 Web API。
+
+1. 在干净的库仓安装锁定依赖，执行 `./tools/dev build` 和 `./tools/dev build:vue`。
+2. 在官网运行 `./tools/dev exec node tools/sync-starters.ts ../better-drag`。只同步四个独立项目的已跟踪文件及 Vue 适配包。核对清单、示例源码和 ZIP 差异。
+3. 运行 `./tools/dev check:all`，从完整站的框架指南下载各个项目，分别解压并执行 `npm ci` 和 `npm run build`。Pages 构建保留对应提交的 GitHub 链接，省略 ZIP。
+
 ## 核对正在阅读的版本
 
 - [绑定清单](../vendor/artifact.json) 记录库提交号、版本、入口、体积和 SHA-256。`package.json` 与锁文件依赖同一份 `vendor/<摘要前16位>/<包名>.tgz`。安装后，测试按文件顺序比对压缩包里与已安装的字节。

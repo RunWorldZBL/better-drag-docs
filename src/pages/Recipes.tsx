@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { projects } from '../../vendor/starters/index.json'
 import { libraryRepo, release, useSite } from '../app/context.tsx'
 import { recipes } from '../collections/catalog.ts'
 import { Stage } from '../collections/Stage.tsx'
@@ -92,11 +93,18 @@ export function Recipes() {
               href={`${libraryRepo}/releases/tag/v${release.version}`}
               rel="noreferrer"
             >
-              {copy.downloads} <Icon name="arrow-right-up-line" />
+              TypeScript · React · {copy.downloads} <Icon name="arrow-right-up-line" />
             </a>
           </div>
         </div>
         <div className="collection-sources">
+          {Object.entries(projects).map(([id, { label, entry }]) => (
+            <a key={id} href={`${link('guide', 'frameworks')}#${id}`}>
+              <span>{label}</span>
+              <code>{entry}</code>
+              <Icon name="arrow-right-line" />
+            </a>
+          ))}
           {(['typescript', 'react'] as const).map((name) => (
             <a
               key={name}

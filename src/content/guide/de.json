@@ -30,6 +30,44 @@
       }
     ]
   },
+  "frameworks": {
+    "title": "Framework auswählen",
+    "summary": "Die Web-API braucht ein DOM-Element. Binde es nach dem Einhängen im Client und rufe vor dem Entfernen destroy() auf.",
+    "sections": [
+      {
+        "id": "compatibility",
+        "title": "Kompatibilität und getestete Versionen",
+        "text": [
+          "Der Kern hat keine Laufzeitabhängigkeiten. Die Tabelle zeigt die im Browser getesteten Versionen. Für React Native wurden nur die Typen geprüft.",
+          "Entpacke das Startprojekt und führe im Ordner `npm ci` und `npm run dev` aus."
+        ]
+      },
+      {
+        "id": "vue",
+        "title": "Vue 3",
+        "text": [
+          "Die Vue-Beispiele im Playground verwenden die Web-API direkt. Für das Composable `useDrag` oder die Direktive `v-drag` enthält das Startprojekt `@better-drag/vue` (Vue `^3.5.0`). Diese Vorschau ist noch nicht auf npm verfügbar. Bei einem Checkout folge zuerst der Bauanleitung in der README."
+        ]
+      },
+      {
+        "id": "angular",
+        "title": "Angular",
+        "text": [
+          "Lies das Element in `afterNextRender` und gib den Controller mit `DestroyRef` frei."
+        ]
+      },
+      {
+        "id": "svelte",
+        "title": "Svelte",
+        "text": ["Binde das Element mit `{@attach}` und gib eine Aufräumfunktion zurück."]
+      },
+      {
+        "id": "solid",
+        "title": "SolidJS",
+        "text": ["Binde das Element in `onMount` und löse die Bindung in `onCleanup`."]
+      }
+    ]
+  },
   "react": {
     "title": "Ein React-Element anbinden",
     "summary": "Behalte dein Markup und setze die Position über eine zweite Schaltfläche zurück.",
