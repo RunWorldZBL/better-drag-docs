@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { minifySync } from 'rolldown/utils'
 import { listSync } from 'tar'
 import { sha } from './archives.mjs'
 
@@ -48,7 +49,9 @@ function unpack(input) {
       if (name === 'package/package.json') manifest = JSON.parse(entry.text())
       files.set(
         name,
-        /^package\/(package\.json|README(\.zh-CN|\.en)?\.md)$/.test(name) ? null : entry.bytes(),
+        /^package\/(package\.json|README(\.zh-CN|\.en)?\.md)$/.test(name)
+          ? null
+          : Buffer.from(entry.bytes()),
       )
     },
   })
@@ -142,4 +145,81 @@ export function verifyVuePreview(pin, bytes) {
   assert.ok(files.delete('package/README.en.md'))
   files.set('package/README.zh-CN.md', null)
   assert.deepEqual(files, original.files, 'Existing JS, declarations and browser scripts changed')
+}
+
+// The previous package is an offline witness for both the original modules and
+// the four standalone builds. The sync step verifies the GitHub files against it.
+export const browserFiles = [
+  'better-drag.esm.js',
+  'better-drag.full.esm.js',
+  'better-drag.full.min.js',
+  'better-drag.min.js',
+]
+let vue
+function archivedVue() {
+  if (vue) return vue
+  const input = readFileSync('archives/1.1.0-dev.0.tar.gz')
+  assert.equal(sha(input), '6f1b4db030b8455fbf2982e2f0760de344c8a28b1be02c9f4c8c28678a6ba6c7')
+  let pin, bytes
+  listSync({
+    input,
+    strict: true,
+    onEntry(entry) {
+      if (entry.path === 'release.json') pin = JSON.parse(entry.text())
+      if (entry.path.endsWith('.tgz')) bytes = entry.bytes()
+    },
+  })
+  verifyVuePreview(pin, bytes)
+  vue = { pin, ...unpack(bytes) }
+  return vue
+}
+
+export function browserScript(file) {
+  assert.ok(browserFiles.includes(file))
+  return archivedVue().files.get(`package/dist/${file}`)
+}
+
+export function verifySlimPreview(pin, bytes) {
+  const previous = archivedVue()
+  assert.equal(pin.version, '1.1.0-dev.1')
+  assert.equal(pin.name, 'better-drag')
+  assert.equal(pin.dirty, false)
+  assert.equal(pin.filename, `better-drag-${pin.version}.tgz`)
+  assert.match(pin.revision, /^[a-f0-9]{40}$/)
+  assert.equal(pin.packageBytes, bytes.length)
+  assert.ok(bytes.length <= 70_000)
+  assert.equal(pin.sha256, sha(bytes))
+  for (const key of ['entries', 'sizes', 'measurement', 'soak', 'comparisons'])
+    assert.deepEqual(pin[key], previous.pin[key], key)
+  const { manifest, files } = unpack(bytes)
+  const { unpkg, jsdelivr, exports, ...metadata } = previous.manifest
+  const { './dist/*': dist, ...modules } = exports
+  assert.ok(unpkg && jsdelivr && dist)
+  assert.deepEqual(manifest, { ...metadata, version: pin.version, exports: modules })
+  // Reproduce only compact printing. No renaming, optimization or type stripping.
+  const expected = new Map()
+  for (const [path, data] of previous.files) {
+    if (path.startsWith('package/dist/')) continue
+    if (!path.endsWith('.js')) {
+      expected.set(path, data)
+      continue
+    }
+    const result = minifySync(path.slice(8), data.toString(), { compress: false, mangle: false })
+    assert.deepEqual(result.errors, [])
+    expected.set(path, Buffer.from(result.code))
+  }
+  assert.deepEqual([...files.keys()].sort(), [...expected.keys()].sort())
+  for (const [name, file] of expected) {
+    if (file) assert.ok(file.equals(files.get(name)), `Unexpected file change: ${name}`)
+  }
+  listSync({
+    input: bytes,
+    strict: true,
+    onEntry(entry) {
+      if (!/^package\/README(\.en)?\.md$/.test(entry.path)) return
+      const text = entry.text()
+      assert.ok(text.includes(`/tree/${pin.revision}/browser/${pin.version}`), entry.path)
+      assert.ok(text.includes(`npm install ./${pin.filename}`), entry.path)
+    },
+  })
 }

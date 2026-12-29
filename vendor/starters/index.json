@@ -1,33 +1,33 @@
 {
-  "revision": "d7ff3bd0171bf9d746a4208df17407e1d5853dd7",
+  "revision": "f3e0ec22173bf3508c91a453aa8ee289181b8251",
   "projects": {
     "vue": {
       "label": "Vue 3",
       "version": "3.5.48",
       "entry": "App.vue",
-      "filename": "better-drag-vue-starter-1.1.0-dev.0.zip",
-      "sha256": "d12ef462120b639d3f9d9a1b5b0c1270ece42dd75aabe4036dd934bf9fa4f944"
+      "filename": "better-drag-vue-starter-1.1.0-dev.1.zip",
+      "sha256": "f9c582af4c810c2b5b2bbb0415e1a3691716930d2604a4dcf94c18176a0e4451"
     },
     "angular": {
       "label": "Angular",
       "version": "22.3.4",
       "entry": "main.ts",
-      "filename": "better-drag-angular-starter-1.1.0-dev.0.zip",
-      "sha256": "f67a992319c5aea13e70f1def35d78a887ed7a2b3eff479dc199a59c1a61c0ee"
+      "filename": "better-drag-angular-starter-1.1.0-dev.1.zip",
+      "sha256": "996b2a98fc15009f6c9ee314496e381bd9624608fb0ae67f1c25c279eeba6b0a"
     },
     "svelte": {
       "label": "Svelte",
       "version": "5.63.0",
       "entry": "App.svelte",
-      "filename": "better-drag-svelte-starter-1.1.0-dev.0.zip",
-      "sha256": "529e8574ae816e148cab47a4a48e745bf76543f92e55a6ed633672058602dddc"
+      "filename": "better-drag-svelte-starter-1.1.0-dev.1.zip",
+      "sha256": "86612a7c584db52e8556168fa039d43dc47a6f53318885bb5443db6c9ea9a7eb"
     },
     "solid": {
       "label": "SolidJS",
       "version": "1.9.21",
       "entry": "main.tsx",
-      "filename": "better-drag-solid-starter-1.1.0-dev.0.zip",
-      "sha256": "d71bbbd1e7bd3a3142eb1c060eae5e545658de21c9a3bbb95ad863741ebd73bb"
+      "filename": "better-drag-solid-starter-1.1.0-dev.1.zip",
+      "sha256": "473578df4ad3933db9ee2a65e2926cf353ae0473dcb756942622517b573e0d3b"
     }
   }
 }

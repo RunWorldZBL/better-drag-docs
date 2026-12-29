@@ -139,14 +139,20 @@ test('a stable package must preserve every tested file, size and raw report', as
   assert.throws(() => verifyPromotion({ ...pin, dirty: true }, bytes))
 })
 
-test('Vue extends the tested Web build only through its optional entry', async () => {
-  const { verifyVuePreview } = await import('./promotion.mjs')
+test('compact preview preserves every module and type from the Vue archive', async () => {
+  const { verifySlimPreview, browserFiles, browserScript } = await import('./promotion.mjs')
+  assert.equal(browserFiles.length, 4)
+  for (const name of browserFiles) assert.ok(browserScript(name).length > 20_000)
+  assert.throws(() => browserScript('package.json'))
   const { json } = await import('./archives.mjs')
   const pin = json('vendor/artifact.json')
   const bytes = readFileSync(json('package.json').devDependencies['better-drag'].slice(5))
-  verifyVuePreview(pin, bytes)
+  verifySlimPreview(pin, bytes)
   for (const change of [
     { entries: {} },
+    { version: '1.1.0-dev.0' },
+    { packageBytes: 139041 },
+    { revision: 'a'.repeat(40) },
     { revision: 'invalid' },
     { name: 'different-project' },
     { filename: 'better-drag-1.0.1.tgz' },
@@ -156,5 +162,5 @@ test('Vue extends the tested Web build only through its optional entry', async (
     { soak: 'f'.repeat(64) },
     { comparisons: { ...pin.comparisons, display: 'f'.repeat(64) } },
   ])
-    assert.throws(() => verifyVuePreview({ ...pin, ...change }, bytes))
+    assert.throws(() => verifySlimPreview({ ...pin, ...change }, bytes))
 })

@@ -147,7 +147,7 @@ export function createSummary({ scale, display, comparison, releases }: Evidence
   assert.equal(scale.rounds, 4)
   assert.equal(scale.steps, 96)
   // Show the original comparison for the unchanged Web runtime. Vue was not measured.
-  if (version === '1.0.0' || version === '1.1.0-dev.0') {
+  if (['1.0.0', '1.1.0-dev.0', '1.1.0-dev.1'].includes(version)) {
     version = '1.0.0-dev.4'
     assert.equal(versions.before.revision, 'd137f3b7ad88811d8c305665723cc8940c6c00f7')
     assert.equal(versions.after.revision, '26f545c4ae2a96da646c486cb78a448e5ad3a916')
