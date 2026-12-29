@@ -50,6 +50,10 @@ async function script(module: string) {
   return read()
 }
 
+function webRuntime(format: Format) {
+  return format === 'react' ? ['react', 'react-dom'] : format === 'vue' ? ['vue'] : []
+}
+
 function packageJson(id: DemoId, format: Format, versions: Dictionary) {
   const deps = (...names: string[]) =>
     Object.fromEntries(names.map((name) => [name, versions[name]]))
@@ -73,7 +77,7 @@ function packageJson(id: DemoId, format: Format, versions: Dictionary) {
         : {}),
       dependencies: {
         'better-drag': `file:./${release.filename}`,
-        ...(native ? deps('react', 'react-native') : react ? deps('react', 'react-dom') : {}),
+        ...(native ? deps('react', 'react-native') : deps(...webRuntime(format))),
       },
       devDependencies: {
         ...(!native ? deps('vite') : {}),
@@ -86,7 +90,8 @@ function packageJson(id: DemoId, format: Format, versions: Dictionary) {
   )
 }
 
-function tsconfig(native: boolean) {
+function tsconfig(format: Format) {
+  const native = format === 'native'
   return JSON.stringify(
     {
       compilerOptions: {
@@ -94,7 +99,7 @@ function tsconfig(native: boolean) {
         target: 'ES2022',
         module: 'ESNext',
         moduleResolution: 'Bundler',
-        jsx: 'react-jsx',
+        ...(format === 'vue' ? {} : { jsx: 'react-jsx' }),
         resolveJsonModule: true,
         lib: native ? ['ES2022'] : ['ES2022', 'DOM', 'DOM.Iterable'],
         noEmit: true,
@@ -114,11 +119,11 @@ export async function pack(project: Project, format: Format): Promise<Blob> {
   const files: Record<string, string | Uint8Array> = {
     'README.md': instructions(project, format, release),
     'package.json': packageJson(id, format, manifest.versions),
-    'LICENSE.txt': (format === 'react' ? ['better-drag', 'react', 'react-dom'] : ['better-drag'])
+    'LICENSE.txt': ['better-drag', ...webRuntime(format)]
       .map((name) => `${name}\n${manifest.licenses[name]}`)
       .join('\n\n'),
   }
-  if (format !== 'js') files['tsconfig.json'] = tsconfig(format === 'native')
+  if (format !== 'js') files['tsconfig.json'] = tsconfig(format)
   if (format === 'native') {
     const { data, license } = await nativeFonts(locale)
     files['LICENSE.txt'] += `\n\n${license}`
@@ -128,9 +133,9 @@ export async function pack(project: Project, format: Format): Promise<Blob> {
     const module = getDemo(id).module
     const style = styles[`../examples/${module}/style.css`]
     if (!style) throw new Error('Missing example styles')
-    const [iife, react, { css, license }, demoCss] = await Promise.all([
+    const [iife, renderer, { css, license }, demoCss] = await Promise.all([
       script(module),
-      format === 'react' ? script('react') : undefined,
+      format === 'react' || format === 'vue' ? script(format) : undefined,
       webFonts(locale, module),
       style(),
     ])
@@ -142,7 +147,7 @@ export async function pack(project: Project, format: Format): Promise<Blob> {
     }
     files['LICENSE.txt'] += `\n\n${license}`
     files['index.html'] = html(page, release.version, format, {
-      script: boot(project, iife, react),
+      script: boot(project, iife, renderer),
       css: `${css}\n${demoCss}`,
     })
     files['src/fonts.css'] = css

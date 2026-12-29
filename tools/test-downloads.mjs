@@ -139,7 +139,7 @@ function typecheck(paths, native) {
 }
 async function rebuild(dir, list, filename, variants) {
   // Install the downloaded artifact in the fixtures' common parent. Tooling
-  // (Vite, React and type definitions) comes from the workspace's pinned install.
+  // (Vite, Vue, React and type definitions) comes from the workspace's pinned install.
   await writeFile(join(dir, 'package.json'), '{"name":"verify-better-drag-archive","private":true}')
   execFileSync(
     process.platform === 'win32' ? 'npm.cmd' : 'npm',
@@ -188,7 +188,7 @@ async function rebuild(dir, list, filename, variants) {
       continue
     }
     if (format !== 'js') {
-      const ext = format === 'ts' ? 'ts' : 'tsx'
+      const ext = format === 'react' ? 'tsx' : 'ts'
       web.push(join(target, `src/main.${ext}`), join(target, `full.${ext}`))
       if (getDemo(id).module === 'motion') web.push(join(target, `short.${ext}`))
     }
@@ -280,7 +280,11 @@ try {
     return ids.flatMap((id) => formats(id).map((format) => ({ id, format })))
   }, ids)
   assert.deepEqual([...fontRequests].sort(), ['en-license.txt', 'en-tools.css'])
-  assert.equal(list.length, 90)
+  assert.equal(list.length, 117)
+  assert.deepEqual(
+    list.filter(({ format }) => format === 'vue').map(({ id }) => id),
+    ids,
+  )
   const manifest = JSON.parse(await readFile('vendor/artifact.json', 'utf8'))
   const tgz = await readFile(`vendor/${manifest.sha256.slice(0, 16)}/${manifest.filename}`)
   const { locales } = JSON.parse(await readFile('config/locales.json', 'utf8'))
@@ -390,7 +394,16 @@ try {
     const { full, source, language } = result.snippet
     assert.ok(full.includes("from 'better-drag"))
     assert.ok(!full.includes("from './demo.js'"))
-    assert.equal(language, format === 'react' ? 'tsx' : format)
+    if (format === 'vue') {
+      const pkg = JSON.parse(strFromU8(files['package.json']))
+      assert.match(pkg.dependencies.vue, /^3\./)
+      assert.equal(pkg.dependencies.react, undefined)
+      assert.match(strFromU8(files['LICENSE.txt']), /Evan\) You/)
+      assert.match(full, /from 'vue'/)
+      assert.match(source, /from 'vue'/)
+      if (getDemo(id).module !== 'motion') assert.equal(strFromU8(files['src/main.ts']), source)
+      assert.equal(language, 'ts')
+    } else assert.equal(language, format === 'react' ? 'tsx' : format)
     await writeFile(join(target, `full.${language}`), full)
     await writeFile(join(target, `short.${language}`), source)
     const offline = await browser.newPage({ viewport: { width: 375, height: 730 } })
@@ -426,6 +439,16 @@ try {
       true,
       `${id} fits mobile`,
     )
+    if (format === 'vue') {
+      const mounted = offline.locator('#app[data-v-app] > div > *')
+      assert.ok(await mounted.count(), id)
+      await offline.evaluate(() =>
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })),
+      )
+      assert.ok(await mounted.count(), 'Retained for back/forward navigation')
+      await offline.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
+      assert.equal(await offline.locator('#app *').count(), 0, id)
+    }
     assert.deepEqual(errors, [])
     await offline.close()
   }

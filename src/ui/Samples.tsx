@@ -10,6 +10,7 @@ const labels: Record<Format, string> = {
   js: 'JavaScript',
   ts: 'TypeScript',
   react: 'React',
+  vue: 'Vue 3',
   native: 'React Native',
 }
 export default function Samples({ id, settings }: { id: DemoId; settings: Settings }) {
