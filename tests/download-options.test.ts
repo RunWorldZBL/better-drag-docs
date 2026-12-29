@@ -6,7 +6,7 @@ import { compactMotion, formats, motionSource, optionsFor } from '../src/export/
 
 test('all demos have web projects, only compatible demos have native examples', () => {
   assert.equal(ids.length, 27)
-  for (const id of ids) assert.deepEqual(formats(id).slice(0, 3), ['js', 'ts', 'react'])
+  for (const id of ids) assert.deepEqual(formats(id).slice(0, 4), ['js', 'ts', 'react', 'vue'])
   assert.deepEqual(
     ids.filter((id) => formats(id).includes('native')),
     [
@@ -84,4 +84,19 @@ test('a native project uses the PostScript name shared with its font file', () =
   const sample = nativeSource('free', optionsFor('free', {}, 'native'), '自由移动', 'zh-CN')
   assert.match(sample, /BetterDrag-zhCN/)
   assert.match(sample, /<Text style=\{\{[^}]*fontFamily/)
+})
+
+test('Vue motion components bind the selected axis and clean up on removal', () => {
+  const make = (mode: string) =>
+    motionSource(optionsFor('controlled', { mode, axis: 'angle', angle: 30 }, 'vue'), 'vue', '移动')
+  const controlled = make('controlled')
+  assert.match(controlled, /from 'vue'/)
+  assert.match(controlled, /onMounted\(/)
+  assert.match(controlled, /onBeforeUnmount\(/)
+  assert.match(controlled, /\.destroy\(\)/)
+  assert.match(controlled, /axis: 30/)
+  assert.match(controlled, /移动/)
+  assert.match(controlled, /translate/)
+  assert.match(make('events'), /output/)
+  assert.doesNotMatch(make('auto'), /onChange/)
 })

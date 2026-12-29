@@ -1,6 +1,7 @@
 import type { Locale } from '../app/context.tsx'
 import type { DemoId, Settings } from '../examples/catalog.ts'
 import { literal, type WebFormat } from './options.ts'
+import { vueImport, vueRender } from './vue.ts'
 
 export type Dictionary = Record<string, string>
 export interface ExampleAssets {
@@ -17,7 +18,7 @@ export interface Project {
   assets: ExampleAssets
 }
 
-export const extensions = { js: 'js', ts: 'ts', react: 'tsx', native: 'tsx' }
+export const extensions = { js: 'js', ts: 'ts', react: 'tsx', vue: 'ts', native: 'tsx' }
 export function main(project: Project, format: WebFormat, inline = false) {
   const { id, settings, labels, assets } = project
   const ts = format !== 'js'
@@ -26,7 +27,9 @@ export function main(project: Project, format: WebFormat, inline = false) {
     ? `import { useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 `
-    : ''
+    : format === 'vue'
+      ? `${vueImport}\n`
+      : ''
   const module = inline
     ? ts
       ? assets.ts
@@ -37,6 +40,12 @@ import labels from './labels.json'`
   const host = ts ? "document.getElementById('app')!" : "document.getElementById('app')"
   const key = ts ? 'key: string' : 'key'
   const message = ts ? 'type: string' : 'type'
+  const start =
+    format === 'vue'
+      ? `${vueRender}
+
+const dispose = render(${host}, host => mount(host, '${id}', settings, tools))`
+      : `const dispose = mount(${host}, '${id}', settings, tools)`
   const render = react
     ? `function Example() {
   const ref = useRef<HTMLDivElement>(null)
@@ -49,7 +58,7 @@ root.render(<Example />)
 window.addEventListener('pagehide', event => {
   if (!event.persisted) root.unmount()
 })`
-    : `const dispose = mount(${host}, '${id}', settings, tools)
+    : `${start}
 window.addEventListener('pagehide', event => {
   if (!event.persisted) dispose()
 })`

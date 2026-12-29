@@ -56,12 +56,12 @@ export function html(
 `
 }
 
-export function boot(project: Project, iife: string, react?: string) {
-  const render = react
-    ? 'BetterDragReact.render(document.getElementById("app"), start)'
+export function boot(project: Project, iife: string, renderer?: string) {
+  const render = renderer
+    ? 'BetterDragRenderer.render(document.getElementById("app"), start)'
     : 'start(document.getElementById("app"))'
   return `${iife}
-;${react ?? ''}
+;${renderer ?? ''}
 ;(() => {
   const labels = ${JSON.stringify(project.labels)}
   const settings = ${JSON.stringify(project.settings)}

@@ -53,6 +53,12 @@ async function additionalLabs(page, locale, width, auditAll) {
 async function layout(page, label, shot = false) {
   await page.evaluate(async () => {
     await document.fonts.ready
+    // Measure controls after their entry transitions. Infinite demo animations keep running.
+    const transitions = document.getAnimations().filter((animation) => {
+      const end = animation.effect?.getComputedTiming().endTime
+      return animation.playState === 'running' && typeof end === 'number' && end <= 600
+    })
+    await Promise.allSettled(transitions.map((animation) => animation.finished))
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   })
   scenarios.add(label)
@@ -77,6 +83,15 @@ async function layout(page, label, shot = false) {
       ),
     ]
     if (missing.length) errors.push({ missing })
+    const languages = document.querySelector('.sample-tools .choices')
+    if (languages) {
+      const container = languages.getBoundingClientRect()
+      for (const button of languages.querySelectorAll('button')) {
+        const { left, right } = button.getBoundingClientRect()
+        if (left < container.left - 1 || right > container.right + 1)
+          errors.push({ clippedFormat: button.textContent, left, right })
+      }
+    }
     const dialog = document.querySelector('dialog[open]')
     if (dialog && dialog.scrollWidth - dialog.clientWidth > 1)
       errors.push({ dialog: dialog.scrollWidth - dialog.clientWidth })
@@ -204,6 +219,7 @@ try {
 } finally {
   writeFileSync(`${report}/issues.json`, `${JSON.stringify(issues, null, 2)}\n`)
   console.log(scenarios.size, 'layouts checked', issues.length, 'issues')
+  if (issues.length) console.error(JSON.stringify(issues, null, 2))
   await close()
 }
 assert.equal(issues.length, 0, `See ${report}/issues.json`)

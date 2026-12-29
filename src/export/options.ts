@@ -1,10 +1,10 @@
 import { type DemoId, decode, encode, getDemo, isDemo, type Settings } from '../examples/catalog.ts'
 import { configuration } from '../examples/motion/index.ts'
 
-export type Format = 'js' | 'ts' | 'react' | 'native'
+export type Format = 'js' | 'ts' | 'react' | 'vue' | 'native'
 export type WebFormat = Exclude<Format, 'native'>
 export function formats(id: DemoId): Format[] {
-  const formats: Format[] = ['js', 'ts', 'react']
+  const formats: Format[] = ['js', 'ts', 'react', 'vue']
   if (
     getDemo(id).module === 'motion' ||
     id === 'multi' ||
@@ -76,13 +76,43 @@ export function motionSource(settings: Settings, format: WebFormat, grip = 'Move
     events = settings.mode === 'events'
   const extra = controlled || events
   const react = format === 'react'
+  const vue = format === 'vue'
+  const updatePoint = vue
+    ? 'point.value = { x, y }'
+    : react
+      ? 'setPoint({ x, y })'
+      : events
+        ? 'console.log(x, y)'
+        : "element.style.translate = x + 'px ' + y + 'px'"
   const callback = extra
     ? `onChange({ x, y }) {
-  ${react ? 'setPoint({ x, y })' : events ? 'console.log(x, y)' : "element.style.translate = x + 'px ' + y + 'px'"}
+  ${updatePoint}
 },`
     : ''
   const lines = [fields(compactMotion(settings)), callback].filter(Boolean).join('\n')
   const options = lines ? `{\n${indent(lines)}\n}` : '{}'
+  if (vue) {
+    return `import { defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
+import { drag, type DragController } from 'better-drag'
+
+export default defineComponent({
+  setup() {
+    const handle = ref<HTMLButtonElement | null>(null)
+${extra ? '    const point = ref({ x: 0, y: 0 })\n' : ''}    let binding: DragController | undefined
+    onMounted(() => {
+      binding = drag(handle.value!, ${options.replaceAll('\n', '\n      ')})
+    })
+    onBeforeUnmount(() => binding?.destroy())
+
+    return () => h('div', { style: { height: '300px' } }, [
+      h('button', {
+        type: 'button',
+        ref: handle,${controlled ? "\n        style: { translate: point.value.x + 'px ' + point.value.y + 'px' }," : ''}
+      }, ${literal(grip)}),${events ? "\n      h('output', point.value.x + ', ' + point.value.y)," : ''}
+    ])
+  },
+})`
+  }
   if (react) {
     return `${extra ? "import { useState } from 'react'\n" : ''}import { useDrag } from 'better-drag/react'
 

@@ -52,7 +52,7 @@ To serve the same verified snapshot on a computer and phone, build the site and 
 
 1. Drag any of the three shapes or focus one and press the arrow keys. Choose **Open playground**.
 2. Try **Free drag**. Compare the default release with inertia, then add snapping. The option guide distinguishes demo settings from library defaults. Switch between the event log, graph and changed values.
-3. Open the code tab. Copy a snippet or download a project with the exact package used by the example. Web downloads include an offline `index.html`. Native downloads include `App.tsx` for a React Native project.
+3. Open the code tab. Copy a snippet or download a project with the exact package used by the example. JavaScript, TypeScript, React and Vue 3 downloads include an offline `index.html`. Native downloads include `App.tsx` for a React Native project.
 4. Search for `onRelease` with Ctrl/⌘ K. Jump to the member, switch language and save the page. Choose a different version to compare the same location.
 5. In **DevTools**, record a gesture and replay it. Recordings stay in memory until you choose to export. The site uses no analytics.
 
