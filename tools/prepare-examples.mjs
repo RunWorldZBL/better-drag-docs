@@ -96,8 +96,13 @@ async function bundle(entry, name, file) {
     .flatMap((part) => part.output)
   assert.equal(outputs.length, 1, entry)
   assert.equal(outputs[0].type, 'chunk')
-  const { code, imports, dynamicImports } = outputs[0]
+  const { code, imports, dynamicImports, modules } = outputs[0]
   assert.equal(imports.length + dynamicImports.length, 0)
+  assert.equal(
+    Object.keys(modules).some((path) => path.includes('/@vue/runtime-core/')),
+    file === 'vue',
+    `Only the Vue offline renderer should include the Vue runtime: ${entry}`,
+  )
   assert.ok(!code.includes(process.cwd()))
   await emit(`${file}.iife.js`, code)
 }

@@ -86,14 +86,13 @@ test('a native project uses the PostScript name shared with its font file', () =
   assert.match(sample, /<Text style=\{\{[^}]*fontFamily/)
 })
 
-test('Vue motion components bind the selected axis and clean up on removal', () => {
+test('Vue motion snippets use the package composable with the selected axis and mode', () => {
   const make = (mode: string) =>
     motionSource(optionsFor('controlled', { mode, axis: 'angle', angle: 30 }, 'vue'), 'vue', '移动')
   const controlled = make('controlled')
   assert.match(controlled, /from 'vue'/)
-  assert.match(controlled, /onMounted\(/)
-  assert.match(controlled, /onBeforeUnmount\(/)
-  assert.match(controlled, /\.destroy\(\)/)
+  assert.match(controlled, /import { useDrag } from 'better-drag\/vue'/)
+  assert.match(controlled, /useDrag\(handle,/)
   assert.match(controlled, /axis: 30/)
   assert.match(controlled, /移动/)
   assert.match(controlled, /translate/)

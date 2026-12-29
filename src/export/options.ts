@@ -92,17 +92,13 @@ export function motionSource(settings: Settings, format: WebFormat, grip = 'Move
   const lines = [fields(compactMotion(settings)), callback].filter(Boolean).join('\n')
   const options = lines ? `{\n${indent(lines)}\n}` : '{}'
   if (vue) {
-    return `import { defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
-import { drag, type DragController } from 'better-drag'
+    return `import { defineComponent, h, ref } from 'vue'
+import { useDrag } from 'better-drag/vue'
 
 export default defineComponent({
   setup() {
     const handle = ref<HTMLButtonElement | null>(null)
-${extra ? '    const point = ref({ x: 0, y: 0 })\n' : ''}    let binding: DragController | undefined
-    onMounted(() => {
-      binding = drag(handle.value!, ${options.replaceAll('\n', '\n      ')})
-    })
-    onBeforeUnmount(() => binding?.destroy())
+${extra ? '    const point = ref({ x: 0, y: 0 })\n' : ''}    useDrag(handle, ${options.replaceAll('\n', '\n    ')})
 
     return () => h('div', { style: { height: '300px' } }, [
       h('button', {
