@@ -22,7 +22,7 @@
   "common.copy": "복사",
   "common.copied": "복사됨",
   "common.preview": "미리보기",
-  "home.description": "JavaScript 또는 TypeScript로 모든 웹 프레임워크에 드래그와 멀티 터치를 추가하세요. Vue, React, React Native 바인딩도 선택할 수 있습니다.",
+  "home.description": "TypeScript로 작성하고 순수 JavaScript로 컴파일했습니다. 어떤 웹 프레임워크에서든, 프레임워크 없이도 드래그와 멀티터치 제스처를 사용할 수 있습니다.",
   "home.start": "시작하기",
   "home.try": "플레이그라운드 열기",
   "home.drag": "끌어 보세요",

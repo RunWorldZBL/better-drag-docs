@@ -22,7 +22,7 @@
   "common.copy": "Copy",
   "common.copied": "Copied",
   "common.preview": "Preview",
-  "home.description": "Add drag, drop and multi-touch gestures to any web framework with JavaScript or TypeScript. Opt into Vue, React or React Native bindings.",
+  "home.description": "Written in TypeScript and compiled to vanilla JavaScript. Add drag and multi-touch gestures with any web framework or none at all.",
   "home.start": "Get started",
   "home.try": "Open playground",
   "home.drag": "Drag me",

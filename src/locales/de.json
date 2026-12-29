@@ -22,7 +22,7 @@
   "common.copy": "Kopieren",
   "common.copied": "Kopiert",
   "common.preview": "Vorschau",
-  "home.description": "Drag & Drop und Multi-Touch für jedes Webframework mit JavaScript oder TypeScript. Optionale Bindungen für Vue, React und React Native.",
+  "home.description": "In TypeScript geschrieben, in reines JavaScript kompiliert. Drag & Drop und Multitouch-Gesten für jedes Webframework und auch ohne Framework.",
   "home.start": "Loslegen",
   "home.try": "Labor öffnen",
   "home.drag": "Zieh mich",

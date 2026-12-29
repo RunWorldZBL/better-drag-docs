@@ -22,7 +22,7 @@
   "common.copy": "复制",
   "common.copied": "已复制",
   "common.preview": "预览",
-  "home.description": "用 JavaScript 或 TypeScript 为任意 Web 框架添加拖拽与多点手势。按需接入 Vue、React 和 React Native。",
+  "home.description": "用 TypeScript 编写，编译为原生 JavaScript。为原生网页和任意 Web 框架提供拖拽与多点手势。",
   "home.start": "快速上手",
   "home.try": "打开实验室",
   "home.drag": "拖动我",
