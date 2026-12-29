@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
+import { strFromU8, unzipSync } from 'fflate'
 import { chromium } from 'playwright-core'
 import { PNG } from 'pngjs'
 import { createServer } from 'vite'
@@ -743,6 +744,59 @@ test('playground changes affect movement, logs and the read-only code and surviv
   await page.locator('[data-action=reset-demo]').click()
   assert.equal(new URL(page.url()).search, '')
 })
+test('Vue 3 follows phone settings through copy and download without preloading Vue', async (t) => {
+  const page = await visit(t, route('en/lab/free/'), 320, 740)
+  await page.context().grantPermissions(['clipboard-write', 'clipboard-read'])
+  const sample = page.locator('.sample-preview')
+  const vue = sample.getByRole('button', { name: 'Vue 3' })
+  await vue.tap({ timeout: 3000 })
+  await page.locator('[data-action=adjust]').tap()
+  await page.locator('dialog .param-axis').getByRole('button', { name: 'Horizontal' }).tap()
+  await page.locator('.mobile-adjust .done').tap()
+  assert.equal(await vue.getAttribute('aria-pressed'), 'true')
+  const options = sample.locator('.choices button')
+  assert.deepEqual(await options.allTextContents(), [
+    'JavaScript',
+    'TypeScript',
+    'React',
+    'Vue 3',
+    'React Native',
+  ])
+  assert.ok(
+    await options.evaluateAll((buttons) =>
+      buttons.every((button) => {
+        const { left, right } = button.getBoundingClientRect()
+        return left >= 0 && right <= innerWidth && button.scrollWidth <= button.clientWidth
+      }),
+    ),
+  )
+  const snippet = await sample.locator('pre').first().textContent()
+  assert.match(snippet, /from 'vue'/)
+  assert.match(snippet, /axis: "x"/)
+  await sample.locator('summary').tap()
+  await sample.locator('.code-sample').nth(1).waitFor()
+  for (const code of await sample.locator('.code-sample').all()) {
+    await code.locator('button').tap()
+    await page.waitForFunction(
+      async (text) => (await navigator.clipboard.readText()) === text,
+      await code.locator('pre').textContent(),
+      { timeout: 2500 },
+    )
+  }
+  const resources = await page.evaluate(() =>
+    performance.getEntriesByType('resource').map((r) => r.name),
+  )
+  assert.ok(!resources.some((url) => /vue\.iife|node_modules\/.*vue/.test(url)))
+  const file = page.waitForEvent('download')
+  await sample.locator('[data-download=vue]').tap()
+  const zip = await file
+  assert.equal(zip.suggestedFilename(), `better-drag-free-vue-${pin.version}.zip`)
+  const files = unzipSync(readFileSync(await zip.path()))
+  assert.match(strFromU8(files['src/main.ts']), /axis: "x"/)
+  assert.match(strFromU8(files['src/main.ts']), /from 'vue'/)
+  await shot(page, 'lab-vue-phone')
+})
+
 test('the searchable gallery reaches a real example on a phone', async (t) => {
   const page = await visit(t, '/', 390, 844)
   await page.getByText('All examples').click()

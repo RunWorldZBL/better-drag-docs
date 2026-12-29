@@ -10,6 +10,7 @@ Better Drag Docs code is available under the [MIT license](LICENSE). Other proje
 | [Remix Icon](https://remixicon.com) | Interface glyphs in the locally hosted WOFF2 font | `remixicon/License`, titled Remix Icon License v1.0 in 4.9.1. The package metadata also contains an older identifier. The build includes the actual file. |
 | [country-flag-icons](https://github.com/catamphetamine/country-flag-icons) | Local SVG flags in the language picker | MIT license in the bundled module notices |
 | Better Drag, React, React DOM, scheduler | Live interactions and rendering | Bundled module notices |
+| [Vue](https://github.com/vuejs/core) | Offline Vue example previews | `vue/LICENSE` in the Vue download's `LICENSE.txt` |
 | qrcode and its dependencies | Generate the local share code | Bundled module notices |
 | fflate | Build downloadable projects in the browser | Bundled module notices |
 | @noble/hashes | Verify the package digest on origins without SubtleCrypto | Bundled module notices |

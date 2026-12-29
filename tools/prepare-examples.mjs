@@ -6,6 +6,7 @@ import ts from 'typescript'
 import { build } from 'vite'
 import { catalog, ids } from '../src/examples/catalog.ts'
 import { helpKey, referencesFor } from '../src/examples/option-map.ts'
+import { vueImport, vueRender } from '../src/export/vue.ts'
 import { archiveWords, previewWords } from './font-text.mjs'
 import { prepareFonts } from './fonts.mjs'
 import { optionLength } from './option-length.mjs'
@@ -39,6 +40,7 @@ for (const dep of [
   'react',
   'react-dom',
   'react-native',
+  'vue',
   '@types/react',
   '@types/react-dom',
   'vite',
@@ -48,7 +50,7 @@ for (const dep of [
   assert.equal(version, devDependencies[dep])
   versions[dep] = version
 }
-for (const dep of ['better-drag', 'react', 'react-dom'])
+for (const dep of ['better-drag', 'react', 'react-dom', 'vue'])
   licenses[dep] = await read(`node_modules/${dep}/LICENSE`)
 
 await mkdir(output, { recursive: true })
@@ -127,7 +129,10 @@ export function render(container, start) {
 }
 `,
 )
-await bundle(react, 'BetterDragReact', 'react')
+const vue = `${output}/vue-entry.ts`
+await writeFile(vue, `${vueImport}\nexport ${vueRender}\n`)
+await bundle(react, 'BetterDragRenderer', 'react')
+await bundle(vue, 'BetterDragRenderer', 'vue')
 await emit('manifest.json', { ui, digest })
 await emit('archive.json', { ui: archiveUI, versions, licenses })
 console.log(`Prepared offline modules and source for ${Object.keys(catalog).length} examples.`)

@@ -12,7 +12,7 @@
 | 指南与参考 | [指南](../tools/check-guide.mjs)使用实际工件检查 Web 与 React Native 片段。[参考](../tools/check-reference.mjs)逐条编译。正式版 1.0.0 的 124 个符号与 382 个成员共有 506 个示例。325 个共享模块在 Node 执行，141 个 Web 模块在 Chrome 执行，40 个原生模块进行类型检查。运行还覆盖七个 React 挂载和拖动源与投放区的组合。 |
 | 用户路径 | [浏览器回归](../tools/site-test.mjs)验证主页方向、焦点、窄屏设置、历史记录、分享、搜索、拼音、收藏、开发工具及参数跳转。[交互测试](../tools/test-demo-access.mjs)检查全部 27 个示例，覆盖亮暗、键盘、触摸和 axe。 |
 | 曲线与事件 | [曲线回归](../tools/test-trace.mjs)覆盖 27 种示例、十语 320 px 视口、单点和双点、按键超过 480 次后的时间窗与复位。 |
-| 下载 | [下载复验](../tools/test-downloads.mjs)生成 81 个 Web 项目与 9 个原生项目。验证同一包、源码、语言和 README。Web 入口断网打开。核对实际解包安装、项目编译、浏览器组件和损坏包拦截。 |
+| 下载 | [下载复验](../tools/test-downloads.mjs)生成 108 个 Web 项目（JavaScript、TypeScript、React、Vue 3 各 27 个）与 9 个原生项目。验证同一包、源码、语言和 README。Web 入口断网打开。核对实际解包安装、项目编译、浏览器组件和损坏包拦截。 |
 | 生产站 | [三引擎检查](../tools/test-production.mjs)在 Chrome 159、Firefox 162 和 WebKit 27.2 无头环境执行，包含实际解码二维码、静态 API、语言及版本选择、压缩包 SHA-256。多版本时在中文实验参数和韩文 API 锚点上双向切换。 |
 | 布局 | [站点检查](../tools/test-layout.mjs)覆盖 163 种布局状态，包括十语窄屏、超宽、短视口、130% 字号、浅色与深色。在其中的页面及弹窗运行 axe，含触摸把手、双键预览和参数解释。单独验证横屏调参及看板卡片溢出后的原生滚动。 |
 | 构建 | [静态链接](../tools/test-static.mjs)、[空变更](../tools/test-incremental.mjs)、[单篇修改与断链注入](../tools/test-mutation.mjs)及[历史包](../tools/test-archive.mjs)检查。每版 1,680 个本地化路由和 10 个搜索索引。版本根路径另有默认首页。 |
