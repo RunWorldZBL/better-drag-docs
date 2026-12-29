@@ -7,7 +7,8 @@
         "id": "setup",
         "title": "npm でインストールする",
         "text": [
-          "プロジェクトの `package.json` があるディレクトリで次のコマンドを実行すると、サンプルと同じバージョンが入ります。"
+          "この例ではプレビュー版 `1.1.0-dev.0` を使います。完全版サイトでのみ配布するパッケージを `package.json` と同じ場所に置きます。",
+          "プレビュー版は未公開です。npm の安定版 `1.0.0` に `better-drag/vue` は含まれません。"
         ],
         "code": "install"
       },
@@ -22,9 +23,9 @@
       },
       {
         "id": "script",
-        "title": "スクリプトや CDN から読み込む",
+        "title": "ローカルのスクリプトを読み込む",
         "text": [
-          "次の例ではバージョンを指定した CDN の URL から `BetterDrag` を読み込みます。自分のサイトで配信するには、`dist/better-drag.min.js` を `/assets` にコピーし、`src` をそのパスに変更します。"
+          "`node_modules/better-drag/dist/better-drag.min.js` をサイトの `/assets` にコピーします。読み込むと `BetterDrag` が使えます。"
         ],
         "code": "script"
       }
@@ -38,15 +39,16 @@
         "id": "compatibility",
         "title": "互換性と検証バージョン",
         "text": [
-          "コアに実行時依存はありません。表はブラウザーで検証したバージョンです。React Native は型のみ確認しました。",
-          "スターターを展開し、プロジェクト内で `npm ci` と `npm run dev` を実行します。"
+          "コアに実行時の依存はありません。表は `1.1.0-dev.0` のブラウザーでのテスト結果です。React Native は型チェックのみです。",
+          "完全版サイトの各スターター ZIP には `1.1.0-dev.0` のローカルパッケージが入っています。展開後、`npm ci` と `npm run dev` を実行します。"
         ]
       },
       {
         "id": "vue",
         "title": "Vue 3",
         "text": [
-          "プレイグラウンドの Vue サンプルは Web API を直接使います。コンポーザブル `useDrag` とディレクティブ `v-drag` は `@better-drag/vue` (Vue `^3.5.0`) 同梱のスターターで試せます。npm 未公開のプレビュー版です。ソースから使う場合は先に README に従ってビルドします。"
+          "Vue `^3.5.0` では `better-drag/vue` から `useDrag` を読み込んでコントローラーを取得します。HTML 要素に `v-drag` を使う場合は `vDrag` を読み込みます。",
+          "`DragOptionsSource` にはオプション、ref、ゲッターを渡せます。プレイグラウンドでは `useDragEffect` で要素をバインドし、要素の変更時やアンマウント時に解除します。"
         ]
       },
       {

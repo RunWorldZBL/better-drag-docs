@@ -7,6 +7,7 @@ import {
   useSite,
   versionTarget,
 } from '../app/context.tsx'
+import { stableVersion } from '../app/package-source.ts'
 import { isVersion, newestVersionFirst } from '../app/version.ts'
 import { Icon } from './Icon.tsx'
 
@@ -73,7 +74,7 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
   }, [])
   return (
     <div className="version-list" aria-busy={!list && archives.length > 0}>
-      {(list ?? [current]).map(({ version, revision }, i) => {
+      {(list ?? [current]).map(({ version, revision }) => {
         const active = version === release.version
         const { url, hash, fallback } = versionTarget(
           index ? { page: 'guide', id: 'start', locale: route.locale } : route,
@@ -90,7 +91,14 @@ export function VersionLinks({ index = false }: { index?: boolean }) {
             <span>
               <strong>v{version}</strong>
               <small>
-                {t(i === 0 ? 'versions.latest' : 'versions.archive')} · {revision.substring(0, 8)}
+                {t(
+                  version === stableVersion
+                    ? 'versions.latest'
+                    : active
+                      ? 'versions.preview'
+                      : 'versions.archive',
+                )}{' '}
+                · {revision.substring(0, 8)}
               </small>
               {!index && fallback && (
                 <small>

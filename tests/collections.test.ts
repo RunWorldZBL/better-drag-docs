@@ -15,6 +15,17 @@ test('archives without recipes or showcase offer the examples landing page', () 
   assert.equal(collectionFallback('guide', '1.0.0', 'frameworks'), undefined)
 })
 
+test('archived API links never confuse the Vue composable with the React hook', () => {
+  for (const version of ['1.0.0-dev.0', '1.0.0-dev.4', '1.0.0']) {
+    for (const id of ['vue-useDrag', 'vDrag', 'DragOptionsSource', 'useDragEffect']) {
+      assert.equal(collectionFallback('api', version, id), 'api')
+      assert.equal(collectionFallback('api', '1.1.0-dev.0', id), undefined)
+    }
+    assert.equal(collectionFallback('api', version, undefined, '#module-vue'), 'api')
+    assert.equal(collectionFallback('api', version, 'useDrag'), undefined)
+  }
+})
+
 test('recipe links select the settings promised in their instructions', async () => {
   const { recipes } = await import('../src/collections/catalog.ts')
   const { decode } = await import('../src/examples/catalog.ts')

@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, resolve } from 'node:path'
 
 import { validVersion } from './archives.mjs'
-import { previewRevision, verifyManifest, verifyPromotion } from './promotion.mjs'
+import { verifyVuePreview } from './promotion.mjs'
 import { readComparisons } from './report-data.ts'
 
 const library = resolve(process.argv[2] ?? '../better-drag')
@@ -39,7 +39,7 @@ assert.equal(published.name, pin.name)
 assert.equal(published.version, pin.version)
 const performance = source('reports/performance.json')
 assert.equal(JSON.parse(performance).mode, 'full')
-execFileSync(process.execPath, ['--test', 'tests/performance/report.test.mjs'], {
+execFileSync(process.execPath, ['--test', 'tests/performance/report.test.ts'], {
   cwd: library,
   stdio: 'inherit',
 })
@@ -50,7 +50,7 @@ assert.equal(longTest.mode, 'full')
 assert.equal(longTest.completed, true)
 execFileSync(
   process.execPath,
-  ['--test', '--test-name-pattern=full evidence', 'tests/performance/soak.test.mjs'],
+  ['--test', '--test-name-pattern=full evidence', 'tests/performance/soak.test.ts'],
   {
     cwd: library,
     env: { ...process.env, CHECK_SOAK_REPORT: '1' },
@@ -60,43 +60,28 @@ execFileSync(
 pin.soak = hash(soak)
 // The library validates the measured code, workload fingerprints and both
 // control paths before this site copies any part of the candidate.
-execFileSync(process.execPath, ['tools/performance/evidence.mjs'], {
+execFileSync(process.execPath, ['tools/performance/evidence.ts'], {
   cwd: library,
   stdio: 'inherit',
 })
 const { summary, hashes } = readComparisons(join(library, 'reports'), pin.version)
 const recorded = summary.versions.after.revision
 assert.match(recorded, /^[0-9a-f]{40}$/)
-project('merge-base', '--is-ancestor', recorded, pin.revision)
+// The library evidence verifier checks the original measurement identity
+// across the history migration. Compare the current SDK inputs directly too.
+project(
+  'diff',
+  '--exit-code',
+  recorded,
+  pin.revision,
+  '--',
+  'packages',
+  'pnpm-lock.yaml',
+  'tsconfig.build.json',
+  'tsconfig.json',
+)
 pin.comparisons = hashes
-if (pin.version === '1.0.0') {
-  project('merge-base', '--is-ancestor', recorded, previewRevision)
-  project('merge-base', '--is-ancestor', previewRevision, pin.revision)
-  project(
-    'diff',
-    '--exit-code',
-    recorded,
-    previewRevision,
-    '--',
-    'packages',
-    'publish.json',
-    'pnpm-lock.yaml',
-  )
-  project('diff', '--exit-code', previewRevision, pin.revision, '--', 'packages', 'pnpm-lock.yaml')
-  verifyManifest(JSON.parse(project('show', recorded + ':publish.json')), descriptor)
-  verifyPromotion(pin, bytes)
-} else {
-  project(
-    'diff',
-    '--exit-code',
-    recorded,
-    pin.revision,
-    '--',
-    'packages',
-    'publish.json',
-    'pnpm-lock.yaml',
-  )
-}
+verifyVuePreview(pin, bytes)
 const reports = Object.entries(hashes).map(([name, expected]) => {
   const data = source(`reports/${name}.json`)
   assert.equal(hash(data), expected)

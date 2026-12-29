@@ -7,7 +7,8 @@
         "id": "setup",
         "title": "Install with npm",
         "text": [
-          "Run this command in the directory containing your project’s `package.json` to install the version used in these examples."
+          "These examples use preview `1.1.0-dev.0`. Downloads are available only on the full site. Place the archive next to `package.json`.",
+          "The preview is unpublished. The stable npm release `1.0.0` does not include `better-drag/vue`."
         ],
         "code": "install"
       },
@@ -22,9 +23,9 @@
       },
       {
         "id": "script",
-        "title": "Load a script or use a CDN",
+        "title": "Load a local script",
         "text": [
-          "Load `BetterDrag` from the versioned CDN URL below. To host the script yourself, copy `dist/better-drag.min.js` to `/assets` and change `src` to the local path."
+          "Copy `node_modules/better-drag/dist/better-drag.min.js` to your site’s `/assets` directory. The script exposes `BetterDrag`."
         ],
         "code": "script"
       }
@@ -38,15 +39,16 @@
         "id": "compatibility",
         "title": "Compatibility and tested versions",
         "text": [
-          "The core has zero runtime dependencies. These versions were tested in a browser, except for React Native, which was type-checked only.",
-          "Extract a starter and run `npm ci` and `npm run dev` in its directory."
+          "The core has zero runtime dependencies. The table lists browser tests for `1.1.0-dev.0`. React Native had type checks only.",
+          "Each starter ZIP on the full site includes the local `1.1.0-dev.0` package. Extract it, then run `npm ci` and `npm run dev`."
         ]
       },
       {
         "id": "vue",
         "title": "Vue 3",
         "text": [
-          "Vue playground examples use the Web API directly. For the `useDrag` composable or the `v-drag` directive, use the starter with `@better-drag/vue` (Vue `^3.5.0`) included. This preview is unpublished on npm. For a source checkout, follow the build steps in the README first."
+          "With Vue `^3.5.0`, import from `better-drag/vue`. Use `useDrag` for a controller or import `vDrag` for `v-drag` on an HTML element.",
+          "`DragOptionsSource` accepts options, a ref or a getter. Playground examples use `useDragEffect` to bind the element and clean up when it changes or unmounts."
         ]
       },
       {

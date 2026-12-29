@@ -1,15 +1,16 @@
 {
   "name": "better-drag",
-  "version": "1.0.0",
-  "revision": "3a83b4722330d94fd7d9d54d7e7fe478898e961d",
+  "version": "1.1.0-dev.0",
+  "revision": "d7ff3bd0171bf9d746a4208df17407e1d5853dd7",
   "dirty": false,
-  "sha256": "e450ee0bdd4485d7fa2dc14521d57f8485f8077e8950fa7e821023030510ca3e",
-  "filename": "better-drag-1.0.0.tgz",
+  "sha256": "244ddd5d08a7b1014ca3151d58c1e5c985a1e79ebe984a4b3fc68a7a635adf2d",
+  "filename": "better-drag-1.1.0-dev.0.tgz",
   "entries": {
     ".": "entry/src/index",
     "./core": "core/src/index",
     "./web": "web/src/index",
     "./react": "react/src/index",
+    "./vue": "vue/index",
     "./gestures": "gestures/src/index",
     "./gestures/model": "gestures/src/model",
     "./dnd": "dnd/src/index",
@@ -39,6 +40,10 @@
     "./react": {
       "bytes": 22123,
       "gzip": 8843
+    },
+    "./vue": {
+      "bytes": 23232,
+      "gzip": 9221
     },
     "./gestures": {
       "bytes": 16885,
@@ -77,7 +82,7 @@
       "gzip": 10074
     }
   },
-  "packageBytes": 136703,
+  "packageBytes": 139041,
   "measurement": "178593ce402a8ee7ae5aee03d1b792bded50d5c985c755fe3dbd50aa78020e1d",
   "soak": "848ca3016ea30bc785a47ca000695b3384dfb3734e99c76c95908187dd7ee8a1",
   "comparisons": {

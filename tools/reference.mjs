@@ -14,6 +14,7 @@ const modules = [
   'async',
   'devtools',
   'react',
+  'vue',
   'react-native',
   '',
   'full',
@@ -46,7 +47,8 @@ for (const [idx, path] of paths.entries()) {
   if (!file) throw Error(`Missing entry ${entry}`)
   for (const exp of check.getExportsOfModule(check.getSymbolAtLocation(file))) {
     const symbol = exp.flags & ts.SymbolFlags.Alias ? check.getAliasedSymbol(exp) : exp
-    const name = exp.name
+    // Keep the published React URL. Only the Vue route needs a prefix.
+    const name = entry === 'better-drag/vue' && exp.name === 'useDrag' ? 'vue-useDrag' : exp.name
     if (symbols.has(name)) {
       const item = symbols.get(name)
       if (item.symbol !== symbol) throw Error(`Conflicting export ${name}`)
@@ -80,6 +82,7 @@ for (const [idx, path] of paths.entries()) {
         : symbol.declarations.map(plain).join('\n')
     symbols.set(name, {
       name,
+      ...(name === exp.name ? {} : { exportName: exp.name }),
       kind,
       entry,
       via: [entry],

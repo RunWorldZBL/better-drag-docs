@@ -41,12 +41,47 @@ test('ten complete guides link to public, version-matched examples', () => {
     }
   }
   assert.deepEqual([...used].sort(), Object.keys(snippets).sort())
-  assert.equal(snippets.install?.source, 'npm install better-drag@{version}')
-  assert.ok(
-    snippets.script?.source.includes(
-      'https://unpkg.com/better-drag@{version}/dist/better-drag.min.js',
-    ),
+  assert.equal(snippets.install?.source, 'npm install ./better-drag-{version}.tgz')
+  assert.ok(snippets.script?.source.includes('src="/assets/better-drag.min.js"'))
+})
+
+test('preview guides distinguish the local package from stable npm and document Vue bindings', () => {
+  const { locales } = JSON.parse(readFileSync('config/locales.json', 'utf8'))
+  const { peerDependencies, version } = JSON.parse(
+    readFileSync(new URL(import.meta.resolve('better-drag/package.json')), 'utf8'),
   )
+  // Host projects may use the Web API on older Vue versions. Only the
+  // composable and directive require the version documented below.
+  assert.equal(peerDependencies.vue, '*')
+  for (const locale of Object.keys(locales)) {
+    const { start, frameworks } = read<Record<'start' | 'frameworks', Chapter>>(locale)
+    const setup = start.sections.find((s) => s.id === 'setup')?.text
+    assert.equal(setup?.length, 2)
+    assert.ok(setup[0]?.includes(version) && setup[0].includes('package.json'), locale)
+    assert.ok(
+      setup[1]?.includes('npm') &&
+        setup[1].includes('1.0.0') &&
+        setup[1].includes('better-drag/vue'),
+      locale,
+    )
+    const matrix = frameworks.sections.find((s) => s.id === 'compatibility')?.text.join(' ') ?? ''
+    const vue = frameworks.sections.find((s) => s.id === 'vue')?.text.join(' ') ?? ''
+    for (const marker of ['npm ci', 'npm run dev', 'ZIP', version]) {
+      assert.ok(matrix.includes(marker), `${locale} framework table omits ${marker}`)
+    }
+    assert.doesNotMatch(vue, /@better-drag/)
+    for (const marker of [
+      'better-drag/vue',
+      'useDrag',
+      'vDrag',
+      'v-drag',
+      'DragOptionsSource',
+      'useDragEffect',
+      '^3.5.0',
+    ]) {
+      assert.ok(vue.includes(`\`${marker}\``), marker)
+    }
+  }
 })
 
 test('setup explains browser module resolution and shows the adapter peer requirements', () => {

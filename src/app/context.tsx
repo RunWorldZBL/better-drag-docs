@@ -86,7 +86,7 @@ export function parseRoute(url: URL): Route {
   }
 }
 export function versionTarget(route: Partial<Route>, version: string) {
-  const fallback = collectionFallback(route.page, version, route.id)
+  const fallback = collectionFallback(route.page, version, route.id, route.hash)
   if (fallback) {
     return {
       fallback,

@@ -48,7 +48,7 @@ function unpack(input) {
       if (name === 'package/package.json') manifest = JSON.parse(entry.text())
       files.set(
         name,
-        /^package\/(package\.json|README(\.zh-CN)?\.md)$/.test(name) ? null : entry.bytes(),
+        /^package\/(package\.json|README(\.zh-CN|\.en)?\.md)$/.test(name) ? null : entry.bytes(),
       )
     },
   })
@@ -71,4 +71,75 @@ export function verifyPromotion(pin, bytes) {
   const candidate = unpack(bytes)
   verifyManifest(original.manifest, candidate.manifest)
   assert.deepEqual(candidate.files, original.files, 'Published files must match the tested package')
+}
+
+// Keep the original 1.0.0 witness when the current site targets a preview.
+export function stablePackage() {
+  let pin, bytes
+  listSync({
+    file: 'archives/1.0.0.tar.gz',
+    strict: true,
+    onEntry(entry) {
+      if (entry.path === 'release.json') pin = JSON.parse(entry.text())
+      if (entry.path.endsWith('.tgz')) bytes = entry.bytes()
+    },
+  })
+  verifyPromotion(pin, bytes)
+  return { pin, bytes }
+}
+
+export function verifyVuePreview(pin, bytes) {
+  assert.equal(pin.name, 'better-drag')
+  assert.equal(pin.version, '1.1.0-dev.0')
+  assert.equal(pin.dirty, false)
+  assert.match(pin.revision, /^[a-f0-9]{40}$/)
+  assert.equal(pin.filename, 'better-drag-1.1.0-dev.0.tgz')
+  assert.equal(pin.packageBytes, bytes.length)
+  assert.equal(sha(bytes), pin.sha256)
+  const original = archivedPreview()
+  for (const key of ['measurement', 'soak', 'comparisons'])
+    assert.deepEqual(pin[key], original.release[key], key)
+  assert.deepEqual(pin.entries, { ...original.release.entries, './vue': 'vue/index' })
+  const { './vue': vue, ...sizes } = pin.sizes
+  assert.deepEqual(sizes, original.release.sizes)
+  assert.ok(vue.gzip > 0 && vue.gzip <= 10240 && vue.bytes >= vue.gzip)
+  const { files, manifest } = unpack(bytes)
+  const previous = original.manifest
+  assert.deepEqual(manifest, {
+    ...previous,
+    version: pin.version,
+    homepage: 'https://runworldzbl.github.io/better-drag-site/',
+    description:
+      'Framework-agnostic drag, drop, gestures and motion for the web. Optional React, React Native and Vue bindings.',
+    keywords: [
+      'drag',
+      'drop',
+      'gesture',
+      'sortable',
+      'touch',
+      'pointer',
+      'react',
+      'react-native',
+      'javascript',
+      'typescript',
+      'vue',
+      'angular',
+      'svelte',
+      'solid-js',
+    ],
+    peerDependencies: { ...previous.peerDependencies, vue: '*' },
+    peerDependenciesMeta: { ...previous.peerDependenciesMeta, vue: { optional: true } },
+    exports: {
+      ...previous.exports,
+      './vue': { types: './vue/index.d.ts', import: './vue/index.js', default: './vue/index.js' },
+    },
+  })
+  for (const name of ['package/vue/index.js', 'package/vue/index.d.ts']) {
+    assert.ok(files.get(name)?.length, name)
+    files.delete(name)
+  }
+  // The source repository moved the Chinese README to the default filename.
+  assert.ok(files.delete('package/README.en.md'))
+  files.set('package/README.zh-CN.md', null)
+  assert.deepEqual(files, original.files, 'Existing JS, declarations and browser scripts changed')
 }

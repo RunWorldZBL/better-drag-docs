@@ -118,10 +118,18 @@ async function firstPaint(create, origin) {
   }
 }
 
-if (pin.version === '1.0.0')
+if (pin.version === '1.1.0-dev.0')
   assert.deepEqual(
     versions.map((entry) => entry.version),
-    ['1.0.0', '1.0.0-dev.4', '1.0.0-dev.3', '1.0.0-dev.2', '1.0.0-dev.1', '1.0.0-dev.0'],
+    [
+      '1.1.0-dev.0',
+      '1.0.0',
+      '1.0.0-dev.4',
+      '1.0.0-dev.3',
+      '1.0.0-dev.2',
+      '1.0.0-dev.1',
+      '1.0.0-dev.0',
+    ],
   )
 const preview = /^1\.0\.0-dev\.(\d+)$/.exec(pin.version)
 if (preview) {
@@ -328,7 +336,11 @@ async function checkVersionFallback(create, visit) {
         for (const target of versions) {
           const link = page.locator(`dialog [data-version="${target.version}"]`)
           const href = await link.getAttribute('href')
-          if (target === current || target.version === '1.0.0-dev.4') {
+          if (
+            target === current ||
+            target.version === '1.0.0' ||
+            target.version === '1.0.0-dev.4'
+          ) {
             assert.ok(href.endsWith(`/v/${target.version}/zh-CN/versions/#${section}`))
             assert.doesNotMatch(await link.innerText(), /此版本没有该章节/)
           } else {
@@ -384,8 +396,22 @@ async function walk(engine) {
     await collections.waitForURL('**/guide/frameworks/#vue')
     await collections.locator('#vue summary').click()
     assert.match(await collections.locator('#vue pre').innerText(), /useDrag, vDrag/)
-    assert.equal(await collections.locator('#vue a[href*="api/useDrag"]').count(), 0)
+    assert.equal(await collections.locator('#vue a[href$="/api/useDrag/"]').count(), 0)
     assert.equal(await collections.locator('.guide-section a[download]').count(), 4)
+    const api = collections.locator('#vue a[href$="/api/vue-useDrag/"]')
+    await api.click()
+    await collections.waitForURL('**/api/vue-useDrag/')
+    assert.match(await collections.locator('main').innerText(), /better-drag\/vue/)
+    await collections.locator('.doc-version').click()
+    assert.match(
+      await collections.locator('dialog [data-version="1.1.0-dev.0"]').innerText(),
+      /开发预览/,
+    )
+    const stableApi = collections.locator('dialog [data-version="1.0.0"]')
+    assert.match(await stableApi.innerText(), /最新正式版/)
+    assert.equal(await stableApi.getAttribute('href'), '/v/1.0.0/zh-CN/api/')
+    await stableApi.click()
+    await collections.waitForURL('**/v/1.0.0/zh-CN/api/')
     await collections.close()
     const page = await create({ locale: 'en-US', reducedMotion: 'reduce' })
     await visit(page, '/')
@@ -434,7 +460,8 @@ async function walk(engine) {
     await page.keyboard.press('Escape')
     await iconCheck(page)
     for (const pin of versions) {
-      const stable = pin.version === '1.0.0'
+      const vue = pin.version === '1.1.0-dev.0'
+      const stable = pin.version === '1.0.0' || vue
       await visit(page, 'ja/versions/', pin)
       await page.locator(`[data-version="${current.version}"]`).waitFor()
       await page.waitForFunction(
@@ -463,9 +490,13 @@ async function walk(engine) {
       }
       if (stable || pin.version === '1.0.0-dev.3' || pin.version === '1.0.0-dev.4') {
         if (stable || pin.version === '1.0.0-dev.4') {
-          assert.match(migration, stable ? /dev\.4.*npm/s : /dev\.3.*window/s)
+          assert.match(
+            migration,
+            vue ? /better-drag\/vue/ : stable ? /dev\.4.*npm/s : /dev\.3.*window/s,
+          )
           const history = await notes.locator('h3').allTextContents()
           assert.deepEqual(history, [
+            ...(vue ? ['v1.1.0-dev.0'] : []),
             ...(stable ? ['v1.0.0'] : []),
             'v1.0.0-dev.4',
             'v1.0.0-dev.3',
@@ -500,11 +531,13 @@ async function walk(engine) {
         'checks',
         'features',
         'scaleChanges',
-        ...(current.version === '1.0.0'
-          ? ['stableChanges', 'releaseChanges', 'upgradeFromDev4']
-          : current.version === '1.0.0-dev.4'
-            ? ['releaseChanges', 'upgradeFromDev3']
-            : ['upgradeFromDev2']),
+        ...(current.version === '1.1.0-dev.0'
+          ? ['vueChanges', 'stableChanges', 'releaseChanges', 'upgradeFromStable']
+          : current.version === '1.0.0'
+            ? ['stableChanges', 'releaseChanges', 'upgradeFromDev4']
+            : current.version === '1.0.0-dev.4'
+              ? ['releaseChanges', 'upgradeFromDev3']
+              : ['upgradeFromDev2']),
       ]
       for (const locale of Object.keys(locales)) {
         await visit(page, `${locale}/versions/`)

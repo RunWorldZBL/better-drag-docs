@@ -40,17 +40,21 @@ for (const file of readdirSync(dir).filter((name) => name.endsWith('.json'))) {
       const entry = specifier.replace(/^better-drag(?=\/|$)/, '.')
       assert.ok(
         (platform === 'native' && specifier === 'react-native') ||
+          (symbol.entry === 'better-drag/vue' && specifier === 'vue') ||
           (specifier.startsWith('better-drag/') && Object.hasOwn(installed.exports, entry)),
         `${id} uses a nonpublic import: ${specifier}`,
       )
       const bindings = statement.importClause?.namedBindings
       if (specifier === symbol.entry && bindings && ts.isNamedImports(bindings)) {
         importsSymbol ||= bindings.elements.some(
-          (item) => (item.propertyName ?? item.name).text === symbol.name,
+          (item) => (item.propertyName ?? item.name).text === (symbol.exportName ?? symbol.name),
         )
       }
     }
-    assert.ok(importsSymbol, `${id} must import ${symbol.name} from ${symbol.entry}`)
+    assert.ok(
+      importsSymbol,
+      `${id} must import ${symbol.exportName ?? symbol.name} from ${symbol.entry}`,
+    )
     files[platform].set(path, source)
   }
 }

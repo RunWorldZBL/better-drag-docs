@@ -10,7 +10,7 @@ import './reports.css'
 
 export function Versions() {
   const { t, link, route } = useSite()
-  const { notes, stable, dev4, dev3, dev2, migration } = releaseNotes(
+  const { notes, preview, includesStableHistory, dev4, dev3, dev2, migration } = releaseNotes(
     route.locale,
     release.version,
     publicPreview,
@@ -18,7 +18,9 @@ export function Versions() {
   return (
     <article className="report-page versions-page">
       <div className="report-lead">
-        <span className="report-kicker">Better Drag / {t('versions.stable')}</span>
+        <span className="report-kicker">
+          Better Drag / {t(preview ? 'versions.preview' : 'versions.stable')}
+        </span>
         <h1>{t('versions.title')}</h1>
         <p>
           {t('versions.current')} <strong>v{release.version}</strong>
@@ -32,21 +34,8 @@ export function Versions() {
         <div className="report-main">
           <section>
             <h2>v{release.version}</h2>
-            <p>{t('versions.online')}</p>
-            <Code source={`npm install ${packageName}`} language="sh" />
-            <div className="button-row">
-              <a className="button primary" {...npmPackage}>
-                npm · {packageName} <Icon name="arrow-right-up-line" />
-              </a>
-              <a className="button" href={link('performance')}>
-                {t('nav.performance')} <Icon name="arrow-right-line" />
-              </a>
-            </div>
-            {publicPreview ? (
-              <a className="text-link" {...registryArchive}>
-                <Icon name="download-line" /> {t('versions.package')}
-              </a>
-            ) : (
+            <p>{notes.vueChanges}</p>
+            {!publicPreview && (
               <>
                 <p>{t('versions.local')}</p>
                 <a className="text-link" {...localPackage}>
@@ -61,11 +50,40 @@ export function Versions() {
             <p>SHA-256</p>
             <code className="report-sha">{release.sha256}</code>
           </section>
+          <section>
+            <h2>
+              {t('versions.stable')} · {packageName}
+            </h2>
+            <p>{t('versions.online')}</p>
+            <Code source={`npm install ${packageName}`} language="sh" />
+            <div className="button-row">
+              <a className="button primary" {...npmPackage}>
+                npm · {packageName} <Icon name="arrow-right-up-line" />
+              </a>
+              <a className="button" href={link('performance')}>
+                {t('nav.performance')} <Icon name="arrow-right-line" />
+              </a>
+            </div>
+            {publicPreview && (
+              <a className="text-link" {...registryArchive}>
+                <Icon name="download-line" /> {t('versions.package')}
+              </a>
+            )}
+          </section>
           <section id="changes">
             <h2>{t('versions.changes')}</h2>
-            {stable && (
+            {preview && (
               <>
                 <h3>v{release.version}</h3>
+                <p>{notes.vueChanges}</p>
+                <a className="text-link" href={link('guide', 'frameworks') + '#vue'}>
+                  better-drag/vue <Icon name="arrow-right-line" />
+                </a>
+              </>
+            )}
+            {includesStableHistory && (
+              <>
+                <h3>v1.0.0</h3>
                 <p>{notes.stableChanges}</p>
               </>
             )}

@@ -16,7 +16,7 @@ function Compatibility() {
     ...Object.entries(projects).map(([id, project]) => [
       project.label,
       id === 'vue' ? `3.5.0 · ${project.version}` : project.version,
-      id === 'vue' ? t('frameworks.optional') : 'Web API',
+      id === 'vue' ? builtin : 'Web API',
       `#${id}`,
     ]),
     ['React Native', '0.89.1', t('frameworks.types'), link('guide', 'native')],

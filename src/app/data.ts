@@ -1,6 +1,7 @@
 import english from '../content/guide/en.json'
 import snippets from '../content/guide/snippets.json'
-import { type Locale, release } from './context.tsx'
+import { type Locale, publicPreview, release } from './context.tsx'
+import { packageName } from './package-source.ts'
 
 export type Topic = keyof typeof english
 export type Guide = {
@@ -45,7 +46,9 @@ export async function loadArticle(locale: Locale) {
 export function articles(locale: Locale): Record<Topic, Guide> {
   return guides[`../content/guide/${locale}.json`] ?? english
 }
+export const stableInstall = `npm install ${packageName}`
 export function snippet(id: string) {
+  if (publicPreview && id === 'install') return null
   const item = snippets[id as keyof typeof snippets]
   return item
     ? { language: item.language, source: item.source.replaceAll('{version}', release.version) }

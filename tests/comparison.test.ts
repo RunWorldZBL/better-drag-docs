@@ -200,7 +200,9 @@ test('the old gzip figures come from the archive matched by source and version',
   const { before } = JSON.parse(readFileSync('vendor/scale.json', 'utf8')).sources
   const gzip = archivedSizes(before)
   const pin = JSON.parse(readFileSync('vendor/artifact.json', 'utf8'))
-  assert.deepEqual(Object.keys(gzip).sort(), Object.keys(pin.sizes).sort())
+  // No Vue entry existed at the time of the archived measurements.
+  assert.ok(!Object.hasOwn(gzip, './vue'))
+  assert.deepEqual([...Object.keys(gzip), './vue'].sort(), Object.keys(pin.sizes).sort())
   assert.throws(() => archivedSizes({ ...before, version: pin.version }))
   assert.throws(() => archivedSizes({ ...before, revision: 'a'.repeat(40) }))
 })

@@ -120,7 +120,10 @@ async function bundle() {
     }
   }
   if (!pages) {
-    for (const { filename, sha256 } of Object.values(json('vendor/starters/index.json').projects)) {
+    const starters = ['index', 'basic'].flatMap((name) =>
+      Object.values(json(`vendor/starters/${name}.json`).projects),
+    )
+    for (const { filename, sha256 } of starters) {
       const input = `vendor/starters/${filename}`
       assert.equal(fileHash(input), sha256, filename)
       write(`${dir}starters/${filename}`, readFileSync(input))
@@ -271,7 +274,7 @@ async function prerender({ template, templateFor, assets }) {
         ),
       guide: shape + hashFiles('src/pages/{Guide,Frameworks}.tsx', 'vendor/starters/*.json'),
       recipes: hashFiles(
-        'vendor/starters/index.json',
+        'vendor/starters/{index,basic}.json',
         'src/pages/{Recipes,LabSkeleton}.tsx',
         'src/examples/Runtime.tsx',
         'src/examples/*/labels.json',

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { usePrerenderedView, useSite } from '../app/context.tsx'
 import {
   describe,
+  exportName,
   groupOf,
   groups,
   kinds,
@@ -42,7 +43,7 @@ function SideNav({ active }: { active: string }) {
   const current = symbolMap.get(active)
   const matches = (s: SymbolRecord) =>
     [
-      s.name,
+      exportName(s),
       s.entry,
       ...s.members.map((m) => m.name),
       describe(s.name, route.locale, s.description),
@@ -82,7 +83,7 @@ function SideNav({ active }: { active: string }) {
                     aria-current={active === s.name ? 'page' : undefined}
                     key={s.name}
                   >
-                    {s.name}
+                    {exportName(s)}
                   </a>
                 )),
             )}
@@ -111,7 +112,7 @@ function Overview() {
                 <div className="button-row">
                   {rows.map((item) => (
                     <a key={item.name} href={link('api', item.name)}>
-                      <code>{item.name}</code>
+                      <code>{exportName(item)}</code>
                     </a>
                   ))}
                 </div>
@@ -141,14 +142,18 @@ function Detail({ item }: { item: SymbolRecord }) {
   const { route, t, link } = useSite()
   const notes = notesFor(route.locale)
   const note = notes[item.name]
-  const name = item.name
-  const platform = ['react-native', 'react'].includes(groupOf(item))
-    ? groupOf(item) === 'react'
-      ? 'React'
-      : 'React Native'
-    : item.entry.endsWith('/model') || ['core', 'async', 'devtools'].includes(groupOf(item))
+  const name = exportName(item)
+  const group = groupOf(item)
+  const frameworks: Record<string, string> = {
+    react: 'React',
+    'react-native': 'React Native',
+    vue: 'Vue 3',
+  }
+  const platform =
+    frameworks[group] ??
+    (item.entry.endsWith('/model') || ['core', 'async', 'devtools'].includes(group)
       ? t('ref.portable')
-      : t('ref.browser')
+      : t('ref.browser'))
   const demo = relatedDemo(item)
   const entry = item.entry === 'better-drag/web' ? 'better-drag' : item.entry
   const type = item.kind === 'type' || item.kind === 'interface'
@@ -157,7 +162,7 @@ function Detail({ item }: { item: SymbolRecord }) {
       <PageTitle
         title={name}
         section={`${t(`ref.${item.kind}`)} · ${platform}`}
-        summary={describe(name, route.locale, item.description)}
+        summary={describe(item.name, route.locale, item.description)}
         code
       />
       <div className="button-row">
@@ -168,16 +173,22 @@ function Detail({ item }: { item: SymbolRecord }) {
         <a
           className="button small"
           href={
-            groupOf(item) === 'react-native'
+            group === 'react-native'
               ? link('guide', 'native')
-              : groupOf(item) === 'devtools'
+              : group === 'devtools'
                 ? link('inspector')
                 : link('lab', demo)
           }
         >
           <Icon name="play-circle-line" />
-          {groupOf(item) === 'react-native' ? t('guide.native') : t('common.run')}
+          {group === 'react-native' ? t('guide.native') : t('common.run')}
         </a>
+        {group === 'vue' && (
+          <a className="button small" href={`${link('guide', 'frameworks')}#vue`}>
+            <Icon name="code-s-slash-line" />
+            {t('guide.frameworks')} · Vue 3
+          </a>
+        )}
       </div>
       <Code
         title={t('ref.entry')}
@@ -215,7 +226,7 @@ function Detail({ item }: { item: SymbolRecord }) {
       {note?.example ? <Code source={note.example} title={t('ref.example')} /> : null}
       {item.members.length ? <h2 id="members">{t('ref.members')}</h2> : null}
       {item.members.map((member) => {
-        const key = `${name}.${member.name}`
+        const key = `${item.name}.${member.name}`
         const extra = notes[key]
         const demo = optionExample(key)
         const timing = /^on[A-Z]/.test(member.name)
