@@ -18,6 +18,7 @@ try {
     ['ja/', 223],
     ['ko/', 222],
     ['zh-CN/guide/start/', 260],
+    ['zh-CN/guide/frameworks/', 260],
     ['zh-CN/api/DragOptions/', 271],
     ['zh-CN/lab/free/', 309],
     ['zh-CN/lab/board/', 322],
@@ -50,7 +51,7 @@ try {
     for (const { kind, url, bin } of resources) {
       assert.doesNotMatch(
         url,
-        /\.(tgz|ttf)$|\.iife[-.]|\/search\/|native-.*\.js$/,
+        /\.(tgz|ttf|zip)$|\.iife[-.]|\/search\/|native-.*\.js$/,
         'Do not preload downloads or search indexes',
       )
       assert.doesNotMatch(

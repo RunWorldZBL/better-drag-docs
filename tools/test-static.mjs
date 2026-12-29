@@ -33,6 +33,12 @@ const communityLinks = new Set([
   `${library}/tree/main/examples/starters/typescript`,
   `${library}/tree/main/examples/starters/react`,
 ])
+const starters = json('vendor/starters/index.json')
+const starterLinks = new Set(
+  Object.keys(starters.projects).map(
+    (id) => `${library}/tree/${starters.revision}/examples/starters/${id}`,
+  ),
+)
 const sources = new Set([
   library,
   docs,
@@ -117,7 +123,7 @@ for (const version of versions) {
       'guide/native/',
       'api/DragOptions/',
       'examples/',
-      ...(version === versions[0] ? ['recipes/', 'showcase/'] : []),
+      ...(version === versions[0] ? ['recipes/', 'showcase/', 'guide/frameworks/'] : []),
       'lab/free/',
       'inspector/',
       'performance/',
@@ -130,6 +136,15 @@ for (const version of versions) {
       assert.ok(source.includes('<h1'))
       assert.doesNotMatch(source, /\/vendor\/|\/src\/main|\/Users\/|<template data-(?:msg|dgst)=/)
       assert.equal(source.includes('<title>'), true)
+      if (page === 'guide/frameworks/') {
+        for (const [id, project] of Object.entries(starters.projects)) {
+          assert.ok(source.includes(`id="${id}"`) && source.includes(project.version))
+          assert.ok(
+            source.includes(`href="${library}/tree/${starters.revision}/examples/starters/${id}"`),
+          )
+          assert.equal(source.includes(`download="${project.filename}"`), !mount)
+        }
+      }
       if (page === 'recipes/') {
         assert.ok(source.includes('data-lab-layout="grip"'), 'Missing board scroll hint')
         assert.ok(source.includes('class="tool-swatches tool-paired"'), 'Missing paired preview')
@@ -198,6 +213,11 @@ for (const version of versions) {
     assert.ok(results.some((x) => x.anchor === 'DragOptions.axis'))
     assert.ok(results.some((x) => x.id === 'free'))
     if (version === versions[0]) {
+      for (const id of Object.keys(starters.projects))
+        assert.ok(
+          results.some((item) => item.id === 'frameworks' && item.anchor === id),
+          `${locale}/${id}`,
+        )
       const history = read(`${dir}/${locale}/versions/index.html`)
       const note = versionNotes[locale]
       const updates = results.find((item) => item.page === 'versions' && item.anchor === 'changes')
@@ -321,6 +341,8 @@ for (const path of outputFiles) {
       if (installation && (target === publicPackage || (mount && target === publicArchive)))
         continue
       if (current && /\/(recipes|showcase)\/index\.html$/.test(path) && communityLinks.has(target))
+        continue
+      if (current && path.endsWith('/guide/frameworks/index.html') && starterLinks.has(target))
         continue
       const archived =
         !mount &&

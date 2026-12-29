@@ -30,6 +30,42 @@
       }
     ]
   },
+  "frameworks": {
+    "title": "Escolha um framework",
+    "summary": "A API Web funciona com um elemento do DOM. Vincule após a montagem no cliente e chame destroy() antes da remoção.",
+    "sections": [
+      {
+        "id": "compatibility",
+        "title": "Compatibilidade e versões testadas",
+        "text": [
+          "O núcleo não tem dependências em tempo de execução. Testamos estas versões no navegador. No React Native, verificamos apenas os tipos.",
+          "Extraia o projeto e execute `npm ci` e `npm run dev` na pasta dele."
+        ]
+      },
+      {
+        "id": "vue",
+        "title": "Vue 3",
+        "text": [
+          "Os exemplos Vue usam a API Web diretamente. Para o composable `useDrag` ou a diretiva `v-drag`, o projeto inclui `@better-drag/vue` (Vue `^3.5.0`). Esta prévia ainda não está no npm. Ao usar o código-fonte, siga primeiro as instruções de compilação do README."
+        ]
+      },
+      {
+        "id": "angular",
+        "title": "Angular",
+        "text": ["Leia o elemento em `afterNextRender` e libere o controlador com `DestroyRef`."]
+      },
+      {
+        "id": "svelte",
+        "title": "Svelte",
+        "text": ["Use `{@attach}` e retorne uma função de limpeza."]
+      },
+      {
+        "id": "solid",
+        "title": "SolidJS",
+        "text": ["Vincule em `onMount` e libere com `onCleanup`."]
+      }
+    ]
+  },
   "react": {
     "title": "Vincule um elemento do React",
     "summary": "Mantenha a marcação e restaure a posição com outro botão.",

@@ -11,6 +11,7 @@ export type Guide = {
 export const topics = Object.keys(english) as Topic[]
 export const guideLinks: Record<Topic, { id: string; api: string; icon: string }> = {
   start: { id: 'free', api: 'drag', icon: 'rocket-2-line' },
+  frameworks: { id: 'free', api: 'drag', icon: 'code-s-slash-line' },
   react: { id: 'controlled', api: 'useDrag', icon: 'reactjs-line' },
   native: { id: 'multi', api: 'NativeDragView', icon: 'smartphone-line' },
   movement: { id: 'inertia', api: 'DragOptions', icon: 'speed-line' },

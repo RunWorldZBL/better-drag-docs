@@ -30,6 +30,42 @@
       }
     ]
   },
+  "frameworks": {
+    "title": "フレームワークを選ぶ",
+    "summary": "DOM 要素を取得できれば Web API を使えます。クライアントでマウント後に登録し、削除前に destroy() を呼びます。",
+    "sections": [
+      {
+        "id": "compatibility",
+        "title": "互換性と検証バージョン",
+        "text": [
+          "コアに実行時依存はありません。表はブラウザーで検証したバージョンです。React Native は型のみ確認しました。",
+          "スターターを展開し、プロジェクト内で `npm ci` と `npm run dev` を実行します。"
+        ]
+      },
+      {
+        "id": "vue",
+        "title": "Vue 3",
+        "text": [
+          "プレイグラウンドの Vue サンプルは Web API を直接使います。コンポーザブル `useDrag` とディレクティブ `v-drag` は `@better-drag/vue` (Vue `^3.5.0`) 同梱のスターターで試せます。npm 未公開のプレビュー版です。ソースから使う場合は先に README に従ってビルドします。"
+        ]
+      },
+      {
+        "id": "angular",
+        "title": "Angular",
+        "text": ["`afterNextRender` で要素を取得し、`DestroyRef` でコントローラーを解放します。"]
+      },
+      {
+        "id": "svelte",
+        "title": "Svelte",
+        "text": ["`{@attach}` で登録し、クリーンアップ関数を返します。"]
+      },
+      {
+        "id": "solid",
+        "title": "SolidJS",
+        "text": ["`onMount` で登録し、`onCleanup` で解除します。"]
+      }
+    ]
+  },
   "react": {
     "title": "React の要素に紐付ける",
     "summary": "既存のマークアップを保ち、別のボタンで位置をリセットします。",

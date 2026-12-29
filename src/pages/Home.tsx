@@ -59,6 +59,9 @@ export function Home() {
             <a href={link('guide', 'start')} className="text-link">
               {t('home.start')} <Icon name="arrow-right-line" />
             </a>
+            <a href={link('guide', 'frameworks')} className="text-link">
+              {t('guide.frameworks')} <Icon name="arrow-right-line" />
+            </a>
             <a href={link('api', 'drag')} className="text-link">
               drag() <Icon name="arrow-right-up-line" />
             </a>

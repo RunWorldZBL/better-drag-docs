@@ -119,6 +119,13 @@ async function bundle() {
       rmSync(file)
     }
   }
+  if (!pages) {
+    for (const { filename, sha256 } of Object.values(json('vendor/starters/index.json').projects)) {
+      const input = `vendor/starters/${filename}`
+      assert.equal(fileHash(input), sha256, filename)
+      write(`${dir}starters/${filename}`, readFileSync(input))
+    }
+  }
   const tarball = pages ? undefined : asset('.tgz')
   function evidence(name, digest) {
     const entry = Object.values(manifest).find(
@@ -262,8 +269,9 @@ async function prerender({ template, templateFor, assets }) {
           'src/examples/catalog.ts',
           'src/examples/option-map.ts',
         ),
-      guide: shape + hashFiles('src/pages/Guide.tsx'),
+      guide: shape + hashFiles('src/pages/{Guide,Frameworks}.tsx', 'vendor/starters/*.json'),
       recipes: hashFiles(
+        'vendor/starters/index.json',
         'src/pages/{Recipes,LabSkeleton}.tsx',
         'src/examples/Runtime.tsx',
         'src/examples/*/labels.json',

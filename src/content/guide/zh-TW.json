@@ -28,6 +28,42 @@
       }
     ]
   },
+  "frameworks": {
+    "title": "選擇框架",
+    "summary": "只要能取得 DOM 元素，就能使用 Web API。在用戶端掛載後綁定，卸載前呼叫 destroy()。",
+    "sections": [
+      {
+        "id": "compatibility",
+        "title": "相容性與實測版本",
+        "text": [
+          "核心沒有執行期相依套件。下表列出瀏覽器實測版本，React Native 僅檢查型別。",
+          "選擇入門專案，解壓縮後在專案目錄執行 `npm ci` 和 `npm run dev`。"
+        ]
+      },
+      {
+        "id": "vue",
+        "title": "Vue 3",
+        "text": [
+          "實驗室的 Vue 範例直接使用 Web API。若要使用組合式函式 `useDrag` 或指令 `v-drag`，請選擇附有 `@better-drag/vue` (Vue `^3.5.0`) 的入門專案。這個預覽套件尚未發布到 npm。從原始碼執行時請先依 README 建置。"
+        ]
+      },
+      {
+        "id": "angular",
+        "title": "Angular",
+        "text": ["在 `afterNextRender` 取得元素，透過 `DestroyRef` 釋放控制器。"]
+      },
+      {
+        "id": "svelte",
+        "title": "Svelte",
+        "text": ["用 `{@attach}` 綁定元素並回傳清理函式。"]
+      },
+      {
+        "id": "solid",
+        "title": "SolidJS",
+        "text": ["在 `onMount` 綁定元素，用 `onCleanup` 解除綁定。"]
+      }
+    ]
+  },
   "react": {
     "title": "在 React 中繫結元素",
     "summary": "保留原有元件結構，透過另一個按鈕重設位置。",

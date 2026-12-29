@@ -11,6 +11,8 @@ test('archives without recipes or showcase offer the examples landing page', () 
     assert.equal(collectionFallback(page, '1.1.0'), undefined)
   }
   assert.equal(collectionFallback('guide', '1.0.0-dev.1'), undefined)
+  assert.equal(collectionFallback('guide', '1.0.0-dev.1', 'frameworks'), 'guide')
+  assert.equal(collectionFallback('guide', '1.0.0', 'frameworks'), undefined)
 })
 
 test('recipe links select the settings promised in their instructions', async () => {

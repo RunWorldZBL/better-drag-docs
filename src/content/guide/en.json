@@ -30,6 +30,44 @@
       }
     ]
   },
+  "frameworks": {
+    "title": "Choose a framework",
+    "summary": "Use the Web API wherever you have a DOM element. Bind after client mount and call destroy() before removal.",
+    "sections": [
+      {
+        "id": "compatibility",
+        "title": "Compatibility and tested versions",
+        "text": [
+          "The core has zero runtime dependencies. These versions were tested in a browser, except for React Native, which was type-checked only.",
+          "Extract a starter and run `npm ci` and `npm run dev` in its directory."
+        ]
+      },
+      {
+        "id": "vue",
+        "title": "Vue 3",
+        "text": [
+          "Vue playground examples use the Web API directly. For the `useDrag` composable or the `v-drag` directive, use the starter with `@better-drag/vue` (Vue `^3.5.0`) included. This preview is unpublished on npm. For a source checkout, follow the build steps in the README first."
+        ]
+      },
+      {
+        "id": "angular",
+        "title": "Angular",
+        "text": [
+          "Read the element in `afterNextRender` and release the controller with `DestroyRef`."
+        ]
+      },
+      {
+        "id": "svelte",
+        "title": "Svelte",
+        "text": ["Attach with `{@attach}` and return a cleanup function."]
+      },
+      {
+        "id": "solid",
+        "title": "SolidJS",
+        "text": ["Bind in `onMount` and dispose with `onCleanup`."]
+      }
+    ]
+  },
   "react": {
     "title": "Bind a React element",
     "summary": "Keep your markup and reset a drag from a second button.",

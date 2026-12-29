@@ -28,6 +28,42 @@
       }
     ]
   },
+  "frameworks": {
+    "title": "选择框架",
+    "summary": "只要能拿到 DOM 元素，就能使用 Web API。在客户端挂载后绑定，卸载前调用 destroy()。",
+    "sections": [
+      {
+        "id": "compatibility",
+        "title": "兼容性与实测版本",
+        "text": [
+          "核心零运行时依赖。下表列出本轮浏览器测试使用的版本，React Native 仅做类型检查。",
+          "选择起步项目，解压后在项目目录运行 `npm ci` 和 `npm run dev`。"
+        ]
+      },
+      {
+        "id": "vue",
+        "title": "Vue 3",
+        "text": [
+          "实验室的 Vue 示例直接使用 Web API。如需组合式函数 `useDrag` 或指令 `v-drag`，请使用附带 `@better-drag/vue` (Vue `^3.5.0`) 的起步项目。这个预览包尚未发布到 npm。从源码运行请先按 README 构建。"
+        ]
+      },
+      {
+        "id": "angular",
+        "title": "Angular",
+        "text": ["在 `afterNextRender` 读取元素，通过 `DestroyRef` 释放控制器。"]
+      },
+      {
+        "id": "svelte",
+        "title": "Svelte",
+        "text": ["用 `{@attach}` 绑定元素，返回清理函数。"]
+      },
+      {
+        "id": "solid",
+        "title": "SolidJS",
+        "text": ["在 `onMount` 中绑定元素，用 `onCleanup` 解除绑定。"]
+      }
+    ]
+  },
   "react": {
     "title": "在 React 中绑定元素",
     "summary": "保留现有组件结构，用另一个按钮复位。",

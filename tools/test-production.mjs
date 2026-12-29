@@ -379,6 +379,13 @@ async function walk(engine) {
       reducedMotion: 'reduce',
     })
     await checkCollections(collections, visit)
+    await visit(collections, 'zh-CN/guide/frameworks/')
+    await collections.locator('.framework-list a[href="#vue"]').click()
+    await collections.waitForURL('**/guide/frameworks/#vue')
+    await collections.locator('#vue summary').click()
+    assert.match(await collections.locator('#vue pre').innerText(), /useDrag, vDrag/)
+    assert.equal(await collections.locator('#vue a[href*="api/useDrag"]').count(), 0)
+    assert.equal(await collections.locator('.guide-section a[download]').count(), 4)
     await collections.close()
     const page = await create({ locale: 'en-US', reducedMotion: 'reduce' })
     await visit(page, '/')

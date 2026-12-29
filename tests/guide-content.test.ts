@@ -11,6 +11,7 @@ const read = <T>(name: string): T =>
   JSON.parse(readFileSync(new URL(`../src/content/guide/${name}.json`, import.meta.url), 'utf8'))
 const ids = [
   'start',
+  'frameworks',
   'react',
   'native',
   'movement',
@@ -20,7 +21,7 @@ const ids = [
   'sorting',
   'extensions',
 ]
-test('nine complete guides link to public, version-matched examples', () => {
+test('ten complete guides link to public, version-matched examples', () => {
   const chapters = read<Record<string, Chapter>>('en')
   const snippets = read<Record<string, { source: string; language: string }>>('snippets')
   const used = new Set<string>()

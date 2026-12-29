@@ -32,7 +32,9 @@ export function versionAnchor(page: string, version: string, hash: string) {
 }
 
 /** These standalone pages first shipped with the 1.0.0 website. */
-export function collectionFallback(page: string | undefined, version: string) {
+export function collectionFallback(page: string | undefined, version: string, id?: string) {
+  if (page === 'guide' && id === 'frameworks' && /^1\.0\.0-dev\.[0-4]$/.test(version))
+    return 'guide' as const
   if ((page === 'recipes' || page === 'showcase') && /^1\.0\.0-dev\.[0-4]$/.test(version))
     return 'examples' as const
 }
